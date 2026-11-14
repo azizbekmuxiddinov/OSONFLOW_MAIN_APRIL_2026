@@ -139,27 +139,10 @@
   /* pricing: the outer plans swing in toward the featured one */
   var plans = $(".plans", root);
 
-  /* live demo: the questions customers ask, adrift above the place to ask
-     them. The same sample questions the demo offers (main.js), as English
-     source text so the page translator localises them. */
-  var demo = $(".xroom .demo", root);
+  /* live demo: the floating sample questions that used to drift above the
+     demo were removed — they collided with the pinned nav and repeated the
+     suggestion chips inside the chat. */
   var asks = null;
-  if (demo) {
-    asks = document.createElement("div");
-    asks.className = "ci-asks";
-    asks.setAttribute("aria-hidden", "true");
-    [
-      "Do you deliver on Sundays?",
-      "Can I return a jacket after a week?",
-      "Can I pay in installments?",
-      "Do you sell gift cards?"
-    ].forEach(function (question) {
-      var line = document.createElement("span");
-      line.textContent = question;
-      asks.appendChild(line);
-    });
-    demo.parentNode.insertBefore(asks, demo);
-  }
 
   /* the sign-off: the name, set the way the chapter words are, as the last
      thing on the page. A name, so it is never translated. */
@@ -411,7 +394,17 @@
       /* on the ground itself, not the root: a custom property set on the root
          would restyle the whole page on every frame of the film */
       put(ground, "--gl-ink", ink.toFixed(3));
-      if (ground) ground.classList.toggle("is-full", ink >= 0.999);
+      /* The iris radius in plain pixels. Safari dropped the old mask, whose
+         stops were calc() over vmax and a custom property, and a dropped mask
+         shows the ink everywhere: the hero went black. */
+      var vmax = Math.max(window.innerWidth, H) / 100;
+      var iris = ink * 150 * vmax;
+      put(ground, "--gl-iris-in", Math.max(0, iris - 16 * vmax).toFixed(0) + "px");
+      put(ground, "--gl-iris-out", Math.max(1, iris).toFixed(0) + "px");
+      if (ground) {
+        ground.classList.toggle("is-inked", ink > 0.001);
+        ground.classList.toggle("is-full", ink >= 0.999);
+      }
       /* Beats of the film, as fractions of its travel (keep in step with the
          `filmLive` block in landing-scene-engine.ts):
            0.00  hero: headline beside the mark

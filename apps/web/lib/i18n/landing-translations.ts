@@ -6109,4 +6109,37 @@ export const landingTranslations: Record<string, LandingTranslationValue> = {
     uz: "U sizning hujjatlaringiz, narxlaringiz va qoidalaringizni o'qiydi, chat va ovozda javob beradi hamda suhbatni to'liq tarixi bilan jamoangizga uzatadi.",
     ru: "Он читает ваши документы, цены и\u00a0правила, отвечает в\u00a0чате и\u00a0голосом и\u00a0передаёт диалог вашей команде со всей историей.",
   },
+  // Live demo (#experience): two-sided redesign, Nov 2026.
+  "What your customer sees": {
+    uz: "Mijozingiz nimani ko'radi",
+    ru: "Что видит ваш клиент",
+  },
+  "Online": {
+    uz: "Onlayn",
+    ru: "В сети",
+  },
+  "Waiting for a question": {
+    uz: "Savol kutilmoqda",
+    ru: "Ждём вопрос",
+  },
+  "Checking every page…": {
+    uz: "Har bir sahifa tekshirilmoqda…",
+    ru: "Проверяем каждую страницу…",
+  },
+  "Answered by AI": {
+    uz: "AI javob berdi",
+    ru: "Ответил ИИ",
+  },
+  "More passages": {
+    uz: "Yana parchalar",
+    ru: "Ещё фрагменты",
+  },
+  "Answered from your pages": {
+    uz: "Sahifalaringizdan javob berildi",
+    ru: "Ответ взят с\u00a0ваших страниц",
+  },
+  "Reply as your team…": {
+    uz: "Jamoangiz nomidan javob yozing…",
+    ru: "Ответьте от\u00a0имени команды…",
+  },
 }

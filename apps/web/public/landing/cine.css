@@ -297,21 +297,25 @@ html.gl-on .japandi-landing .gl-canvas {
    are set on this element alone, so a frame of the film restyles one node,
    not the whole page. */
 html.gl-on .japandi-landing .gl-ground {
-  --iris: calc(var(--gl-ink, 0) * 150vmax);
   background:
     radial-gradient(52% 58% at 50% 48%, rgba(79, 70, 229, 0.26), transparent 72%),
     var(--panel-ink);
+  /* Radii arrive as pixels from cine.js (--gl-iris-in / --gl-iris-out). */
   -webkit-mask-image: radial-gradient(
     circle at var(--gl-ix, 50%) var(--gl-iy, 50%),
-    #000 calc(var(--iris) - 16vmax),
-    transparent var(--iris)
+    #000 var(--gl-iris-in, 0px),
+    transparent var(--gl-iris-out, 1px)
   );
   mask-image: radial-gradient(
     circle at var(--gl-ix, 50%) var(--gl-iy, 50%),
-    #000 calc(var(--iris) - 16vmax),
-    transparent var(--iris)
+    #000 var(--gl-iris-in, 0px),
+    transparent var(--gl-iris-out, 1px)
   );
 }
+/* No ink until the film has started to pour it: the stone page must never
+   depend on a mask to stay stone, since a browser that rejects the mask
+   would otherwise show the ink across the whole hero. */
+html.gl-on .japandi-landing .gl-ground:not(.is-inked) { visibility: hidden; }
 /* Fully open, the ink is simply everywhere. The iris is centred on the mark,
    and once the mark has scrolled far off screen (a long footer on a phone) a
    circle around it no longer reaches the bottom of the viewport. */
@@ -843,40 +847,6 @@ html.ci-on .japandi-landing .ci-chapter::before {
   html.ci-on .japandi-landing .ci-chapter { opacity: 1; translate: none; clip-path: none; }
 }
 
-/* ============================================================
-   20 · LIVE DEMO — the questions, adrift
-   Four of the demo's own sample questions set in the serif at four
-   sizes and strengths, drifting sideways at different rates (--ci-q)
-   in the gap above the demo. Decorative: the real ones are the
-   buttons inside it.
-   ============================================================ */
-.japandi-landing .ci-asks { display: none; }
-@media (min-width: 900px) {
-  html.ci-on .japandi-landing .ci-asks {
-    display: block;
-    position: relative;
-    height: clamp(96px, 11vw, 150px);
-    margin-top: clamp(18px, 2.4vw, 34px);
-    pointer-events: none;
-    user-select: none;
-    font-family: var(--font-serif);
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  html.ci-on .japandi-landing .ci-asks span {
-    position: absolute;
-    white-space: nowrap;
-    translate: calc((var(--ci-q, 0.5) - 0.5) * var(--drift, 80px)) 0;
-    will-change: translate;
-  }
-  html.ci-on .japandi-landing .ci-asks span:nth-child(1) { left: 3%; top: 6%; font-size: clamp(22px, 2.3vw, 34px); opacity: 0.6; --drift: -110px; }
-  html.ci-on .japandi-landing .ci-asks span:nth-child(2) { left: 57%; top: 0; font-size: clamp(16px, 1.5vw, 22px); opacity: 0.34; --drift: 150px; }
-  html.ci-on .japandi-landing .ci-asks span:nth-child(3) { left: 27%; top: 58%; font-size: clamp(15px, 1.3vw, 19px); opacity: 0.28; --drift: 90px; }
-  html.ci-on .japandi-landing .ci-asks span:nth-child(4) { left: 66%; top: 54%; font-size: clamp(19px, 1.9vw, 28px); opacity: 0.48; --drift: -140px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html.ci-on .japandi-landing .ci-asks span { translate: none; }
-}
 
 /* ============================================================
    21 · SMOOTH SCROLLING — what Lenis needs from the page

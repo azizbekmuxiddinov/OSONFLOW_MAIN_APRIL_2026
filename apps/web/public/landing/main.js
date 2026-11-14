@@ -546,18 +546,54 @@ const $ = (s, c) => (c || document).querySelector(s);
       return node;
     }
 
+    const kb = $("#demoKb"), team = $(".demo__team", demo);
+    const KB_ROWS = 6;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function icon(paths, size) {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", size || 13);
+      svg.setAttribute("height", size || 13);
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      paths.forEach((d) => { const p = document.createElementNS(SVG_NS, "path"); p.setAttribute("d", d); svg.appendChild(p); });
+      return svg;
+    }
+    const ICON_DOC = ["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4"];
+    const ICON_PERSON = ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8"];
+    const initialOf = (name) => (name.trim().charAt(0) || "O").toUpperCase();
+
+    /* Chat, drawn the way the widget draws it: avatar beside the assistant's
+       bubble, the customer's on the right, a teammate's under their label. */
     function addMessage(role, text) {
       const row = el("div", "demo__msg demo__msg--" + role);
-      if (role === "bot") row.appendChild(el("span", "demo__who", "Osonflow"));
-      if (role === "team") row.appendChild(el("span", "demo__who", "Your team"));
-      row.appendChild(el("p", "demo__bubble", text));
+      const body = el("div", "demo__msg-body");
+      if (role === "bot") row.appendChild(el("span", "demo__avatar", initialOf($("#demoBizName").textContent)));
+      if (role === "team") { const av = el("span", "demo__avatar"); av.appendChild(icon(ICON_PERSON, 13)); row.appendChild(av); body.appendChild(el("span", "demo__who", "Your team")); }
+      body.appendChild(el("p", "demo__bubble", text));
+      row.appendChild(body);
       log.appendChild(row);
       log.scrollTop = log.scrollHeight;
-      return row;
+      return body;
     }
 
     function setTeam(view) { demo.dataset.team = view; }
     function setStatus(key) { demo.dataset.status = key; }
+
+    /* One question at a time: while a reply is on its way the chips and the
+       send button are locked, so a visitor can't queue a burst of questions
+       (each one on a real site is a model call). A turn number lets a reply
+       for a business the visitor has since left release nothing. */
+    let turn = 0;
+    function setPending(on) {
+      state.pending = on;
+      demo.dataset.pending = String(on);
+      $$(".demo__chip, .demo__ask button", demo).forEach((b) => { b.disabled = on; });
+    }
 
     function markPassage(target, text, terms) {
       target.textContent = "";
@@ -568,28 +604,123 @@ const $ = (s, c) => (c || document).querySelector(s);
       });
     }
 
-    function showAnswer(match) {
-      const { chunk, score, terms } = match;
-      $("#demoSrcTitle").textContent = chunk.title;
-      const urlEl = $("#demoSrcUrl");
-      if (chunk.url) {
-        try { const u = new URL(chunk.url); urlEl.textContent = u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname); } catch (_) { urlEl.textContent = chunk.url; }
-        urlEl.hidden = false;
-      } else {
-        urlEl.hidden = true;
-      }
-      markPassage($("#demoSrcText"), chunk.text, terms);
-      const pct = Math.round(score * 100);
-      $("#demoMatch").textContent = pct;
-      $("#demoMatchFill").style.width = pct + "%";
-      setTeam("answer");
+    /* The pages panel: one card per passage the assistant can answer from.
+       Page text is the business's own words, so the translator leaves it be. */
+    let kbRows = [];
+    function renderKb(list) {
+      kb.textContent = "";
+      kb.classList.remove("is-scored", "is-scanning");
+      kbRows = list.map((chunk, i) => {
+        const li = el("li", "demo__page");
+        li.style.setProperty("--i", i);
+        li.setAttribute("translate", "no");
+        const row = el("div", "demo__page-row");
+        const score = el("span", "demo__page-score", "—");
+        row.append(el("span", "demo__page-n", String(i + 1).padStart(2, "0")), el("span", "demo__page-title", chunk.title), score);
+        const doc = el("div", "demo__page-doc");
+        const url = el("span", "demo__page-url");
+        const text = el("p", "demo__page-text");
+        doc.append(url, text);
+        const track = el("div", "demo__page-track");
+        track.appendChild(el("i"));
+        li.append(row, el("p", "demo__page-snip", chunk.text), doc, track);
+        kb.appendChild(li);
+        return { chunk, li, score, url, text };
+      });
+      const rest = state.chunks.length - list.length;
+      $("#demoKbMore").hidden = rest <= 0;
+      $("#demoKbMoreCount").textContent = rest;
+    }
+    const idleKb = () => renderKb(state.chunks.slice(0, KB_ROWS));
+
+    /* Which cards to show for a question: a sample shows all its pages in
+       order; a real site shows the passages that matched best. */
+    function traceFor(question) {
+      const widen = state.kind === "site";
+      const { ranked } = rankMatches(question, { widen });
+      const scores = new Map(ranked.map((m) => [m.chunk, m.score]));
+      const list = widen
+        ? [...ranked.map((m) => m.chunk), ...state.chunks.filter((c) => !scores.has(c))].slice(0, KB_ROWS)
+        : state.chunks.slice(0, KB_ROWS);
+      return { list, scores, match: null };
     }
 
-    function handOff(question, reason) {
+    function startScan(trace) {
+      renderKb(trace.list);
+      kb.classList.add("is-scanning");
+      setTeam("search");
+    }
+
+    function scrollTeamTo(node) {
+      if (!node || team.scrollHeight <= team.clientHeight) return;
+      const top = node.offsetTop - team.offsetTop - 12;
+      team.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+    }
+
+    let shownTrace = null;
+    function paintTrace(trace, outcome) {
+      if (shownTrace !== trace || !kb.classList.contains("is-scored")) renderKb(trace.list);
+      shownTrace = trace;
+      kb.classList.remove("is-scanning");
+      const hitChunk = trace.match && trace.match.chunk;
+      let hitRow = null;
+      kbRows.forEach((r) => {
+        const s = r.chunk === hitChunk ? Math.max(trace.scores.get(r.chunk) || 0, trace.match.score) : trace.scores.get(r.chunk) || 0;
+        const pct = Math.round(s * 100);
+        r.li.style.setProperty("--score", pct + "%");
+        r.score.textContent = pct + "%";
+        r.li.classList.toggle("is-zero", pct === 0);
+        r.li.classList.toggle("is-pass", state.kind === "site" ? r.chunk === hitChunk : s >= MATCH_BAR);
+        r.li.classList.toggle("is-hit", r.chunk === hitChunk);
+        if (r.chunk === hitChunk) {
+          hitRow = r;
+          if (r.chunk.url) {
+            try { const u = new URL(r.chunk.url); r.url.textContent = u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname); } catch (_) { r.url.textContent = r.chunk.url; }
+            r.url.hidden = false;
+          } else {
+            r.url.hidden = true;
+          }
+          markPassage(r.text, r.chunk.text, trace.match.terms);
+        }
+      });
+      // A frame later, so the bars grow from empty rather than appearing full.
+      window.requestAnimationFrame(() => kb.classList.add("is-scored"));
+      $$(".demo__cite", log).forEach((c) => c.classList.toggle("is-on", c._trace === trace));
+      setTeam(outcome);
+      return hitRow;
+    }
+
+    function showAnswer(trace, body) {
+      const hitRow = paintTrace(trace, "answer");
+      const cite = el("button", "demo__cite");
+      cite.type = "button";
+      cite._trace = trace;
+      cite.append(icon(ICON_DOC, 12), el("span", "", "Source"));
+      const title = el("b", "", trace.match.chunk.title);
+      title.setAttribute("translate", "no");
+      cite.appendChild(title);
+      cite.addEventListener("click", () => {
+        const row = paintTrace(trace, "answer");
+        if (!row) return;
+        scrollTeamTo(row.li);
+        row.li.classList.remove("is-flash");
+        void row.li.offsetWidth;
+        row.li.classList.add("is-flash");
+      }, { signal });
+      body.appendChild(cite);
+      log.scrollTop = log.scrollHeight;
+      cite.classList.add("is-on");
+      if (hitRow) scrollTeamTo(hitRow.li);
+    }
+
+    function handOff(question, reason, trace) {
       $("#demoTicketQuote").textContent = question;
       demo.dataset.reason = reason;
       demo.dataset.replied = "false";
-      setTeam("handoff");
+      if (trace) paintTrace(trace, "handoff");
+      else { shownTrace = null; idleKb(); setTeam("handoff"); }
+      $$(".demo__cite", log).forEach((c) => c.classList.remove("is-on"));
+      window.requestAnimationFrame(() => team.scrollTo({ top: team.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" }));
     }
 
     /* Words from the answer, so the cited passage lights up where the two agree. */
@@ -621,32 +752,41 @@ const $ = (s, c) => (c || document).querySelector(s);
     function respond(question) {
       const asked = ASKED_FOR_PERSON.test(question);
       const typing = el("div", "demo__msg demo__msg--bot demo__msg--typing");
+      typing.appendChild(el("span", "demo__avatar", initialOf($("#demoBizName").textContent)));
       typing.appendChild(el("span", "demo__dots")).append(el("i"), el("i"), el("i"));
       log.appendChild(typing);
       log.scrollTop = log.scrollHeight;
       const kindAtStart = state.kind + ":" + state.host + ":" + state.sample;
+      const myTurn = ++turn;
+      setPending(true);
+      const searches = !asked && termsOf(question).length > 0 && !GREETING.test(question);
+      const trace = searches ? traceFor(question) : null;
+      if (trace) startScan(trace);
 
       const settle = (result) => {
         typing.remove();
         // The visitor switched business while this was on its way; drop the stale reply.
-        if (kindAtStart !== state.kind + ":" + state.host + ":" + state.sample) return;
+        if (myTurn !== turn || kindAtStart !== state.kind + ":" + state.host + ":" + state.sample) return;
+        setPending(false);
         if (result.kind === "asked") {
           addMessage("bot", "Of course. I've passed this chat to the team. They'll reply here.");
           handOff(question, "asked");
         } else if (result.kind === "nudge") {
           addMessage("bot", "Ask me something about this business, like delivery, prices, or opening hours.");
+          if (demo.dataset.team === "search") { idleKb(); setTeam("idle"); }
         } else if (result.kind === "answer") {
-          addMessage("bot", result.text);
-          showAnswer(result.match);
+          trace.match = result.match;
+          showAnswer(trace, addMessage("bot", result.text));
         } else {
           addMessage("bot", "I couldn't find that in this business's pages, so I've passed your question to the team. They'll reply here.");
-          handOff(question, "missing");
+          handOff(question, "missing", trace);
         }
       };
 
-      const delay = reduceMotion ? 150 : 650;
+      // Long enough for the scan to pass over every page once.
+      const delay = reduceMotion ? 150 : searches ? 1300 : 650;
       if (asked) { window.setTimeout(() => settle({ kind: "asked" }), delay); return; }
-      if (!termsOf(question).length || GREETING.test(question)) { window.setTimeout(() => settle({ kind: "nudge" }), delay); return; }
+      if (!searches) { window.setTimeout(() => settle({ kind: "nudge" }), delay); return; }
 
       if (state.kind === "site") {
         const started = Date.now();
@@ -660,9 +800,10 @@ const $ = (s, c) => (c || document).querySelector(s);
 
     function ask(question) {
       const q = question.trim().slice(0, 300);
-      if (!q || state.busy) return;
+      if (!q || state.busy || state.pending) return false;
       addMessage("customer", q);
       respond(q);
+      return true;
     }
 
     function renderAsks(list) {
@@ -670,18 +811,37 @@ const $ = (s, c) => (c || document).querySelector(s);
       list.forEach((q) => {
         const b = el("button", "demo__chip", q);
         b.type = "button";
-        b.addEventListener("click", () => { b.classList.add("is-used"); ask(b.textContent); }, { signal });
+        // A suggestion is asked once, then leaves, as in the widget.
+        b.addEventListener("click", () => { if (ask(b.textContent)) b.remove(); }, { signal });
         asks.appendChild(b);
       });
+      // The way to a person sits apart from the topic chips, as in the widget.
+      const person = el("button", "demo__chip demo__chip--person");
+      person.type = "button";
+      person.append(icon(ICON_PERSON, 14), el("span", "", "Ask for a person"));
+      person.addEventListener("click", () => ask("I'd like to talk to a person."), { signal });
+      asks.appendChild(person);
     }
 
     function startChat(name, pageCount, asksList) {
       $("#demoBizName").textContent = name;
-      $("#demoBizMark").textContent = name.trim().charAt(0).toUpperCase();
+      $("#demoBizMark").textContent = initialOf(name);
       $("#demoPageCount").textContent = pageCount;
       log.textContent = "";
+      const intro = el("div", "demo__intro");
+      const status = el("span", "demo__intro-status");
+      status.append(el("i"), el("span", "", "Online"));
+      const introName = el("span", "demo__intro-name", name);
+      introName.setAttribute("translate", "no");
+      intro.append(el("span", "demo__intro-mark", initialOf(name)), introName, status);
+      log.appendChild(intro);
       addMessage("bot", "Hi! Ask me anything about this business.");
       renderAsks(asksList);
+      turn++;
+      setPending(false);
+      shownTrace = null;
+      idleKb();
+      team.scrollTop = 0;
       setTeam("idle");
     }
 
@@ -728,8 +888,7 @@ const $ = (s, c) => (c || document).querySelector(s);
 
     urlForm.addEventListener("submit", (e) => { e.preventDefault(); if (!state.busy) readSite(urlInput.value); }, { signal });
     $$(".demo__sample", demo).forEach((b) => b.addEventListener("click", () => { if (!state.busy) loadSample(b.dataset.sample); }, { signal }));
-    askForm.addEventListener("submit", (e) => { e.preventDefault(); const v = askInput.value; askInput.value = ""; ask(v); }, { signal });
-    $("#demoHuman").addEventListener("click", () => ask("I'd like to talk to a person."), { signal });
+    askForm.addEventListener("submit", (e) => { e.preventDefault(); if (ask(askInput.value)) askInput.value = ""; }, { signal });
     replyForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const v = replyInput.value.trim().slice(0, 300);
