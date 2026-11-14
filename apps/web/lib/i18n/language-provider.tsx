@@ -24,6 +24,8 @@ const HEADLINE_SELECTORS = [
   ".lede__title",
   ".proof__title",
   ".site-end__title",
+  // Hero stage claim (cine layer) — word-split like the headlines above.
+  ".ci-line",
 ].join(", ")
 
 type LanguageContextValue = {

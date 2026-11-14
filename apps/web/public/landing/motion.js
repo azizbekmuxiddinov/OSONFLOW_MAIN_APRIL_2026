@@ -26,7 +26,8 @@
 
     /* ---------- 1 · split headlines into words ---------- */
     var SPLIT = [
-      ".hero__title", ".lede__title", ".proof__title", ".site-end__title"
+      ".hero__title", ".lede__title", ".proof__title", ".site-end__title",
+      ".ci-line" // hero stage claim — scrubbed by cine.js
     ].join(",");
 
     function splitHeadline(el) {
@@ -248,7 +249,9 @@
       top.setAttribute("aria-label", "Back to top");
       top.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M12 19V6M6 12l6-6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       top.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: REDUCE ? "auto" : "smooth" });
+        // with smooth scrolling on, Lenis makes the trip (see landing-smooth-scroll.ts)
+        if (window.__osonflowLenis) window.__osonflowLenis.scrollTo(0);
+        else window.scrollTo({ top: 0, behavior: REDUCE ? "auto" : "smooth" });
       });
       document.body.appendChild(top);
     });
@@ -321,8 +324,52 @@
         if (!target) return;
         e.preventDefault();
         var y = target.getBoundingClientRect().top + window.scrollY - 88;
-        window.scrollTo({ top: y, behavior: "smooth" });
+        if (window.__osonflowLenis) window.__osonflowLenis.scrollTo(y);
+        else window.scrollTo({ top: y, behavior: "smooth" });
         if (history.replaceState) history.replaceState(null, "", id);
+      });
+    });
+
+    /* ---------- 11b · ask from the hero ---------- */
+    /* The field under the headline is the live demo's own question box, moved
+       to where the visitor arrives. Submitting it tells the scene (a message
+       sets off through the mark), carries the page to the demo, and asks the
+       question there, so the answer is the product's real one. */
+    safe("heroAsk", function () {
+      var form = $("[data-hero-ask]");
+      var demoForm = $("#demoAskForm");
+      var demoInput = $("#demoAskInput");
+      var demoSection = $("#experience");
+      if (!form || !demoForm || !demoInput || !demoSection) return;
+      var field = $("input", form);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var question = (field.value || "").trim();
+        if (!question) { field.focus(); return; }
+        field.value = "";
+        field.blur();
+
+        var staged = !REDUCE && document.documentElement.classList.contains("gl-on");
+        window.dispatchEvent(new CustomEvent("osonflow:ask", { detail: { question: question } }));
+
+        var arrive = function () {
+          demoInput.value = question;
+          if (demoForm.requestSubmit) demoForm.requestSubmit();
+          else demoForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        };
+        // with the scene on, let the message get through the mark first
+        window.setTimeout(function () {
+          // land on the chat itself, just under the nav, so the answer is in view
+          var card = $(".demo", demoSection) || demoSection;
+          var y = card.getBoundingClientRect().top + window.scrollY - 104;
+          var lenis = window.__osonflowLenis;
+          if (lenis) {
+            lenis.scrollTo(y, { duration: 2.4, lock: true, onComplete: arrive });
+          } else {
+            window.scrollTo({ top: y, behavior: REDUCE ? "auto" : "smooth" });
+            window.setTimeout(arrive, REDUCE ? 60 : 1500);
+          }
+        }, staged ? 1250 : 0);
       });
     });
 

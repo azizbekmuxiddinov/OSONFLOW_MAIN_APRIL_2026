@@ -6101,4 +6101,12 @@ export const landingTranslations: Record<string, LandingTranslationValue> = {
     uz: "Faqat o'zgartirmoqchi bo'lgan narsani yuboring.",
     ru: "Отправляйте только то, что хотите изменить.",
   },
+  "Not just a chatbot.": {
+    uz: "Shunchaki chatbot emas.",
+    ru: "Не просто чат-бот.",
+  },
+  "It reads your own docs, prices and policies, answers in chat and voice, and hands over to your team with the full history.": {
+    uz: "U sizning hujjatlaringiz, narxlaringiz va qoidalaringizni o'qiydi, chat va ovozda javob beradi hamda suhbatni to'liq tarixi bilan jamoangizga uzatadi.",
+    ru: "Он читает ваши документы, цены и\u00a0правила, отвечает в\u00a0чате и\u00a0голосом и\u00a0передаёт диалог вашей команде со всей историей.",
+  },
 }

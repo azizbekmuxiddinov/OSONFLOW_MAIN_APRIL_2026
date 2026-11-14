@@ -6,11 +6,17 @@ import { createPortal } from "react-dom"
 import { LandingCaseStudyShowcase } from "./landing-case-study-showcase"
 import { JapandiLandingNav } from "./japandi-landing-nav"
 import { landingPageBodyMarkup } from "./landing-page-markup"
+import { LandingScene, supportsLandingScene } from "./landing-scene"
+import {
+  startLandingSmoothScroll,
+  wantsSmoothScroll,
+} from "./landing-smooth-scroll"
 
 declare global {
   interface Window {
     __initOsonflowLanding?: () => void
     __destroyOsonflowLanding?: () => void
+    __destroyOsonflowCine?: (() => void) | null
   }
 }
 
@@ -21,6 +27,11 @@ const LANDING_MOTION_STYLES_ID = "osonflow-landing-motion-styles"
 const LANDING_STYLES_HREF = "/landing/japandi-landing.css"
 const LANDING_MOTION_STYLES_HREF = "/landing/motion.css"
 const LANDING_MOTION_SCRIPT_HREF = "/landing/motion.js"
+// Cine layer: scroll-scrubbed choreography on top of the motion layer.
+const LANDING_CINE_SCRIPT_ID = "osonflow-landing-cine"
+const LANDING_CINE_STYLES_ID = "osonflow-landing-cine-styles"
+const LANDING_CINE_STYLES_HREF = "/landing/cine.css"
+const LANDING_CINE_SCRIPT_HREF = "/landing/cine.js"
 
 function ensureLandingStyles() {
   const existing = document.getElementById(LANDING_STYLES_ID)
@@ -68,7 +79,41 @@ function ensureLandingMotionStyles() {
   return link
 }
 
+// Must follow motion.css in the document: it overrides that layer's word styles.
+function ensureLandingCineStyles() {
+  const existing = document.getElementById(LANDING_CINE_STYLES_ID)
+
+  if (existing instanceof HTMLLinkElement) {
+    return existing
+  }
+
+  const link = document.createElement("link")
+  link.id = LANDING_CINE_STYLES_ID
+  link.rel = "stylesheet"
+  link.href = LANDING_CINE_STYLES_HREF
+  document.head.appendChild(link)
+  return link
+}
+
+function destroyLandingCine() {
+  window.__destroyOsonflowCine?.()
+  document.getElementById(LANDING_CINE_SCRIPT_ID)?.remove()
+  document.documentElement.classList.remove("ci-on", "ci-hero")
+}
+
+// Runs once motion.js has split the headlines the cine layer scrubs.
+function initLandingCineScript() {
+  destroyLandingCine()
+
+  const script = document.createElement("script")
+  script.id = LANDING_CINE_SCRIPT_ID
+  script.src = LANDING_CINE_SCRIPT_HREF
+  script.async = true
+  document.body.appendChild(script)
+}
+
 function removeLandingMotionStyles() {
+  document.getElementById(LANDING_CINE_STYLES_ID)?.remove()
   document.getElementById(LANDING_MOTION_STYLES_ID)?.remove()
 
   document
@@ -107,6 +152,7 @@ function initLandingMotionScript() {
   script.id = LANDING_MOTION_SCRIPT_ID
   script.src = LANDING_MOTION_SCRIPT_HREF
   script.async = true
+  script.onload = initLandingCineScript
   document.body.appendChild(script)
 }
 
@@ -170,8 +216,12 @@ export const HomeLandingPage = () => {
   const [caseStudyHost, setCaseStudyHost] = useState<HTMLElement | null>(null)
 
   useLayoutEffect(() => {
+    // Before first paint: the hero lays out as the WebGL film or as the
+    // classic hero, never one and then the other.
+    document.documentElement.classList.toggle("gl-on", supportsLandingScene())
     ensureLandingStyles()
     ensureLandingMotionStyles()
+    ensureLandingCineStyles()
     setCaseStudyHost(document.getElementById("osonflow-case-study-root"))
 
     const previousRestoration = history.scrollRestoration
@@ -188,6 +238,8 @@ export const HomeLandingPage = () => {
     return () => {
       removeLandingStyles()
       destroyLandingMotionChrome()
+      destroyLandingCine()
+      document.documentElement.classList.remove("gl-on")
       document.getElementById(LANDING_MOTION_SCRIPT_ID)?.remove()
       if ("scrollRestoration" in history) {
         history.scrollRestoration = previousRestoration || "auto"
@@ -211,14 +263,39 @@ export const HomeLandingPage = () => {
     return () => {
       window.__destroyOsonflowLanding?.()
       destroyLandingMotionChrome()
+      destroyLandingCine()
       document.getElementById(LANDING_MOTION_SCRIPT_ID)?.remove()
       document.body.style.overflow = ""
+    }
+  }, [])
+
+  // Smooth wheel scrolling, for the lifetime of the homepage only: the
+  // dashboard and the other marketing pages keep the browser's own.
+  useEffect(() => {
+    if (!wantsSmoothScroll()) return
+
+    let stop: (() => void) | null = null
+    let cancelled = false
+
+    startLandingSmoothScroll()
+      .then((stopSmoothScroll) => {
+        if (cancelled) stopSmoothScroll()
+        else stop = stopSmoothScroll
+      })
+      .catch(() => {
+        // Without it the page simply scrolls natively.
+      })
+
+    return () => {
+      cancelled = true
+      stop?.()
     }
   }, [])
 
   return (
     <div className="japandi-landing">
       <JapandiLandingNav />
+      <LandingScene />
       {/* Server-rendered so the page has real content before JS runs. */}
       <LandingBody />
       {caseStudyHost

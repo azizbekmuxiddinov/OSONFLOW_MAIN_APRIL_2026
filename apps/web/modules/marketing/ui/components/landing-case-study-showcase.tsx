@@ -72,6 +72,16 @@ const CASE_STUDIES: CaseStudy[] = [
   },
 ]
 
+// Hero stage claim. English source text; uz/ru live in
+// lib/i18n/landing-translations.ts. These objects are module constants on
+// purpose: React rewrites innerHTML whenever the prop object changes identity,
+// which would undo the word-split and the translation on every case switch.
+const STAGE_LEAD = { __html: "Not just a chatbot." }
+const STAGE_BODY = {
+  __html:
+    "It reads your own docs, prices and policies, answers in chat and voice, and hands over to your team with the full history.",
+}
+
 async function playVideo(video: HTMLVideoElement, preferUnmuted: boolean) {
   video.muted = true
   try {
@@ -224,6 +234,22 @@ export function LandingCaseStudyShowcase() {
 
       <div className="hero__showcase">
         <div className="hero__showcase-bg" aria-hidden="true" />
+        {/* Hero stage (cine layer). Hidden until cine.js pins the band on
+            desktop; the lines are split into words by motion.js and rewritten
+            by the page translator, so React must treat them as opaque HTML. */}
+        <div className="ci-dim" aria-hidden="true" />
+        <div className="ci-say ci-say--lead">
+          <p
+            className="ci-line"
+            dangerouslySetInnerHTML={STAGE_LEAD}
+          />
+        </div>
+        <div className="ci-say ci-say--body">
+          <p
+            className="ci-line"
+            dangerouslySetInnerHTML={STAGE_BODY}
+          />
+        </div>
         <div className="hero__showcase-layout">
           <article
             className={`case-study-card reveal is-in mo-in${isSwitching ? " is-switching" : ""}`}

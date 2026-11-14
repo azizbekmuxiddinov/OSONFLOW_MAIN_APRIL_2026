@@ -6126,3 +6126,17 @@ html:has(.japandi-landing) { scroll-behavior: smooth; -webkit-text-size-adjust: 
   .omni-typing i, .omni-wave i, .omni-call__rec { animation: none; }
   .omni-wave i { transform: scaleY(2.2); }
 }
+
+/* ============ SCENE SCAFFOLDING ============
+   Markup that only the WebGL landing uses (see cine.css §9–§11). cine.css
+   loads as a separate file, so these defaults live here too: until it
+   arrives the film's wrappers must not affect layout and its extra copy
+   must not flash on screen. */
+.japandi-landing .gl-film,
+.japandi-landing .gl-stage { display: contents; }
+.japandi-landing .gl-ground,
+.japandi-landing .gl-canvas,
+.japandi-landing .gl-anchor,
+.japandi-landing .gl-say,
+.japandi-landing .ci-dim,
+.japandi-landing .ci-say { display: none; }
