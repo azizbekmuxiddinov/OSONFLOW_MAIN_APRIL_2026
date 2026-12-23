@@ -69,14 +69,14 @@ export const FirstChatStep = ({
         </div>
       ) : null}
 
-      <ol className="grid gap-2.5 sm:grid-cols-3">
+      <ol className="report-columns grid gap-y-6 py-2 sm:grid-cols-3">
         {WHAT_HAPPENS_NEXT.map((item, index) => (
-          <li className="console-inset px-4 py-3.5" key={item.title}>
-            <p className="console-numeral text-xs text-muted-foreground">
+          <li className="min-w-0" key={item.title}>
+            <p aria-hidden className="report-intro-number">
               {index + 1}
             </p>
-            <p className="mt-1.5 text-sm font-medium">{item.title}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-sm font-medium">{item.title}</p>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
               {item.body}
             </p>
           </li>
@@ -88,7 +88,7 @@ export const FirstChatStep = ({
         <Link className="text-foreground underline" href="/widget-preview">
           Open your widget in a new tab
         </Link>{" "}
-        and send it a message — it arrives in the inbox like any other.
+        and send it a message. It arrives in the inbox like any other.
       </p>
     </div>
   </StepShell>

@@ -77,7 +77,7 @@ export const ONBOARDING_STEPS: OnboardingStepCopy[] = [
     title: "Make it look like you",
     summary:
       "Choose the assistant's name, the first thing it says, and the colour of the chat button.",
-    why: "This is the part your customers actually see, so it should look like the rest of your site.",
+    why: "This is the part your customers see, so it should look like the rest of your site.",
     icon: PaletteIcon,
     estimate: "3 min",
     doneLabel: "Your look is published",
@@ -137,7 +137,7 @@ export type DashboardMapGroup = {
 export const DASHBOARD_MAP: DashboardMapGroup[] = [
   {
     label: "Talk to customers",
-    hint: "The pages you will actually live in once you are set up.",
+    hint: "The pages you will live in once you are set up.",
     entries: [
       {
         title: "Home",
@@ -209,13 +209,13 @@ export const DASHBOARD_MAP: DashboardMapGroup[] = [
         title: "Tools",
         href: "/assistant-tools",
         description:
-          "Things the assistant can do beyond talking — look something up, write a row into a spreadsheet, book a call.",
+          "Things the assistant can do beyond talking: look something up, write a row into a spreadsheet, book a call.",
       },
       {
         title: "Workflows",
         href: "/workflows",
         description:
-          "For questions you want answered the exact same way every time — a refund request, a booking — you can draw the steps instead of trusting the assistant to improvise.",
+          "For questions you want answered the exact same way every time (a refund request, a booking), you can draw the steps instead of trusting the assistant to improvise.",
       },
     ],
   },

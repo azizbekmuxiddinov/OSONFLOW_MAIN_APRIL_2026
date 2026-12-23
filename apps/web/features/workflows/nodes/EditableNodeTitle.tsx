@@ -191,7 +191,7 @@ const EditableNodeTitle = ({
               className="node-name-text"
               role="button"
               tabIndex={0}
-              title={`${name} — click to rename`}
+              title={`${name}: click to rename`}
               {...pressToRename}
             >
               {name}

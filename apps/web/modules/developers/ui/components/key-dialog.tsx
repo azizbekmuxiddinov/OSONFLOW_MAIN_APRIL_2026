@@ -377,7 +377,7 @@ export const KeyDialog = ({
                       value={websites}
                     />
                     <p className="text-xs text-muted-foreground">
-                      One per line. Leave empty to allow servers only — the
+                      One per line. Leave empty to allow servers only, the
                       safest choice, because a key in a web page can be copied.
                     </p>
                   </div>

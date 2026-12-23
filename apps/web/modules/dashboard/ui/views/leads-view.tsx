@@ -49,6 +49,7 @@ import {
   PageBar,
   ReportFilter,
   ReportQuiet,
+  ReportIntro,
   ReportSection,
   StripFigure,
 } from "../components/report"
@@ -275,7 +276,7 @@ const ArrivalsChart = ({ arrivals }: { arrivals: number[] }) => {
           <>
             <p className="report-figure-value">
               {activeDay.count}{" "}
-              <span className="text-base font-normal tracking-normal text-muted-foreground">
+              <span className="font-sans text-[0.9375rem] font-normal tracking-normal text-muted-foreground">
                 {plural(activeDay.count, "person", "people")}
               </span>
             </p>
@@ -287,7 +288,7 @@ const ArrivalsChart = ({ arrivals }: { arrivals: number[] }) => {
           <>
             <p className="report-figure-value">
               {total}{" "}
-              <span className="text-base font-normal tracking-normal text-muted-foreground">
+              <span className="font-sans text-[0.9375rem] font-normal tracking-normal text-muted-foreground">
                 in the last 30 days
               </span>
             </p>
@@ -609,7 +610,7 @@ const LeadProfile = ({
         </SheetHeader>
 
         <section className="border-b border-[var(--console-hairline-soft)] px-5 py-4">
-          <p className="mb-3 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+          <p className="mb-3 text-xs font-medium text-muted-foreground">
             Details
           </p>
           <dl className="grid grid-cols-[104px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13px]">
@@ -624,7 +625,7 @@ const LeadProfile = ({
 
         {memory ? (
           <section className="px-5 py-4">
-            <p className="mb-2 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+            <p className="mb-2 text-xs font-medium text-muted-foreground">
               What the assistant remembers
             </p>
             <p className="text-[13px] leading-relaxed text-foreground/85">
@@ -882,7 +883,7 @@ export const LeadsView = () => {
   ) : null
 
   return (
-    <ConsolePage width="wide">
+    <ConsolePage>
       <LeadProfile lead={openLead} onClose={() => setOpenLead(null)} />
       <div className="report flex flex-col gap-4">
         <PageBar
@@ -891,48 +892,52 @@ export const LeadsView = () => {
           title="Leads"
         />
 
-        <FigureStrip className="md:grid-cols-3 xl:grid-cols-5">
-          <StripFigure
-            icon={UserPlusIcon}
-            label="Leads"
-            note="People who left their details"
-            tone="info"
-            value={summary.totalLeads}
-          />
-          <StripFigure
-            icon={MessageCircleIcon}
-            label="Waiting for your reply"
-            note="Handed to your team, customer spoke last"
-            tone="warning"
-            value={summary.awaitingReplyCount}
-          />
-          <StripFigure
-            icon={SparklesIcon}
-            label="New this week"
-            note="Arrived in the last 7 days"
-            tone="positive"
-            value={summary.newcomerCount}
-          />
-          <StripFigure
-            icon={MailIcon}
-            label="Never chatted"
-            note="Left details without a chat — worth a hello"
-            tone="neutral"
-            value={summary.noChatsCount}
-          />
-          <StripFigure
-            icon={RadioTowerIcon}
-            label="Top channel"
-            note="Where most leads came from"
-            tone="accent"
-            value={topChannel && topChannel.count ? topChannel.label : "—"}
-          />
-        </FigureStrip>
-
+        {/* Figures only once there is someone to count; a row of zeros says
+            nothing the sheet below does not say better. */}
         {summary.totalLeads ? (
           <>
+          <FigureStrip className="md:grid-cols-3 xl:grid-cols-5">
+            <StripFigure
+              icon={UserPlusIcon}
+              label="Leads"
+              note="People who left their details"
+              tone="info"
+              value={summary.totalLeads}
+            />
+            <StripFigure
+              icon={MessageCircleIcon}
+              label="Waiting for your reply"
+              note="Handed to your team, customer spoke last"
+              tone="warning"
+              value={summary.awaitingReplyCount}
+            />
+            <StripFigure
+              icon={SparklesIcon}
+              label="New this week"
+              note="Arrived in the last 7 days"
+              tone="positive"
+              value={summary.newcomerCount}
+            />
+            <StripFigure
+              icon={MailIcon}
+              label="Never chatted"
+              note="Left details without a chat, worth a hello"
+              tone="neutral"
+              value={summary.noChatsCount}
+            />
+            <StripFigure
+              icon={RadioTowerIcon}
+              label="Top channel"
+              note="Where most leads came from"
+              tone="accent"
+              value={topChannel && topChannel.count ? topChannel.label : "—"}
+            />
+          </FigureStrip>
 
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+            {/* The table takes the full width: beside the charts it was
+                squeezed until its column heads cut off and every status
+                wrapped onto three lines. The charts sit side by side below. */}
+            <div className="flex flex-col gap-4">
               <ReportSection
                 flush
                 title="People"
@@ -992,7 +997,7 @@ export const LeadsView = () => {
                         {normalizedSearchQuery
                           ? `No one matches “${normalizedSearchQuery}”.`
                           : segment === "waiting"
-                            ? "You're all caught up — no one is waiting for a reply."
+                            ? "You're all caught up. No one is waiting for a reply."
                             : segment === "newcomers"
                               ? "No new leads this week yet."
                               : segment === "no_chats"
@@ -1029,7 +1034,7 @@ export const LeadsView = () => {
                 ) : null}
               </ReportSection>
 
-              <div className="flex flex-col gap-4">
+              <div className="grid items-start gap-4 lg:grid-cols-2">
                 <ReportSection
                   lede="New leads per day. Hover a day to read it."
                   title="Arrivals"
@@ -1046,42 +1051,27 @@ export const LeadsView = () => {
             </div>
           </>
         ) : (
-          <ReportSection
-            lede="When a visitor shares their name and email in your chat widget, or messages you on Telegram, WhatsApp or Instagram, they appear here — with where they came from and a one-click way to reach them."
+          <ReportIntro
+            actions={
+              <>
+                <Button asChild size="sm">
+                  <Link href="/customization">
+                    Set up your widget
+                    <ArrowUpRightIcon data-icon="inline-end" />
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/integrations">
+                    Connect messaging apps
+                    <ArrowUpRightIcon data-icon="inline-end" />
+                  </Link>
+                </Button>
+              </>
+            }
+            items={LEAD_SOURCES}
+            lede="When a visitor shares their name and email in your chat widget, or messages you on Telegram, WhatsApp or Instagram, they appear here, with where they came from and a one-click way to reach them."
             title="No one has left their details yet"
-          >
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {LEAD_SOURCES.map((source) => (
-                <div className="console-inset flex items-start gap-3 p-3.5" key={source.title}>
-                  <span className="dash-mark">
-                    <source.icon className="size-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {source.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                      {source.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button asChild size="sm">
-                <Link href="/customization">
-                  Set up your widget
-                  <ArrowUpRightIcon data-icon="inline-end" />
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/integrations">
-                  Connect messaging apps
-                  <ArrowUpRightIcon data-icon="inline-end" />
-                </Link>
-              </Button>
-            </div>
-          </ReportSection>
+          />
         )}
       </div>
     </ConsolePage>

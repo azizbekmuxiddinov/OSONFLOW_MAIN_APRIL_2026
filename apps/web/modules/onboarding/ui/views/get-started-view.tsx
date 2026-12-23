@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useOrganization } from "@clerk/nextjs"
 import { api } from "@workspace/backend/_generated/api"
 import { useMutation, useQuery } from "convex/react"
-import { ChevronDownIcon, CompassIcon, SparklesIcon } from "lucide-react"
+import { ChevronDownIcon, CompassIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@workspace/ui/components/button"
@@ -157,7 +157,17 @@ export const GetStartedView = () => {
     <ConsolePage>
       {/* ── welcome ──────────────────────────────────────────────────────── */}
       <header className="dash-topbar">
-        <h1 className="dash-topbar-title">Getting started</h1>
+        <div className="min-w-[min(100%,18rem)] flex-1">
+          <p className="console-eyebrow mb-2">Getting started</p>
+          <h1 className="dash-greeting">
+            {orgName ? `Welcome, ${orgName}` : "Welcome to Osonflow"}
+          </h1>
+          <p className="dash-page-lede mt-2.5">
+            {isSetupComplete
+              ? "Everything is connected and your assistant is answering customers. This page stays here as a map of the dashboard."
+              : "Five short steps, all of them done right here. Leave whenever you like. Your progress is saved as you go."}
+          </p>
+        </div>
         {!hasFinishedGuide ? (
           <Button
             className="shrink-0"
@@ -172,31 +182,19 @@ export const GetStartedView = () => {
         ) : null}
       </header>
 
-      <div className="min-w-0 pt-1">
-        <h2 className="dash-greeting">
-          {orgName ? `Welcome, ${orgName}` : "Welcome to Osonflow"}
-        </h2>
-        <p className="dash-page-lede mt-1.5">
-          {isSetupComplete
-            ? "Everything is connected and your assistant is answering customers. This page stays here as a map of the dashboard."
-            : "Five short steps, all of them done right here. Leave whenever you like — your progress is saved as you go."}
-        </p>
-      </div>
-
       {/* Only shown while the account is still empty — once someone is two
           steps in, explaining the product again is noise. */}
       {completedCount === 0 ? (
-        <ol className="grid gap-2.5 md:grid-cols-3">
+        <ol className="report-columns grid gap-y-6 md:grid-cols-3">
           {HOW_IT_WORKS.map((item, index) => (
-            <li className="console-card-quiet px-4 py-3.5" key={item.title}>
-              <p className="flex items-center gap-1.5">
-                <SparklesIcon className="size-3.5 text-muted-foreground" />
-                <span className="text-sm font-semibold">{item.title}</span>
+            <li className="min-w-0" key={item.title}>
+              <p aria-hidden className="report-intro-number">
+                {index + 1}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-3 text-sm font-medium">{item.title}</p>
+              <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
                 {item.body}
               </p>
-              <span className="sr-only">Step {index + 1}</span>
             </li>
           ))}
         </ol>

@@ -69,7 +69,7 @@ const statusOf = (status: GoogleSheetsStatus) => {
   }
 
   if (status.authMethod === "api_key") {
-    return { tone: "attention" as const, label: "API key — lookups only" }
+    return { tone: "attention" as const, label: "API key (lookups only)" }
   }
 
   return { tone: "off" as const, label: "Not connected" }
@@ -295,8 +295,7 @@ export const GoogleConnectionCard = ({
               <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                 For developers. An API key only reads public sheets or sheets
                 shared with your Google Cloud project, and it can only look rows
-                up — adding, changing or deleting rows needs a connected
-                account.
+                up. Adding, changing or deleting rows needs a connected account.
               </p>
               <div className="flex max-w-xl flex-col gap-2 sm:flex-row">
                 <Input

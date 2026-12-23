@@ -93,7 +93,7 @@ const OfferCard = ({
       }
     >
       <button
-        aria-label={`${blueprint.title} by ${blueprint.vendor} — see details`}
+        aria-label={`${blueprint.title} by ${blueprint.vendor}, see details`}
         className="tools-offer-hit"
         onClick={() => onOpen(blueprint)}
         type="button"
@@ -270,7 +270,7 @@ export const ToolCatalog = ({
           aria-label="Search the tool library"
           className="tools-search w-full max-w-2xl"
           onChange={onQueryChange}
-          placeholder="Search by app or job — “HubSpot”, “book a meeting”, “order status”"
+          placeholder="Search by app or job: “HubSpot”, “book a meeting”, “order status”"
           value={query}
         />
 
@@ -330,7 +330,7 @@ export const ToolCatalog = ({
             <section>
               <SectionHeading
                 count={Math.min(FEATURED_BLUEPRINTS.length, 6)}
-                description="Where most businesses start — each takes a few minutes to set up."
+                description="Where most businesses start. Each takes a few minutes to set up."
                 title="Popular first tools"
               />
               {renderGrid(FEATURED_BLUEPRINTS.slice(0, 6))}
@@ -378,7 +378,7 @@ export const ToolCatalog = ({
         <section>
           <SectionHeading
             count={planned.length}
-            description="On our roadmap. Listed so you know they're coming — they can't be added yet."
+            description="On our roadmap. Listed so you know they're coming. They can't be added yet."
             title="Coming soon"
           />
           {renderGrid(planned)}

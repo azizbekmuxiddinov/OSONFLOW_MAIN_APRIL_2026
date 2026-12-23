@@ -253,7 +253,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
             control={form.control}
             name="theme.assistantName"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <span className="text-xs font-medium text-foreground">
                   Assistant name
                 </span>
@@ -264,7 +264,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
                     placeholder="Support Assistant"
                   />
                 </FormControl>
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   Shown in the chat header and used as the fallback wordmark.
                 </p>
                 <FormMessage className="mt-1.5" />
@@ -278,7 +278,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
             render={({ field }) => (
               <FormItem className="min-w-0 space-y-0">
                 <ImageUploadField
-                  description="Square works best — shown in the chat header."
+                  description="Square works best. Shown in the chat header."
                   label="Logo"
                   onChange={(url) => field.onChange(url)}
                   value={field.value}
@@ -295,8 +295,8 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
           render={({ field }) => (
             <FormItem className="min-w-0 space-y-0">
               <p className="text-xs font-medium text-foreground">Typeface</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                Applied to every widget screen — home, chat, help centre and
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Applied to every widget screen: home, chat, help centre and
                 voice.
               </p>
               <FormControl>
@@ -376,7 +376,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
               control={form.control}
               name="theme.headerBannerText"
               render={({ field }) => (
-                <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+                <FormItem className="console-field min-w-0 space-y-0">
                   <span className="text-xs font-medium text-foreground">
                     Wordmark
                   </span>
@@ -387,7 +387,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
                       placeholder={theme.assistantName}
                     />
                   </FormControl>
-                  <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                     Leave empty to use the assistant name.
                   </p>
                   <FormMessage className="mt-1.5" />
@@ -504,7 +504,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
       <SettingsDivider />
 
       <SettingsGroup
-        description="Surfaces the visitor actually sees. Contrast is checked live against WCAG AA."
+        description="Surfaces the visitor sees. Contrast is checked live against WCAG AA."
         icon={PaletteIcon}
         title="Colours"
       >
@@ -544,7 +544,7 @@ export const ThemeFormFields = ({ form }: ThemeFormFieldsProps) => {
                 background: `linear-gradient(135deg, ${theme.headerGradientStart}, ${theme.headerGradientEnd})`,
               }}
             />
-            <span className="text-[11px] leading-relaxed text-muted-foreground">
+            <span className="text-xs leading-relaxed text-muted-foreground">
               Set both stops to the same value for a flat header.
             </span>
           </div>

@@ -74,10 +74,10 @@ export const THEME_PRESETS: ThemePreset[] = [
     description: "Violet to fuchsia. Confident and product-led.",
     swatches: ["#4c1d95", "#a21caf", "#f5f3ff"],
     theme: {
-      primaryColor: "#6d28d9",
+      primaryColor: "#6d28d9", // unslop-ignore: an optional widget preset, chosen by the owner
       headerGradientStart: "#4c1d95",
       headerGradientEnd: "#a21caf",
-      userBubbleColor: "#6d28d9",
+      userBubbleColor: "#6d28d9", // unslop-ignore: an optional widget preset, chosen by the owner
       botBubbleColor: "#f5f3ff",
       borderRadius: 22,
       fontFamily: "rounded",
@@ -85,7 +85,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       headerBannerAccentColor: "#f0abfc",
       headerBannerStyle: "gradient",
     },
-    launcherColor: "#6d28d9",
+    launcherColor: "#6d28d9", // unslop-ignore: an optional widget preset, chosen by the owner
   },
   {
     id: "harbor",

@@ -132,7 +132,7 @@ export const ReleaseDrawer = ({
                 Roll back
               </h3>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Republishes an earlier version as a new one, so the history stays
               intact.
             </p>
@@ -181,7 +181,7 @@ export const ReleaseDrawer = ({
                 Transfer
               </h3>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Copy these settings and paste them into another organization or
               environment. Knowledge base, workflows and API keys move through{" "}
               <a className="underline" href="/org-transfer">

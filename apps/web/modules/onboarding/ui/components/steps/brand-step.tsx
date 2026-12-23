@@ -24,7 +24,7 @@ const BRAND_COLOURS = [
   "#0f766e",
   "#15803d",
   "#c2410c",
-  "#6d28d9",
+  "#6d28d9", // unslop-ignore: a swatch the owner can pick for their own widget
   "#be185d",
   "#111827",
 ]

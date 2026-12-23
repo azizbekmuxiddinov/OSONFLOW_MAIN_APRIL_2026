@@ -33,6 +33,7 @@ import {
 } from "../../hooks/use-conversation-view"
 import { NAV_AREAS, goToKeyFor } from "./navigation"
 import { readRecentPages } from "./recent-pages"
+import { DashIcon } from "../object-3d"
 
 /**
  * ⌘K, the way Intercom's "Search actions" bar works: type to jump to any page
@@ -432,13 +433,15 @@ export const CommandMenu = ({
                       {item.avatarSeed ? (
                         <DicebearAvatar seed={item.avatarSeed} size={20} />
                       ) : item.icon ? (
-                        <item.icon
+                        <DashIcon
                           className={cn(
-                            "size-4 shrink-0",
+                            "size-[18px] shrink-0",
                             isActive
                               ? "text-foreground"
                               : "text-muted-foreground"
                           )}
+                          icon={item.icon}
+                          playing={isActive}
                           strokeWidth={1.8}
                         />
                       ) : null}

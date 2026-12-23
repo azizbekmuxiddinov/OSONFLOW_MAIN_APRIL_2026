@@ -74,9 +74,13 @@ export const WidgetLoadingScreen = ({
   )
   // Reuse this visitor's latest conversation rather than opening a new one on
   // every page load — the widget iframe mounts before they click anything.
+  // Asked only once step 2 has checked the stored session: a session that
+  // expired since the last visit makes this query throw, and a returning
+  // visitor would get the error screen instead of a fresh chat.
+  const sessionChecked = step !== "org" && step !== "session"
   const recentConversations = usePaginatedQuery(
     api.public.conversations.getMany,
-    contactSessionId ? { contactSessionId } : "skip",
+    sessionChecked && contactSessionId ? { contactSessionId } : "skip",
     { initialNumItems: 1 }
   )
 

@@ -47,13 +47,13 @@ const Frame = ({
 
 /** The page title and its description, actions on the right. */
 export const SkeletonHero = ({ className }: { className?: string }) => (
-  <>
-    <div className={cn("dash-topbar", className)}>
-      <Skeleton className="h-5 w-40 rounded-md" />
-      <Skeleton className="hidden h-8 w-28 rounded-lg sm:block" />
+  <div className={cn("dash-topbar", className)}>
+    <div className="space-y-3.5">
+      <Skeleton className="h-8 w-52 rounded-md" />
+      <Line className="h-3 w-80 max-w-[60vw]" />
     </div>
-    <Line className="h-3 w-80 max-w-[60vw]" />
-  </>
+    <Skeleton className="hidden h-8 w-28 rounded-lg sm:block" />
+  </div>
 )
 
 /** The row of figure cards. */

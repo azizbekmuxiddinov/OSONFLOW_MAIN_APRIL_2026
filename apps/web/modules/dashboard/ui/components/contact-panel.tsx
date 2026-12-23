@@ -30,6 +30,7 @@ import {
 import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
+import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
 
 type InfoItem = {
   label: string
@@ -450,7 +451,7 @@ export const ContactPanel = () => {
               key={section.id}
               value={section.id}
             >
-              <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase hover:bg-muted/30 hover:no-underline">
+              <AccordionTrigger className="px-4 py-3 text-xs font-medium text-muted-foreground hover:bg-muted/30 hover:no-underline">
                 {section.title}
               </AccordionTrigger>
               <AccordionContent className="px-4 pt-0 pb-3.5">
@@ -475,7 +476,7 @@ export const ContactPanel = () => {
 
           {customerMemory ? (
             <AccordionItem className="border-b-0" value="memory">
-              <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase hover:bg-muted/30 hover:no-underline">
+              <AccordionTrigger className="px-4 py-3 text-xs font-medium text-muted-foreground hover:bg-muted/30 hover:no-underline">
                 <span className="flex items-center gap-1.5">
                   <BrainIcon className="size-3.5" />
                   Customer memory
@@ -493,7 +494,7 @@ export const ContactPanel = () => {
                         key={intent}
                         variant="secondary"
                       >
-                        {intent.replaceAll("_", " ")}
+                        {intentLabel(intent)}
                       </Badge>
                     ))}
                   </div>

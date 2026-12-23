@@ -67,7 +67,7 @@ const CopyField = ({
       const length = field.value?.length ?? 0
 
       return (
-        <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+        <FormItem className="console-field min-w-0 space-y-0">
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-xs font-medium text-foreground">{label}</span>
             <span
@@ -88,7 +88,7 @@ const CopyField = ({
               placeholder={placeholder}
             />
           </FormControl>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {description}
           </p>
           <FormMessage className="mt-1.5" />
@@ -184,7 +184,7 @@ export const CopyFormFields = ({ form }: CopyFormFieldsProps) => {
           control={form.control}
           name="greetMessage"
           render={({ field }) => (
-            <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+            <FormItem className="console-field min-w-0 space-y-0">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-xs font-medium text-foreground">
                   Greeting message
@@ -208,7 +208,7 @@ export const CopyFormFields = ({ form }: CopyFormFieldsProps) => {
                   rows={3}
                 />
               </FormControl>
-              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 The first message in every new conversation.
               </p>
               <FormMessage className="mt-1.5" />
@@ -216,11 +216,11 @@ export const CopyFormFields = ({ form }: CopyFormFieldsProps) => {
           )}
         />
 
-        <div className="console-inset px-3.5 py-3">
+        <div className="console-field">
           <p className="text-xs font-medium text-foreground">
             Suggested first messages
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Up to three chips shown under the greeting. Leave one empty to hide
             it.
           </p>

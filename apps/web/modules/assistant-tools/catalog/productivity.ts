@@ -37,7 +37,7 @@ export const productivityBlueprints: ToolBlueprint[] = [
       "File a bug or request into the project your engineers already work out of.",
     tags: ["Issue tracking", "Basic auth"],
     highlights: [
-      "Project key and issue type are pinned in the template — the assistant only writes the content.",
+      "Project key and issue type are pinned in the template. The assistant only writes the content.",
       "Uses an Atlassian API token, so no user password is stored.",
       "Description is sent in Atlassian document format, which is what the v3 API expects.",
     ],
@@ -98,7 +98,7 @@ export const productivityBlueprints: ToolBlueprint[] = [
     highlights: [
       "One GraphQL mutation, so there is no REST resource shape to keep in sync.",
       "The team id in the template decides which board it lands on.",
-      "Personal API keys are sent raw, without a Bearer prefix — the template already does this.",
+      "Personal API keys are sent raw, without a Bearer prefix. The template already does this.",
     ],
     auth: headerAuth(
       "Authorization",
@@ -326,7 +326,7 @@ export const productivityBlueprints: ToolBlueprint[] = [
     tags: ["Tasks", "Bearer"],
     highlights: [
       'Natural-language due strings work, so "next Tuesday" schedules correctly.',
-      "The project id is optional — leave it out and tasks land in the inbox.",
+      "The project id is optional. Leave it out and tasks land in the inbox.",
     ],
     auth: bearerAuth(
       "API token",
@@ -373,7 +373,7 @@ export const productivityBlueprints: ToolBlueprint[] = [
     ],
     auth: bearerAuth(
       "Cal.com API key",
-      "Starts with cal_live_ — from Settings → Developer → API keys.",
+      "Starts with cal_live_, from Settings → Developer → API keys.",
       "https://cal.com/docs/api-reference/v2/introduction"
     ),
     hostHints: ["api.cal.com"],

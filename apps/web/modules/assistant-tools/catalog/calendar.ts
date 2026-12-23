@@ -35,10 +35,10 @@ const CALENDAR_HIGHLIGHTS: Record<string, string[]> = {
   ],
   update: [
     "Pass an event_id from a previous search, or let it search by text and time range.",
-    "Refuses to guess when more than one event matches — it lists them instead.",
+    "Refuses to guess when more than one event matches. It lists them instead.",
   ],
   delete: [
-    "Same unambiguous-match rule as update — it will not cancel the wrong event.",
+    "Same unambiguous-match rule as update. It will not cancel the wrong event.",
     "Notifies attendees that the event was cancelled.",
   ],
 }
@@ -61,7 +61,7 @@ export const googleCalendarBlueprints: ToolBlueprint[] =
     auth: {
       kind: "google_oauth" as const,
       label: "Google account",
-      hint: "Connect once for the whole workspace — every Calendar tool reuses it.",
+      hint: "Connect once for the whole workspace. Every Calendar tool reuses it.",
       docsUrl: "https://developers.google.com/calendar/api",
     },
     docsUrl: "https://developers.google.com/calendar/api",

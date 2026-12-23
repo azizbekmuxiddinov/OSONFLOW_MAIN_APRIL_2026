@@ -1,10 +1,14 @@
 "use client"
 
+import { useRef } from "react"
 import { CheckIcon, CreditCardIcon, ExternalLinkIcon, MinusIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
+import { Object3D } from "@/modules/dashboard/ui/components/object-3d"
+
+import "../styles/plan-card.css"
 
 type SubscriptionState = {
   isActive: boolean
@@ -73,28 +77,40 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="report-strip grid grid-cols-2 lg:grid-cols-4">
-        <Cell label="Plan" value={isPro ? "Pro" : "Free"} />
-        <Cell
-          label="Status"
-          tone={isPastDue ? "critical" : isPro ? "positive" : "neutral"}
-          value={isPro ? formatStatusLabel(subscription.status) : "Free forever"}
-        />
-        <Cell
-          label={isCanceled ? "Access ends" : "Renews on"}
-          value={isPro && periodEnd ? periodEnd : "—"}
-        />
-        <Cell
-          label="Price"
-          value={
-            <>
-              {isPro ? "$29.99" : "$0"}
-              <span className="ml-1 text-sm font-normal text-muted-foreground">
-                / month
-              </span>
-            </>
+      {/* The plan as the card you'd carry: what you're on, at a glance, with
+          the plain facts beside it. */}
+      <section className="flex flex-col items-start gap-x-12 gap-y-6 md:flex-row md:items-center">
+        <PlanCard
+          isPro={isPro}
+          periodEnd={periodEnd}
+          status={
+            isPro ? formatStatusLabel(subscription.status) : "Free forever"
           }
+          statusTone={isPastDue ? "critical" : isPro ? "positive" : "neutral"}
         />
+        <dl className="grid w-full max-w-md grid-cols-2 gap-x-8 gap-y-5">
+          <Cell
+            label="Price"
+            value={
+              <>
+                {isPro ? "$29.99" : "$0"}
+                <span className="ml-1.5 font-sans text-sm font-normal tracking-normal text-muted-foreground">
+                  / month
+                </span>
+              </>
+            }
+          />
+          <Cell
+            label={isCanceled ? "Access ends" : "Renews on"}
+            value={isPro && periodEnd ? periodEnd : isPro ? "Monthly" : "—"}
+          />
+          <Cell
+            label="Status"
+            tone={isPastDue ? "critical" : isPro ? "positive" : "neutral"}
+            value={isPro ? formatStatusLabel(subscription.status) : "Free forever"}
+          />
+          <Cell label="Payments" value={isPro ? "Polar" : "No card"} />
+        </dl>
       </section>
 
       {isPastDue ? (
@@ -132,8 +148,8 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
                 key={row.feature}
               >
                 <td className="px-4 py-2.5 sm:px-5">{row.feature}</td>
-                <Included value={row.free} />
-                <Included value={row.pro} />
+                <Included current={!isPro} value={row.free} />
+                <Included current={isPro} value={row.pro} />
               </tr>
             ))}
           </tbody>
@@ -177,19 +193,102 @@ const Cell = ({
   value: React.ReactNode
   tone?: "neutral" | "positive" | "critical"
 }) => (
-  <div className="flex min-w-0 flex-col gap-2 px-4 py-3.5 sm:px-5">
-    <span className="console-label">{label}</span>
-    <span
+  // The value large, its name underneath. Only a failed payment gets a colour.
+  <div className="min-w-0">
+    <dd
       className={cn(
-        "console-numeral truncate text-xl leading-none",
-        tone === "positive" && "text-[var(--console-positive)]",
-        tone === "critical" && "text-[var(--console-critical)]"
+        "flex min-w-0 flex-wrap items-baseline text-[1.375rem] leading-tight font-semibold tracking-[-0.015em]",
+        tone === "critical" && "text-[var(--console-critical)]",
+        value === "—" && "text-muted-foreground/60"
       )}
     >
       {value}
-    </span>
+    </dd>
+    <dt className="mt-1 text-sm text-muted-foreground">{label}</dt>
   </div>
 )
+
+/**
+ * The plan as a card: Pro in the logo's ultramarine, Free in linen. It leans
+ * toward the pointer and a sheen follows it across, the way a real card
+ * catches the light when you turn it.
+ */
+const PlanCard = ({
+  isPro,
+  status,
+  statusTone,
+  periodEnd,
+}: {
+  isPro: boolean
+  status: string
+  statusTone: "neutral" | "positive" | "critical"
+  periodEnd: string | null
+}) => {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const handleMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const card = ref.current
+    if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return
+    }
+    const box = card.getBoundingClientRect()
+    const x = (event.clientX - box.left) / box.width
+    const y = (event.clientY - box.top) / box.height
+    card.style.setProperty("--plan-x", `${(x * 100).toFixed(1)}%`)
+    card.style.setProperty("--plan-y", `${(y * 100).toFixed(1)}%`)
+    card.style.setProperty("--plan-rx", `${((0.5 - y) * 12).toFixed(2)}deg`)
+    card.style.setProperty("--plan-ry", `${((x - 0.5) * 16).toFixed(2)}deg`)
+  }
+
+  const handleLeave = () => {
+    const card = ref.current
+    if (!card) return
+    card.style.setProperty("--plan-rx", "0deg")
+    card.style.setProperty("--plan-ry", "0deg")
+  }
+
+  return (
+    <div className="plan-card-stage">
+      <div
+        className="plan-card"
+        data-plan={isPro ? "pro" : "free"}
+        onPointerLeave={handleLeave}
+        onPointerMove={handleMove}
+        ref={ref}
+      >
+        <span aria-hidden className="plan-card-lines" />
+        <span aria-hidden className="plan-card-sheen" />
+
+        <div className="relative flex items-start justify-between">
+          <div>
+            <p className="plan-card-brand">Osonflow</p>
+            <p className="plan-card-name">{isPro ? "Pro" : "Free"}</p>
+          </div>
+          <Object3D
+            className="size-11"
+            name={isPro ? "key" : "widget"}
+          />
+        </div>
+
+        <span aria-hidden className="plan-card-chip" />
+
+        <div className="relative flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="plan-card-label">
+              {periodEnd ? "Renews" : "Plan"}
+            </p>
+            <p className="plan-card-value truncate">
+              {periodEnd ?? (isPro ? "Monthly" : "No card needed")}
+            </p>
+          </div>
+          <span className="plan-card-status" data-tone={statusTone}>
+            {status}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const PlanHeading = ({
   name,
@@ -202,7 +301,12 @@ const PlanHeading = ({
   note: string
   current: boolean
 }) => (
-  <th className="w-[28%] px-4 py-4 text-left align-bottom font-normal">
+  <th
+    className={cn(
+      "w-[28%] px-4 py-4 text-left align-bottom font-normal",
+      current && "plan-column-current"
+    )}
+  >
     <div className="flex items-center gap-2">
       <span className="text-sm font-semibold">{name}</span>
       {current ? (
@@ -212,15 +316,17 @@ const PlanHeading = ({
       ) : null}
     </div>
     <p className="mt-1.5">
-      <span className="console-numeral text-2xl">{price}</span>
+      <span className="font-serif text-[1.625rem] leading-none font-semibold tracking-[-0.015em]">
+        {price}
+      </span>
       <span className="text-xs text-muted-foreground"> / month</span>
     </p>
     <p className="mt-1 text-xs text-muted-foreground">{note}</p>
   </th>
 )
 
-const Included = ({ value }: { value: boolean }) => (
-  <td className="px-4 py-2.5">
+const Included = ({ value, current }: { value: boolean; current: boolean }) => (
+  <td className={cn("px-4 py-2.5", current && "plan-column-current")}>
     {value ? (
       <CheckIcon aria-label="Included" className="size-4 text-foreground" />
     ) : (

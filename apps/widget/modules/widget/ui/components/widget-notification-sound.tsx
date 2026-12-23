@@ -86,9 +86,12 @@ export const WidgetNotificationSound = () => {
   const openConversationId =
     screen === "chat" && isWidgetVisible ? conversationId : null
 
+  // Not while loading: the stored session may have expired since the last
+  // visit, and the loading screen checks it (and drops it) before moving on.
+  // Asking with an expired one throws and takes the whole widget down.
   const unreadSummary = useQuery(
     api.public.conversations.getUnreadSummary,
-    contactSessionId
+    contactSessionId && screen !== "loading"
       ? {
           contactSessionId,
           excludeConversationId: openConversationId ?? undefined,

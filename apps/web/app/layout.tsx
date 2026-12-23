@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { ClerkProvider } from "@clerk/nextjs"
-import { IBM_Plex_Mono, Lora } from "next/font/google"
+import { IBM_Plex_Mono, Lora, Mukta } from "next/font/google"
 import localFont from "next/font/local"
 import "@workspace/ui/styles/globals.css"
 import "./globals.css"
@@ -8,7 +8,7 @@ import { CookieConsent } from "@/components/cookie-consent"
 import { Providers } from "@/components/theme-provider"
 import { appPath } from "@/lib/urls"
 import { cn } from "@workspace/ui/lib/utils"
-import { Toaster } from "@workspace/ui/components/sonner"
+import { Toaster3D } from "@/components/toaster-3d"
 
 // Note: `alternates.canonical` is deliberately NOT set here. Metadata is merged
 // down the tree, so a canonical on the root layout would silently point every
@@ -55,8 +55,21 @@ export const metadata: Metadata = {
 }
 
 const fontSerif = Lora({
-  subsets: ["latin"],
+  // Cyrillic too: the dashboard sets its titles and figures in Lora, and it
+  // is used in Russian.
+  subsets: ["latin", "cyrillic"],
   variable: "--font-serif",
+})
+
+// The dashboard's typeface. Not preloaded: the marketing site and the auth
+// pages share this layout and never use it. Mukta has no Cyrillic, so the
+// dashboard falls back to Google Sans in Russian (see "Dashboard theme").
+const fontDashboard = Mukta({
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-mukta",
+  display: "swap",
+  preload: false,
 })
 
 const fontMono = IBM_Plex_Mono({
@@ -88,6 +101,7 @@ export default function RootLayout({
         className={cn(
           "antialiased",
           fontDisplay.variable,
+          fontDashboard.variable,
           fontMono.variable,
           fontSerif.variable,
           "font-sans"
@@ -108,7 +122,7 @@ export default function RootLayout({
             >
               Skip to main content
             </a>
-            <Toaster />
+            <Toaster3D />
             {children}
             <CookieConsent />
           </Providers>

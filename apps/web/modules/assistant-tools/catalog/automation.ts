@@ -37,11 +37,11 @@ export const automationBlueprints: ToolBlueprint[] = [
     highlights: [
       "One tool reaches every app Zapier connects to, without a blueprint per vendor.",
       "The Zap owns the credentials for downstream apps, so nothing else is stored here.",
-      "Add fields by adding parameters — the payload is just the arguments as JSON.",
+      "Add fields by adding parameters. The payload is just the arguments as JSON.",
     ],
     auth: secretUrlAuth(
       "Catch hook URL",
-      "The hook URL is the credential — regenerate the Zap to rotate it."
+      "The hook URL is the credential. Regenerate the Zap to rotate it."
     ),
     hostHints: ["hooks.zapier.com"],
     endpointPlaceholder: "https://hooks.zapier.com/hooks/catch/000000/xxxxxxx",
@@ -108,7 +108,7 @@ export const automationBlueprints: ToolBlueprint[] = [
     tone: "critical",
     effect: "write",
     summary:
-      "Call a workflow on your own n8n instance — self-hosted automation, no third party in the path.",
+      "Call a workflow on your own n8n instance: self-hosted automation, no third party in the path.",
     tags: ["Webhook", "Self-hosted"],
     highlights: [
       "Works against self-hosted n8n as long as the endpoint is reachable over https.",
@@ -117,14 +117,14 @@ export const automationBlueprints: ToolBlueprint[] = [
     auth: headerAuth(
       "X-N8N-Api-Key",
       "Workflow header credential",
-      "Optional — set a header auth credential on the n8n webhook node."
+      "Optional. Set a header auth credential on the n8n webhook node."
     ),
     hostHints: ["/webhook/", "n8n.cloud"],
     endpointPlaceholder: "https://n8n.yourcompany.com/webhook/assistant-tool",
     docsUrl:
       "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/",
     setupHint:
-      "Use the production webhook URL, not the test one — test URLs stop listening.",
+      "Use the production webhook URL, not the test one. Test URLs stop listening.",
     transport: "custom_webhook",
     tool: {
       name: "run_n8n_workflow",
@@ -221,15 +221,15 @@ export const automationBlueprints: ToolBlueprint[] = [
     tone: "info",
     effect: "write",
     summary:
-      "Start a flow inside your Microsoft tenant — SharePoint, Dataverse, Outlook and the rest.",
+      "Start a flow inside your Microsoft tenant: SharePoint, Dataverse, Outlook and the rest.",
     tags: ["HTTP trigger", "Microsoft 365"],
     highlights: [
       "The flow runs as its owner, so tenant policies and DLP rules still apply.",
-      "The signature in the trigger URL is the credential — rotate by regenerating the trigger.",
+      "The signature in the trigger URL is the credential. Rotate by regenerating the trigger.",
     ],
     auth: secretUrlAuth(
       "HTTP trigger URL",
-      "Contains a shared access signature — keep it secret."
+      "Contains a shared access signature. Keep it secret."
     ),
     hostHints: ["logic.azure.com"],
     endpointPlaceholder:

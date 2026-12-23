@@ -40,7 +40,7 @@ export const crmBlueprints: ToolBlueprint[] = [
       "Search the CRM by email so the assistant answers with the customer's real record.",
     tags: ["CRM", "Search", "Private app"],
     highlights: [
-      "Reads with a private-app token scoped to the properties you list — nothing else is exposed.",
+      "Reads with a private-app token scoped to the properties you list. Nothing else is exposed.",
       "Returns the properties named in the body, so the model never sees the whole contact.",
       "Read-only: no CRM record is created or changed by this tool.",
     ],
@@ -139,7 +139,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     tags: ["Support", "Basic auth"],
     highlights: [
       "Files against the requester's own email, so the ticket threads to their existing history.",
-      "Priority is a parameter — the assistant can escalate a genuine outage.",
+      "Priority is a parameter, so the assistant can escalate a genuine outage.",
       "Uses an API token, not an agent password.",
     ],
     auth: {
@@ -205,7 +205,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     docsUrl:
       "https://developer.zendesk.com/api-reference/ticketing/ticket-management/search/",
     setupHint:
-      "The query parameter is passed straight to Zendesk search — teach the assistant the syntax in the description.",
+      "The query parameter is passed straight to Zendesk search. Teach the assistant the syntax in the description.",
     tool: {
       name: "lookup_zendesk_tickets",
       description:
@@ -247,7 +247,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     docsUrl:
       "https://developers.intercom.com/docs/references/rest-api/api.intercom.io/contacts/searchcontacts",
     setupHint:
-      "Paste an access token with contact read permission — the query shape is already in the body.",
+      "Paste an access token with contact read permission. The query shape is already in the body.",
     tool: {
       name: "lookup_intercom_contact",
       description:
@@ -282,7 +282,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     auth: {
       kind: "basic",
       label: "API key",
-      hint: "Base64 of your_api_key:X — the password half is literally X.",
+      hint: "Base64 of your_api_key:X. The password half is literally X.",
       docsUrl: "https://developers.freshdesk.com/api/#authentication",
     },
     hostHints: ["freshdesk.com/api"],
@@ -323,8 +323,8 @@ export const crmBlueprints: ToolBlueprint[] = [
       "Confirm who is asking and what they pay for, straight from billing.",
     tags: ["Billing", "Read-only", "Restricted key"],
     highlights: [
-      "Use a restricted key with read access to customers only — it cannot move money.",
-      "Matches on email, the field a customer can actually give you over chat.",
+      "Use a restricted key with read access to customers only. It cannot move money.",
+      "Matches on email, the field a customer can give you over chat.",
       "Never returns card numbers: Stripe only exposes the last four digits.",
     ],
     auth: bearerAuth(
@@ -337,7 +337,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     endpointPlaceholder: "https://api.stripe.com/v1/customers",
     docsUrl: "https://stripe.com/docs/api/customers/list",
     setupHint:
-      "A restricted key with read-only customer access is enough — never paste a secret key here.",
+      "A restricted key with read-only customer access is enough. Never paste a secret key here.",
     tool: {
       name: "lookup_stripe_customer",
       description:
@@ -360,7 +360,7 @@ export const crmBlueprints: ToolBlueprint[] = [
       "Tell the customer which plan they are on and when it renews, without an operator.",
     tags: ["Billing", "Read-only"],
     highlights: [
-      "Takes the customer id returned by the lookup tool, so the two chain naturally.",
+      "Takes the customer id returned by the lookup tool, so the two chain together.",
       "Shows status, current period end and the price the customer is on.",
     ],
     auth: bearerAuth(
@@ -395,12 +395,12 @@ export const crmBlueprints: ToolBlueprint[] = [
     tone: "critical",
     effect: "write",
     summary:
-      "Issue a refund on a specific charge — the highest-trust action in the catalog.",
+      "Issue a refund on a specific charge. This is the highest-trust action in the catalog.",
     tags: ["Billing", "Writes money", "Form encoded"],
     highlights: [
       "Moves real money: keep it off voice and describe the policy precisely in the tool description.",
       "Scoped to one charge id, so the assistant cannot refund an account wholesale.",
-      "Amount is optional — omit it for a full refund of that charge.",
+      "Amount is optional. Omit it for a full refund of that charge.",
     ],
     auth: bearerAuth(
       "Restricted API key with refund write",
@@ -412,7 +412,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     endpointPlaceholder: "https://api.stripe.com/v1/refunds",
     docsUrl: "https://stripe.com/docs/api/refunds/create",
     setupHint:
-      "Write the refund policy into the tool description — it is the only thing gating the call.",
+      "Write the refund policy into the tool description. It is the only thing gating the call.",
     tool: {
       name: "issue_stripe_refund",
       description:
@@ -444,7 +444,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     tags: ["Commerce", "Admin API", "Read-only"],
     highlights: [
       "Matches on the order name the customer reads off their confirmation email.",
-      "A custom app token with read_orders is the whole permission surface.",
+      "A custom app token with read_orders is the only permission it needs.",
       "Returns fulfilment status and tracking, so the assistant can answer in one turn.",
     ],
     auth: headerAuth(
@@ -529,7 +529,7 @@ export const crmBlueprints: ToolBlueprint[] = [
     auth: {
       kind: "query",
       label: "API token in the endpoint",
-      hint: "Append ?api_token=… to the URL — from Personal preferences → API.",
+      hint: "Append ?api_token=… to the URL, from Personal preferences → API.",
       docsUrl: "https://pipedrive.readme.io/docs/how-to-find-the-api-token",
     },
     hostHints: ["api.pipedrive.com"],

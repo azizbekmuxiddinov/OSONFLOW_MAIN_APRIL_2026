@@ -53,16 +53,8 @@ export const WidgetPreviewView = () => {
   }, [organizationId])
 
   return (
+    // A plain page for the widget to sit on: the widget is the subject.
     <main className="relative min-h-svh bg-background">
-      {/* A quiet page for the widget to sit on — the widget is the subject. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="mesh-grid absolute inset-0 opacity-30" />
-        <div className="absolute top-[-8rem] right-[-6rem] size-80 rounded-full bg-primary/10 blur-3xl" />
-      </div>
-
       <div className="relative mx-auto flex min-h-svh w-full max-w-3xl flex-col px-6 py-8">
         <div className="flex items-center justify-between gap-3">
           <Button asChild className="gap-1.5" size="sm" variant="ghost">
@@ -80,7 +72,7 @@ export const WidgetPreviewView = () => {
           <p className="console-eyebrow">Preview</p>
           <h1 className="console-title mt-2">This is your website</h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Not really — but your published chat button is sitting in the corner
+            Not really, but your published chat button is sitting in the corner
             exactly as it will on your own pages. Open it and ask a question;
             the conversation lands in your inbox like any other.
           </p>

@@ -1,9 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Report — the dense working layout shared by the data tabs.
+   Report — the layout shared by the data tabs.
 
-   A one-line page bar, a ruled strip of key figures, then panels side by
-   side, so an owner sees most of a tab without scrolling. Nothing is pinned
-   beside a scrolling column. The only filled shapes are the data marks.
+   A serif title, the key figures standing on the page between two rules, then
+   paper panels with room around them. Nothing is pinned beside a scrolling
+   column. The only filled shapes are the data marks and the one brand accent.
 
    Outcome colours are status colours (the mark *means* resolved / handed over /
    still open). Validated with the dataviz palette checker against the glass
@@ -31,22 +31,6 @@
   --mood-negative: #d95926;
 }
 
-/* ── page bar ──────────────────────────────────────────────────────────── */
-
-/* One compact row with a hairline under it, the way Linear and Attio open a
-   page: the title names the page, the data does the talking. */
-.report-page-bar {
-  padding-bottom: 0.25rem;
-}
-
-.report-page-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.75rem;
-  letter-spacing: -0.015em;
-  color: var(--foreground);
-}
-
 /* Prose inside panels; the page itself opens on data, not a sentence. */
 .report-lede {
   font-size: 0.875rem;
@@ -63,57 +47,83 @@
 
 /* ── figures ───────────────────────────────────────────────────────────── */
 
-.report-stat {
-  --stat-tone: var(--muted-foreground);
+/* The figures stand on the page itself: no card, no icons, just a rule above
+   and below and a hairline between neighbours. The number is set in the
+   brand's serif, large, with what it counts underneath. */
+.report-strip {
+  overflow: hidden;
+  padding-block: 1.5rem;
+  row-gap: 1.75rem;
+  border-block: 1px solid var(--report-rule, var(--console-hairline));
 }
 
-/* A quiet glyph; colour is kept for tones that mean something. */
+/* Columns are a wide gutter apart with a hairline down the middle of it,
+   drawn by each cell to its left; the strip clips the one that would fall
+   outside the first column, however the row wraps. */
+.report-strip,
+.report-columns {
+  overflow: hidden;
+  column-gap: 3rem;
+}
+
+.report-strip > *,
+.report-columns > * {
+  position: relative;
+}
+
+.report-strip > *::before,
+.report-columns > *::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1.5rem;
+  width: 1px;
+  background: var(--report-rule, var(--console-hairline));
+}
+
 .report-stat-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  color: color-mix(in srgb, var(--stat-tone) 80%, transparent);
+  display: none;
 }
 
-.report-stat-icon[data-tone="accent"] { --stat-tone: var(--muted-foreground); }
-.report-stat-icon[data-tone="positive"] { --stat-tone: var(--muted-foreground); }
-.report-stat-icon[data-tone="warning"] { --stat-tone: var(--muted-foreground); }
-.report-stat-icon[data-tone="critical"] { --stat-tone: var(--console-critical); }
-.report-stat-icon[data-tone="info"] { --stat-tone: var(--muted-foreground); }
-.report-stat-icon[data-tone="neutral"] { --stat-tone: var(--muted-foreground); }
-
-/* Big, light figures with the label underneath, the way Intercom reports
-   read: the number first, then what it counts. */
 .report-stat-value {
-  font-size: 1.75rem;
+  font-family: var(--font-serif);
+  font-size: 2.375rem;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--foreground);
+}
+
+/* A word or a date rather than a number: smaller, so it fits its column. */
+.report-stat-value[data-size="word"] {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  /* As tall as a number and sat on the same bottom edge, so the labels
+     under every figure in a strip still start on one line. */
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  min-height: 2.375rem;
+  letter-spacing: -0.012em;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 
 /* Nothing yet: the shape stays, the number steps back. */
 .report-stat-value[data-empty] {
-  color: color-mix(in srgb, var(--muted-foreground) 62%, transparent);
-}
-
-.report-stat {
-  transition: background-color 160ms ease;
-}
-
-.report-stat:hover {
-  background: color-mix(in srgb, var(--muted) 38%, transparent);
+  color: color-mix(in srgb, var(--foreground) 32%, transparent);
 }
 
 /* ── empty states ──────────────────────────────────────────────────────── */
 
-/* A quiet well rather than a dashed outline, which reads as a drop zone. */
+/* A quiet well, no outline. */
 .report-empty {
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--muted) 42%, transparent);
-  box-shadow: inset 0 0 0 1px var(--console-hairline-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+}
+
+/* On a panel the sheet already frames it; a well inside would be a box in a box. */
+.report-panel .report-empty {
+  background: none;
 }
 
 .report-empty-icon {
@@ -123,31 +133,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--muted-foreground);
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--console-hairline),
-    0 1px 2px rgb(0 0 0 / 0.05);
-}
-
-/* The figure strip: one card, its cells divided by hairlines. The dividers are
-   shadows clipped at the card edge, so an uneven last row stays clean. */
-.report-strip {
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid var(--console-hairline);
-  background: var(--card);
-  box-shadow: var(--console-shadow);
-}
-
-.report-strip > * {
-  box-shadow:
-    1px 0 0 var(--report-rule, var(--console-hairline-soft)),
-    0 1px 0 var(--report-rule, var(--console-hairline-soft));
-}
-
-.report-strip.report-strip-flat {
-  box-shadow: none;
+  color: var(--brand-ink);
+  background: color-mix(in srgb, var(--brand-ink) 9%, transparent);
 }
 
 /* ── waffle ────────────────────────────────────────────────────────────── */
@@ -229,29 +216,94 @@
 /* ── figures ───────────────────────────────────────────────────────────── */
 
 .report-figure-value {
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--foreground);
 }
 
 /* ── panels ────────────────────────────────────────────────────────────── */
 
 .report-panel {
-  border-radius: 12px;
-  border: 1px solid var(--console-hairline);
+  border-radius: var(--console-radius, 16px);
   background: var(--card);
   box-shadow: var(--console-shadow);
 }
 
 .report-section-title {
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.012em;
   color: var(--foreground);
+}
+
+/* ── answers as an exchange ───────────────────────────────────────────── */
+
+/* A question to teach, drawn as the chat it came from: a hairline sheet, the
+   customer's bubble on the left, the assistant's reply on the right. */
+.teach-exchange {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--console-hairline);
+  transition: box-shadow 240ms var(--motion-snappy);
+}
+
+.teach-exchange:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand-ink) 45%, transparent),
+    0 12px 30px -18px color-mix(in srgb, var(--brand-ink) 45%, transparent);
+}
+
+.teach-avatar {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+/* The bubbles double as the fields: same shape whether read or edited. */
+.teach-bubble {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  border: 0;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  box-shadow: none;
+}
+
+.teach-bubble:is(input, textarea) {
+  flex: 1 1 auto;
+}
+
+.teach-bubble-customer {
+  border-radius: 16px 16px 16px 5px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.teach-bubble-assistant {
+  border-radius: 16px 16px 5px 16px;
+  background: color-mix(in srgb, var(--brand-ink) 10%, transparent);
+  color: var(--foreground);
+}
+
+.teach-bubble-assistant:is(textarea) {
+  background: color-mix(in srgb, var(--brand-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-ink) 22%, transparent);
+}
+
+.teach-bubble:is(input, textarea):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand-ink) 60%, transparent);
 }
 
 /* ── filters ──────────────────────────────────────────────────────────── */
@@ -276,7 +328,10 @@
    made the scrolling row sprout a scrollbar. */
 .report-filters {
   display: flex;
-  gap: 1.5rem;
+  /* Wrapped rather than scrolled: in a narrow panel a scrolled row just cut
+     the last tab off mid-word, with nothing saying there was more. */
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
   margin-bottom: -1px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -465,7 +520,7 @@
 
 .report-activity-axis,
 .report-activity-plot {
-  height: 11rem;
+  height: 12.5rem;
 }
 
 .report-activity-axis {
@@ -521,41 +576,84 @@
 
 /* The whole slot is the hit target, not just the painted column. */
 .report-activity-slot {
+  position: relative;
   display: flex;
   min-width: 0;
   flex: 1 1 0;
   align-items: flex-end;
   justify-content: center;
   padding: 0 1px;
-  border-radius: 5px 5px 0 0;
+  border-radius: 8px 8px 0 0;
   transition: background-color 140ms ease;
+}
+
+/* Today: an ultramarine dot under its column. */
+.report-activity-slot[data-current]::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--brand-ink);
+  translate: -50% 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-ink) 18%, transparent);
 }
 
 .report-activity-slot[data-active] {
   background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
 }
 
+/* Each column is a small clay cylinder like the dashboard's 3D objects: lit
+   from the left, shaded on the right, standing on a soft contact shadow. */
 .report-activity-stack {
+  position: relative;
   display: flex;
   width: 100%;
-  max-width: 24px;
-  min-height: 3px;
+  max-width: 22px;
+  min-height: 4px;
   flex-direction: column-reverse;
   gap: 2px;
   transform-origin: bottom;
-  animation: report-activity-in 620ms var(--motion-smooth) backwards;
-  animation-delay: calc(var(--i) * 12ms);
+  animation: report-activity-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  animation-delay: calc(var(--i) * 14ms);
   transition: opacity 160ms ease;
+}
+
+.report-activity-stack::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: -15%;
+  right: -15%;
+  height: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 16 60 / 0.18), transparent);
 }
 
 .report-activity-stack > span {
   min-height: 2px;
   flex-basis: 0;
+  background-image: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.32) 0%,
+    rgb(255 255 255 / 0.08) 38%,
+    rgb(0 0 0 / 0) 60%,
+    rgb(0 0 0 / 0.14) 100%
+  ) !important;
+  border-radius: 3px;
 }
 
 /* column-reverse: the last segment in the markup is the one on top. */
 .report-activity-stack > span:last-child {
-  border-radius: 4px 4px 0 0;
+  border-radius: 999px 999px 3px 3px;
+}
+
+.report-activity-stack > span:first-child {
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
 }
 
 .report-activity-stack > [data-outcome="resolved"] {
@@ -577,12 +675,14 @@
   opacity: 0.38;
 }
 
+/* A day with nothing: one dot on the baseline, so quiet days read as a
+   rhythm rather than a gap. */
 .report-activity-zero {
-  width: 100%;
-  max-width: 24px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--report-track);
+  width: 4px;
+  height: 4px;
+  margin-bottom: 1px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
 }
 
 .report-activity-readout {
@@ -624,7 +724,8 @@
   display: flex;
   grid-column: 2;
   justify-content: space-between;
-  margin-top: 0.5rem;
+  /* room for today's dot under the baseline */
+  margin-top: 1rem;
   font-size: 0.6875rem;
   color: var(--muted-foreground);
 }
@@ -750,4 +851,97 @@
   .report-activity-readout {
     animation: none;
   }
+}
+
+/* Sections sit a clear step apart; the page wrapper sets the rhythm, not
+   each view. Unlayered, so it wins over the per-view gap utility. */
+.dash-page-body > .report {
+  gap: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .dash-page-body > .report {
+    gap: 2.5rem;
+  }
+}
+
+/* ── setup steps on Home ───────────────────────────────────────────────── */
+
+/* One line running through the steps, with a dot per step sitting on it. */
+.home-step-track {
+  position: relative;
+  display: flex;
+  height: 1.25rem;
+  align-items: center;
+}
+
+.home-step-track::before {
+  content: "";
+  position: absolute;
+  inset: 50% -1rem auto 0;
+  height: 1px;
+  background: var(--console-hairline);
+}
+
+.home-step:last-child .home-step-track::before {
+  right: 0;
+}
+
+.home-step-dot {
+  position: relative;
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--console-hairline);
+}
+
+.home-step-dot[data-state="done"] {
+  background: var(--brand);
+  box-shadow: none;
+}
+
+.home-step-dot[data-state="next"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--brand-ink),
+    0 0 0 4px color-mix(in srgb, var(--brand-ink) 14%, transparent);
+}
+
+.home-step-dot[data-state="next"]::after {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--brand-ink);
+}
+
+/* ── first-run sheet ───────────────────────────────────────────────────── */
+
+/* The step number, in the title's serif and the brand colour. */
+.report-intro-number {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+  color: var(--brand-ink);
+}
+
+/* "Next", sitting on the line beside its dot. */
+.home-step-tag {
+  position: relative;
+  margin-left: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--brand-ink);
+  background: color-mix(in srgb, var(--brand-ink) 12%, var(--card));
 }

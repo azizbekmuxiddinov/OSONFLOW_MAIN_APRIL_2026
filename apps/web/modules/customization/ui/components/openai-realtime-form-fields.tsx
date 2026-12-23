@@ -189,7 +189,7 @@ export const OpenAIRealtimeFormFields = ({
             control={form.control}
             name="openaiRealtimeSettings.model"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <FormLabel className="text-xs font-medium">
                   Realtime model
                 </FormLabel>
@@ -222,7 +222,7 @@ export const OpenAIRealtimeFormFields = ({
             control={form.control}
             name="openaiRealtimeSettings.voice"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <FormLabel className="text-xs font-medium">Voice</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
@@ -282,7 +282,7 @@ export const OpenAIRealtimeFormFields = ({
             control={form.control}
             name="geminiLiveSettings.model"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <FormLabel className="text-xs font-medium">
                   Live model
                 </FormLabel>
@@ -315,7 +315,7 @@ export const OpenAIRealtimeFormFields = ({
             control={form.control}
             name="geminiLiveSettings.voice"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <FormLabel className="text-xs font-medium">Voice</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>

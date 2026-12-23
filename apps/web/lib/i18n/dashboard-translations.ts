@@ -190,7 +190,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Chiqish sharti qo'shish",
     ru: "Добавить условие выхода",
   },
-  "None yet — the agent falls through its single default path.": {
+  "None yet. The agent falls through its single default path.": {
     uz: "Hali yo'q — agent yagona standart yo'l bo'yicha davom etadi.",
     ru: "Пока нет — агент идёт по единственному пути по умолчанию.",
   },
@@ -855,7 +855,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Muammolar yo'q",
     ru: "Проблем нет",
   },
-  "Warnings and errors raised while running — unmatched choices, dead ends, failed API and AI steps — collect here.":
+  "Warnings and errors raised while running (unmatched choices, dead ends, failed API and AI steps) collect here.":
     {
       uz: "Ishga tushirish paytidagi ogohlantirish va xatolar — mos kelmagan tanlovlar, boshi berk yo'llar, xatoga uchragan API va AI qadamlari — shu yerda to'planadi.",
       ru: "Здесь собираются предупреждения и ошибки во время запуска — нераспознанные выборы, тупики, неудачные шаги API и AI.",
@@ -1286,7 +1286,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Tugma qo'shish",
     ru: "Добавить кнопку",
   },
-  "Optional. Each button gets its own path — drag from its port on the canvas to where it leads.":
+  "Optional. Each button gets its own path. Drag from its port on the canvas to where it leads.":
     {
       uz: "Ixtiyoriy. Har bir tugmaning o'z yo'li bor — kanvasdagi ulagichidan u olib boradigan joyga sudrang.",
       ru: "Необязательно. У каждой кнопки свой путь — протяните от её порта на холсте туда, куда она ведёт.",
@@ -1711,7 +1711,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yorliq",
     ru: "Метка",
   },
-  "Copy this step's reference — support can use it to find the step": {
+  "Copy this step's reference. Support can use it to find the step": {
     uz: "Bu qadam havolasini nusxalang — qo'llab-quvvatlash xizmati u orqali qadamni topa oladi",
     ru: "Скопируйте ссылку на шаг — по ней поддержка сможет найти этот шаг",
   },
@@ -1796,7 +1796,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Kutib turgan e'lon qilingan workflow yo'q.",
     ru: "Нет опубликованных workflow в резерве.",
   },
-  "No drafts — everything here has been published.": {
+  "No drafts. Everything here has been published.": {
     uz: "Qoralamalar yo'q — bu yerdagi hammasi e'lon qilingan.",
     ru: "Черновиков нет — всё опубликовано.",
   },
@@ -2239,15 +2239,15 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Sozlamalarimni yozish",
     ru: "Подготовить мои настройки",
   },
-  "Knowledge base —": {
-    uz: "Bilim bazasi —",
-    ru: "База знаний —",
+  "Knowledge base:": {
+    uz: "Bilim bazasi:",
+    ru: "База знаний:",
   },
   "Nothing to add": {
     uz: "Qo'shadigan narsa yo'q",
     ru: "Нечего добавить",
   },
-  "Chat window — name, greeting, colour and help articles": {
+  "Chat window: name, greeting, colour and help articles": {
     uz: "Chat oynasi — nom, salomlashuv, rang va yordam maqolalari",
     ru: "Окно чата — имя, приветствие, цвет и справочные статьи",
   },
@@ -2296,7 +2296,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Qoralamamga saqlash",
     ru: "Сохранить в черновик",
   },
-  "Your knowledge base and chat window draft are ready. Publishing is still yours to do — open the designer, look it over, and publish when it reads the way you want.":
+  "Your knowledge base and chat window draft are ready. Publishing is still yours to do. Open the designer, look it over, and publish when it reads the way you want.":
     {
       uz: "Bilim bazangiz va chat oynasi qoralamasi tayyor. E'lon qilish sizning qo'lingizda — dizaynerni oching, ko'zdan kechiring va o'zingiz xohlagandek bo'lganda e'lon qiling.",
       ru: "База знаний и черновик окна чата готовы. Публикация остаётся за вами — откройте дизайнер, проверьте и опубликуйте, когда всё будет как нужно.",
@@ -2356,7 +2356,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "n8n workflow",
     ru: "n8n workflow",
   },
-  "Call a workflow on your own n8n instance — self-hosted automation, no third party in the path.":
+  "Call a workflow on your own n8n instance: self-hosted automation, no third party in the path.":
     {
       uz: "O'zingizning n8n serveringizdagi workflowni chaqirish — o'z serveringizdagi avtomatlashtirish, orada uchinchi tomon yo'q.",
       ru: "Вызвать workflow на вашем n8n — автоматизация на своём сервере, без посредников.",
@@ -2379,11 +2379,11 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Workflow sarlavha ma'lumoti",
     ru: "Учётные данные заголовка workflow",
   },
-  "Optional — set a header auth credential on the n8n webhook node.": {
+  "Optional. Set a header auth credential on the n8n webhook node.": {
     uz: "Ixtiyoriy — n8n webhook tugunida sarlavha orqali tasdiqlashni o'rnating.",
     ru: "Необязательно — задайте авторизацию по заголовку на узле вебхука n8n.",
   },
-  "Use the production webhook URL, not the test one — test URLs stop listening.":
+  "Use the production webhook URL, not the test one. Test URLs stop listening.":
     {
       uz: "Test URL emas, production webhook URL manzilidan foydalaning — test URL'lar tinglashni to'xtatadi.",
       ru: "Используйте рабочий URL вебхука, а не тестовый — тестовые URL перестают слушать.",
@@ -2495,7 +2495,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Power Automate oqimi",
     ru: "Поток Power Automate",
   },
-  "Start a flow inside your Microsoft tenant — SharePoint, Dataverse, Outlook and the rest.":
+  "Start a flow inside your Microsoft tenant: SharePoint, Dataverse, Outlook and the rest.":
     {
       uz: "Microsoft muhitingizda oqimni ishga tushirish — SharePoint, Dataverse, Outlook va boshqalar.",
       ru: "Запустить поток в вашем Microsoft-тенанте — SharePoint, Dataverse, Outlook и другие.",
@@ -2504,7 +2504,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Oqim egasi nomidan ishlaydi, shuning uchun tashkilot siyosatlari va DLP qoidalari amalda qoladi.",
     ru: "Поток выполняется от имени владельца, поэтому политики тенанта и правила DLP продолжают действовать.",
   },
-  "The signature in the trigger URL is the credential — rotate by regenerating the trigger.":
+  "The signature in the trigger URL is the credential. Rotate by regenerating the trigger.":
     {
       uz: "Trigger URL'dagi imzo — bu kirish ma'lumoti; yangilash uchun triggerni qayta yarating.",
       ru: "Подпись в URL триггера — это учётные данные; чтобы сменить её, пересоздайте триггер.",
@@ -2513,7 +2513,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "HTTP trigger URL manzili",
     ru: "URL HTTP-триггера",
   },
-  "Contains a shared access signature — keep it secret.": {
+  "Contains a shared access signature. Keep it secret.": {
     uz: "Umumiy kirish imzosini o'z ichiga oladi — uni sir tuting.",
     ru: "Содержит подпись общего доступа — держите её в секрете.",
   },
@@ -2621,7 +2621,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Keyingi ilovalar uchun kirish ma'lumotlari Zap'da saqlanadi, shuning uchun bu yerda boshqa hech narsa saqlanmaydi.",
       ru: "Учётные данные для других приложений хранит Zap, поэтому здесь больше ничего не хранится.",
     },
-  "Add fields by adding parameters — the payload is just the arguments as JSON.":
+  "Add fields by adding parameters. The payload is just the arguments as JSON.":
     {
       uz: "Parametr qo'shib maydon qo'shing — yuboriladigan ma'lumot shunchaki JSON ko'rinishidagi argumentlar.",
       ru: "Добавляйте поля через параметры — данные отправляются просто как аргументы в JSON.",
@@ -2630,7 +2630,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Catch hook URL manzili",
     ru: "URL Catch hook",
   },
-  "The hook URL is the credential — regenerate the Zap to rotate it.": {
+  "The hook URL is the credential. Regenerate the Zap to rotate it.": {
     uz: "Hook URL — bu kirish ma'lumoti; yangilash uchun Zap'ni qayta yarating.",
     ru: "URL хука — это учётные данные; чтобы сменить его, пересоздайте Zap.",
   },
@@ -2739,7 +2739,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Operator suhbatni bo'shatmaguncha yordamchi javob bermaydi.",
     ru: "Ассистент не отвечает, пока оператор не освободит диалог.",
   },
-  "Chat only — a voice call uses warm transfer instead.": {
+  "Chat only. A voice call uses warm transfer instead.": {
     uz: "Faqat chat — ovozli qo'ng'iroqda buning o'rniga qo'ng'iroqni uzatish ishlatiladi.",
     ru: "Только чат — в голосовом звонке вместо этого используется перевод звонка.",
   },
@@ -2823,12 +2823,11 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Oldingi qidiruvdagi event_id'ni bering yoki matn va vaqt oralig'i bo'yicha qidirishga qo'ying.",
       ru: "Передайте event_id из предыдущего поиска или дайте ему искать по тексту и времени.",
     },
-  "Refuses to guess when more than one event matches — it lists them instead.":
-    {
-      uz: "Bir nechta tadbir mos kelsa, taxmin qilmaydi — buning o'rniga ularni sanab beradi.",
-      ru: "Если подходит несколько событий, не угадывает — а перечисляет их.",
-    },
-  "Same unambiguous-match rule as update — it will not cancel the wrong event.":
+  "Refuses to guess when more than one event matches. It lists them instead.": {
+    uz: "Bir nechta tadbir mos kelsa, taxmin qilmaydi — buning o'rniga ularni sanab beradi.",
+    ru: "Если подходит несколько событий, не угадывает — а перечисляет их.",
+  },
+  "Same unambiguous-match rule as update. It will not cancel the wrong event.":
     {
       uz: "Yangilashdagi kabi aniq moslik qoidasi — noto'g'ri tadbirni bekor qilmaydi.",
       ru: "То же правило однозначного совпадения, что и при изменении, — не отменит не то событие.",
@@ -2845,7 +2844,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Google hisobi",
     ru: "Аккаунт Google",
   },
-  "Connect once for the whole workspace — every Calendar tool reuses it.": {
+  "Connect once for the whole workspace. Every Calendar tool reuses it.": {
     uz: "Butun ish maydoni uchun bir marta ulang — barcha Calendar vositalari undan foydalanadi.",
     ru: "Подключите один раз для всего пространства — все инструменты Calendar будут его использовать.",
   },
@@ -2954,7 +2953,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Tiket murojaat qiluvchining o'z emailiga yoziladi, shuning uchun u avvalgi tarixi bilan bog'lanadi.",
       ru: "Тикет оформляется на email обратившегося, поэтому связывается с его историей.",
     },
-  "Priority is a parameter — the assistant can escalate a genuine outage.": {
+  "Priority is a parameter, so the assistant can escalate a genuine outage.": {
     uz: "Muhimlik — parametr, shuning uchun yordamchi haqiqiy nosozlikni yuqori darajaga ko'tara oladi.",
     ru: "Приоритет — это параметр, так что ассистент может эскалировать настоящий сбой.",
   },
@@ -3017,7 +3016,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Faqat o'qish uchun token ruxsati yetarli.",
     ru: "Достаточно токена с правами только на чтение.",
   },
-  "The query parameter is passed straight to Zendesk search — teach the assistant the syntax in the description.":
+  "The query parameter is passed straight to Zendesk search. Teach the assistant the syntax in the description.":
     {
       uz: "So'rov parametri to'g'ridan-to'g'ri Zendesk qidiruviga uzatiladi — tavsifda yordamchiga sintaksisni o'rgating.",
       ru: "Параметр запроса передаётся прямо в поиск Zendesk — объясните ассистенту синтаксис в описании.",
@@ -3057,7 +3056,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Developer Hub ilovasining Authentication bo'limidan.",
     ru: "Со вкладки Authentication приложения в Developer Hub.",
   },
-  "Paste an access token with contact read permission — the query shape is already in the body.":
+  "Paste an access token with contact read permission. The query shape is already in the body.":
     {
       uz: "Kontaktlarni o'qish ruxsati bor kirish tokenini qo'ying — so'rov tuzilishi tanada allaqachon bor.",
       ru: "Вставьте токен доступа с правом чтения контактов — структура запроса уже есть в теле.",
@@ -3085,7 +3084,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Yordamchi o'rnatmasa, holat va muhimlik standart bo'yicha open va normal bo'ladi.",
       ru: "Статус и приоритет по умолчанию — open и normal, если ассистент не задаст иное.",
     },
-  "Base64 of your_api_key:X — the password half is literally X.": {
+  "Base64 of your_api_key:X. The password half is literally X.": {
     uz: "your_api_key:X ning Base64 ko'rinishi — parol qismi aynan X.",
     ru: "Base64 от your_api_key:X — пароль буквально X.",
   },
@@ -3117,12 +3116,12 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Cheklangan kalit",
     ru: "Ограниченный ключ",
   },
-  "Use a restricted key with read access to customers only — it cannot move money.":
+  "Use a restricted key with read access to customers only. It cannot move money.":
     {
       uz: "Faqat mijozlarni o'qish ruxsati bor cheklangan kalitdan foydalaning — u pul o'tkaza olmaydi.",
       ru: "Используйте ограниченный ключ с доступом только на чтение клиентов — он не может переводить деньги.",
     },
-  "Matches on email, the field a customer can actually give you over chat.": {
+  "Matches on email, the field a customer can give you over chat.": {
     uz: "Email bo'yicha moslaydi — mijoz chatda haqiqatan bera oladigan maydon.",
     ru: "Ищет по email — это поле клиент действительно может назвать в чате.",
   },
@@ -3138,7 +3137,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Developers → API keys bo'limida mijozlarni o'qish ruxsati bilan yarating.",
     ru: "Создайте его в Developers → API keys с правом чтения клиентов.",
   },
-  "A restricted key with read-only customer access is enough — never paste a secret key here.":
+  "A restricted key with read-only customer access is enough. Never paste a secret key here.":
     {
       uz: "Mijozlarni faqat o'qish ruxsati bor cheklangan kalit yetarli — bu yerga hech qachon maxfiy kalitni qo'ymang.",
       ru: "Достаточно ограниченного ключа с правом только чтения клиентов — никогда не вставляйте сюда секретный ключ.",
@@ -3160,7 +3159,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Operatorsiz mijozga qaysi tarifda ekanini va qachon yangilanishini aytish.",
       ru: "Сообщить клиенту его тариф и дату продления без оператора.",
     },
-  "Takes the customer id returned by the lookup tool, so the two chain naturally.":
+  "Takes the customer id returned by the lookup tool, so the two chain together.":
     {
       uz: "Topish vositasi qaytargan mijoz ID'sini oladi, shuning uchun ikkalasi tabiiy ravishda bog'lanadi.",
       ru: "Принимает ID клиента из инструмента поиска, поэтому они естественно работают в связке.",
@@ -3191,7 +3190,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Stripe orqali pulni qaytarish",
     ru: "Возврат через Stripe",
   },
-  "Issue a refund on a specific charge — the highest-trust action in the catalog.":
+  "Issue a refund on a specific charge. This is the highest-trust action in the catalog.":
     {
       uz: "Muayyan to'lov bo'yicha pulni qaytarish — katalogdagi eng yuqori ishonch talab qiladigan harakat.",
       ru: "Сделать возврат по конкретному платежу — действие с наивысшим уровнем доверия в каталоге.",
@@ -3219,7 +3218,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Bitta to'lov ID'si bilan cheklangan, shuning uchun yordamchi butun hisob bo'yicha pul qaytara olmaydi.",
       ru: "Ограничено одним ID платежа, поэтому ассистент не может вернуть деньги по всему аккаунту.",
     },
-  "Amount is optional — omit it for a full refund of that charge.": {
+  "Amount is optional. Omit it for a full refund of that charge.": {
     uz: "Summa ixtiyoriy — o'sha to'lovni to'liq qaytarish uchun uni ko'rsatmang.",
     ru: "Сумма необязательна — не указывайте её для полного возврата по платежу.",
   },
@@ -3235,7 +3234,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Shaxsiy ilova",
     ru: "Приватное приложение",
   },
-  "Write the refund policy into the tool description — it is the only thing gating the call.":
+  "Write the refund policy into the tool description. It is the only thing gating the call.":
     {
       uz: "Qaytarish qoidasini vosita tavsifiga yozing — chaqiruvni faqat shu cheklaydi.",
       ru: "Пропишите правила возврата в описании инструмента — только это ограничивает вызов.",
@@ -3253,7 +3252,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Qaytariladigan summa eng kichik valyuta birligida.",
     ru: "Сумма возврата в минимальных единицах валюты.",
   },
-  "Reads with a private-app token scoped to the properties you list — nothing else is exposed.":
+  "Reads with a private-app token scoped to the properties you list. Nothing else is exposed.":
     {
       uz: "Siz sanagan xususiyatlar bilan cheklangan shaxsiy ilova tokeni bilan o'qiydi — boshqa hech narsa ochilmaydi.",
       ru: "Читает токеном приватного приложения, ограниченным перечисленными свойствами, — больше ничего не открывается.",
@@ -3285,7 +3284,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Mijoz tasdiqlash xatidan o'qiydigan buyurtma nomi bo'yicha moslaydi.",
       ru: "Ищет по номеру заказа, который клиент видит в письме-подтверждении.",
     },
-  "A custom app token with read_orders is the whole permission surface.": {
+  "A custom app token with read_orders is the only permission it needs.": {
     uz: "read_orders ruxsati bor maxsus ilova tokeni — bor-yo'g'i shu ruxsat.",
     ru: "Токен собственного приложения с read_orders — это все права.",
   },
@@ -3391,7 +3390,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Endpointdagi API token",
     ru: "API-токен в эндпоинте",
   },
-  "Append ?api_token=… to the URL — from Personal preferences → API.": {
+  "Append ?api_token=… to the URL, from Personal preferences → API.": {
     uz: "URL oxiriga ?api_token=… qo'shing — Personal preferences → API'dan.",
     ru: "Добавьте ?api_token=… к URL — из Personal preferences → API.",
   },
@@ -3526,7 +3525,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Shablonsiz",
     ru: "Без шаблона",
   },
-  "No headers, no body template — add a parameter and it appears in the payload.":
+  "No headers, no body template. Add a parameter and it appears in the payload.":
     {
       uz: "Sarlavha ham, tana shabloni ham yo'q — parametr qo'shsangiz, u yuboriladigan ma'lumotda paydo bo'ladi.",
       ru: "Ни заголовков, ни шаблона тела — добавьте параметр, и он появится в данных.",
@@ -3586,7 +3585,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ochiq holat endpointlari uchun kirish ma'lumoti kerak emas.",
     ru: "Публичным эндпоинтам статуса учётные данные не нужны.",
   },
-  "Point at your status page's summary.json — no parameters are needed.": {
+  "Point at your status page's summary.json. No parameters are needed.": {
     uz: "Holat sahifangizning summary.json manziliga yo'naltiring — parametrlar kerak emas.",
     ru: "Укажите summary.json вашей страницы статуса — параметры не нужны.",
   },
@@ -3659,7 +3658,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Har qanday HTTP API",
     ru: "Любой HTTP API",
   },
-  "Read from any internal service — every parameter is appended to the URL as a query string.":
+  "Read from any internal service. Every parameter is appended to the URL as a query string.":
     {
       uz: "Har qanday ichki xizmatdan o'qish — har bir parametr URL'ga so'rov qatori sifatida qo'shiladi.",
       ru: "Читать из любого внутреннего сервиса — каждый параметр добавляется в URL как строка запроса.",
@@ -3681,7 +3680,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bearer token",
     ru: "Bearer-токен",
   },
-  "Optional — leave the credential blank for an open endpoint.": {
+  "Optional. Leave the credential blank for an open endpoint.": {
     uz: "Ixtiyoriy — ochiq endpoint uchun kirish ma'lumotini bo'sh qoldiring.",
     ru: "Необязательно — для открытого эндпоинта оставьте учётные данные пустыми.",
   },
@@ -3712,7 +3711,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Tana shabloni",
     ru: "Шаблон тела",
   },
-  "The body template is the contract — the model fills placeholders, it never designs the payload.":
+  "The body template is the contract. The model fills placeholders and never designs the payload.":
     {
       uz: "Tana shabloni — bu kelishuv: model joy belgilarini to'ldiradi, tuzilishini o'zi yaratmaydi.",
       ru: "Шаблон тела — это контракт: модель заполняет подстановки, но не придумывает структуру.",
@@ -3725,7 +3724,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bearer, basic va maxsus sarlavha ma'lumotlari muharrirda yashiriladi.",
     ru: "Учётные данные bearer, basic и своих заголовков скрываются в редакторе.",
   },
-  "Optional — swap to a custom header if your API expects one.": {
+  "Optional. Swap to a custom header if your API expects one.": {
     uz: "Ixtiyoriy — API'ingiz kutsa, maxsus sarlavhaga almashtiring.",
     ru: "Необязательно — замените на свой заголовок, если ваш API его ожидает.",
   },
@@ -3771,7 +3770,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Notion bazasidan so'rov",
     ru: "Запрос к базе Notion",
   },
-  "Search an internal wiki database — policies, inventory, FAQs — with a filter you define.":
+  "Search an internal wiki database (policies, inventory, FAQs) with a filter you define.":
     {
       uz: "Ichki wiki bazasidan — qoidalar, ombor, FAQ — siz belgilagan filtr bilan qidirish.",
       ru: "Искать во внутренней wiki-базе — правила, склад, FAQ — с заданным вами фильтром.",
@@ -3797,7 +3796,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ichki integratsiya siri",
     ru: "Секрет внутренней интеграции",
   },
-  "Starts with ntn_ or secret_ — from notion.so/my-integrations.": {
+  "Starts with ntn_ or secret_, from notion.so/my-integrations.": {
     uz: "ntn_ yoki secret_ bilan boshlanadi — notion.so/my-integrations'dan.",
     ru: "Начинается с ntn_ или secret_ — из notion.so/my-integrations.",
   },
@@ -3819,7 +3818,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Notion sahifasini yaratish",
     ru: "Создание страницы Notion",
   },
-  "File a structured note into a Notion database — feedback, bug reports, call summaries.":
+  "File a structured note into a Notion database: feedback, bug reports, call summaries.":
     {
       uz: "Notion bazasiga tuzilgan eslatma yozish — fikr-mulohaza, xato hisobotlari, qo'ng'iroq xulosalari.",
       ru: "Записывать структурированную заметку в базу Notion — отзывы, баг-репорты, итоги звонков.",
@@ -3870,11 +3869,10 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Funksiya — bu interfeys: qator darajasidagi xavfsizlik va ma'lumot tuzilishi bazada qoladi.",
       ru: "Функция — это интерфейс: построчная безопасность и формирование данных остаются в базе.",
     },
-  "No table access is granted — the assistant can only call what you exposed.":
-    {
-      uz: "Jadvallarga kirish berilmaydi — yordamchi faqat siz ochgan narsani chaqira oladi.",
-      ru: "Доступ к таблицам не выдаётся — ассистент может вызывать только то, что вы открыли.",
-    },
+  "No table access is granted. The assistant can only call what you exposed.": {
+    uz: "Jadvallarga kirish berilmaydi — yordamchi faqat siz ochgan narsani chaqira oladi.",
+    ru: "Доступ к таблицам не выдаётся — ассистент может вызывать только то, что вы открыли.",
+  },
   "Use the anon key with RLS, or a service key when the function is security definer.":
     {
       uz: "RLS bilan anon kalitdan yoki funksiya security definer bo'lsa, service kalitdan foydalaning.",
@@ -3911,7 +3909,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "PostgREST orqali to'g'ridan-to'g'ri jadvalga qo'shish, qator darajasidagi xavfsizlik amalda qoladi.",
       ru: "Вставлять прямо в таблицу через PostgREST с сохранением построчной безопасности.",
     },
-  "Row-level security policies apply to the key you paste — the tool cannot bypass them.":
+  "Row-level security policies apply to the key you paste. The tool cannot bypass them.":
     {
       uz: "RLS qoidalari siz qo'ygan kalitga qo'llanadi — vosita ularni chetlab o'ta olmaydi.",
       ru: "Политики RLS применяются к вставленному ключу — инструмент не может их обойти.",
@@ -3993,7 +3991,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Elasticsearch so'rovi",
     ru: "Запрос Elasticsearch",
   },
-  "Search an index you already run — product catalogue, docs, logs — from the conversation.":
+  "Search an index you already run (product catalogue, docs, logs) from the conversation.":
     {
       uz: "Suhbatdan turib allaqachon ishlatayotgan indeksingizdan qidirish — mahsulotlar katalogi, hujjatlar, loglar.",
       ru: "Искать по вашему индексу — каталог товаров, документация, логи — прямо из диалога.",
@@ -4021,7 +4019,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Siz boshqaradigan formula orqali bazadan email, buyurtma ID yoki istalgan maydon bo'yicha yozuv topish.",
       ru: "Найти запись в базе по email, ID заказа или любому полю с помощью вашей формулы.",
     },
-  "Send it as ApiKey <base64-id:key> — created in Kibana under Stack Management.":
+  "Send it as ApiKey <base64-id:key>, created in Kibana under Stack Management.":
     {
       uz: "Uni ApiKey <base64-id:key> ko'rinishida yuboring — Kibana'da Stack Management bo'limida yaratiladi.",
       ru: "Отправляйте как ApiKey <base64-id:key> — создаётся в Kibana в Stack Management.",
@@ -4070,7 +4068,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "maxRecords qaytadigan natijalarni cheklaydi va javobni chegarada saqlaydi.",
       ru: "maxRecords ограничивает выдачу и удерживает ответ в рамках бюджета.",
     },
-  "Statements are stored and parameterised — the model fills placeholders, never writes SQL.":
+  "Statements are stored and parameterised. The model fills placeholders, never writes SQL.":
     {
       uz: "So'rovlar saqlanadi va parametrlanadi — model joy belgilarini to'ldiradi, SQL yozmaydi.",
       ru: "Запросы хранятся параметризованными — модель заполняет подстановки, а не пишет SQL.",
@@ -4136,7 +4134,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yozish",
     ru: "Запись",
   },
-  "Field names in the template are the contract — a renamed column fails loudly instead of writing junk.":
+  "Field names in the template are the contract. A renamed column fails loudly instead of writing junk.":
     {
       uz: "Shablondagi maydon nomlari — bu kelishuv: nomi o'zgargan ustun noto'g'ri ma'lumot yozish o'rniga aniq xato beradi.",
       ru: "Названия полей в шаблоне — это контракт: переименованный столбец даст явную ошибку, а не запишет мусор.",
@@ -4206,7 +4204,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Discord ogohlantirishi",
     ru: "Оповещение в Discord",
   },
-  "Send the assistant's message to a Discord channel webhook — useful for community and ops rooms.":
+  "Send the assistant's message to a Discord channel webhook. Useful for community and ops rooms.":
     {
       uz: "Yordamchi xabarini Discord kanal webhookiga yuborish — hamjamiyat va operatsion xonalar uchun qulay.",
       ru: "Отправлять сообщение ассистента в вебхук канала Discord — удобно для сообщества и операционных комнат.",
@@ -4264,7 +4262,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Endpointdagi bot tokeni",
     ru: "Токен бота в эндпоинте",
   },
-  "The token is part of the URL — rotate it in BotFather if it leaks.": {
+  "The token is part of the URL. Rotate it in BotFather if it leaks.": {
     uz: "Token URL'ning bir qismi — oshkor bo'lsa, BotFather'da yangilang.",
     ru: "Токен — часть URL; если он утёк, смените его в BotFather.",
   },
@@ -4337,7 +4335,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "O'zingizning WhatsApp Business raqamingiz orqali yuboradi.",
     ru: "Отправляет с вашего номера WhatsApp Business.",
   },
-  "Free-form text only works inside the 24-hour service window — use a template outside it.":
+  "Free-form text only works inside the 24-hour service window. Use a template outside it.":
     {
       uz: "Erkin matn faqat 24 soatlik xizmat oynasi ichida ishlaydi — undan tashqarida shablon ishlating.",
       ru: "Свободный текст работает только в 24-часовом окне обслуживания — вне его используйте шаблон.",
@@ -4389,11 +4387,11 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Account SID va auth token",
     ru: "Account SID и auth token",
   },
-  "Base64 of ACxxxx:auth_token — from the Twilio console.": {
+  "Base64 of ACxxxx:auth_token, from the Twilio console.": {
     uz: "ACxxxx:auth_token ning Base64 ko'rinishi — Twilio konsolidan.",
     ru: "Base64 от ACxxxx:auth_token — из консоли Twilio.",
   },
-  "Twilio expects form encoding — keep the content type header and set your sending number in the body.":
+  "Twilio expects form encoding. Keep the content type header and set your sending number in the body.":
     {
       uz: "Twilio form encoding kutadi — content type sarlavhasini qoldiring va tanada yuboruvchi raqamingizni yozing.",
       ru: "Twilio ожидает form encoding — оставьте заголовок content type и укажите номер отправителя в теле.",
@@ -4431,7 +4429,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ikkala raqamdagi whatsapp: prefiksi xabarni SMS'dan boshqa yo'lga yo'naltiradi.",
     ru: "Префикс whatsapp: у обоих номеров уводит сообщение из SMS.",
   },
-  "Prefix both numbers with whatsapp: — the sending number is already set in the body.":
+  "Prefix both numbers with “whatsapp:”. The sending number is already set in the body.":
     {
       uz: "Ikkala raqam oldiga whatsapp: qo'shing — yuboruvchi raqam tanada allaqachon yozilgan.",
       ru: "Добавьте whatsapp: перед обоими номерами — номер отправителя уже задан в теле.",
@@ -4457,7 +4455,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Allaqachon tasdiqlangan domendan yuboradi, shuning uchun xat Inbox'ga tushadi.",
     ru: "Отправляет с уже подтверждённого домена, поэтому письмо попадает во входящие.",
   },
-  "The from-address is fixed in the template — the assistant only fills recipient, subject and body.":
+  "The from-address is fixed in the template. The assistant only fills recipient, subject and body.":
     {
       uz: "Yuboruvchi manzil shablonda qat'iy — yordamchi faqat qabul qiluvchi, mavzu va matnni to'ldiradi.",
       ru: "Адрес отправителя зафиксирован в шаблоне — ассистент заполняет только получателя, тему и текст.",
@@ -4470,7 +4468,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Resend API kaliti",
     ru: "API-ключ Resend",
   },
-  "Starts with re_ — created under API Keys in the Resend dashboard.": {
+  "Starts with re_, created under API Keys in the Resend dashboard.": {
     uz: "re_ bilan boshlanadi — Resend panelidagi API Keys bo'limida yaratiladi.",
     ru: "Начинается с re_ — создаётся в разделе API Keys панели Resend.",
   },
@@ -4521,7 +4519,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Siz allaqachon yuritadigan yuboruvchi ma'lumotlari va bloklash ro'yxatlaridan foydalanadi.",
     ru: "Использует уже настроенные данные отправителя и списки подавления.",
   },
-  "Returns 202 with an empty body on success — the assistant sees the confirmation, not a payload.":
+  "Returns 202 with an empty body on success. The assistant sees the confirmation, not a payload.":
     {
       uz: "Muvaffaqiyatli bo'lsa, bo'sh tana bilan 202 qaytaradi — yordamchi ma'lumot emas, tasdiqni ko'radi.",
       ru: "При успехе возвращает 202 с пустым телом — ассистент видит подтверждение, а не данные.",
@@ -4534,7 +4532,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Faqat Mail Send ruxsati kerak.",
     ru: "Нужно только право Mail Send.",
   },
-  "No Slack app review — an incoming webhook URL is the whole setup.": {
+  "No Slack app review. An incoming webhook URL is the whole setup.": {
     uz: "Slack ilovasini tekshiruvdan o'tkazish kerak emas — incoming webhook URL'i bor-yo'g'i sozlash.",
     ru: "Не нужна проверка приложения Slack — вся настройка это URL входящего вебхука.",
   },
@@ -4603,7 +4601,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Postmark orqali tranzaksion email yuborish.",
     ru: "Отправить транзакционное письмо через Postmark.",
   },
-  "The URL is the credential — treat it as a secret.": {
+  "The URL is the credential. Treat it as a secret.": {
     uz: "URL — bu kirish ma'lumoti, uni sir sifatida saqlang.",
     ru: "URL — это учётные данные, храните его в секрете.",
   },
@@ -4642,7 +4640,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Tanadagi yo'naltirish kaliti",
     ru: "Ключ маршрутизации в теле",
   },
-  "The integration routing key identifies the service — it lives in the body template.":
+  "The integration routing key identifies the service. It lives in the body template.":
     {
       uz: "Integratsiya yo'naltirish kaliti xizmatni aniqlaydi — u tana shablonida turadi.",
       ru: "Ключ маршрутизации интеграции определяет сервис — он хранится в шаблоне тела.",
@@ -4735,7 +4733,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bot foydalanuvchisi OAuth tokeni",
     ru: "OAuth-токен бота",
   },
-  "Starts with xoxb- — found under OAuth & Permissions in your Slack app.": {
+  "Starts with xoxb-, found under OAuth & Permissions in your Slack app.": {
     uz: "xoxb- bilan boshlanadi — Slack ilovangizdagi OAuth & Permissions bo'limida.",
     ru: "Начинается с xoxb- — в разделе OAuth & Permissions вашего приложения Slack.",
   },
@@ -4752,7 +4750,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Shablondagi jamoa ID'si u qaysi doskaga tushishini belgilaydi.",
     ru: "ID команды в шаблоне определяет, на какую доску попадёт задача.",
   },
-  "Personal API keys are sent raw, without a Bearer prefix — the template already does this.":
+  "Personal API keys are sent raw, without a Bearer prefix. The template already does this.":
     {
       uz: "Shaxsiy API kalitlar Bearer prefiksisiz yuboriladi — shablon buni allaqachon qiladi.",
       ru: "Личные API-ключи отправляются без префикса Bearer — шаблон уже это делает.",
@@ -4967,7 +4965,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Oddiy tildagi muddatlar ishlaydi, shuning uchun \"keyingi seshanba\" to'g'ri rejalashtiriladi.",
     ru: "Сроки на естественном языке работают, поэтому «в следующий вторник» планируется правильно.",
   },
-  "The project id is optional — leave it out and tasks land in the inbox.": {
+  "The project id is optional. Leave it out and tasks land in the inbox.": {
     uz: "Loyiha ID'si ixtiyoriy — ko'rsatmasangiz, vazifalar Inbox'ga tushadi.",
     ru: "ID проекта необязателен — без него задачи попадают во входящие.",
   },
@@ -5027,7 +5025,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Cal.com API kaliti",
     ru: "API-ключ Cal.com",
   },
-  "Starts with cal_live_ — from Settings → Developer → API keys.": {
+  "Starts with cal_live_, from Settings → Developer → API keys.": {
     uz: "cal_live_ bilan boshlanadi — Settings → Developer → API keys'dan.",
     ru: "Начинается с cal_live_ — из Settings → Developer → API keys.",
   },
@@ -5044,7 +5042,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Mijoz tasdiqlagan boshlanish vaqtiga uchrashuv vaqtini band qilish.",
     ru: "Забронировать встречу для клиента на подтверждённое им время.",
   },
-  "Project key and issue type are pinned in the template — the assistant only writes the content.":
+  "Project key and issue type are pinned in the template. The assistant only writes the content.":
     {
       uz: "Loyiha kaliti va masala turi shablonda qat'iy — yordamchi faqat mazmunni yozadi.",
       ru: "Ключ проекта и тип задачи зафиксированы в шаблоне — ассистент пишет только содержание.",
@@ -5178,7 +5176,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bitta GraphQL mutation, shuning uchun sinxron tutiladigan REST tuzilishi yo'q.",
     ru: "Одна мутация GraphQL — не нужно синхронизировать структуру REST.",
   },
-  "Find rows by any column — the assistant only receives the columns you return.":
+  "Find rows by any column. The assistant only receives the columns you return.":
     {
       uz: "Istalgan ustun bo'yicha qatorlarni topish — yordamchi faqat siz qaytargan ustunlarni oladi.",
       ru: "Найти строки по любому столбцу — ассистент получает только столбцы, которые вы вернули.",
@@ -5195,7 +5193,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bitta qatorni topib, o'chirish — yagona moslik himoyasi bilan.",
     ru: "Найти одну строку и удалить её, с защитой от неоднозначного совпадения.",
   },
-  "Column headers are read live from the sheet — no field mapping to maintain.":
+  "Column headers are read live from the sheet, with no field mapping to maintain.":
     {
       uz: "Ustun sarlavhalari jadvaldan jonli o'qiladi — yuritiladigan maydon moslashtirishi yo'q.",
       ru: "Заголовки столбцов читаются из таблицы вживую — сопоставление полей поддерживать не нужно.",
@@ -5240,7 +5238,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Jadval",
     ru: "Таблица",
   },
-  "Connect once for the whole workspace — every Sheets tool reuses it.": {
+  "Connect once for the whole workspace. Every Sheets tool reuses it.": {
     uz: "Butun ish maydoni uchun bir marta ulang — barcha Sheets vositalari undan foydalanadi.",
     ru: "Подключите один раз для всего пространства — все инструменты Sheets будут его использовать.",
   },
@@ -5493,7 +5491,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Server so'rovi (tavsiya etiladi)",
     ru: "Запрос на сервере (рекомендуется)",
   },
-  "Ask Google for matching rows only — best for large sheets": {
+  "Ask Google for matching rows only. Best for large sheets": {
     uz: "Google'dan faqat mos qatorlarni so'rash — katta jadvallar uchun eng yaxshisi",
     ru: "Запрашивать у Google только подходящие строки — лучше всего для больших таблиц",
   },
@@ -5760,7 +5758,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Buning o'rniga API kalitdan foydalanish",
     ru: "Использовать API-ключ",
   },
-  "For developers. An API key only reads public sheets or sheets shared with your Google Cloud project, and it can only look rows up — adding, changing or deleting rows needs a connected account.":
+  "For developers. An API key only reads public sheets or sheets shared with your Google Cloud project, and it can only look rows up. Adding, changing or deleting rows needs a connected account.":
     {
       uz: "Dasturchilar uchun. API kalit faqat ochiq jadvallarni yoki Google Cloud loyihangiz bilan ulashilgan jadvallarni o'qiydi va faqat qator topa oladi — qator qo'shish, o'zgartirish yoki o'chirish uchun ulangan hisob kerak.",
       ru: "Для разработчиков. API-ключ читает только публичные таблицы или таблицы, открытые вашему проекту Google Cloud, и умеет только искать строки — для добавления, изменения или удаления нужен подключённый аккаунт.",
@@ -5773,7 +5771,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Kalitni saqlash",
     ru: "Сохранить ключ",
   },
-  "API key — lookups only": {
+  "API key (lookups only)": {
     uz: "API kalit — faqat qidiruv",
     ru: "API-ключ — только поиск",
   },
@@ -5875,7 +5873,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Vositalar kutubxonasidan qidirish",
     ru: "Поиск в библиотеке инструментов",
   },
-  "Search by app or job — “HubSpot”, “book a meeting”, “order status”": {
+  "Search by app or job: “HubSpot”, “book a meeting”, “order status”": {
     uz: "Ilova yoki vazifa bo'yicha qidiring — “HubSpot”, “uchrashuvga yozish”, “buyurtma holati”",
     ru: "Ищите по приложению или задаче — «HubSpot», «записать на встречу», «статус заказа»",
   },
@@ -5900,7 +5898,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Hammasini ko'rsatish",
     ru: "Показать всё",
   },
-  "Where most businesses start — each takes a few minutes to set up.": {
+  "Where most businesses start. Each takes a few minutes to set up.": {
     uz: "Ko'pchilik bizneslar shulardan boshlaydi — har birini sozlash bir necha daqiqa oladi.",
     ru: "С этого начинает большинство бизнесов — настройка каждого занимает пару минут.",
   },
@@ -5912,7 +5910,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Natijalar",
     ru: "Результаты",
   },
-  "On our roadmap. Listed so you know they're coming — they can't be added yet.":
+  "On our roadmap. Listed so you know they're coming. They can't be added yet.":
     {
       uz: "Rejalarimizda. Kelayotganini bilishingiz uchun ro'yxatda — hozircha qo'shib bo'lmaydi.",
       ru: "В наших планах. Показаны, чтобы вы знали, что они появятся, — добавить пока нельзя.",
@@ -5986,7 +5984,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ha / yo'q",
     ru: "Да / нет",
   },
-  "The assistant calls this tool without sending anything. Add a value if the service needs to know something — an email, an order number.":
+  "The assistant calls this tool without sending anything. Add a value if the service needs to know something, such as an email or an order number.":
     {
       uz: "Yordamchi bu vositani hech narsa yubormasdan chaqiradi. Agar xizmatga biror narsa kerak bo'lsa — email, buyurtma raqami — qiymat qo'shing.",
       ru: "Ассистент вызывает этот инструмент, ничего не отправляя. Добавьте значение, если сервису нужно что-то знать — email, номер заказа.",
@@ -6085,7 +6083,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ishga tushirish uchun vositani yoqing.",
     ru: "Включите инструмент, чтобы запустить его.",
   },
-  "Tests run over the chat channel — enable Chat first.": {
+  "Tests run over the chat channel. Enable Chat first.": {
     uz: "Testlar chat kanali orqali ishlaydi — avval Chat'ni yoqing.",
     ru: "Тесты идут через чат — сначала включите Чат.",
   },
@@ -6114,7 +6112,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Sinab ko'rish",
     ru: "Попробовать",
   },
-  "Not added yet — save to finish": {
+  "Not added yet. Save to finish": {
     uz: "Hali qo'shilmagan — tugatish uchun saqlang",
     ru: "Ещё не добавлен — сохраните, чтобы завершить",
   },
@@ -6158,7 +6156,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchingiz uni qachon ishlatishi kerak?",
     ru: "Когда ассистенту его использовать?",
   },
-  "Your assistant reads this to decide when the tool fits. Describe the situation a customer is in — not the technology.":
+  "Your assistant reads this to decide when the tool fits. Describe the situation a customer is in, not the technology.":
     {
       uz: "Yordamchingiz vosita qachon mos kelishini shu matnga qarab hal qiladi. Texnologiyani emas, mijoz qanday vaziyatda ekanini tasvirlang.",
       ru: "Ассистент читает это, чтобы решить, когда инструмент уместен. Опишите ситуацию клиента, а не технологию.",
@@ -6221,7 +6219,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Modelni tanlang",
     ru: "Выберите модель",
   },
-  "Built-in tools run inside Osonflow — there's nothing to connect and no key to store.":
+  "Built-in tools run inside Osonflow. There's nothing to connect and no key to store.":
     {
       uz: "Ichki vositalar Osonflow ichida ishlaydi — ulash kerak bo'lgan narsa ham, saqlanadigan kalit ham yo'q.",
       ru: "Встроенные инструменты работают внутри Osonflow — ничего не нужно подключать и хранить ключи.",
@@ -6278,15 +6276,15 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "So'rov usuli",
     ru: "Метод запроса",
   },
-  "POST — send data": {
+  "POST: send data": {
     uz: "POST — ma'lumot yuborish",
     ru: "POST — отправить данные",
   },
-  "GET — fetch data": {
+  "GET: fetch data": {
     uz: "GET — ma'lumot olish",
     ru: "GET — получить данные",
   },
-  "Connect once — every spreadsheet tool uses the same account.": {
+  "Connect once and every spreadsheet tool uses the same account.": {
     uz: "Bir marta ulang — barcha jadval vositalari bitta hisobdan foydalanadi.",
     ru: "Подключите один раз — все инструменты таблиц используют один аккаунт.",
   },
@@ -6395,7 +6393,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Qaytariladigan ustunlar (ixtiyoriy)",
     ru: "Возвращать (необязательно)",
   },
-  "Generated from your columns — your assistant collects exactly these from the customer.":
+  "Generated from your columns. Your assistant collects exactly these from the customer.":
     {
       uz: "Ustunlaringizdan yaratilgan — yordamchingiz mijozdan aynan shularni to'playdi.",
       ru: "Создано из ваших столбцов — ассистент соберёт у клиента ровно это.",
@@ -6494,7 +6492,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Kalitlar faqat siz ulagan ilovaga yuboriladi. Yordamchingiz kalitni emas, faqat javobni ko'radi.",
       ru: "Ключи отправляются только в подключённое приложение. Ассистент видит только ответ, а не ключ.",
     },
-  "Connect once — every calendar tool uses the same account.": {
+  "Connect once and every calendar tool uses the same account.": {
     uz: "Bir marta ulang — barcha kalendar vositalari bitta hisobdan foydalanadi.",
     ru: "Подключите один раз — все инструменты календаря используют один аккаунт.",
   },
@@ -6540,7 +6538,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchi vositalari yuklanmoqda",
     ru: "Загрузка инструментов ассистента",
   },
-  "A GET request has no body — every value is added to the web address instead.":
+  "A GET request has no body. Every value is added to the web address instead.":
     {
       uz: "GET so'rovida tana yo'q — har bir qiymat veb-manzilga qo'shiladi.",
       ru: "У GET-запроса нет тела — каждое значение добавляется к веб-адресу.",
@@ -6569,7 +6567,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Kerak bo'lsa, kalitingizni qo'shing",
     ru: "Добавьте ключ, если он нужен",
   },
-  "Your assistant's values arrive there as a simple JSON object — ideal for Zapier, Make, n8n or your own server.":
+  "Your assistant's values arrive there as a simple JSON object, ideal for Zapier, Make, n8n or your own server.":
     {
       uz: "Yordamchingiz qiymatlari u yerga oddiy JSON obyekt sifatida keladi — Zapier, Make, n8n yoki o'z serveringiz uchun ideal.",
       ru: "Значения ассистента приходят туда простым JSON-объектом — идеально для Zapier, Make, n8n или своего сервера.",
@@ -6623,7 +6621,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Hali qo'shilmagan",
     ru: "Ещё не добавлен",
   },
-  "Saved — changes apply everywhere this tool is on": {
+  "Saved. Changes apply everywhere this tool is on": {
     uz: "Saqlandi — o'zgarishlar vosita yoqilgan hamma joyda qo'llanadi",
     ru: "Сохранено — изменения применяются везде, где инструмент включён",
   },
@@ -6657,7 +6655,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ulangan hisoblar",
     ru: "Подключённые аккаунты",
   },
-  "Every outside address your tools reach, the key each one uses, and whether that key has actually been filled in.":
+  "Every outside address your tools reach, the key each one uses, and whether that key has been filled in.":
     {
       uz: "Vositalaringiz murojaat qiladigan har bir tashqi manzil, har biri ishlatadigan kalit va u haqiqatan to'ldirilganmi.",
       ru: "Все внешние адреса, к которым обращаются инструменты, ключ каждого и заполнен ли он на самом деле.",
@@ -6696,7 +6694,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "bu vosita",
     ru: "этот инструмент",
   },
-  "Your assistant stops using it straight away. This can't be undone — to pause it instead, switch it off.":
+  "Your assistant stops using it straight away. This can't be undone. To pause it instead, switch it off.":
     {
       uz: "Yordamchingiz undan darhol foydalanishni to'xtatadi. Buni ortga qaytarib bo'lmaydi — vaqtincha to'xtatish uchun uni o'chirib qo'ying.",
       ru: "Ассистент сразу перестанет его использовать. Это нельзя отменить — чтобы приостановить, просто выключите его.",
@@ -6766,7 +6764,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchi vositasini saqlab bo'lmadi",
     ru: "Не удалось сохранить инструмент ассистента",
   },
-  "Tool duplicated — it stays off until you enable it": {
+  "Tool duplicated. It stays off until you enable it": {
     uz: "Vosita nusxalandi — siz yoqmaguningizcha o'chiq turadi",
     ru: "Инструмент продублирован — он выключен, пока вы его не включите",
   },
@@ -7193,7 +7191,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Tugma rangi",
     ru: "Цвет кнопки",
   },
-  "Replaces the icon entirely — the label is hidden when set.": {
+  "Replaces the icon entirely. The label is hidden when set.": {
     uz: "Belgini to'liq almashtiradi — o'rnatilganda yorliq yashiriladi.",
     ru: "Полностью заменяет значок — подпись при этом скрыта.",
   },
@@ -7995,7 +7993,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Chat sarlavhasida ko'rsatiladi va zaxira matnli logotip sifatida ishlatiladi.",
     ru: "Показывается в шапке чата и используется как запасной словесный знак.",
   },
-  "Square works best — shown in the chat header.": {
+  "Square works best. Shown in the chat header.": {
     uz: "Kvadrat eng yaxshi — chat sarlavhasida ko'rsatiladi.",
     ru: "Лучше квадратный — показывается в шапке чата.",
   },
@@ -8003,7 +8001,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Shrift",
     ru: "Шрифт",
   },
-  "Applied to every widget screen — home, chat, help centre and voice.": {
+  "Applied to every widget screen: home, chat, help centre and voice.": {
     uz: "Vidjetning barcha ekranlariga qo'llanadi — bosh sahifa, chat, yordam markazi va ovoz.",
     ru: "Применяется ко всем экранам виджета — главная, чат, справка и голос.",
   },
@@ -8076,11 +8074,10 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Fon rasmi",
     ru: "Фоновое изображение",
   },
-  "Surfaces the visitor actually sees. Contrast is checked live against WCAG AA.":
-    {
-      uz: "Tashrif buyuruvchi haqiqatan ko'radigan yuzalar. Kontrast WCAG AA bo'yicha jonli tekshiriladi.",
-      ru: "Поверхности, которые реально видит посетитель. Контраст проверяется по WCAG AA в реальном времени.",
-    },
+  "Surfaces the visitor sees. Contrast is checked live against WCAG AA.": {
+    uz: "Tashrif buyuruvchi haqiqatan ko'radigan yuzalar. Kontrast WCAG AA bo'yicha jonli tekshiriladi.",
+    ru: "Поверхности, которые реально видит посетитель. Контраст проверяется по WCAG AA в реальном времени.",
+  },
   Colours: {
     uz: "Ranglar",
     ru: "Цвета",
@@ -8309,7 +8306,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Buni menga bosqichma-bosqich tushuntira olasizmi?",
     ru: "Можете объяснить мне по шагам?",
   },
-  "Of course — here is how it works, step by step.": {
+  "Of course. Here is how it works, step by step.": {
     uz: "Albatta — mana qanday ishlashi, qadamma-qadam.",
     ru: "Конечно — вот как это работает, шаг за шагом.",
   },
@@ -8341,7 +8338,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Hammasini tanlash",
     ru: "Выбрать все",
   },
-  "No tools selected — the assistant will answer from the system prompt alone.":
+  "No tools selected. The assistant will answer from the system prompt alone.":
     {
       uz: "Vositalar tanlanmagan — yordamchi faqat tizim ko'rsatmasi asosida javob beradi.",
       ru: "Инструменты не выбраны — ассистент будет отвечать только по системному промпту.",
@@ -8567,7 +8564,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Suhbatlar kela boshlagach, maqsadlar avtomatik tasniflanadi.",
     ru: "Намерения классифицируются автоматически, как только начнут поступать диалоги.",
   },
-  "Nothing went unanswered in this window — the knowledge base covered every question.":
+  "Nothing went unanswered in this window. The knowledge base covered every question.":
     {
       uz: "Bu davrda javobsiz qolgan savol bo'lmadi — bilim bazasi har bir savolni qamradi.",
       ru: "В этот период не было вопросов без ответа — база знаний покрыла все.",
@@ -8652,7 +8649,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Mijozlar nimani so'radi",
     ru: "Что спрашивали клиенты",
   },
-  "How each channel ended — solved by the assistant, taken over by your team, or still open.":
+  "How each channel ended: solved by the assistant, taken over by your team, or still open.":
     {
       uz: "Har bir kanal qanday yakunlandi — yordamchi hal qildi, jamoangiz o'z qo'liga oldi yoki hali ochiq.",
       ru: "Чем закончился каждый канал — решил ассистент, подключилась команда или ещё открыто.",
@@ -8761,11 +8758,10 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchingiz nimani eslab qoladi",
     ru: "Что помнит ваш ассистент",
   },
-  "Nothing specific captured yet — facts appear as this customer shares them.":
-    {
-      uz: "Hali aniq hech narsa yozilmagan — mijoz ma'lumot bergani sari faktlar paydo bo'ladi.",
-      ru: "Пока ничего конкретного — факты появятся, когда клиент ими поделится.",
-    },
+  "Nothing specific captured yet. Facts appear as this customer shares them.": {
+    uz: "Hali aniq hech narsa yozilmagan — mijoz ma'lumot bergani sari faktlar paydo bo'ladi.",
+    ru: "Пока ничего конкретного — факты появятся, когда клиент ими поделится.",
+  },
   "Usually asks about": {
     uz: "Odatda nima haqida so'raydi",
     ru: "Обычно спрашивает о",
@@ -8814,7 +8810,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "hammani ko'rsatish",
     ru: "показать всех",
   },
-  "When a customer shares their email in chat or voice, your assistant starts keeping notes — who they are, what they asked, and how it ended — so nobody has to repeat themselves.":
+  "When a customer shares their email in chat or voice, your assistant starts keeping notes: who they are, what they asked, and how it ended, so nobody has to repeat themselves.":
     {
       uz: "Mijoz chat yoki ovozda emailini aytganda, yordamchingiz eslatmalar yurita boshlaydi — u kim, nima so'ragan va qanday yakunlangan — shunda hech kim takrorlashiga to'g'ri kelmaydi.",
       ru: "Когда клиент называет email в чате или по голосу, ассистент начинает вести заметки — кто он, что спрашивал и чем всё закончилось, — чтобы никому не приходилось повторяться.",
@@ -8832,7 +8828,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Workflow chat",
     ru: "Чат workflow",
   },
-  "When a visitor shares their name and email in your chat widget, or messages you on Telegram, WhatsApp or Instagram, they appear here — with where they came from and a one-click way to reach them.":
+  "When a visitor shares their name and email in your chat widget, or messages you on Telegram, WhatsApp or Instagram, they appear here, with where they came from and a one-click way to reach them.":
     {
       uz: "Tashrif buyuruvchi chat vidjetida ismi va emailini qoldirsa yoki sizga Telegram, WhatsApp yoki Instagram'da yozsa, u shu yerda paydo bo'ladi — qayerdan kelgani va bir bosishda bog'lanish imkoni bilan.",
       ru: "Когда посетитель оставляет имя и email в чат-виджете или пишет вам в Telegram, WhatsApp или Instagram, он появляется здесь — с источником и связью в один клик.",
@@ -8917,7 +8913,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ism, email yoki sahifalardan qidiring",
     ru: "Ищите по имени, email или страницам",
   },
-  "You're all caught up — no one is waiting for a reply.": {
+  "You're all caught up. No one is waiting for a reply.": {
     uz: "Hammasiga javob berdingiz — hech kim javob kutmayapti.",
     ru: "Всё разобрано — никто не ждёт ответа.",
   },
@@ -8975,7 +8971,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Tashkilotingiz cheklovidan foydalanish uchun katakni bo'sh qoldiring. Kalit hech qachon undan oshib keta olmaydi.",
       ru: "Оставьте поле пустым, чтобы использовать лимит организации. Ключ никогда не может его превысить.",
     },
-  "One per line. Leave empty to allow servers only — the safest choice, because a key in a web page can be copied.":
+  "One per line. Leave empty to allow servers only, the safest choice, because a key in a web page can be copied.":
     {
       uz: "Har qatorda bittadan. Faqat serverlarga ruxsat berish uchun bo'sh qoldiring — bu eng xavfsiz tanlov, chunki veb-sahifadagi kalitni nusxalab olish mumkin.",
       ru: "По одному в строке. Оставьте пустым, чтобы разрешить только серверы — это безопаснее всего, ведь ключ на веб-странице можно скопировать.",
@@ -8984,11 +8980,11 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Har qatorda bittadan, manzil yoki oraliq. Hammasiga ruxsat berish uchun bo'sh qoldiring.",
     ru: "По одному в строке, адреса или диапазоны. Оставьте пустым, чтобы разрешить любые.",
   },
-  "Clipboard unavailable — select and copy it instead": {
+  "Clipboard unavailable. Select and copy it instead": {
     uz: "Buferdan foydalanib bo'lmaydi — belgilab, o'zingiz nusxalang",
     ru: "Буфер обмена недоступен — выделите и скопируйте вручную",
   },
-  "Clipboard unavailable — select and copy the key instead": {
+  "Clipboard unavailable. Select and copy the key instead": {
     uz: "Buferdan foydalanib bo'lmaydi — kalitni belgilab, o'zingiz nusxalang",
     ru: "Буфер обмена недоступен — выделите ключ и скопируйте вручную",
   },
@@ -9093,7 +9089,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "API ruxsati yoqilgan",
     ru: "Доступ к API включён",
   },
-  "API access is off — every key is paused": {
+  "API access is off. Every key is paused": {
     uz: "API ruxsati o'chirilgan — barcha kalitlar to'xtatilgan",
     ru: "Доступ к API выключен — все ключи приостановлены",
   },
@@ -9109,7 +9105,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Kalit olib tashlandi",
     ru: "Ключ удалён",
   },
-  "That didn't work — try again": {
+  "That didn't work. Try again": {
     uz: "Bo'lmadi — qayta urinib ko'ring",
     ru: "Не получилось — попробуйте ещё раз",
   },
@@ -9136,7 +9132,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "O'chirilgan. Qayta yoqmaguningizcha har bir kalit rad etiladi; ularning sozlamalari saqlanadi.",
       ru: "Выключено. Все ключи отклоняются, пока вы снова не включите; их настройки сохраняются.",
     },
-  "Create one for each system that connects — a separate key per app makes it easy to see who is calling and to switch one off without affecting the others.":
+  "Create one for each system that connects. A separate key per app makes it easy to see who is calling and to switch one off without affecting the others.":
     {
       uz: "Ulanadigan har bir tizim uchun alohida yarating — har bir ilova uchun alohida kalit kim chaqirayotganini ko'rishni va boshqalariga ta'sir qilmasdan bittasini o'chirishni osonlashtiradi.",
       ru: "Создайте по ключу для каждой подключаемой системы — так видно, кто вызывает, и можно отключить один, не затрагивая остальные.",
@@ -9170,7 +9166,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchingiz shu manba asosida javob bera oladi.",
     ru: "Ассистент может отвечать по этому источнику.",
   },
-  "Still being read — it will be usable in a moment.": {
+  "Still being read. It will be usable in a moment.": {
     uz: "Hali o'qilmoqda — birozdan keyin foydalanish mumkin bo'ladi.",
     ru: "Ещё читается — скоро будет доступно.",
   },
@@ -9186,7 +9182,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Manbalaringiz bilan qisman qo'llab-quvvatlangan",
     ru: "Частично подкреплено вашими источниками",
   },
-  "Barely supported — consider adding a source": {
+  "Barely supported. Consider adding a source": {
     uz: "Deyarli qo'llab-quvvatlanmagan — manba qo'shishni o'ylab ko'ring",
     ru: "Почти не подкреплено — стоит добавить источник",
   },
@@ -9276,7 +9272,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Yordamchingiz qanday javob berishini va qaysi manbalardan foydalanganini ko'ring. Mijozlarga hech narsa yuborilmaydi.",
       ru: "Посмотрите, как ответит ассистент и какие источники использует. Клиентам ничего не отправляется.",
     },
-  "When customers ask something already answered, your assistant reuses that answer — faster, and cheaper. Saved answers clear themselves whenever your sources change.":
+  "When customers ask something already answered, your assistant reuses that answer, which is faster and cheaper. Saved answers clear themselves whenever your sources change.":
     {
       uz: "Mijozlar allaqachon javob berilgan narsani so'rasa, yordamchingiz o'sha javobni qayta ishlatadi — tezroq va arzonroq. Manbalaringiz o'zgarganda saqlangan javoblar o'zi tozalanadi.",
       ru: "Когда клиенты спрашивают то, на что уже был ответ, ассистент использует его повторно — быстрее и дешевле. Сохранённые ответы очищаются сами при изменении источников.",
@@ -9411,7 +9407,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Har qanday sayt",
     ru: "Любой сайт",
   },
-  "Not sure? Choose this — it works with plain HTML and most site builders.": {
+  "Not sure? Choose this. It works with plain HTML and most site builders.": {
     uz: "Ishonchingiz komil emasmi? Buni tanlang — u oddiy HTML va ko'pchilik sayt konstruktorlari bilan ishlaydi.",
     ru: "Не уверены? Выберите это — работает с обычным HTML и большинством конструкторов сайтов.",
   },
@@ -9432,7 +9428,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Uni saytingizga qo'ying va e'lon qiling",
     ru: "Вставьте его на сайт и опубликуйте",
   },
-  "Then open your site — the chat button appears in the": {
+  "Then open your site. The chat button appears in the": {
     uz: "So'ng saytingizni oching — chat tugmasi quyidagi joyda paydo bo'ladi:",
     ru: "Затем откройте сайт — кнопка чата появится",
   },
@@ -9490,7 +9486,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Telegram'da BotFather'ni oching, yuboring:",
     ru: "Откройте BotFather в Telegram, отправьте",
   },
-  "and follow its questions — it takes a minute.": {
+  "and follow its questions. It takes a minute.": {
     uz: "va uning savollariga javob bering — bir daqiqa oladi.",
     ru: "и ответьте на его вопросы — это займёт минуту.",
   },
@@ -9514,7 +9510,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "U shunday ko'rinadi:",
     ru: "Он выглядит так:",
   },
-  "Keep it private — anyone with it controls your bot.": {
+  "Keep it private. Anyone with it controls your bot.": {
     uz: "Uni sir saqlang — u bor har kim botingizni boshqaradi.",
     ru: "Держите его в секрете — у кого он есть, тот управляет ботом.",
   },
@@ -9616,7 +9612,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Meta App Dashboard'da Instagram → Webhooks'ni oching va quyidagiga ishonch hosil qiling:",
     ru: "В Meta App Dashboard откройте Instagram → Webhooks и убедитесь, что",
   },
-  "is subscribed — it's required for DMs and only needs doing once. For production, switch the Meta app to Live mode and complete App Review so any professional account can connect.":
+  "is subscribed. It's required for DMs and only needs doing once. For production, switch the Meta app to Live mode and complete App Review so any professional account can connect.":
     {
       uz: "obuna bo'lgan — bu shaxsiy xabarlar uchun zarur va faqat bir marta qilinadi. Ishlab chiqarish uchun Meta ilovasini Live rejimiga o'tkazing va istalgan professional hisob ulana olishi uchun App Review'dan o'ting.",
       ru: "есть подписка — это нужно для личных сообщений и делается один раз. Для продакшена переведите приложение Meta в режим Live и пройдите App Review, чтобы подключался любой профессиональный аккаунт.",
@@ -9680,7 +9676,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Ulangandan so'ng, bu sahifada Meta webhook sozlamalariga qo'yiladigan callback URL va tasdiqlash tokeni ko'rsatiladi.",
       ru: "После подключения здесь появятся callback URL и токен проверки для настроек вебхука Meta.",
     },
-  "Connected — paste the callback URL and verify token below into Meta's webhook settings so messages can arrive.":
+  "Connected. Paste the callback URL and verify token below into Meta's webhook settings so messages can arrive.":
     {
       uz: "Ulandi — xabarlar kelishi uchun quyidagi callback URL va tasdiqlash tokenini Meta webhook sozlamalariga qo'ying.",
       ru: "Подключено — вставьте callback URL и токен проверки ниже в настройки вебхука Meta, чтобы приходили сообщения.",
@@ -9706,12 +9702,12 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Manzil qo'shish",
     ru: "Добавить получателя",
   },
-  "Send a notice to Discord, Telegram, WhatsApp or your own system whenever something happens — a new chat, a message, a conversation handed to your team.":
+  "Send a notice to Discord, Telegram, WhatsApp or your own system whenever something happens: a new chat, a message, a conversation handed to your team.":
     {
       uz: "Biror narsa sodir bo'lganda — yangi chat, xabar, jamoaga uzatilgan suhbat — Discord, Telegram, WhatsApp yoki o'z tizimingizga xabarnoma yuboring.",
       ru: "Отправляйте уведомления в Discord, Telegram, WhatsApp или свою систему, когда что-то происходит — новый чат, сообщение, передача диалога команде.",
     },
-  "Save this signing secret now — it's shown only once.": {
+  "Save this signing secret now. It's shown only once.": {
     uz: "Bu imzo sirini hozir saqlang — u faqat bir marta ko'rsatiladi.",
     ru: "Сохраните этот секрет подписи сейчас — он показывается только один раз.",
   },
@@ -9937,7 +9933,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Inbox'ni ochish",
     ru: "Открыть входящие",
   },
-  "The pages you will actually live in once you are set up.": {
+  "The pages you will live in once you are set up.": {
     uz: "Sozlab bo'lgach, asosan ishlaydigan sahifalaringiz.",
     ru: "Страницы, в которых вы будете работать после настройки.",
   },
@@ -9968,12 +9964,12 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Yordamchi javob berishi mumkin bo'lgan hujjat va veb-sahifalar. Bu yerdagi eng muhim sahifa.",
       ru: "Документы и веб-страницы, по которым ассистенту можно отвечать. Самая важная страница здесь.",
     },
-  "Things the assistant can do beyond talking — look something up, write a row into a spreadsheet, book a call.":
+  "Things the assistant can do beyond talking: look something up, write a row into a spreadsheet, book a call.":
     {
       uz: "Yordamchi gaplashishdan tashqari qila oladigan ishlar — biror narsani topish, jadvalga qator yozish, qo'ng'iroqqa yozish.",
       ru: "Что ассистент умеет кроме разговора — найти данные, записать строку в таблицу, записать на звонок.",
     },
-  "For questions you want answered the exact same way every time — a refund request, a booking — you can draw the steps instead of trusting the assistant to improvise.":
+  "For questions you want answered the exact same way every time (a refund request, a booking), you can draw the steps instead of trusting the assistant to improvise.":
     {
       uz: "Har safar aynan bir xil javob berilishini istagan savollar uchun — pulni qaytarish so'rovi, yozilish — yordamchi o'zi o'ylab topishiga ishonish o'rniga qadamlarni chizishingiz mumkin.",
       ru: "Для вопросов, на которые нужен всегда одинаковый ответ — возврат, запись, — можно нарисовать шаги, а не полагаться на импровизацию ассистента.",
@@ -10073,7 +10069,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Yordamchi nomini, birinchi aytadigan gapini va chat tugmasi rangini tanlang.",
       ru: "Выберите имя ассистента, его первую фразу и цвет кнопки чата.",
     },
-  "This is the part your customers actually see, so it should look like the rest of your site.":
+  "This is the part your customers see, so it should look like the rest of your site.":
     {
       uz: "Mijozlaringiz aynan shu qismni ko'radi, shuning uchun u saytingizning qolgan qismiga o'xshashi kerak.",
       ru: "Именно это видят клиенты, поэтому оно должно выглядеть как остальной сайт.",
@@ -10182,7 +10178,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Avval OpenAI kalitingizni qo'ying",
     ru: "Сначала вставьте ключ OpenAI",
   },
-  "Key saved — your assistant can now write answers": {
+  "Key saved. Your assistant can now write answers": {
     uz: "Kalit saqlandi — yordamchingiz endi javob yoza oladi",
     ru: "Ключ сохранён — ассистент теперь может писать ответы",
   },
@@ -10250,7 +10246,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Vidjetingizni yangi varaqda oching",
     ru: "Откройте виджет в новой вкладке",
   },
-  "and send it a message — it arrives in the inbox like any other.": {
+  "and send it a message. It arrives in the inbox like any other.": {
     uz: "va unga xabar yuboring — u Inbox'ga boshqalar kabi keladi.",
     ru: "и отправьте сообщение — оно придёт во входящие, как и любое другое.",
   },
@@ -10270,7 +10266,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Ko'rsatmalar allaqachon yozilgan holda pochta ilovangizni ochadi.",
     ru: "Откроет почтовое приложение с уже написанными инструкциями.",
   },
-  "Detected — someone has opened the chat on your site.": {
+  "Detected: someone has opened the chat on your site.": {
     uz: "Aniqlandi — kimdir saytingizda chatni ochdi.",
     ru: "Обнаружено — кто-то открыл чат на вашем сайте.",
   },
@@ -10370,7 +10366,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
       uz: "Hammasi ulangan va yordamchingiz mijozlarga javob bermoqda. Bu sahifa boshqaruv paneli xaritasi sifatida shu yerda qoladi.",
       ru: "Всё подключено, ассистент отвечает клиентам. Эта страница остаётся здесь как карта панели.",
     },
-  "Five short steps, all of them done right here. Leave whenever you like — your progress is saved as you go.":
+  "Five short steps, all of them done right here. Leave whenever you like. Your progress is saved as you go.":
     {
       uz: "Beshta qisqa qadam, hammasi shu yerda bajariladi. Xohlagan paytingizda chiqing — jarayoningiz saqlanib boradi.",
       ru: "Пять коротких шагов, все прямо здесь. Уходите когда угодно — прогресс сохраняется.",
@@ -10408,7 +10404,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bu sizning saytingiz",
     ru: "Это ваш сайт",
   },
-  "Not really — but your published chat button is sitting in the corner exactly as it will on your own pages. Open it and ask a question; the conversation lands in your inbox like any other.":
+  "Not really, but your published chat button is sitting in the corner exactly as it will on your own pages. Open it and ask a question; the conversation lands in your inbox like any other.":
     {
       uz: "Aslida emas — lekin e'lon qilingan chat tugmangiz burchakda xuddi o'z sahifalaringizdagidek turibdi. Uni oching va savol bering; suhbat Inbox'ingizga boshqalar kabi tushadi.",
       ru: "Не совсем — но опубликованная кнопка чата стоит в углу точно так же, как на ваших страницах. Откройте её и задайте вопрос; диалог попадёт во входящие, как любой другой.",
@@ -10437,7 +10433,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Mavjud bilim manbalari olib tashlandi",
     ru: "Существующие источники знаний удалены",
   },
-  "This isn't valid JSON — make sure you copied the whole file.": {
+  "This isn't valid JSON. Make sure you copied the whole file.": {
     uz: "Bu to'g'ri JSON emas — butun faylni nusxalaganingizga ishonch hosil qiling.",
     ru: "Это некорректный JSON — убедитесь, что скопировали весь файл.",
   },
@@ -10457,7 +10453,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Sozlamalar nusxasi tayyor",
     ru: "Копия настроек готова",
   },
-  "Your clipboard isn't available — download the file instead.": {
+  "Your clipboard isn't available. Download the file instead.": {
     uz: "Bufer mavjud emas — buning o'rniga faylni yuklab oling.",
     ru: "Буфер обмена недоступен — скачайте файл.",
   },
@@ -10469,7 +10465,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Yana nusxalandi",
     ru: "Скопировано снова",
   },
-  "Clipboard unavailable — download the file instead": {
+  "Clipboard unavailable. Download the file instead": {
     uz: "Bufer mavjud emas — buning o'rniga faylni yuklab oling",
     ru: "Буфер обмена недоступен — скачайте файл",
   },
@@ -10485,7 +10481,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Bu JSON faylni o'qib bo'lmadi",
     ru: "Не удалось прочитать этот JSON-файл",
   },
-  "Your clipboard is empty — paste the file contents below": {
+  "Your clipboard is empty. Paste the file contents below": {
     uz: "Buferingiz bo'sh — fayl mazmunini quyiga qo'ying",
     ru: "Буфер обмена пуст — вставьте содержимое файла ниже",
   },
@@ -10493,7 +10489,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Fayl mazmunini quyidagi maydonga qo'ying",
     ru: "Вставьте содержимое файла в поле ниже",
   },
-  "Setup imported — with a few notes below": {
+  "Setup imported, with a few notes below": {
     uz: "Sozlamalar import qilindi — quyida bir nechta eslatma bilan",
     ru: "Настройки импортированы — с несколькими замечаниями ниже",
   },
@@ -10580,11 +10576,10 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Sozlamalar fayli mazmuni",
     ru: "Содержимое файла настроек",
   },
-  'Paste the copied setup here — it starts with {"type":"osonflow-org-bundle"':
-    {
-      uz: 'Nusxalangan sozlamalarni shu yerga qo\'ying — u {"type":"osonflow-org-bundle" bilan boshlanadi',
-      ru: 'Вставьте скопированные настройки — они начинаются с {"type":"osonflow-org-bundle"',
-    },
+  'Paste the copied setup here. It starts with {"type":"osonflow-org-bundle"': {
+    uz: 'Nusxalangan sozlamalarni shu yerga qo\'ying — u {"type":"osonflow-org-bundle" bilan boshlanadi',
+    ru: 'Вставьте скопированные настройки — они начинаются с {"type":"osonflow-org-bundle"',
+  },
   "Choose a file instead": {
     uz: "Buning o'rniga fayl tanlash",
     ru: "Выбрать файл вместо этого",
@@ -10613,7 +10608,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Joriy bilim bazasini almashtirish",
     ru: "Заменить текущую базу знаний",
   },
-  "Removes the sources already here first. Leave off to add alongside them — duplicates are skipped.":
+  "Removes the sources already here first. Leave off to add alongside them. Duplicates are skipped.":
     {
       uz: "Avval mavjud manbalarni olib tashlaydi. Ularning yoniga qo'shish uchun o'chiq qoldiring — takrorlanganlar o'tkazib yuboriladi.",
       ru: "Сначала удаляет имеющиеся источники. Оставьте выключенным, чтобы добавить рядом — дубликаты пропускаются.",
@@ -10736,7 +10731,7 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     uz: "Tashkilot ma'lumotlarini import qilib bo'lmadi",
     ru: "Не удалось импортировать данные организации",
   },
-  "Paste it just before the closing </body> tag — or into the custom code / footer section of your site builder.":
+  "Paste it just before the closing </body> tag, or into the custom code / footer section of your site builder.":
     {
       uz: "Uni yopuvchi </body> tegidan oldin yoki sayt konstruktoringizning maxsus kod / pastki qism bo'limiga qo'ying.",
       ru: "Вставьте его перед закрывающим тегом </body> — или в раздел своего кода / подвала в конструкторе сайта.",

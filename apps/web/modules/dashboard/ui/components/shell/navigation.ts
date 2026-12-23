@@ -21,7 +21,7 @@ import {
   LayoutGridIcon,
   MegaphoneIcon,
   MonitorSmartphoneIcon,
-  PaletteIcon,
+  MessageCircleIcon,
   PhoneIcon,
   SettingsIcon,
   SparklesIcon,
@@ -170,7 +170,7 @@ export const NAV_AREAS: NavArea[] = [
       {
         label: "Put it on your website",
         items: [
-          { title: "Widget", url: "/customization", icon: PaletteIcon },
+          { title: "Widget", url: "/customization", icon: MessageCircleIcon },
           { title: "Integrations", url: "/integrations", icon: LayoutGridIcon },
         ],
       },

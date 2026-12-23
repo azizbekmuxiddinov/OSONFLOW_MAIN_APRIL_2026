@@ -159,7 +159,7 @@ export const InstallStep = ({
           <p className="min-w-0 flex-1 text-xs text-muted-foreground">
             {isDone ? (
               <span className="text-foreground">
-                Detected — someone has opened the chat on your site.
+                Detected: someone has opened the chat on your site.
               </span>
             ) : (
               <>

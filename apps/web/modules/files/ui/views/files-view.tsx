@@ -57,6 +57,7 @@ import {
 } from "@/modules/dashboard/ui/components/report"
 import "@/modules/dashboard/ui/styles/report.css"
 import "../styles/knowledge.css"
+import { DashIcon } from "@/modules/dashboard/ui/components/object-3d"
 
 type ViewerPayload =
   | { kind: "text"; filename: string; sourceUrl?: string; content: string }
@@ -120,7 +121,7 @@ const STATUS_COPY: Record<
   },
   processing: {
     label: "Reading…",
-    hint: "Still being read — it will be usable in a moment.",
+    hint: "Still being read. It will be usable in a moment.",
   },
   error: {
     label: "Failed",
@@ -131,7 +132,7 @@ const STATUS_COPY: Record<
 const SUPPORT_COPY: Record<KnowledgeTestResult["supportLevel"], string> = {
   strong: "Well supported by your sources",
   partial: "Partly supported by your sources",
-  weak: "Barely supported — consider adding a source",
+  weak: "Barely supported. Consider adding a source",
   none: "Not in your sources yet",
 }
 
@@ -422,7 +423,7 @@ const AddContentPanel = ({
   }[] = [
     {
       title: "Upload a document",
-      description: "Price lists, policies, FAQs — PDF, DOCX, TXT or CSV.",
+      description: "Price lists, policies, FAQs (PDF, DOCX, TXT or CSV).",
       icon: FileUpIcon,
       action: { onClick: () => onUpload("file") },
     },
@@ -452,7 +453,10 @@ const AddContentPanel = ({
         {rows.map((row) => {
           const inner = (
             <>
-              <row.icon className="size-4 shrink-0 text-muted-foreground" />
+              <DashIcon
+                className="size-6 shrink-0 text-muted-foreground"
+                icon={row.icon}
+              />
               <span className="min-w-0 flex-1">
                 <span className="block text-[0.8125rem] font-medium text-foreground">
                   {row.title}
@@ -758,47 +762,54 @@ export const FilesView = () => {
                 Add content
               </Button>
             }
-            hint="Price lists, policies, FAQs and web pages your assistant answers from — in your own words, not guesses."
+            hint="Price lists, policies, FAQs and web pages your assistant answers from, in your own words, not guesses."
             title="Knowledge"
           />
 
-          <FigureStrip className="md:grid-cols-3 xl:grid-cols-5">
-            <StripFigure
-              icon={LibraryIcon}
-              label="Sources"
-              note="Documents and pages added"
-              tone="info"
-              value={stats.total ? totalLabel : 0}
-            />
-            <StripFigure
-              icon={CircleCheckIcon}
-              label="Ready"
-              note="Your assistant answers from these"
-              tone="positive"
-              value={stats.ready}
-            />
-            <StripFigure
-              icon={TriangleAlertIcon}
-              label="Needs attention"
-              note="Still being read, or failed"
-              tone="warning"
-              value={stats.processing + stats.errors}
-            />
-            <StripFigure
-              icon={BookmarkIcon}
-              label="Saved answers"
-              note="Reused instead of written again"
-              tone="accent"
-              value={cacheStats?.entryCount ?? "—"}
-            />
-            <StripFigure
-              icon={RepeatIcon}
-              label="Times reused"
-              note="Answers served from the saved set"
-              tone="positive"
-              value={cacheStats?.hitCount ?? "—"}
-            />
-          </FigureStrip>
+          {/* The list below already says how many sources there are and
+              whether each is ready. The figures earn their place once there
+              is more to say: something needs attention, or answers are being
+              reused. */}
+          {stats.processing + stats.errors > 0 ||
+          (cacheStats?.entryCount ?? 0) > 0 ? (
+            <FigureStrip className="md:grid-cols-3 xl:grid-cols-5">
+              <StripFigure
+                icon={LibraryIcon}
+                label="Sources"
+                note="Documents and pages added"
+                tone="info"
+                value={stats.total ? totalLabel : 0}
+              />
+              <StripFigure
+                icon={CircleCheckIcon}
+                label="Ready"
+                note="Your assistant answers from these"
+                tone="positive"
+                value={stats.ready}
+              />
+              <StripFigure
+                icon={TriangleAlertIcon}
+                label="Needs attention"
+                note="Still being read, or failed"
+                tone="warning"
+                value={stats.processing + stats.errors}
+              />
+              <StripFigure
+                icon={BookmarkIcon}
+                label="Saved answers"
+                note="Reused instead of written again"
+                tone="accent"
+                value={cacheStats?.entryCount ?? "—"}
+              />
+              <StripFigure
+                icon={RepeatIcon}
+                label="Times reused"
+                note="Answers served from the saved set"
+                tone="positive"
+                value={cacheStats?.hitCount ?? "—"}
+              />
+            </FigureStrip>
+          ) : null}
 
           {stats.total ? (
             <>
@@ -917,7 +928,7 @@ export const FilesView = () => {
                 <AddContentPanel onUpload={openUpload} />
                 </div>
 
-                <div className="flex flex-col gap-4 xl:sticky xl:top-0">
+                <div className="flex flex-col gap-4 xl:sticky xl:top-6">
                   <ReportSection
                     lede="See the answer your assistant would give, and which sources it used. Nothing is sent to customers."
                     title="Test it"
@@ -951,7 +962,7 @@ export const FilesView = () => {
                         </Button>
                       ) : null
                     }
-                    lede="When customers ask something already answered, your assistant reuses that answer — faster, and cheaper. Saved answers clear themselves whenever your sources change."
+                    lede="When customers ask something already answered, your assistant reuses that answer, which is faster and cheaper. Saved answers clear themselves whenever your sources change."
                     title="Saved answers"
                   >
                     {cacheStats === undefined ? (

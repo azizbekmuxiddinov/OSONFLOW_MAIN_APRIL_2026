@@ -3135,8 +3135,8 @@ const RunPanel = ({
                 <div className="run-dock-empty">
                   <strong>No issues</strong>
                   <p>
-                    Warnings and errors raised while running — unmatched
-                    choices, dead ends, failed API and AI steps — collect here.
+                    Warnings and errors raised while running (unmatched
+                    choices, dead ends, failed API and AI steps) collect here.
                   </p>
                 </div>
               ) : (

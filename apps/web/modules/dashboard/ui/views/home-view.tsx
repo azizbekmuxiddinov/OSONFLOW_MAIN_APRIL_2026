@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useOrganization } from "@clerk/nextjs"
 import { api } from "@workspace/backend/_generated/api"
 import { useQuery, usePaginatedQuery } from "convex/react"
-import { format, formatDistanceToNowStrict } from "date-fns"
+import { formatDistanceToNowStrict } from "date-fns"
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -27,11 +27,15 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { useLanguage } from "@/lib/i18n/language-provider"
 import { ONBOARDING_STEPS } from "@/modules/onboarding/lib/steps"
 import { ActivitySpark } from "../components/activity-chart"
 import { ConsolePage, Meter, Panel, PanelHeader } from "../components/console"
+import { DashIcon, Object3D } from "../components/object-3d"
+import { RollingNumber, isRollable } from "../components/rolling-number"
 import { ConversationPriorityBadge } from "../components/conversation-priority"
 import { Delta } from "../components/report"
+import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
 import "../styles/report.css"
 
 /**
@@ -44,6 +48,47 @@ import "../styles/report.css"
  */
 
 const WINDOW_DAYS = 7
+
+// The date over the greeting is written in the dashboard's language here; the
+// text translator only knows fixed phrases, not dates. Uzbek is spelled out by
+// hand because Chrome accepts the locale but ships no names for it and prints
+// "M11 15, Sun".
+const UZ_WEEKDAYS = [
+  "Yakshanba",
+  "Dushanba",
+  "Seshanba",
+  "Chorshanba",
+  "Payshanba",
+  "Juma",
+  "Shanba",
+]
+const UZ_MONTHS = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+]
+
+const todayLabel = (now: Date, language: "en" | "uz" | "ru") => {
+  if (language === "uz") {
+    return `${UZ_WEEKDAYS[now.getDay()]}, ${now.getDate()}-${UZ_MONTHS[now.getMonth()]}`
+  }
+
+  const text = new Intl.DateTimeFormat(language === "ru" ? "ru-RU" : "en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(now)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
 const WAITING_LIMIT = 6
 
 /** The jobs an owner comes back for most, one click from the first page. */
@@ -95,13 +140,11 @@ const greetingFor = (date: Date) => {
   return "Good evening"
 }
 
-const humanizeIntent = (intent: string) => {
-  const text = intent.replaceAll("_", " ").trim()
-  return text ? text[0]!.toUpperCase() + text.slice(1) : intent
-}
+const humanizeIntent = intentLabel
 
 export const HomeView = () => {
   const { organization } = useOrganization()
+  const { language } = useLanguage()
   const status = useQuery(api.private.onboarding.getStatus)
   // Minutes ahead of UTC on this device, so the week's days are local days.
   const [utcOffsetMinutes] = useState(() => -new Date().getTimezoneOffset())
@@ -147,12 +190,38 @@ export const HomeView = () => {
       : undefined
   const week = (overview?.daily as NonNullable<typeof overview>["daily"] | undefined) ?? []
 
+  // Before the first customer has ever written in there is nothing to count
+  // and nothing waiting, so Home is only the setup steps and the shortcuts.
+  const hasHadConversation =
+    status === undefined ||
+    (status.steps.find((step) => step.id === "conversation")?.done ??
+      true) ||
+    (overview?.totalConversations ?? 0) > 0 ||
+    (leads?.totalLeads ?? 0) > 0 ||
+    waitingConversations.length > 0
+
   return (
     <ConsolePage>
       {/* ── greeting ─────────────────────────────────────────────────────── */}
-      <header className="dash-topbar">
-        <h1 className="dash-topbar-title">Home</h1>
-        <div className="flex shrink-0 items-center gap-2">
+      <header className="dash-topbar items-end!">
+        <div className="min-w-[min(100%,18rem)] flex-1">
+          <p className="text-sm text-muted-foreground">
+            {todayLabel(now, language)}
+          </p>
+          <h1 className="dash-greeting mt-1.5 text-balance">
+            {greetingFor(now)}
+            {orgName ? (
+              <span className="text-muted-foreground">, {orgName}</span>
+            ) : null}
+            {/* The sky outside: a sun until six, then the moon. */}
+            <Object3D
+              className="ml-3 inline-block size-[0.95em] align-[-0.08em]"
+              greet
+              name={now.getHours() < 18 ? "sun" : "moon"}
+            />
+          </h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 pb-1">
           <Button asChild size="sm" variant="outline">
             <Link href="/customization">Edit widget</Link>
           </Button>
@@ -165,393 +234,368 @@ export const HomeView = () => {
         </div>
       </header>
 
-      <div className="min-w-0 pt-1">
-        <p className="text-[0.8125rem] text-muted-foreground">
-          {format(now, "EEEE, d MMMM")}
-        </p>
-        <h2 className="dash-greeting mt-1 truncate">
-          {greetingFor(now)}
-          {orgName ? (
-            <span className="text-muted-foreground">, {orgName}</span>
-          ) : null}
-        </h2>
-      </div>
-
       {/* ── setup, until it is done ──────────────────────────────────────── */}
+      {/* One sheet with the steps on a single line through it: done, next,
+          still to come. No card per step. */}
       {status && !status.isSetupComplete ? (
-        <section className="console-card overflow-hidden">
-          <div className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-stretch xl:gap-6">
-            <div className="flex shrink-0 flex-col justify-between gap-3 xl:w-56">
-              <div>
-                <p className="console-section-title">Finish setting up</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  A few short steps before your assistant can answer customers.
-                </p>
-              </div>
-              <div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="console-label">Steps done</span>
-                  <span className="console-numeral text-sm">
-                    {status.completedCount}/{status.totalCount}
-                  </span>
-                </div>
-                <Meter
-                  className="mt-2"
-                  tone="accent"
-                  value={(status.completedCount / status.totalCount) * 100}
-                />
-              </div>
+        <section className="console-card px-5 py-5 sm:px-7 sm:py-6">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+            <div className="min-w-0">
+              <h2 className="console-title">Finish setting up</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                A few short steps before your assistant can answer customers.
+              </p>
             </div>
-
-            <ol className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-              {ONBOARDING_STEPS.map((step) => {
-                const stepStatus = status.steps.find(
-                  (entry) => entry.id === step.id
-                )
-                const isDone = stepStatus?.done ?? false
-                const isNext =
-                  !isDone &&
-                  status.steps.find((entry) => !entry.done)?.id === step.id
-
-                return (
-                  <li className="min-w-0" key={step.id}>
-                    <Link
-                      className={cn(
-                        "console-interactive dash-press flex h-full flex-col gap-2 rounded-[var(--console-radius-sm)] border px-3 py-2.5",
-                        isNext
-                          ? "border-[color-mix(in_srgb,var(--foreground)_22%,transparent)] bg-card"
-                          : "border-[var(--console-hairline-soft)] bg-[color-mix(in_srgb,var(--muted)_40%,transparent)]"
-                      )}
-                      href={`/start?step=${step.id}`}
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "flex size-5 items-center justify-center rounded-full",
-                            isDone
-                              ? "bg-[var(--console-positive)] text-white"
-                              : "border border-[var(--console-hairline)] text-muted-foreground"
-                          )}
-                        >
-                          {isDone ? (
-                            <CheckIcon className="size-3" />
-                          ) : (
-                            <step.icon className="size-3" />
-                          )}
-                        </span>
-                        {isNext ? (
-                          <span className="text-[11px] font-medium text-foreground">
-                            Next
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-muted-foreground">
-                            {isDone ? null : step.estimate}
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        className={cn(
-                          "text-[13px] leading-snug font-medium",
-                          isDone ? "text-muted-foreground" : "text-foreground"
-                        )}
-                      >
-                        {step.title}
-                      </span>
-                      <span className="mt-auto truncate text-[11px] text-muted-foreground">
-                        {stepStatus?.detail}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ol>
+            <div className="w-full max-w-56">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="console-label">Steps done</span>
+                <span className="text-sm font-medium tabular-nums">
+                  {status.completedCount}/{status.totalCount}
+                </span>
+              </div>
+              <Meter
+                className="mt-2"
+                tone="accent"
+                value={(status.completedCount / status.totalCount) * 100}
+              />
+            </div>
           </div>
+
+          <ol className="mt-7 grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+            {ONBOARDING_STEPS.map((step) => {
+              const stepStatus = status.steps.find(
+                (entry) => entry.id === step.id
+              )
+              const isDone = stepStatus?.done ?? false
+              const isNext =
+                !isDone &&
+                status.steps.find((entry) => !entry.done)?.id === step.id
+
+              return (
+                <li className="home-step min-w-0" key={step.id}>
+                  <Link
+                    className="group/step block rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    href={`/start?step=${step.id}`}
+                  >
+                    <span className="home-step-track">
+                      <span
+                        className="home-step-dot"
+                        data-state={isDone ? "done" : isNext ? "next" : "later"}
+                      >
+                        {isDone ? <CheckIcon className="size-3" /> : null}
+                      </span>
+                      {isNext ? (
+                        <span className="home-step-tag">Next</span>
+                      ) : null}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-3.5 block text-sm leading-snug font-medium group-hover/step:underline group-hover/step:underline-offset-4",
+                        isDone ? "text-muted-foreground" : "text-foreground"
+                      )}
+                    >
+                      {step.title}
+                    </span>
+                    <span className="mt-1 block truncate text-[0.8125rem] text-muted-foreground">
+                      {stepStatus?.detail ?? (isDone ? null : step.estimate)}
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
         </section>
       ) : null}
 
       {/* ── the week in four figures ─────────────────────────────────────── */}
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--console-hairline)] bg-[var(--console-hairline-soft)] shadow-[var(--console-shadow)] lg:grid-cols-4">
-        <Figure
-          hint={
-            overview ? (
-              <>
-                {chatTotal} <span>chat</span> · {voiceTotal} <span>voice</span>
-              </>
-            ) : null
-          }
-          delta={
-            <Delta
-              current={overview?.totalConversations}
-              goodWhen="neutral"
-              hint={
-                previous
-                  ? `${previous.totalConversations} the week before`
-                  : undefined
-              }
-              previous={previous?.totalConversations}
-            />
-          }
-          label="Conversations"
-          period="Last 7 days"
-          spark={
-            week.length && (overview?.totalConversations ?? 0) > 0 ? (
-              <ActivitySpark daily={week} />
-            ) : null
-          }
-          value={overview?.totalConversations}
-        />
-        <Figure
-          hint={<span>Resolved without a teammate</span>}
-          delta={
-            <Delta
-              current={overview?.resolutionRate}
-              hint={
-                previousRates
-                  ? `${previousRates.resolutionRate}% the week before`
-                  : undefined
-              }
-              kind="points"
-              previous={previousRates?.resolutionRate}
-            />
-          }
-          label="Answered by AI"
-          meter={overview?.resolutionRate}
-          period="Last 7 days"
-          value={overview ? `${overview.resolutionRate}%` : undefined}
-        />
-        <Figure
-          hint={<span>Handed over by the assistant</span>}
-          label="Waiting for you"
-          period="Right now"
-          tone={waitingConversations.length > 0 ? "warning" : "neutral"}
-          value={
-            isWaitingLoading
-              ? undefined
-              : `${waitingConversations.length}${hasMoreWaiting ? "+" : ""}`
-          }
-        />
-        <Figure
-          hint={
-            leads ? (
-              <>
-                {leads.totalLeads} <span>in total</span>
-              </>
-            ) : null
-          }
-          label="New leads"
-          period="Last 7 days"
-          value={leads?.newcomerCount}
-        />
-      </section>
+      {hasHadConversation ? (
+        <section className="report-strip grid grid-cols-2 lg:grid-cols-4">
+          <Figure
+            hint={
+              overview ? (
+                <>
+                  {chatTotal} <span>chat</span> · {voiceTotal} <span>voice</span>
+                </>
+              ) : null
+            }
+            delta={
+              <Delta
+                current={overview?.totalConversations}
+                goodWhen="neutral"
+                hint={
+                  previous
+                    ? `${previous.totalConversations} the week before`
+                    : undefined
+                }
+                previous={previous?.totalConversations}
+              />
+            }
+            label="Conversations"
+            period="Last 7 days"
+            spark={
+              week.length && (overview?.totalConversations ?? 0) > 0 ? (
+                <ActivitySpark daily={week} />
+              ) : null
+            }
+            value={overview?.totalConversations}
+          />
+          <Figure
+            hint={<span>Resolved without a teammate</span>}
+            delta={
+              <Delta
+                current={overview?.resolutionRate}
+                hint={
+                  previousRates
+                    ? `${previousRates.resolutionRate}% the week before`
+                    : undefined
+                }
+                kind="points"
+                previous={previousRates?.resolutionRate}
+              />
+            }
+            label="Answered by AI"
+            meter={overview?.resolutionRate}
+            period="Last 7 days"
+            value={overview ? `${overview.resolutionRate}%` : undefined}
+          />
+          <Figure
+            hint={<span>Handed over by the assistant</span>}
+            label="Waiting for you"
+            period="Right now"
+            tone={waitingConversations.length > 0 ? "warning" : "neutral"}
+            value={
+              isWaitingLoading
+                ? undefined
+                : `${waitingConversations.length}${hasMoreWaiting ? "+" : ""}`
+            }
+          />
+          <Figure
+            hint={
+              leads ? (
+                <>
+                  {leads.totalLeads} <span>in total</span>
+                </>
+              ) : null
+            }
+            label="New leads"
+            period="Last 7 days"
+            value={leads?.newcomerCount}
+          />
+        </section>
+      ) : null}
 
       {/* ── shortcuts ────────────────────────────────────────────────────── */}
+      {/* Plain links on the page; a card each made four boxes out of four
+          words. */}
       <nav
         aria-label="Shortcuts"
-        className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
+        className="-mx-3 -my-2 grid grid-cols-2 gap-x-2 gap-y-1 lg:grid-cols-4"
       >
         {SHORTCUTS.map((shortcut) => (
           <Link
-            className="dash-tile group flex items-center gap-3 rounded-xl px-3.5 py-3"
+            className="dash-row group flex items-start gap-3 rounded-xl px-3 py-2.5"
             href={shortcut.href}
             key={shortcut.title}
             rel={shortcut.newTab ? "noreferrer" : undefined}
             target={shortcut.newTab ? "_blank" : undefined}
           >
-            <span className="dash-mark">
-              <shortcut.icon className="size-4" />
+            <span className="flex size-9 shrink-0 items-center justify-center">
+              <DashIcon className="size-8" icon={shortcut.icon} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium">
+              <span className="block truncate text-sm font-medium">
                 {shortcut.title}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span className="line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground">
                 {shortcut.body}
               </span>
             </span>
-            <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+            <ArrowRightIcon className="dash-row-chevron size-3.5 shrink-0 text-muted-foreground" />
           </Link>
         ))}
       </nav>
 
       {/* ── work ─────────────────────────────────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
-        <Panel>
-          <PanelHeader
-            actions={
-              <Button asChild size="sm" variant="ghost">
-                <Link href="/conversations">
-                  All conversations
-                  <ArrowRightIcon className="size-3.5" />
-                </Link>
-              </Button>
-            }
-            description="Conversations your assistant handed to a person."
-            icon={MessagesSquareIcon}
-            title="Waiting for you"
-          />
-          {isWaitingLoading ? (
-            <div className="divide-y divide-[var(--console-hairline-soft)]">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <div className="flex items-center gap-3 px-4 py-3 sm:px-5" key={index}>
-                  <Skeleton className="size-7 rounded-full" />
-                  <div className="flex-1 space-y-1.5">
-                    <Skeleton className="h-3 w-32" />
-                    <Skeleton className="h-3 w-3/4" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : waitingConversations.length === 0 ? (
-            <div className="flex items-center gap-3 px-4 py-6 sm:px-5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--console-positive)_14%,transparent)] text-[var(--console-positive)]">
-                <CheckIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium">Nothing is waiting for you</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  When your assistant hands a conversation over, it shows up
-                  here.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <ul className="divide-y divide-[var(--console-hairline-soft)]">
-              {waitingConversations.map((conversation) => {
-                const activityAt =
-                  conversation.lastCustomerMessageAt ??
-                  conversation.lastOperatorMessageAt ??
-                  conversation._creationTime
-                const preview = richMessagePreview(
-                  conversation.lastMessage?.text ?? ""
-                )
-
-                return (
-                  <li key={conversation._id}>
-                    <Link
-                      className="dash-row flex items-center gap-3 px-4 py-2.5 sm:px-5"
-                      href={`/conversations/${conversation._id}`}
-                    >
-                      <DicebearAvatar
-                        className="shrink-0"
-                        imageUrl={
-                          conversation.contactSession.metadata
-                            ?.instagramProfilePic
-                        }
-                        seed={conversation.contactSession._id}
-                        size={28}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-[13px] font-medium">
-                            {conversation.contactSession.name}
-                          </span>
-                          <ConversationPriorityBadge
-                            priority={conversation.priority}
-                          />
-                        </div>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {preview || "—"}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-                        {formatDistanceToNowStrict(new Date(activityAt))}
-                      </span>
-                      <ChevronRightIcon className="dash-row-chevron -mr-1 size-4 shrink-0 text-muted-foreground" />
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Panel>
-
-        <div className="grid gap-4">
+      {hasHadConversation ? (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
           <Panel>
             <PanelHeader
               actions={
                 <Button asChild size="sm" variant="ghost">
-                  <Link href="/teach">
-                    Teach answers
-                    {answersToReview > 0 ? (
-                      <span className="console-numeral rounded-full bg-muted px-1.5 text-[10px]">
-                        {answersToReview}
-                      </span>
-                    ) : null}
+                  <Link href="/conversations">
+                    All conversations
+                    <ArrowRightIcon className="size-3.5" />
                   </Link>
                 </Button>
               }
-              icon={CircleHelpIcon}
-              title="Questions it couldn't answer"
+              description="Conversations your assistant handed to a person."
+              icon={MessagesSquareIcon}
+              title="Waiting for you"
             />
-            {overview === undefined ? (
-              <div className="space-y-2 px-4 py-4 sm:px-5">
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-4/5" />
-                <Skeleton className="h-3 w-2/3" />
+            {isWaitingLoading ? (
+              <div className="divide-y divide-[var(--console-hairline-soft)]">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div className="flex items-center gap-3 px-4 py-3 sm:px-5" key={index}>
+                    <Skeleton className="size-7 rounded-full" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3 w-32" />
+                      <Skeleton className="h-3 w-3/4" />
+                    </div>
+                  </div>
+                ))}
               </div>
-            ) : overview.unansweredQuestions.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
-                Your assistant had an answer for every question this week.
-              </p>
+            ) : waitingConversations.length === 0 ? (
+              <div className="flex items-center gap-3 px-4 py-6 sm:px-5">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--console-positive)_14%,transparent)] text-[var(--console-positive)]">
+                  <CheckIcon className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">Nothing is waiting for you</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    When your assistant hands a conversation over, it shows up
+                    here.
+                  </p>
+                </div>
+              </div>
             ) : (
               <ul className="divide-y divide-[var(--console-hairline-soft)]">
-                {overview.unansweredQuestions.slice(0, 5).map((item) => (
-                  <li
-                    className="flex items-start gap-3 px-4 py-2.5 sm:px-5"
-                    key={item.question}
-                  >
-                    <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug">
-                      {item.question}
-                    </p>
-                    <span className="console-numeral shrink-0 text-xs text-muted-foreground">
-                      ×{item.count}
-                    </span>
-                  </li>
-                ))}
+                {waitingConversations.map((conversation) => {
+                  const activityAt =
+                    conversation.lastCustomerMessageAt ??
+                    conversation.lastOperatorMessageAt ??
+                    conversation._creationTime
+                  const preview = richMessagePreview(
+                    conversation.lastMessage?.text ?? ""
+                  )
+
+                  return (
+                    <li key={conversation._id}>
+                      <Link
+                        className="dash-row flex items-center gap-3 px-4 py-2.5 sm:px-5"
+                        href={`/conversations/${conversation._id}`}
+                      >
+                        <DicebearAvatar
+                          className="shrink-0"
+                          imageUrl={
+                            conversation.contactSession.metadata
+                              ?.instagramProfilePic
+                          }
+                          seed={conversation.contactSession._id}
+                          size={28}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate text-[13px] font-medium">
+                              {conversation.contactSession.name}
+                            </span>
+                            <ConversationPriorityBadge
+                              priority={conversation.priority}
+                            />
+                          </div>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {preview || "—"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                          {formatDistanceToNowStrict(new Date(activityAt))}
+                        </span>
+                        <ChevronRightIcon className="dash-row-chevron -mr-1 size-4 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </Panel>
 
-          <Panel>
-            <PanelHeader icon={SparklesIcon} title="What customers ask about" />
-            {overview === undefined ? (
-              <div className="space-y-3 px-4 py-4 sm:px-5">
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-3/4" />
-              </div>
-            ) : topIntents.length === 0 ? (
-              <p className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
-                Topics appear here once customers start writing in.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 px-4 py-4 sm:px-5">
-                {topIntents.map((intent) => (
-                  <li key={intent.label}>
-                    <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                      <span className="truncate">
-                        {humanizeIntent(intent.label)}
-                      </span>
+          <div className="grid gap-4">
+            <Panel>
+              <PanelHeader
+                actions={
+                  <Button asChild size="sm" variant="ghost">
+                    <Link href="/teach">
+                      Teach answers
+                      {answersToReview > 0 ? (
+                        <span className="console-numeral rounded-full bg-muted px-1.5 text-[10px]">
+                          {answersToReview}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </Button>
+                }
+                icon={CircleHelpIcon}
+                title="Questions it couldn't answer"
+              />
+              {overview === undefined ? (
+                <div className="space-y-2 px-4 py-4 sm:px-5">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-4/5" />
+                  <Skeleton className="h-3 w-2/3" />
+                </div>
+              ) : overview.unansweredQuestions.length === 0 ? (
+                <p className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
+                  Your assistant had an answer for every question this week.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[var(--console-hairline-soft)]">
+                  {overview.unansweredQuestions.slice(0, 5).map((item) => (
+                    <li
+                      className="flex items-start gap-3 px-4 py-2.5 sm:px-5"
+                      key={item.question}
+                    >
+                      <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug">
+                        {item.question}
+                      </p>
                       <span className="console-numeral shrink-0 text-xs text-muted-foreground">
-                        {intent.count}
+                        ×{item.count}
                       </span>
-                    </div>
-                    <Meter
-                      className="mt-1.5"
-                      tone="neutral"
-                      value={(intent.count / topIntentMax) * 100}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+
+            <Panel>
+              <PanelHeader icon={SparklesIcon} title="What customers ask about" />
+              {overview === undefined ? (
+                <div className="space-y-3 px-4 py-4 sm:px-5">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+              ) : topIntents.length === 0 ? (
+                <p className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
+                  Topics appear here once customers start writing in.
+                </p>
+              ) : (
+                <ul className="space-y-2.5 px-4 py-4 sm:px-5">
+                  {topIntents.map((intent) => (
+                    <li key={intent.label}>
+                      <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                        <span className="truncate">
+                          {humanizeIntent(intent.label)}
+                        </span>
+                        <span className="console-numeral shrink-0 text-xs text-muted-foreground">
+                          {intent.count}
+                        </span>
+                      </div>
+                      <Meter
+                        className="mt-1.5"
+                        tone="neutral"
+                        value={(intent.count / topIntentMax) * 100}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </div>
         </div>
-      </div>
+      ) : null}
     </ConsolePage>
   )
 }
 
-/** One cell of the figures strip. The strip's 1px gaps draw the dividers. */
+/** One figure of the week: the number, what it counts, and one line of detail. */
 const Figure = ({
   label,
   period,
@@ -569,44 +613,43 @@ const Figure = ({
   meter?: number
   /** A `Delta` against the week before, shown beside the number. */
   delta?: React.ReactNode
-  /** A small chart of the period, in the corner of the cell. */
+  /** A small chart of the period, at the end of the number's line. */
   spark?: React.ReactNode
   tone?: "neutral" | "warning"
 }) => (
-  <div className="relative flex min-w-0 flex-col gap-1.5 bg-card px-4 py-4 sm:px-5">
-    <div className="flex items-start justify-between gap-2">
+  <div className="flex min-w-0 flex-col">
+    <div className="flex min-h-10 items-end gap-2.5">
       {value === undefined ? (
-        <Skeleton className="h-8 w-16 rounded-md" />
+        <Skeleton className="h-9 w-16 rounded-md" />
       ) : (
-        <span className="flex min-w-0 items-center gap-2">
+        <>
           <span
             className={cn(
-              "text-[1.75rem] leading-none font-medium tracking-[-0.03em] tabular-nums",
-              tone === "warning" && "text-[var(--console-warning)]"
+              "report-stat-value",
+              tone === "warning" && "text-[var(--console-warning)]!"
             )}
+            data-empty={
+              value === 0 || value === "0" || value === "0%" ? "" : undefined
+            }
           >
-            {value}
+            {isRollable(value) ? <RollingNumber value={String(value)} /> : value}
           </span>
-          {delta}
-        </span>
+          {delta ? <span className="pb-1">{delta}</span> : null}
+        </>
       )}
-      <span className="shrink-0 text-[10.5px] text-muted-foreground/80">
-        {period}
-      </span>
+      {spark ? <span className="ml-auto pb-0.5">{spark}</span> : null}
     </div>
-    {/* Tucked into the corner, so the cell keeps the height of its
-        neighbours. */}
-    {spark ? (
-      <span className="absolute right-4 bottom-4 sm:right-5">{spark}</span>
-    ) : null}
-    <span className="mt-1 truncate text-[0.8125rem] text-muted-foreground">
-      {label}
-    </span>
-    {typeof meter === "number" ? (
-      <Meter tone="positive" value={meter} />
-    ) : null}
+    <div className="mt-3 flex min-w-0 items-baseline gap-2">
+      <span className="truncate text-sm font-medium">{label}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{period}</span>
+    </div>
     {hint ? (
-      <span className="truncate text-xs text-muted-foreground">{hint}</span>
+      <span className="mt-1 truncate text-[0.8125rem] text-muted-foreground">
+        {hint}
+      </span>
+    ) : null}
+    {typeof meter === "number" ? (
+      <Meter className="mt-3 max-w-40" tone="accent" value={meter} />
     ) : null}
   </div>
 )

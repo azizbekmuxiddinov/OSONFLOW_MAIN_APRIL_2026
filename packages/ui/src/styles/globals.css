@@ -319,53 +319,9 @@
   }
 }
 
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes skeleton-shimmer {
   100% {
     transform: translateX(100%);
-  }
-}
-
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
-}
-
-@keyframes ambient-pan {
-  0% {
-    transform: translate3d(-3%, -2%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, 1%, 0) scale(1.04);
-  }
-  100% {
-    transform: translate3d(-3%, -2%, 0) scale(1);
   }
 }
 
@@ -374,99 +330,6 @@
     background: color-mix(in srgb, var(--card) 92%, transparent);
     border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
     box-shadow: var(--shadow-sm);
-  }
-
-  .surface-elevated {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--card) 96%, white 4%),
-      var(--card)
-    );
-    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-    box-shadow: var(--shadow-md);
-  }
-
-  .surface-frosted {
-    background: color-mix(in srgb, var(--card) 76%, transparent);
-    border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
-    backdrop-filter: blur(18px) saturate(150%);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .surface-sidebar {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--sidebar) 94%, white 6%),
-      var(--sidebar)
-    );
-    border: 1px solid color-mix(in srgb, var(--sidebar-border) 86%, transparent);
-    box-shadow: var(--shadow-md);
-  }
-
-  .surface-widget {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--card) 94%, white 6%),
-      var(--card)
-    );
-    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .surface-hero {
-    background:
-      radial-gradient(
-        circle at top right,
-        color-mix(in srgb, var(--primary) 14%, transparent),
-        transparent 18rem
-      ),
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--card) 92%, white 8%),
-        color-mix(in srgb, var(--card) 98%, transparent)
-      );
-    border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .hover-lift {
-    transition:
-      transform 280ms var(--motion-snappy),
-      box-shadow 280ms var(--motion-snappy),
-      border-color 280ms var(--motion-snappy),
-      background-color 280ms var(--motion-snappy);
-  }
-
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .hover-lift-sm {
-    transition:
-      transform 220ms var(--motion-snappy),
-      background-color 220ms var(--motion-snappy),
-      border-color 220ms var(--motion-snappy);
-  }
-
-  .hover-lift-sm:hover {
-    transform: translateY(-1px);
-  }
-
-  .animate-enter {
-    animation: fade-up 500ms var(--motion-snappy) both;
-  }
-
-  .animate-pop {
-    animation: pop-in 420ms var(--motion-snappy) both;
-  }
-
-  .animate-float {
-    animation: float-slow 7s ease-in-out infinite;
-  }
-
-  .animate-ambient {
-    animation: ambient-pan 16s ease-in-out infinite;
   }
 
   .mesh-grid {
@@ -482,22 +345,6 @@
         transparent 1px
       );
     background-size: 28px 28px;
-  }
-
-  .section-kicker {
-    color: var(--muted-foreground);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-
-  .status-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--primary) 68%, white);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent);
   }
 }
 
@@ -688,8 +535,8 @@
    Billing. It replaces the frosted-glass slabs with an opaque, hairline-ruled
    surface set: quieter chrome, stronger typography, one accent instead of five.
 
-   Deliberately additive — the `surface-*` utilities above are untouched so the
-   Workflows builder and the Conversations inbox keep their own look.
+   The frosted-glass slabs it replaced are gone from this file; only
+   `surface-panel` (the shared Card) is left above.
    ──────────────────────────────────────────────────────────────────────────── */
 
 :root {
@@ -755,9 +602,10 @@
     background: var(--background);
   }
 
+  /* No border: the hairline is the first layer of the shadow, so a card
+     reads as a sheet of paper on the page rather than an outlined box. */
   .console-card {
     border-radius: var(--console-radius);
-    border: 1px solid var(--console-hairline);
     background: var(--card);
     box-shadow: var(--console-shadow);
   }
@@ -774,6 +622,26 @@
     background: color-mix(in srgb, var(--muted) 46%, transparent);
   }
 
+  /* A setting on its section's sheet: no box of its own. Fields are spaced by
+     their own padding; a label-and-switch row also takes a hairline above, so
+     a run of switches reads as a list. */
+  .console-field {
+    /* Two fields side by side keep their labels and inputs level even when
+       one has a longer note under it. */
+    align-content: start;
+    padding-bottom: 0.625rem;
+  }
+
+  .console-field-row {
+    padding-block: 1rem;
+    border-top: 1px solid var(--console-hairline-soft);
+  }
+
+  .console-field-row:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+
   .console-interactive {
     transition:
       border-color 220ms var(--motion-snappy),
@@ -788,36 +656,35 @@
 
   /* Typography ------------------------------------------------------------ */
 
+  /* Small labels are sentence case at reading weight; tracked capitals made
+     every panel look like the same template. */
   .console-eyebrow {
-    font-size: 0.66rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--muted-foreground) 90%, transparent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted-foreground);
   }
 
   .console-title {
-    font-size: 1.125rem;
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
     font-weight: 600;
-    line-height: 1.75rem;
+    line-height: 1.25;
     letter-spacing: -0.015em;
     color: var(--foreground);
   }
 
   .console-section-title {
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: -0.012em;
+    letter-spacing: -0.01em;
     color: var(--foreground);
   }
 
   .console-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
-    letter-spacing: 0.055em;
-    text-transform: uppercase;
     color: var(--muted-foreground);
   }
 
@@ -845,14 +712,9 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--console-radius-sm);
-    border: 1px solid var(--console-hairline);
-    background: linear-gradient(
-      180deg,
-      var(--card),
-      color-mix(in srgb, var(--muted) 62%, var(--card))
-    );
+    /* A flat tinted tile: no outline, sheen or gradient. */
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
     color: var(--muted-foreground);
-    box-shadow: inset 0 1px 0 var(--surface-highlight);
   }
 
   .console-dot {
@@ -981,61 +843,25 @@
   /* A brand-coloured tile for a catalog vendor. The hue arrives per element as
      `--brand-hue`; the text colour is mixed toward the current foreground so a
      near-black or near-white brand stays legible in either theme. */
+  /* A vendor's tile: its own hue as a flat wash, the same shape as the
+     dashboard's other marks. No outline, gradient or sheen. */
   .brand-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--console-radius-sm);
-    border: 1px solid color-mix(in srgb, var(--brand-hue) 28%, transparent);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--brand-hue) 16%, var(--card)),
-      color-mix(in srgb, var(--brand-hue) 6%, var(--card))
-    );
+    background: color-mix(in srgb, var(--brand-hue) 11%, transparent);
     color: color-mix(in srgb, var(--brand-hue) 88%, var(--foreground));
-    box-shadow: inset 0 1px 0 var(--surface-highlight);
   }
 
   .dark .brand-mark {
-    border-color: color-mix(in srgb, var(--brand-hue) 34%, transparent);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--brand-hue) 22%, var(--card)),
-      color-mix(in srgb, var(--brand-hue) 9%, var(--card))
-    );
+    background: color-mix(in srgb, var(--brand-hue) 18%, transparent);
     color: color-mix(in srgb, var(--brand-hue) 58%, white);
   }
 
   .brand-mark[data-muted] {
-    border-color: var(--console-hairline-soft);
-    background: color-mix(in srgb, var(--muted) 50%, transparent);
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
     color: var(--muted-foreground);
-  }
-
-  /* Hairline of vendor colour along the top of a card, revealed on hover. */
-  .brand-edge {
-    position: relative;
-  }
-
-  .brand-edge::after {
-    content: "";
-    position: absolute;
-    inset: -1px -1px auto -1px;
-    height: 2px;
-    border-radius: var(--console-radius) var(--console-radius) 0 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in srgb, var(--brand-hue) 62%, transparent),
-      transparent
-    );
-    opacity: 0;
-    transition: opacity 220ms var(--motion-snappy);
-  }
-
-  .brand-edge:hover::after,
-  .brand-edge[data-active]::after {
-    opacity: 1;
   }
 
   /* Code / request preview ------------------------------------------------ */
@@ -1082,14 +908,101 @@
   --elevation-tile: 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
-/* Focus rings are the dashboard's blue rather than a grey that reads as
-   disabled. `--ring` feeds every `ring-ring` / `border-ring` utility. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   Dashboard theme.
+
+   The dashboard wears the same clothes as the marketing site instead of stock
+   greys: the landing page's linen canvas and slate ink, its Lora for titles
+   and figures, and the logo's ultramarine as the one accent. Dark mode is the
+   landing's warm ink panel, not a neutral black. Scoped to pages that render
+   the shell, so the widget and the marketing site keep their own tokens;
+   dialogs and menus portal to <body> and inherit these too.
+   ──────────────────────────────────────────────────────────────────────────── */
+
 :root:has(.dash-shell) {
-  --ring: oklch(0.62 0.17 262);
+  --brand: #3a04ff; /* unslop-ignore: the ultramarine of the Osonflow logo */
+  --brand-ink: #3a04ff; /* unslop-ignore: the same, as text on a light surface */
+  --background: rgb(250, 250, 249);
+  --foreground: rgb(30, 41, 59);
+  --card: rgb(255, 255, 255);
+  --card-foreground: rgb(30, 41, 59);
+  --popover: rgb(255, 255, 255);
+  --popover-foreground: rgb(30, 41, 59);
+  --primary: var(--brand);
+  --primary-foreground: rgb(255, 255, 255);
+  --secondary: rgb(240, 238, 236);
+  --secondary-foreground: rgb(30, 41, 59);
+  --muted: rgb(241, 240, 238);
+  --muted-foreground: rgb(98, 105, 118);
+  --accent: rgb(240, 238, 236);
+  --accent-foreground: rgb(30, 41, 59);
+  --border: rgb(226, 223, 220);
+  --input: rgb(212, 208, 205);
+  --ring: color-mix(in srgb, var(--brand) 55%, white);
+  --canvas: rgb(231, 229, 228);
+  --canvas-strong: rgb(218, 215, 212);
+  --accent-blue: var(--brand-ink);
+  --bubble-operator: color-mix(in srgb, var(--brand) 9%, white);
+  --console-radius: 16px;
+  --console-radius-sm: 12px;
+  --console-shadow:
+    0 0 0 1px rgb(30 41 59 / 0.06), 0 1px 2px rgb(30 41 59 / 0.05),
+    0 14px 28px -20px rgb(30 41 59 / 0.22);
+  --console-shadow-lift:
+    0 0 0 1px rgb(30 41 59 / 0.08), 0 2px 4px rgb(30 41 59 / 0.05),
+    0 28px 48px -28px rgb(30 41 59 / 0.34);
+  --elevation-page:
+    0 0 0 1px rgb(30 41 59 / 0.05), 0 1px 2px rgb(30 41 59 / 0.04),
+    0 30px 60px -40px rgb(30 41 59 / 0.2);
+  --elevation-tile:
+    0 0 0 1px rgb(30 41 59 / 0.06), 0 1px 2px rgb(30 41 59 / 0.08);
+}
+
+/* Typeface. Mukta is the dashboard's one face, titles and figures included
+   (the user's choice, 2026-11-16), so both font tokens point at it. They are
+   set on <body> because that is where next/font puts its own variables.
+   Mukta has no Cyrillic: in Russian the whole dashboard stays in Google Sans
+   instead of mixing two faces inside one sentence. */
+:root:has(.dash-shell) body {
+  --font-sans: var(--font-mukta), "Google Sans", sans-serif;
+  --font-serif: var(--font-mukta), "Google Sans", sans-serif;
+  /* Mukta draws about 8% smaller than the face the layout was sized for;
+     this brings its x-height back up without touching any rem. */
+  font-size-adjust: 0.51;
+}
+
+:root[lang="ru"]:has(.dash-shell) body {
+  --font-sans: "Google Sans", sans-serif;
+  --font-serif: "Google Sans", sans-serif;
 }
 
 :root.dark:has(.dash-shell) {
-  --ring: oklch(0.68 0.14 262);
+  --brand: #6a5cff; /* unslop-ignore: the logo's ultramarine, lifted for dark */
+  --brand-ink: #aaa2ff; /* unslop-ignore: the same, as text on a dark surface */
+  --background: rgb(28, 25, 23);
+  --foreground: rgb(241, 237, 232);
+  --card: rgb(36, 33, 30);
+  --card-foreground: rgb(241, 237, 232);
+  --popover: rgb(42, 38, 35);
+  --popover-foreground: rgb(241, 237, 232);
+  --secondary: rgb(48, 44, 40);
+  --secondary-foreground: rgb(241, 237, 232);
+  --muted: rgb(44, 40, 37);
+  --muted-foreground: rgb(172, 164, 156);
+  --accent: rgb(54, 49, 45);
+  --accent-foreground: rgb(241, 237, 232);
+  --border: rgb(52, 47, 43);
+  --input: rgb(68, 62, 57);
+  --ring: #8f84ff;
+  --canvas: rgb(19, 17, 15);
+  --canvas-strong: rgb(40, 36, 33);
+  --bubble-operator: color-mix(in srgb, var(--brand) 26%, rgb(28, 25, 23));
+  --console-shadow: 0 0 0 1px rgb(255 245 235 / 0.07);
+  --console-shadow-lift:
+    0 0 0 1px rgb(255 245 235 / 0.1), 0 24px 48px -26px rgb(0 0 0 / 0.9);
+  --elevation-page:
+    0 0 0 1px rgb(255 245 235 / 0.06), 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  --elevation-tile: 0 0 0 1px rgb(255 245 235 / 0.08);
 }
 
 @layer components {
@@ -1138,15 +1051,18 @@
     }
   }
 
+  /* The landing page's ink panel, flat. */
   .dash-setup {
-    background: linear-gradient(180deg, #26262b, #18181b);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.09),
-      0 1px 2px rgb(0 0 0 / 0.2),
-      0 10px 22px -12px rgb(0 0 0 / 0.5);
+    background: rgb(30, 27, 24);
+    box-shadow: 0 10px 22px -14px rgb(30 27 24 / 0.6);
     transition:
       filter 180ms ease,
       transform 120ms ease;
+  }
+
+  .dark .dash-setup {
+    background: var(--card);
+    box-shadow: 0 0 0 1px rgb(255 245 235 / 0.08);
   }
 
   .dash-setup:hover {
@@ -1245,7 +1161,7 @@
      hover, a slight give when pressed. */
   .dash-tile {
     background: var(--card);
-    box-shadow: 0 0 0 1px var(--console-hairline);
+    box-shadow: var(--console-shadow);
     transition:
       box-shadow 180ms ease,
       background-color 120ms ease,
@@ -1254,9 +1170,7 @@
 
   .dash-tile:hover {
     background: var(--card);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent),
-      0 6px 16px -8px rgb(0 0 0 / 0.14);
+    box-shadow: var(--console-shadow-lift);
   }
 
   .dash-tile:active,
@@ -1268,23 +1182,22 @@
     transition-property: border-color, box-shadow, background-color, transform;
   }
 
-  /* A small raised tile holding an icon, for explainer cards and list rows. */
+  /* An icon on a wash of the brand colour, for list rows and tiles. No
+     outline: a box around every icon is what made the pages read as boxes
+     inside boxes. */
   .dash-mark {
     display: inline-flex;
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 2.25rem;
+    height: 2.25rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    color: var(--foreground);
-    background: var(--card);
-    box-shadow:
-      0 0 0 1px var(--console-hairline),
-      0 1px 2px rgb(0 0 0 / 0.05);
+    border-radius: 10px;
+    color: var(--brand-ink);
+    background: color-mix(in srgb, var(--brand-ink) 9%, transparent);
   }
 
-  /* The mark above an empty state: a soft disc with a ring that fades out. */
+  /* The mark above an empty state. */
   .dash-empty-mark {
     position: relative;
     display: inline-flex;
@@ -1293,86 +1206,300 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    color: var(--muted-foreground);
-    background: color-mix(in srgb, var(--muted) 80%, transparent);
-    box-shadow:
-      0 0 0 1px var(--console-hairline-soft),
-      0 0 0 7px color-mix(in srgb, var(--muted) 45%, transparent);
+    color: var(--brand-ink);
+    background: color-mix(in srgb, var(--brand-ink) 9%, transparent);
+  }
+
+  /* ── 3D objects ──────────────────────────────────────────────────────── */
+
+  /* A Blender-rendered object at icon size: one strip of 16 frames, stepped
+     by `Object3D`. The art has air around it, so it is drawn a little larger
+     than its box to sit at the same optical size as the text beside it. */
+  .object-3d {
+    display: inline-block;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-size: 1600% 100%;
+    background-position: 0% 50%;
+    scale: 1.32;
+    transition:
+      filter 260ms var(--ease-out-quint),
+      opacity 260ms var(--ease-out-quint);
+  }
+
+  /* Inactive navigation is unglazed clay; the colour comes in on hover. */
+  .object-3d[data-muted]:not([data-hot]) {
+    filter: grayscale(1) contrast(1.3) brightness(0.86);
+    opacity: 0.74;
+  }
+
+  .dark .object-3d[data-muted]:not([data-hot]) {
+    filter: grayscale(1) brightness(0.95);
+    opacity: 0.58;
+  }
+
+  /* The large still above an empty state. It rises in once, then leans
+     toward the pointer (Object3DHero sets --tilt-x / --tilt-y). */
+  .object-3d-hero {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    perspective: 600px;
+  }
+
+  .object-3d-hero::after {
+    content: "";
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: 4%;
+    height: 10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(30 24 60 / 0.16), transparent);
+    filter: blur(2px);
+    z-index: -1;
+  }
+
+  .object-3d-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 600ms var(--ease-out-quint);
+    animation: dash-object-in 760ms var(--ease-out-quint) backwards;
+  }
+
+  @keyframes dash-object-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.86) rotateY(-18deg);
+    }
+  }
+
+  /* A toast's icon is a 3D object (Toaster3D): give it room to be one. */
+  [data-sonner-toast] [data-icon].toast-object {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.25rem;
+    justify-content: center;
+  }
+
+  /* ── rolling figures ─────────────────────────────────────────────────── */
+
+  /* RollingNumber: each digit is a window one line tall onto a reel of 0–9.
+     Everything shares one line box so the % or unit sits on the same line. */
+  .rolling-number {
+    display: inline-flex;
+    align-items: flex-start;
+    line-height: 1.12;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rolling-number-digit {
+    display: inline-block;
+    height: 1.12em;
+    overflow: hidden;
+  }
+
+  .rolling-number-reel {
+    display: flex;
+    flex-direction: column;
+    transition: transform 900ms var(--ease-out-quint);
+    animation: rolling-number-in 1400ms var(--ease-out-quint) backwards;
+  }
+
+  /* From 0 to wherever the reel's own transform puts it. */
+  @keyframes rolling-number-in {
+    from {
+      transform: translateY(0);
+    }
+  }
+
+  .rolling-number-reel > span,
+  .rolling-number-static {
+    display: block;
+    height: 1.12em;
+    line-height: 1.12;
+  }
+
+  /* ── card ornaments ──────────────────────────────────────────────────── */
+
+  /* Every sheet on a page carries two layers, both under its content
+     (isolation + z-index -1) and inside its own corners:
+     - depth: one of the Blender compositions, thrown far out of focus, so it
+       reads as coloured light behind the sheet rather than a picture on it;
+     - line work: a fine motif in the brand ink, crisp, fading from a corner.
+     Neighbouring sheets never repeat: the compositions cycle in sixes, the
+     motifs in fours. Both stay at the edges and well below the content's
+     contrast; they are atmosphere, never something to read.
+     A sheet opts out with data-deco="off". Dialogs live outside #main. */
+  #main :is(.console-card, .report-panel):not([data-deco="off"]) {
+    position: relative;
+    isolation: isolate;
+    /* clip, not hidden: keeps the glow inside without becoming a scroller */
+    overflow: clip;
+  }
+
+  #main :is(.console-card, .report-panel):not([data-deco="off"])::before,
+  #main :is(.console-card, .report-panel):not([data-deco="off"])::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    transition:
+      opacity 700ms var(--ease-out-quint),
+      transform 1100ms var(--ease-out-quint);
+  }
+
+  /* depth: kept to the outer corner, mostly past the sheet's edge, so it
+     tints the margin rather than sitting under what the sheet says */
+  #main :is(.console-card, .report-panel):not([data-deco="off"])::after {
+    /* Inside the sheet's box (a scrolling sheet would otherwise grow a
+       scrollbar); the image is larger than the box and anchored at its
+       top-left, so the composition runs off the corner. */
+    right: 0;
+    bottom: 0;
+    width: min(60%, 300px);
+    height: min(100%, 210px);
+    border-bottom-right-radius: inherit;
+    background: url("/dashboard-3d/backdrops/orbit.webp") 0 0 / 420px auto
+      no-repeat;
+    filter: blur(44px);
+    opacity: 0.2;
+  }
+
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(6n + 2)::after {
+    background-image: url("/dashboard-3d/backdrops/stars.webp");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(6n + 3)::after {
+    background-image: url("/dashboard-3d/backdrops/blocks.webp");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(6n + 4)::after {
+    background-image: url("/dashboard-3d/backdrops/ribbon.webp");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(6n + 5)::after {
+    background-image: url("/dashboard-3d/backdrops/arches.webp");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(6n)::after {
+    background-image: url("/dashboard-3d/backdrops/pills.webp");
+  }
+
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):hover::after {
+    opacity: 0.26;
+    transform: translate(-4px, -4px);
+  }
+
+  .dark #main :is(.console-card, .report-panel):not([data-deco="off"])::after {
+    opacity: 0.14;
+    filter: blur(48px) brightness(0.75);
+  }
+
+  .dark #main :is(.console-card, .report-panel):not([data-deco="off"]):hover::after {
+    opacity: 0.19;
+  }
+
+  /* line work: the top-right corner only, beside the title, fading fast */
+  #main :is(.console-card, .report-panel):not([data-deco="off"])::before {
+    top: 0;
+    right: 0;
+    width: min(46%, 300px);
+    height: min(80%, 260px);
+    border-top-right-radius: inherit;
+    background-color: var(--brand-ink);
+    opacity: 0.08;
+    -webkit-mask: url("/dashboard-3d/lines/contour.svg") right top / 360px 360px
+      no-repeat;
+    mask: url("/dashboard-3d/lines/contour.svg") right top / 360px 360px
+      no-repeat;
+  }
+
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(4n + 2)::before {
+    -webkit-mask-image: url("/dashboard-3d/lines/dots.svg");
+    mask-image: url("/dashboard-3d/lines/dots.svg");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(4n + 3)::before {
+    -webkit-mask-image: url("/dashboard-3d/lines/waves.svg");
+    mask-image: url("/dashboard-3d/lines/waves.svg");
+  }
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):nth-of-type(4n)::before {
+    -webkit-mask-image: url("/dashboard-3d/lines/hatch.svg");
+    mask-image: url("/dashboard-3d/lines/hatch.svg");
+  }
+
+  #main :is(.console-card, .report-panel):not([data-deco="off"]):hover::before {
+    opacity: 0.12;
+  }
+
+  .dark #main :is(.console-card, .report-panel):not([data-deco="off"])::before {
+    background-color: rgb(196 186 255);
+    opacity: 0.06;
+  }
+
+  .dark #main :is(.console-card, .report-panel):not([data-deco="off"]):hover::before {
+    opacity: 0.09;
   }
 
   /* ── page frame ──────────────────────────────────────────────────────── */
 
-  /* The padded column every page lays its sections out in. The top bar reads
-     these two values to pull itself flush with the panel's edges. */
+  /* The column every page lays its sections out in: wide margins and room
+     between sections, so a page reads as a document and not a control panel. */
   .dash-page-body {
-    --page-pad-x: 1rem;
-    --page-pad-y: 1.25rem;
+    --page-pad-x: 1.25rem;
+    --page-pad-y: 1.5rem;
+    padding: var(--page-pad-y) var(--page-pad-x) calc(var(--page-pad-y) * 1.5);
+    gap: 2rem;
   }
 
-  @media (min-width: 40rem) {
+  @media (min-width: 48rem) {
     .dash-page-body {
-      --page-pad-x: 1.5rem;
-      --page-pad-y: 1.75rem;
+      --page-pad-x: 2.75rem;
+      --page-pad-y: 2.5rem;
+      gap: 2.5rem;
     }
   }
 
-  /* Title on the left, the page's actions on the right, pinned to the top of
-     the panel. The background and the rule under it bleed past the column to
-     the panel's edges however wide the screen is. */
+  /* Title on the left in the brand's serif, the page's actions on the right.
+     It scrolls with the page; nothing is pinned over the content. */
   .dash-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 0.5rem 0.75rem;
-    min-height: 3.25rem;
-    margin: calc(-1 * var(--page-pad-y, 0px)) calc(-1 * var(--page-pad-x, 0px))
-      0;
-    padding: 0.5rem var(--page-pad-x, 0px);
-    background: var(--background);
-    box-shadow: 0 0 0 100vmax var(--background);
-    clip-path: inset(0 -100vmax);
-  }
-
-  .dash-topbar::after {
-    content: "";
-    position: absolute;
-    inset: auto -100vmax 0;
-    height: 1px;
-    background: var(--console-hairline-soft);
+    gap: 0.75rem 1.5rem;
   }
 
   .dash-topbar-title {
-    font-size: 1rem;
+    font-family: var(--font-serif);
+    font-size: 1.875rem;
     font-weight: 600;
-    line-height: 1.5rem;
-    letter-spacing: -0.012em;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     color: var(--foreground);
+    text-wrap: balance;
   }
 
-  /* The one large line on Home and Getting started. */
+  /* The larger line on Home and Getting started. */
   .dash-greeting {
-    font-size: 1.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.5rem);
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
     color: var(--foreground);
   }
 
-  /* One or two lines under the bar saying what the page is for. */
+  /* One or two lines under the title saying what the page is for. */
   .dash-page-lede {
-    max-width: 78ch;
-    font-size: 0.8125rem;
+    max-width: 62ch;
+    font-size: 0.9375rem;
     line-height: 1.55;
     color: var(--muted-foreground);
     text-wrap: pretty;
   }
 
-  /* A page's sections arrive one after another the first time it paints. The
-     bar itself never moves. */
+  /* A page's sections arrive one after another the first time it paints; the
+     title is already in place. */
   .dash-stagger > :not(.report):not(.dash-topbar),
   .dash-stagger > .report > :not(.dash-topbar) {
     animation: dash-rise 380ms var(--ease-out-quint) backwards;
@@ -1484,8 +1611,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dash-rise,
-  .dash-dot {
+  .dash-dot,
+  .object-3d-hero img {
     animation: none;
+  }
+
+  .rolling-number-reel {
+    transition: none;
+    animation: none;
+  }
+
+  .object-3d-hero img {
+    transform: none;
   }
 
   :root:has(.dash-shell) [data-slot="button"]:active,
@@ -1501,6 +1638,22 @@
 /* A primary button that cannot be pressed yet steps back to a pale tile with
    quiet text, instead of a half-transparent black that reads as muddy grey.
    Unlayered on purpose: it has to beat the `disabled:opacity-50` utility. */
+/* Dialogs, drawers and confirmations open in a portal outside the page, so
+   their titles are named here: the same serif as a page title, one step down.
+   Unlayered so it holds whatever size a caller passed. */
+:root:has(.dash-shell)
+  :is(
+    [data-slot="dialog-title"],
+    [data-slot="sheet-title"],
+    [data-slot="alert-dialog-title"]
+  ):not(.sr-only) {
+  font-family: var(--font-serif);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
 :root:has(.dash-shell) [data-slot="button"][data-variant="default"]:disabled {
   opacity: 1;
   background: color-mix(in srgb, var(--foreground) 8%, transparent);

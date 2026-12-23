@@ -48,6 +48,7 @@ import {
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
 import { readableError } from "../lib/readable-error"
+import { Object3D } from "@/modules/dashboard/ui/components/object-3d"
 import "../styles/workflows-list.css"
 import { CreateWithAiDialog } from "./create-with-ai-dialog"
 
@@ -323,9 +324,13 @@ export const WorkflowsListView = () => {
                       className="workflows-row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:px-5 lg:grid-cols-[2rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_6.5rem]"
                       key={workflow.id}
                     >
-                      <span className="workflows-medallion size-8" aria-hidden>
-                        <WorkflowIcon className="size-4" />
-                      </span>
+                      {/* Live workflows are in colour; drafts stay clay until the
+                          row is hovered, when the branch lights up node by node. */}
+                      <Object3D
+                        className="size-7"
+                        muted={status !== "live"}
+                        name="workflows"
+                      />
 
                       <Link
                         className="workflows-row-link min-w-0"
@@ -433,7 +438,7 @@ export const WorkflowsListView = () => {
                     ? "No workflow is live right now."
                     : filter === "published"
                       ? "No published workflow is waiting on the side."
-                      : "No drafts — everything here has been published."}{" "}
+                      : "No drafts. Everything here has been published."}{" "}
                 <button
                   className="text-foreground underline underline-offset-4"
                   onClick={() => {

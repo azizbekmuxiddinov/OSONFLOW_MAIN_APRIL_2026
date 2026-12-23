@@ -212,7 +212,7 @@ export const ActivityChart = ({
         <div>
           <p className="report-figure-value">
             {averageLabel}{" "}
-            <span className="text-base font-normal tracking-normal text-muted-foreground">
+            <span className="font-sans text-[0.9375rem] font-normal tracking-normal text-muted-foreground">
               {copy.average}
             </span>
           </p>
@@ -263,6 +263,7 @@ export const ActivityChart = ({
                 <div
                   className="report-activity-slot"
                   data-active={active === index ? "" : undefined}
+                  data-current={bucket.isCurrent ? "" : undefined}
                   key={bucket.day}
                   onMouseEnter={() => setActive(index)}
                 >

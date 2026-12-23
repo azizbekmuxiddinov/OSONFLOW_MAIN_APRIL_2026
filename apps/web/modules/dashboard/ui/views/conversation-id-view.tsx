@@ -985,7 +985,7 @@ export const ConversationIdView = ({
             />
 
             {isSlashMode && (
-              <div className="border-t border-border/70 bg-gradient-to-b from-muted/40 to-background p-2.5">
+              <div className="border-t border-border/70 bg-muted/30 p-2.5">
                 <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
                   <p className="text-[11px] text-muted-foreground">
                     Saved replies

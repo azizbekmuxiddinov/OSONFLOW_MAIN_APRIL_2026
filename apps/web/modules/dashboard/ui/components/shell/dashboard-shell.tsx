@@ -1,12 +1,15 @@
 "use client"
 
-import { OrganizationSwitcher, UserButton, useAuth } from "@clerk/nextjs"
+import {
+  OrganizationSwitcher,
+  UserButton,
+  useAuth,
+  useOrganization,
+} from "@clerk/nextjs"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -15,7 +18,14 @@ import {
 import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
-import { ArrowRightIcon, MenuIcon, SearchIcon } from "lucide-react"
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+  MenuIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
+} from "lucide-react"
 
 import { Hint } from "@workspace/ui/components/hint"
 import {
@@ -27,8 +37,15 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { LanguageSwitcher } from "@/components/i18n/language-switcher"
+import {
+  LANGUAGE_LABELS,
+  SUPPORTED_LANGUAGES,
+  useLanguage,
+} from "@/lib/i18n/language-provider"
+import type { Language } from "@/lib/i18n/translations"
 import { useConversationView } from "../../hooks/use-conversation-view"
 import { DashboardThemeToggle } from "../dashboard-theme-toggle"
+import { DashIcon, Object3D } from "../object-3d"
 import { AttentionMenu } from "./attention-menu"
 import { CommandMenu } from "./command-menu"
 import { ShortcutsDialog } from "./shortcuts-dialog"
@@ -54,60 +71,46 @@ const PILL_SPRING = {
 } as const
 
 /**
- * The dashboard frame, laid out the way Intercom's is: a narrow rail of areas
- * on a warm grey canvas, a sidebar listing the current area's pages, and the
- * page itself in a white panel floating beside them.
+ * The dashboard frame: a sidebar that names every area (Vercel-style, opening
+ * an area slides to its pages) on the warm canvas, and the page itself in a
+ * panel floating beside it. Collapsed, the sidebar is a narrow icon rail.
  */
 
-const SUBNAV_STORAGE_KEY = "osonflow-subnav-open"
-const SUBNAV_EVENT = "osonflow-subnav-change"
+const NAV_EVENT = "osonflow-nav-change"
 
-// Whether the area sidebar is open, remembered per browser. Read through
-// useSyncExternalStore so the server render (always open) and the browser's
-// stored choice reconcile without a flash of the wrong layout.
-let subnavFallback = true
-
-const readSubnavOpen = () => {
-  try {
-    const stored = window.localStorage.getItem(SUBNAV_STORAGE_KEY)
-    return stored === null ? subnavFallback : stored === "true"
-  } catch {
-    return subnavFallback
-  }
-}
-
-const writeSubnavOpen = (open: boolean) => {
-  subnavFallback = open
-  try {
-    window.localStorage.setItem(SUBNAV_STORAGE_KEY, String(open))
-  } catch {
-    // Storage can be blocked; the choice then lasts until the page reloads.
-  }
-  window.dispatchEvent(new Event(SUBNAV_EVENT))
-}
-
-const subscribeToSubnav = (onChange: () => void) => {
-  window.addEventListener(SUBNAV_EVENT, onChange)
+const subscribeToNav = (onChange: () => void) => {
+  window.addEventListener(NAV_EVENT, onChange)
   window.addEventListener("storage", onChange)
   return () => {
-    window.removeEventListener(SUBNAV_EVENT, onChange)
+    window.removeEventListener(NAV_EVENT, onChange)
     window.removeEventListener("storage", onChange)
   }
 }
 
-type ShellContextValue = {
-  hasSubnav: boolean
-  isSubnavOpen: boolean
-  toggleSubnav: () => void
+// Whether the full sidebar (every area named, the current one's pages nested
+// under it) is shown instead of the icon rail. On unless the owner collapses it.
+const EXPANDED_STORAGE_KEY = "osonflow-nav-expanded"
+let expandedFallback = true
+
+const readNavExpanded = () => {
+  try {
+    const stored = window.localStorage.getItem(EXPANDED_STORAGE_KEY)
+    return stored === null ? expandedFallback : stored === "true"
+  } catch {
+    return expandedFallback
+  }
 }
 
-const ShellContext = createContext<ShellContextValue>({
-  hasSubnav: false,
-  isSubnavOpen: false,
-  toggleSubnav: () => {},
-})
+const writeNavExpanded = (expanded: boolean) => {
+  expandedFallback = expanded
+  try {
+    window.localStorage.setItem(EXPANDED_STORAGE_KEY, String(expanded))
+  } catch {
+    // Storage can be blocked; the choice then lasts until the page reloads.
+  }
+  window.dispatchEvent(new Event(NAV_EVENT))
+}
 
-export const useShell = () => useContext(ShellContext)
 
 const organizationSwitcherAppearance = {
   elements: {
@@ -147,14 +150,13 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
   const { isLoaded, orgId } = useAuth()
   const hasOrganization = isLoaded && Boolean(orgId)
 
-  const isSubnavOpen = useSyncExternalStore(
-    subscribeToSubnav,
-    readSubnavOpen,
+  const isNavExpanded = useSyncExternalStore(
+    subscribeToNav,
+    readNavExpanded,
     () => true
   )
-  const toggleSubnav = useCallback(() => {
-    writeSubnavOpen(!readSubnavOpen())
-  }, [])
+  const expandNav = useCallback(() => writeNavExpanded(true), [])
+  const collapseNav = useCallback(() => writeNavExpanded(false), [])
 
   // ⌘K / Ctrl+K opens search and actions from anywhere in the dashboard.
   // "?" shows every shortcut. "G" then a letter jumps to a page.
@@ -337,8 +339,16 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
         }
       : null
 
-  const hasSubnav = area.sections.length > 0 && !isFullBleed(pathname)
-  const showSubnav = hasSubnav && isSubnavOpen
+  const isCanvas = isFullBleed(pathname)
+  // The workflow canvas keeps the narrow rail: it needs the whole width.
+  const showExpanded = isNavExpanded && !isCanvas
+
+  const areaDot = (id: string) =>
+    id === "inbox"
+      ? conversationUnreadCount + voiceUnreadCount > 0
+      : id === "assistant"
+        ? answersWaiting > 0
+        : false
 
   // A new page settles in rather than snapping: a short fade and a 4px rise
   // each time the top-level page changes. Moving inside a page (opening a
@@ -365,36 +375,74 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
   }, [pageKey])
 
   return (
-    <ShellContext.Provider value={{ hasSubnav, isSubnavOpen, toggleSubnav }}>
+    <>
       <MotionConfig reducedMotion="user">
         <div className="dash-shell flex h-svh w-full overflow-hidden bg-[var(--canvas)] text-foreground">
-          {/* ── rail ─────────────────────────────────────────────────────── */}
+          {/* ── full sidebar (default) ───────────────────────────────────── */}
+          {showExpanded ? (
+            <ExpandedNav
+              area={area}
+              areaDot={areaDot}
+              attention={
+                hasOrganization ? (
+                  <AttentionMenu
+                    counts={{
+                      unreadConversations: conversationUnreadCount,
+                      unreadCalls: voiceUnreadCount,
+                      answersWaiting,
+                      setup,
+                    }}
+                    expanded
+                  />
+                ) : null
+              }
+              counts={counts}
+              onCollapse={collapseNav}
+              onSearch={() => setIsCommandOpen(true)}
+              setup={setup}
+            />
+          ) : null}
+
+          {/* ── rail (collapsed) ─────────────────────────────────────────── */}
           <nav
             aria-label="Areas"
-            className="hidden w-[52px] shrink-0 flex-col items-center gap-1 py-2.5 md:flex"
+            className={cn(
+              "hidden w-[52px] shrink-0 flex-col items-center gap-1 py-2.5",
+              !showExpanded && "md:flex"
+            )}
           >
-            <OrganizationSwitcher
-              afterCreateOrganizationUrl="/organization-created"
-              appearance={organizationSwitcherAppearance}
-              createOrganizationMode="navigation"
-              createOrganizationUrl="/create-organization"
-              hidePersonal
-              organizationProfileMode="navigation"
-              organizationProfileUrl="/organization-settings"
-              skipInvitationScreen
-            />
+            <div className="relative">
+              <OrganizationSwitcher
+                afterCreateOrganizationUrl="/organization-created"
+                appearance={organizationSwitcherAppearance}
+                createOrganizationMode="navigation"
+                createOrganizationUrl="/create-organization"
+                hidePersonal
+                organizationProfileMode="navigation"
+                organizationProfileUrl="/organization-settings"
+                skipInvitationScreen
+              />
+              <OrgMonogram className="inset-1 rounded-lg text-xs" />
+            </div>
             <div className="my-1.5 h-px w-6 bg-[var(--console-hairline)]" />
+            {/* The way back to the full sidebar with names. */}
+            {!isCanvas ? (
+              <Hint align="center" side="right" text="Expand sidebar">
+                <button
+                  aria-label="Expand sidebar"
+                  className="dash-rail-item flex size-9 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground"
+                  onClick={expandNav}
+                  type="button"
+                >
+                  <PanelLeftOpenIcon className="size-[18px]" strokeWidth={1.8} />
+                </button>
+              </Hint>
+            ) : null}
             {NAV_AREAS.filter((item) => !item.bottom).map((item) => (
               <RailLink
                 active={item.id === area.id}
                 area={item}
-                dot={
-                  item.id === "inbox"
-                    ? conversationUnreadCount + voiceUnreadCount > 0
-                    : item.id === "assistant"
-                      ? answersWaiting > 0
-                      : false
-                }
+                dot={areaDot(item.id)}
                 key={item.id}
               />
             ))}
@@ -417,7 +465,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                   onClick={() => setIsCommandOpen(true)}
                   type="button"
                 >
-                  <SearchIcon className="size-[18px]" />
+                  <Object3D className="size-5" muted name="search" />
                 </button>
               </Hint>
               <LanguageSwitcher
@@ -443,34 +491,6 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
             </div>
           </nav>
 
-          {/* ── area sidebar ─────────────────────────────────────────────── */}
-          {/* The sidebar slides shut rather than vanishing; its contents keep
-            their width so the labels never reflow while it moves. */}
-          <AnimatePresence initial={false}>
-            {showSubnav ? (
-              <motion.aside
-                animate={{ width: 232, opacity: 1 }}
-                className="hidden shrink-0 overflow-hidden md:block"
-                exit={{ width: 0, opacity: 0 }}
-                initial={{ width: 0, opacity: 0 }}
-                key="subnav"
-                transition={{ duration: 0.26, ease: EASE_OUT }}
-              >
-                <div className="flex h-full w-[232px] flex-col py-2.5 pr-2">
-                  <motion.div
-                    animate={{ opacity: 1, x: 0 }}
-                    className="flex min-h-0 flex-1 flex-col"
-                    initial={{ opacity: 0, x: -6 }}
-                    key={area.id}
-                    transition={{ duration: 0.22, ease: EASE_OUT }}
-                  >
-                    <AreaNav area={area} counts={counts} pillId="subnav-pill" />
-                  </motion.div>
-                  {setup ? <SetupCard setup={setup} /> : null}
-                </div>
-              </motion.aside>
-            ) : null}
-          </AnimatePresence>
 
           {/* ── page ─────────────────────────────────────────────────────── */}
           <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
@@ -491,7 +511,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
             </header>
 
             <main
-              className="dash-page relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-[14px]"
+              className="dash-page relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-[18px]"
               id="main"
               ref={pageRef}
             >
@@ -519,21 +539,24 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
         >
           <SheetHeader className="p-0 pb-2">
             <SheetTitle className="sr-only">Menu</SheetTitle>
-            <OrganizationSwitcher
-              afterCreateOrganizationUrl="/organization-created"
-              appearance={sheetOrganizationSwitcherAppearance}
-              createOrganizationMode="navigation"
-              createOrganizationUrl="/create-organization"
-              hidePersonal
-              organizationProfileMode="navigation"
-              organizationProfileUrl="/organization-settings"
-              skipInvitationScreen
-            />
+            <div className="relative">
+              <OrganizationSwitcher
+                afterCreateOrganizationUrl="/organization-created"
+                appearance={sheetOrganizationSwitcherAppearance}
+                createOrganizationMode="navigation"
+                createOrganizationUrl="/create-organization"
+                hidePersonal
+                organizationProfileMode="navigation"
+                organizationProfileUrl="/organization-settings"
+                skipInvitationScreen
+              />
+              <OrgMonogram className="top-1/2 left-2 size-6 -translate-y-1/2 rounded-md text-[11px]" />
+            </div>
           </SheetHeader>
           <div className="flex flex-col gap-4">
             {NAV_AREAS.map((item) =>
               item.sections.length ? (
-                <AreaNav area={item} counts={counts} key={item.id} compact />
+                <AreaNav area={item} counts={counts} key={item.id} />
               ) : (
                 <NavLink
                   active={pathname.startsWith(item.href)}
@@ -547,11 +570,307 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
           </div>
         </SheetContent>
       </Sheet>
-    </ShellContext.Provider>
+    </>
+  )
+}
+
+/* ── full sidebar ───────────────────────────────────────────────────────── */
+
+const expandedOrganizationSwitcherAppearance = {
+  elements: {
+    rootBox: "w-full!",
+    organizationSwitcherTrigger:
+      "w-full! justify-start! rounded-lg! px-2! py-1.5! hover:bg-[var(--canvas-strong)]! focus:shadow-none!",
+    organizationPreviewMainIdentifier: "text-[13.5px]! font-semibold!",
+    avatarBox: "size-7! rounded-lg!",
+  },
+}
+
+const expandedUserButtonAppearance = {
+  elements: {
+    rootBox: "w-full!",
+    userButtonTrigger:
+      "w-full! justify-start! rounded-lg! px-2! py-1.5! hover:bg-[var(--canvas-strong)]! focus:shadow-none!",
+    userButtonBox: "flex-row-reverse! justify-end! gap-2.5!",
+    userButtonOuterIdentifier:
+      "ps-0! text-[13px]! font-medium! text-foreground/80!",
+    avatarBox: "size-6!",
+  },
+}
+
+/** An area worth opening: more than one page of its own (Reports has one). */
+const hasOwnPages = (area: NavArea) =>
+  area.sections.reduce((total, section) => total + section.items.length, 0) > 1
+
+const sidebarRowClass =
+  "dash-nav-item group/nav relative flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px]"
+
+/**
+ * The default frame, Vercel-style: one sidebar that names every area. An area
+ * with pages of its own shows a chevron; pressing it opens the area and the
+ * list slides over to that area's pages, with a back arrow to every area.
+ * Collapsing the sidebar gives the icon rail.
+ */
+const ExpandedNav = ({
+  area,
+  areaDot,
+  attention,
+  counts,
+  onCollapse,
+  onSearch,
+  setup,
+}: {
+  area: NavArea
+  areaDot: (id: string) => boolean
+  attention: React.ReactNode
+  counts: Record<string, number>
+  onCollapse: () => void
+  onSearch: () => void
+  setup: { done: number; total: number } | null
+}) => {
+  const pathname = usePathname()
+  // The area whose pages are showing, or null for the list of every area.
+  // Moving to another area opens that one's pages.
+  const [drillId, setDrillId] = useState<string | null>(
+    hasOwnPages(area) ? area.id : null
+  )
+  const [drillFor, setDrillFor] = useState(area.id)
+  if (drillFor !== area.id) {
+    setDrillFor(area.id)
+    setDrillId(hasOwnPages(area) ? area.id : null)
+  }
+  const drilled = NAV_AREAS.find((item) => item.id === drillId)
+
+  return (
+    <nav
+      aria-label="Areas"
+      className="hidden w-[248px] shrink-0 flex-col py-2.5 pr-1 pl-2.5 md:flex"
+    >
+      <div className="flex items-center gap-1 pb-2">
+        <div className="relative min-w-0 flex-1">
+          <OrganizationSwitcher
+            afterCreateOrganizationUrl="/organization-created"
+            appearance={expandedOrganizationSwitcherAppearance}
+            createOrganizationMode="navigation"
+            createOrganizationUrl="/create-organization"
+            hidePersonal
+            organizationProfileMode="navigation"
+            organizationProfileUrl="/organization-settings"
+            skipInvitationScreen
+          />
+          <OrgMonogram className="top-1/2 left-2 size-7 -translate-y-1/2 rounded-lg text-xs" />
+        </div>
+        <Hint side="bottom" text="Collapse sidebar">
+          <button
+            aria-label="Collapse sidebar"
+            className="dash-rail-item flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground"
+            onClick={onCollapse}
+            type="button"
+          >
+            <PanelLeftCloseIcon className="size-4" strokeWidth={1.8} />
+          </button>
+        </Hint>
+      </div>
+
+      <div className="pr-1.5 pb-2">
+        <button
+          className="dash-nav-item flex h-9 w-full items-center gap-2.5 rounded-lg bg-background/70 px-2.5 text-left text-[13.5px] text-muted-foreground shadow-[0_0_0_1px_var(--console-hairline)] hover:text-foreground dark:bg-white/[0.04]"
+          onClick={onSearch}
+          type="button"
+        >
+          <Object3D className="relative size-[18px]" muted name="search" />
+          <span className="flex-1 truncate">Find</span>
+          <kbd className="rounded-[5px] px-1.5 text-[10.5px] font-medium text-muted-foreground shadow-[0_0_0_1px_var(--console-hairline)]">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
+      <div className="relative -mr-1 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pr-2.5">
+        <AnimatePresence initial={false} mode="wait">
+          {drilled ? (
+            <motion.div
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 18 }}
+              initial={{ opacity: 0, x: 18 }}
+              key={`area-${drilled.id}`}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+            >
+              <div className="relative flex h-9 items-center justify-center">
+                <Hint side="bottom" text="All areas">
+                  <button
+                    aria-label="All areas"
+                    className="absolute left-0 flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground"
+                    onClick={() => setDrillId(null)}
+                    type="button"
+                  >
+                    <ChevronLeftIcon className="size-4" />
+                  </button>
+                </Hint>
+                <span className="truncate px-9 text-[13.5px] font-medium text-foreground/80">
+                  {drilled.label}
+                </span>
+              </div>
+              <div className="pt-1">
+                <AreaSections area={drilled} counts={counts} pillId="tree-pill" />
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              animate={{ opacity: 1, x: 0 }}
+              className="flex flex-col gap-0.5"
+              exit={{ opacity: 0, x: -18 }}
+              initial={{ opacity: 0, x: -18 }}
+              key="areas"
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+            >
+              {NAV_AREAS.map((item) => (
+                <AreaRow
+                  active={item.id === area.id}
+                  area={item}
+                  dot={areaDot(item.id)}
+                  key={item.id}
+                  onOpen={() => setDrillId(item.id)}
+                  pathname={pathname}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {setup ? <SetupCard setup={setup} /> : null}
+      </div>
+
+      <div className="mt-2 flex flex-col gap-0.5 border-t border-[var(--console-hairline)] pt-2 pr-1.5">
+        {attention}
+        <LanguageRow />
+        <DashboardThemeToggle labelled />
+        <UserButton
+          appearance={expandedUserButtonAppearance}
+          showName
+          userProfileMode="navigation"
+          userProfileUrl="/account"
+        />
+      </div>
+    </nav>
+  )
+}
+
+/** An area in the full sidebar's list. One with pages opens them in place. */
+const AreaRow = ({
+  area,
+  active,
+  dot,
+  onOpen,
+  pathname,
+}: {
+  area: NavArea
+  active: boolean
+  dot: boolean
+  onOpen: () => void
+  pathname: string
+}) => {
+  const hasPages = hasOwnPages(area)
+  const isHere = area.match.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  )
+
+  return (
+    <>
+      {area.bottom ? (
+        <div className="my-2 h-px bg-[var(--console-hairline)]" />
+      ) : null}
+      <Link
+        aria-current={isHere && !hasPages ? "page" : undefined}
+        className={cn(
+          sidebarRowClass,
+          active
+            ? "font-medium text-foreground"
+            : "text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
+        )}
+        href={area.href}
+        onClick={hasPages ? onOpen : undefined}
+      >
+        {active ? (
+          <motion.span
+            className="dash-pill absolute inset-0 rounded-lg"
+            layoutId="tree-pill"
+            transition={PILL_SPRING}
+          />
+        ) : null}
+        <DashIcon
+          className="relative size-5 shrink-0"
+          icon={area.icon}
+          muted={!active}
+        />
+        <span className="relative min-w-0 flex-1 truncate">{area.label}</span>
+        {dot ? (
+          <span className="dash-dot relative size-2 shrink-0 rounded-full bg-[var(--console-critical)]" />
+        ) : null}
+        {hasPages ? (
+          <ChevronRightIcon className="relative size-3.5 shrink-0 text-muted-foreground/70" />
+        ) : null}
+      </Link>
+    </>
+  )
+}
+
+/** The language select as a named row, the globe standing in for flags. */
+const LanguageRow = () => {
+  const { language, setLanguage } = useLanguage()
+
+  return (
+    <label
+      className={cn(
+        sidebarRowClass,
+        "cursor-pointer text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
+      )}
+      data-object-host=""
+    >
+      <Object3D className="relative size-5" muted name="language" />
+      <span className="flex-1 truncate">{LANGUAGE_LABELS[language]}</span>
+      <ChevronsUpDownIcon className="size-3.5 text-muted-foreground/70" />
+      <select
+        aria-label="Language"
+        className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0 outline-none"
+        onChange={(event) => setLanguage(event.target.value as Language)}
+        value={language}
+      >
+        {SUPPORTED_LANGUAGES.map((item) => (
+          <option className="text-[#101828]" key={item} value={item}>
+            {LANGUAGE_LABELS[item]}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }
 
 /* ── rail item ──────────────────────────────────────────────────────────── */
+
+/**
+ * The organization's initial on a plain dark tile, laid over the switcher when
+ * the organization has no logo of its own. Without it the tile shows the
+ * sign-in provider's stock picture, a purple gradient that belongs to nobody.
+ */
+const OrgMonogram = ({ className }: { className: string }) => {
+  const { organization } = useOrganization()
+
+  if (!organization || organization.hasImage) {
+    return null
+  }
+
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute flex items-center justify-center bg-foreground font-semibold text-background uppercase",
+        className
+      )}
+    >
+      {organization.name.trim().charAt(0) || "·"}
+    </span>
+  )
+}
 
 const RailLink = ({
   area,
@@ -569,7 +888,7 @@ const RailLink = ({
       className={cn(
         "dash-rail-item relative flex size-9 items-center justify-center rounded-[10px]",
         active
-          ? "text-foreground"
+          ? "text-[var(--brand-ink)]"
           : "text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground"
       )}
       href={area.href}
@@ -582,8 +901,10 @@ const RailLink = ({
           transition={PILL_SPRING}
         />
       ) : null}
-      <area.icon
-        className="relative size-[18px]"
+      <DashIcon
+        className="relative size-[22px]"
+        icon={area.icon}
+        muted={!active}
         strokeWidth={active ? 2.1 : 1.8}
       />
       {dot ? (
@@ -593,18 +914,30 @@ const RailLink = ({
   </Hint>
 )
 
-/* ── area sidebar ───────────────────────────────────────────────────────── */
+/* ── phone menu area ────────────────────────────────────────────────────── */
 
+/** An area's name and its pages, as listed in the phone menu. */
 const AreaNav = ({
   area,
   counts,
-  compact = false,
+}: {
+  area: NavArea
+  counts: Record<string, number>
+}) => (
+  <div className="flex min-h-0 flex-col">
+    <p className="truncate px-2.5 pb-1 text-sm font-semibold">{area.label}</p>
+    <AreaSections area={area} counts={counts} />
+  </div>
+)
+
+/** An area's pages, grouped under their section labels. */
+const AreaSections = ({
+  area,
+  counts,
   pillId,
 }: {
   area: NavArea
   counts: Record<string, number>
-  compact?: boolean
-  /** Shared id for the active tile, so it slides between items. */
   pillId?: string
 }) => {
   const pathname = usePathname()
@@ -619,47 +952,32 @@ const AreaNav = ({
   }
 
   return (
-    <div
-      className={cn(
-        "flex min-h-0 flex-col",
-        !compact && "flex-1 overflow-y-auto"
-      )}
-    >
-      <p
-        className={cn(
-          "px-2.5 font-semibold tracking-[-0.015em]",
-          compact ? "pb-1 text-sm" : "pt-1.5 pb-3.5 text-[1.0625rem]"
-        )}
-      >
-        {area.label}
-      </p>
-      <div className="flex flex-col gap-3">
-        {area.sections.map((section, index) => (
-          <div className="flex flex-col gap-px" key={section.label ?? index}>
-            {section.label ? (
-              <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-[0.01em] text-muted-foreground/90">
-                {section.label}
-              </p>
-            ) : null}
-            {section.items.map((item) => (
-              <NavLink
-                active={isItemActive(item)}
-                count={
-                  item.view
-                    ? item.view === "all"
-                      ? (counts["/conversations"] ?? 0)
-                      : 0
-                    : (counts[item.url] ?? 0)
-                }
-                item={item}
-                key={`${item.url}-${item.view ?? item.title}`}
-                pillId={pillId}
-                onSelect={item.view ? () => setView(item.view!) : undefined}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
+    <div className="flex flex-col gap-3">
+      {area.sections.map((section, index) => (
+        <div className="flex flex-col gap-px" key={section.label ?? index}>
+          {section.label ? (
+            <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-[0.01em] text-muted-foreground/90">
+              {section.label}
+            </p>
+          ) : null}
+          {section.items.map((item) => (
+            <NavLink
+              active={isItemActive(item)}
+              count={
+                item.view
+                  ? item.view === "all"
+                    ? (counts["/conversations"] ?? 0)
+                    : 0
+                  : (counts[item.url] ?? 0)
+              }
+              item={item}
+              key={`${item.url}-${item.view ?? item.title}`}
+              pillId={pillId}
+              onSelect={item.view ? () => setView(item.view!) : undefined}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   )
 }
@@ -696,13 +1014,15 @@ const NavLink = ({
         transition={PILL_SPRING}
       />
     ) : null}
-    <item.icon
+    <DashIcon
       className={cn(
-        "relative size-4 shrink-0 transition-colors",
+        "relative size-[18px] shrink-0 transition-colors",
         active
-          ? "text-foreground"
+          ? "text-[var(--brand-ink)]"
           : "text-muted-foreground group-hover/nav:text-foreground/80"
       )}
+      icon={item.icon}
+      muted={!active}
       strokeWidth={1.8}
     />
     <span className="relative min-w-0 flex-1 truncate">{item.title}</span>
@@ -727,7 +1047,7 @@ const SetupCard = ({ setup }: { setup: { done: number; total: number } }) => (
       <span className="ml-auto text-[11px] font-medium text-white/55 tabular-nums">
         {setup.done}/{setup.total}
       </span>
-      <ArrowRightIcon className="size-3.5 text-white/60 transition-transform duration-200 ease-out group-hover/setup:translate-x-0.5 group-hover/setup:text-white" />
+      <Object3D className="size-4" name="arrow" />
     </span>
     <span className="mt-1.5 block text-xs leading-snug text-white/65">
       Finish the last steps so your assistant can answer customers.

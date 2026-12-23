@@ -127,7 +127,7 @@ const CopyField = ({ label, value }: { label: string; value: string }) => {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1600)
     } else {
-      toast.error("Clipboard unavailable — select and copy it instead")
+      toast.error("Clipboard unavailable. Select and copy it instead")
     }
   }
 
@@ -165,7 +165,7 @@ const RevealKeyDialog = ({
     if (revealed && (await copyTextToClipboard(revealed.key))) {
       setCopied(true)
     } else {
-      toast.error("Clipboard unavailable — select and copy the key instead")
+      toast.error("Clipboard unavailable. Select and copy the key instead")
     }
   }
 
@@ -388,7 +388,7 @@ const UsageChart = ({ usage }: { usage: Usage }) => {
       <figcaption aria-live="polite" className="mb-3 min-h-[2.75rem]">
         <p className="report-figure-value">
           {formatNumber(shown.requests)}{" "}
-          <span className="text-base font-normal tracking-normal text-muted-foreground">
+          <span className="font-sans text-[0.9375rem] font-normal tracking-normal text-muted-foreground">
             {activeDay
               ? `calls on ${formatUtcDay(activeDay.day)}`
               : "calls in the last 30 days"}
@@ -753,7 +753,7 @@ export const DevelopersView = () => {
     try {
       await updateSettings({ enabled })
       toast.success(
-        enabled ? "API access is on" : "API access is off — every key is paused"
+        enabled ? "API access is on" : "API access is off. Every key is paused"
       )
     } catch (error) {
       toast.error(getErrorMessage(error, "The setting could not be saved"))
@@ -783,7 +783,7 @@ export const DevelopersView = () => {
 
       setPendingAction(null)
     } catch (error) {
-      toast.error(getErrorMessage(error, "That didn't work — try again"))
+      toast.error(getErrorMessage(error, "That didn't work. Try again"))
     } finally {
       setIsActing(false)
     }
@@ -830,44 +830,47 @@ export const DevelopersView = () => {
           </div>
         ) : null}
 
-        <FigureStrip className="md:grid-cols-4">
-          <StripFigure
-            icon={ActivityIcon}
-            tone="info"
-            label="Calls today"
-            value={
-              usage?.today.requests === undefined
-                ? "—"
-                : formatNumber(usage.today.requests)
-            }
-          />
-          <StripFigure
-            icon={SparklesIcon}
-            tone="accent"
-            label="AI calls today"
-            value={
-              usage?.today.aiRequests === undefined
-                ? "—"
-                : formatNumber(usage.today.aiRequests)
-            }
-          />
-          <StripFigure
-            icon={CircleAlertIcon}
-            tone="critical"
-            label="Failed today"
-            value={
-              usage?.today.errors === undefined
-                ? "—"
-                : formatNumber(usage.today.errors)
-            }
-          />
-          <StripFigure
-            icon={KeyRoundIcon}
-            tone="positive"
-            label="Active keys"
-            value={formatNumber(activeKeys.length)}
-          />
-        </FigureStrip>
+        {/* Figures only once a key exists: before that they are all zero. */}
+        {activeKeys.length > 0 || (usage?.today.requests ?? 0) > 0 ? (
+          <FigureStrip className="md:grid-cols-4">
+            <StripFigure
+              icon={ActivityIcon}
+              tone="info"
+              label="Calls today"
+              value={
+                usage?.today.requests === undefined
+                  ? "—"
+                  : formatNumber(usage.today.requests)
+              }
+            />
+            <StripFigure
+              icon={SparklesIcon}
+              tone="accent"
+              label="AI calls today"
+              value={
+                usage?.today.aiRequests === undefined
+                  ? "—"
+                  : formatNumber(usage.today.aiRequests)
+              }
+            />
+            <StripFigure
+              icon={CircleAlertIcon}
+              tone="critical"
+              label="Failed today"
+              value={
+                usage?.today.errors === undefined
+                  ? "—"
+                  : formatNumber(usage.today.errors)
+              }
+            />
+            <StripFigure
+              icon={KeyRoundIcon}
+              tone="positive"
+              label="Active keys"
+              value={formatNumber(activeKeys.length)}
+            />
+          </FigureStrip>
+        ) : null}
 
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_28rem]">
           <div className="flex min-w-0 flex-col gap-4">
@@ -929,7 +932,7 @@ export const DevelopersView = () => {
                   <div>
                     <p className="text-sm font-medium">No keys yet</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Create one for each system that connects — a separate key
+                      Create one for each system that connects. A separate key
                       per app makes it easy to see who is calling and to switch
                       one off without affecting the others.
                     </p>

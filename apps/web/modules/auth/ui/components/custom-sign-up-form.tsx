@@ -123,7 +123,7 @@ export const CustomSignUpForm = () => {
       <div className="auth-step" key="verify">
         <AuthFormHeader
           backLabel="Back"
-          description="Enter the 6-digit code we just sent. It can take a minute to arrive — check your spam folder too."
+          description="Enter the 6-digit code we just sent. It can take a minute to arrive. Check your spam folder too."
           icon={MailCheckIcon}
           onBack={() => setStep("details")}
           title="Check your email"

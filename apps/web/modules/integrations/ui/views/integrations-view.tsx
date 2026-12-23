@@ -287,9 +287,12 @@ type SetupState = { tone: SetupTone; label: string }
 const StatusLine = ({
   state,
   className,
+  wrap = false,
 }: {
   state: SetupState
   className?: string
+  /** Let a long status run onto a second line instead of cutting it off. */
+  wrap?: boolean
 }) =>
   state.tone === "loading" ? (
     <span className={cn("flex min-w-0 items-center py-0.5", className)}>
@@ -299,14 +302,15 @@ const StatusLine = ({
   ) : (
   <span
     className={cn(
-      "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
+      "flex min-w-0 gap-2 text-xs text-muted-foreground",
+      wrap ? "items-baseline leading-snug" : "items-center",
       className
     )}
   >
     <span className="setup-dot" data-tone={state.tone} />
     <span
       className={cn(
-        "truncate",
+        wrap ? "line-clamp-2" : "truncate",
         (state.tone === "attention" || state.tone === "error") &&
           "font-medium text-foreground"
       )}
@@ -475,7 +479,7 @@ const DisconnectButton = ({
 
 const INSTALL_HINT: Record<IntegrationId, string> = {
   html5:
-    "Paste it just before the closing </body> tag — or into the custom code / footer section of your site builder.",
+    "Paste it just before the closing </body> tag, or into the custom code / footer section of your site builder.",
   react: "Render <EchoWidget /> once, in your root component.",
   nextjs: "Render <EchoWidgetScript /> once, in your root layout.",
   javascript: "Run it once when your page loads.",
@@ -1288,7 +1292,7 @@ export const IntegrationsView = () => {
   const websitePanel = (
     <>
       <PanelHeader
-        description="A chat button on your website that answers visitors with your knowledge base, day and night. Add the code once — changes you make in Widget customization appear on your site automatically."
+        description="A chat button on your website that answers visitors with your knowledge base, day and night. Add the code once. Changes you make in Widget customization appear on your site automatically."
         glyph={<GlobeIcon className="size-6 text-primary" />}
         state={websiteState}
         title="Website chat"
@@ -1324,7 +1328,7 @@ export const IntegrationsView = () => {
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
             {selectedIntegration === "html5"
-              ? "Not sure? Choose this — it works with plain HTML and most site builders."
+              ? "Not sure? Choose this. It works with plain HTML and most site builders."
               : selectedIntegrationItem?.description}
           </p>
         </Step>
@@ -1372,7 +1376,7 @@ export const IntegrationsView = () => {
 
         <Step index={3} title="Paste it on your site and publish">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {INSTALL_HINT[selectedIntegration]} Then open your site — the chat
+            {INSTALL_HINT[selectedIntegration]} Then open your site. The chat
             button appears in the{" "}
             {WIDGET_POSITIONS.find(
               (option) => option.id === position
@@ -1488,7 +1492,7 @@ export const IntegrationsView = () => {
           <Step index={1} title="Create a bot with BotFather">
             <p className="text-sm leading-relaxed text-muted-foreground">
               Open BotFather in Telegram, send <code className="font-mono text-foreground">/newbot</code>{" "}
-              and follow its questions — it takes a minute.
+              and follow its questions. It takes a minute.
             </p>
             <Button asChild className="mt-4" size="sm" variant="outline">
               <a href="https://t.me/BotFather" rel="noreferrer" target="_blank">
@@ -1527,7 +1531,7 @@ export const IntegrationsView = () => {
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               It looks like <span className="font-mono">123456789:AAH…</span>{" "}
-              Keep it private — anyone with it controls your bot.
+              Keep it private. Anyone with it controls your bot.
             </p>
           </Step>
           <Step index={3} title="Say hello to your bot">
@@ -1714,7 +1718,7 @@ export const IntegrationsView = () => {
               <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                 In Meta App Dashboard, open Instagram → Webhooks and make sure{" "}
                 <code className="font-mono text-foreground">messages</code> is
-                subscribed — it&apos;s required for DMs and only needs doing
+                subscribed. It&apos;s required for DMs and only needs doing
                 once. For production, switch the Meta app to Live mode and
                 complete App Review so any professional account can connect.
               </p>
@@ -1848,7 +1852,7 @@ export const IntegrationsView = () => {
           {whatsappIntegration.status === "needs_webhook_url" ? (
             <Callout>
               {whatsappIntegration.setupError ||
-                "Connected — paste the callback URL and verify token below into Meta's webhook settings so messages can arrive."}
+                "Connected. Paste the callback URL and verify token below into Meta's webhook settings so messages can arrive."}
             </Callout>
           ) : null}
           {whatsappIntegration.status === "error" &&
@@ -1935,7 +1939,7 @@ export const IntegrationsView = () => {
             </Button>
           ) : null
         }
-        description="Send a notice to Discord, Telegram, WhatsApp or your own system whenever something happens — a new chat, a message, a conversation handed to your team."
+        description="Send a notice to Discord, Telegram, WhatsApp or your own system whenever something happens: a new chat, a message, a conversation handed to your team."
         glyph={<WebhookIcon className="size-6 text-primary" />}
         state={webhooksState}
         title="Event webhooks"
@@ -1944,7 +1948,7 @@ export const IntegrationsView = () => {
       {latestSigningSecret ? (
         <div className="mb-8">
           <Callout>
-            <p className="font-medium">Save this signing secret now — it&apos;s shown only once.</p>
+            <p className="font-medium">Save this signing secret now. It&apos;s shown only once.</p>
             <div className="mt-3 flex max-w-xl items-center gap-2">
               <Input
                 aria-label="Signing secret"
@@ -2485,22 +2489,22 @@ export const IntegrationsView = () => {
         {/* Every connection and its state in one row; the selected one opens
             below at full width. */}
         <nav aria-label="Setup sections">
-          <ul className="report-strip grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+          <ul className="setup-nav grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <button
                   aria-current={activeSection === section.id}
-                  className="setup-nav-row grid h-full w-full grid-cols-[2rem_minmax(0,1fr)] items-center gap-2.5 rounded-none px-3 py-2.5 text-left focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                  className="setup-nav-row flex h-full w-full flex-col gap-2 px-3 pt-3 pb-3.5 text-left focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
                   onClick={() => selectSection(section.id)}
                   type="button"
                 >
-                  <span className="setup-glyph size-8">{section.glyph}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-foreground">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="setup-glyph size-7">{section.glyph}</span>
+                    <span className="min-w-0 text-sm leading-tight font-medium text-foreground">
                       {section.title}
                     </span>
-                    <StatusLine className="mt-0.5" state={section.state} />
                   </span>
+                  <StatusLine state={section.state} wrap />
                 </button>
               </li>
             ))}

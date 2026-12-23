@@ -28,10 +28,12 @@ import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { getConvexErrorMessage } from "@/lib/convex-error"
 import { ConsolePage } from "@/modules/dashboard/ui/components/console"
+import { Object3D } from "@/modules/dashboard/ui/components/object-3d"
 import {
   FigureStrip,
   PageBar,
   ReportFilter,
+  ReportIntro,
   ReportQuiet,
   ReportSection,
   StripFigure,
@@ -66,7 +68,7 @@ const HOW_TEACHING_WORKS = [
   {
     icon: SparklesIcon,
     title: "The answer lands here",
-    body: "Prices, policies and how-tos worth keeping are picked out for you — so are questions the assistant couldn't answer.",
+    body: "Prices, policies and how-tos worth keeping are picked out for you, and so are questions the assistant couldn't answer.",
   },
   {
     icon: GraduationCapIcon,
@@ -134,7 +136,9 @@ const AnswerCard = ({ item, tab }: { item: LearnedAnswer; tab: Tab }) => {
   }
 
   return (
-    <li className="console-inset flex flex-col p-3.5">
+    // Laid out as the exchange it will become: the customer's question on the
+    // left, the assistant's answer on the right, so teaching reads as replying.
+    <li className="teach-exchange flex flex-col p-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {tab === "needs_answer" && item.askedCount > 1 ? (
           <span className="console-numeral text-foreground">
@@ -164,34 +168,50 @@ const AnswerCard = ({ item, tab }: { item: LearnedAnswer; tab: Tab }) => {
         ) : null}
       </div>
 
-      {isEditing ? (
-        <div className="mt-2.5 flex flex-col gap-2">
-          <Input
-            aria-label="Question"
-            className="text-[0.95rem] font-medium"
-            disabled={busy !== null}
-            onChange={(event) => setQuestion(event.target.value)}
-            value={question}
-          />
-          <Textarea
-            aria-label="Answer"
-            className="min-h-16"
-            disabled={busy !== null}
-            onChange={(event) => setAnswer(event.target.value)}
-            placeholder="Write the answer your assistant should give"
-            value={answer}
-          />
+      <div className="mt-3 flex flex-col gap-2.5">
+        {/* the customer */}
+        <div className="flex items-end gap-2 pr-8">
+          <span aria-hidden className="teach-avatar">
+            <Object3D className="size-5" name="contacts" />
+          </span>
+          {isEditing ? (
+            <Input
+              aria-label="Question"
+              className="teach-bubble teach-bubble-customer h-auto min-h-10 font-medium"
+              disabled={busy !== null}
+              onChange={(event) => setQuestion(event.target.value)}
+              value={question}
+            />
+          ) : (
+            <p className="teach-bubble teach-bubble-customer font-medium">
+              {item.question}
+            </p>
+          )}
         </div>
-      ) : (
-        <div className="mt-2.5">
-          <p className="report-gap-quote">“{item.question}”</p>
-          <p className="mt-1.5 line-clamp-4 text-sm leading-snug whitespace-pre-line text-muted-foreground">
-            {item.answer}
-          </p>
-        </div>
-      )}
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+        {/* the assistant, in your words */}
+        <div className="flex items-end justify-end gap-2 pl-8">
+          {isEditing ? (
+            <Textarea
+              aria-label="Answer"
+              className="teach-bubble teach-bubble-assistant min-h-20"
+              disabled={busy !== null}
+              onChange={(event) => setAnswer(event.target.value)}
+              placeholder="Write the answer your assistant should give"
+              value={answer}
+            />
+          ) : (
+            <p className="teach-bubble teach-bubble-assistant line-clamp-5 whitespace-pre-line">
+              {item.answer}
+            </p>
+          )}
+          <span aria-hidden className="teach-avatar">
+            <Object3D className="size-5" name="bot" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-auto flex flex-wrap items-center justify-end gap-2 pt-4">
         {isEditing ? (
           <>
             <Button
@@ -294,6 +314,9 @@ export const TeachView = () => {
   }, [importUnanswered])
 
   const waiting = (counts?.suggested ?? 0) + (counts?.needsAnswer ?? 0)
+  const isFirstRun =
+    counts !== undefined &&
+    counts.suggested + counts.needsAnswer + counts.approved === 0
   const countFor = (id: Tab) =>
     id === "suggested"
       ? counts?.suggested
@@ -302,7 +325,7 @@ export const TeachView = () => {
         : counts?.approved
 
   return (
-    <ConsolePage width="wide">
+    <ConsolePage>
       <div className="report flex flex-col gap-4">
         <PageBar
           actions={
@@ -317,96 +340,82 @@ export const TeachView = () => {
           title="Answers"
         />
 
-        <FigureStrip className="md:grid-cols-4">
-          <StripFigure
-            icon={InboxIcon}
-            label="Waiting for you"
-            note="Answers to check and questions to answer"
-            tone="warning"
-            value={counts ? waiting : "—"}
+        {/* Before anything has been collected the page explains itself on one
+            sheet; the figures and the tabs arrive with the first answer. */}
+        {isFirstRun ? (
+          <ReportIntro
+            items={HOW_TEACHING_WORKS}
+            lede="Once your team replies to customers, the answers worth keeping are collected here for you to approve."
+            numbered
+            title="No answers to review yet"
           />
-          <StripFigure
-            icon={UsersIcon}
-            label="Answered by your team"
-            note="Found in chats your team handled"
-            tone="info"
-            value={counts ? counts.suggested : "—"}
-          />
-          <StripFigure
-            icon={CircleHelpIcon}
-            label="Couldn't answer"
-            note="Customers asked, the assistant didn't know"
-            tone="critical"
-            value={counts ? counts.needsAnswer : "—"}
-          />
-          <StripFigure
-            icon={GraduationCapIcon}
-            label="Learned"
-            note="Answers your assistant now gives on its own"
-            tone="positive"
-            value={counts ? counts.approved : "—"}
-          />
-        </FigureStrip>
+        ) : (
+          <>
+            <FigureStrip className="md:grid-cols-4">
+              <StripFigure
+                icon={InboxIcon}
+                label="Waiting for you"
+                note="Answers to check and questions to answer"
+                tone="warning"
+                value={counts ? waiting : "—"}
+              />
+              <StripFigure
+                icon={UsersIcon}
+                label="Answered by your team"
+                note="Found in chats your team handled"
+                tone="info"
+                value={counts ? counts.suggested : "—"}
+              />
+              <StripFigure
+                icon={CircleHelpIcon}
+                label="Couldn't answer"
+                note="Customers asked, the assistant didn't know"
+                tone="critical"
+                value={counts ? counts.needsAnswer : "—"}
+              />
+              <StripFigure
+                icon={GraduationCapIcon}
+                label="Learned"
+                note="Answers your assistant now gives on its own"
+                tone="positive"
+                value={counts ? counts.approved : "—"}
+              />
+            </FigureStrip>
 
-        <ReportSection flush title="Answers">
-          <div
-            aria-label="Filter answers"
-            className="report-filters border-b border-[var(--report-rule)] px-4"
-            role="group"
-          >
-            {TABS.map((item) => (
-              <ReportFilter
-                active={tab === item.id}
-                count={countFor(item.id)}
-                key={item.id}
-                onClick={() => setTab(item.id)}
+            <ReportSection flush title="Answers">
+              <div
+                aria-label="Filter answers"
+                className="report-filters border-b border-[var(--report-rule)] px-4"
+                role="group"
               >
-                {item.label}
-              </ReportFilter>
-            ))}
-          </div>
-
-          <div className="p-4">
-            {!tab || items === undefined ? (
-              <SkeletonRows avatar={false} className="border-t-0" count={4} />
-            ) : items.length === 0 ? (
-              counts &&
-              counts.suggested + counts.needsAnswer + counts.approved === 0 ? (
-                <ol className="grid gap-3 md:grid-cols-3">
-                  {HOW_TEACHING_WORKS.map((step, index) => (
-                    <li
-                      className="console-inset flex items-start gap-3 p-4"
-                      key={step.title}
-                    >
-                      <span className="dash-mark">
-                        <step.icon className="size-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-muted-foreground tabular-nums">
-                          {index + 1}
-                        </p>
-                        <p className="text-sm font-medium text-foreground">
-                          {step.title}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                          {step.body}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <ReportQuiet icon={EMPTY_ICON[tab]}>{EMPTY_STATE[tab]}</ReportQuiet>
-              )
-            ) : (
-              <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-                {items.map((item) => (
-                  <AnswerCard item={item} key={item.id} tab={tab} />
+                {TABS.map((item) => (
+                  <ReportFilter
+                    active={tab === item.id}
+                    count={countFor(item.id)}
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
+                  >
+                    {item.label}
+                  </ReportFilter>
                 ))}
-              </ul>
-            )}
-          </div>
-        </ReportSection>
+              </div>
+
+              <div className="p-4">
+                {!tab || items === undefined ? (
+                  <SkeletonRows avatar={false} className="border-t-0" count={4} />
+                ) : items.length === 0 ? (
+                  <ReportQuiet icon={EMPTY_ICON[tab]}>{EMPTY_STATE[tab]}</ReportQuiet>
+                ) : (
+                  <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+                    {items.map((item) => (
+                      <AnswerCard item={item} key={item.id} tab={tab} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </ReportSection>
+          </>
+        )}
       </div>
     </ConsolePage>
   )

@@ -67,7 +67,7 @@ export const ShortcutsDialog = ({
       <div className="flex max-h-[min(68vh,560px)] flex-col gap-5 overflow-y-auto px-5 py-4">
         {SHORTCUTS.map((section) => (
           <section key={section.group}>
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+            <p className="text-xs font-medium text-muted-foreground">
               {section.group}
             </p>
             {section.note ? (

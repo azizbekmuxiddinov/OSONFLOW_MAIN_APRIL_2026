@@ -38,13 +38,13 @@ export const messagingBlueprints: ToolBlueprint[] = [
       "Post into a Slack channel through an incoming webhook when the assistant needs a human to look.",
     tags: ["Incoming webhook", "Notify"],
     highlights: [
-      "No Slack app review — an incoming webhook URL is the whole setup.",
+      "No Slack app review. An incoming webhook URL is the whole setup.",
       "The webhook is already scoped to one channel, so the assistant cannot post anywhere else.",
       "Safe on voice: the assistant can raise a flag mid-call without leaving the call.",
     ],
     auth: secretUrlAuth(
       "Incoming webhook URL",
-      "The URL is the credential — treat it as a secret."
+      "The URL is the credential. Treat it as a secret."
     ),
     hostHints: ["hooks.slack.com"],
     endpointPlaceholder:
@@ -81,7 +81,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     ],
     auth: bearerAuth(
       "Bot user OAuth token",
-      "Starts with xoxb- — found under OAuth & Permissions in your Slack app.",
+      "Starts with xoxb-, found under OAuth & Permissions in your Slack app.",
       "https://api.slack.com/authentication/token-types#bot"
     ),
     hostHints: ["slack.com/api"],
@@ -110,7 +110,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     tone: "accent",
     effect: "notify",
     summary:
-      "Send the assistant's message to a Discord channel webhook — useful for community and ops rooms.",
+      "Send the assistant's message to a Discord channel webhook. Useful for community and ops rooms.",
     tags: ["Webhook", "Notify"],
     highlights: [
       "Channel settings → Integrations → Webhooks is the entire setup.",
@@ -153,7 +153,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     ],
     auth: secretUrlAuth(
       "Bot token in the endpoint",
-      "The token is part of the URL — rotate it in BotFather if it leaks."
+      "The token is part of the URL. Rotate it in BotFather if it leaks."
     ),
     hostHints: ["api.telegram.org"],
     endpointPlaceholder: "https://api.telegram.org/bot<bot-token>/sendMessage",
@@ -218,7 +218,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     tags: ["Cloud API", "Bearer", "Customer"],
     highlights: [
       "Sends through your own WhatsApp Business number.",
-      "Free-form text only works inside the 24-hour service window — use a template outside it.",
+      "Free-form text only works inside the 24-hour service window. Use a template outside it.",
     ],
     auth: bearerAuth(
       "System user access token",
@@ -269,7 +269,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     auth: {
       kind: "basic",
       label: "Account SID and auth token",
-      hint: "Base64 of ACxxxx:auth_token — from the Twilio console.",
+      hint: "Base64 of ACxxxx:auth_token, from the Twilio console.",
       docsUrl: "https://www.twilio.com/docs/iam/credentials/api",
     },
     hostHints: ["api.twilio.com"],
@@ -277,7 +277,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
       "https://api.twilio.com/2010-04-01/Accounts/ACxxxxxxxx/Messages.json",
     docsUrl: "https://www.twilio.com/docs/messaging/api/message-resource",
     setupHint:
-      "Twilio expects form encoding — keep the content type header and set your sending number in the body.",
+      "Twilio expects form encoding. Keep the content type header and set your sending number in the body.",
     tool: {
       name: "send_sms",
       description: "Send an SMS message to a customer phone number.",
@@ -312,7 +312,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     auth: {
       kind: "basic",
       label: "Account SID and auth token",
-      hint: "Base64 of ACxxxx:auth_token — from the Twilio console.",
+      hint: "Base64 of ACxxxx:auth_token, from the Twilio console.",
       docsUrl: "https://www.twilio.com/docs/iam/credentials/api",
     },
     hostHints: ["api.twilio.com"],
@@ -320,7 +320,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
       "https://api.twilio.com/2010-04-01/Accounts/ACxxxxxxxx/Messages.json",
     docsUrl: "https://www.twilio.com/docs/whatsapp/api",
     setupHint:
-      "Prefix both numbers with whatsapp: — the sending number is already set in the body.",
+      "Prefix both numbers with “whatsapp:”. The sending number is already set in the body.",
     tool: {
       name: "send_whatsapp_via_twilio",
       description: "Send a WhatsApp message to a customer through Twilio.",
@@ -351,12 +351,12 @@ export const messagingBlueprints: ToolBlueprint[] = [
     tags: ["Email", "REST", "Bearer"],
     highlights: [
       "Sends from a domain you have already verified, so it lands in the inbox.",
-      "The from-address is fixed in the template — the assistant only fills recipient, subject and body.",
+      "The from-address is fixed in the template. The assistant only fills recipient, subject and body.",
       "Accepts simple HTML, so a summary can keep its formatting.",
     ],
     auth: bearerAuth(
       "Resend API key",
-      "Starts with re_ — created under API Keys in the Resend dashboard.",
+      "Starts with re_, created under API Keys in the Resend dashboard.",
       "https://resend.com/api-keys"
     ),
     hostHints: ["api.resend.com"],
@@ -398,7 +398,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     tags: ["Email", "Bearer"],
     highlights: [
       "Reuses the sender identity and suppression lists you already maintain.",
-      "Returns 202 with an empty body on success — the assistant sees the confirmation, not a payload.",
+      "Returns 202 with an empty body on success. The assistant sees the confirmation, not a payload.",
     ],
     auth: bearerAuth(
       "SendGrid API key",
@@ -497,7 +497,7 @@ export const messagingBlueprints: ToolBlueprint[] = [
     auth: {
       kind: "none",
       label: "Routing key in the body",
-      hint: "The integration routing key identifies the service — it lives in the body template.",
+      hint: "The integration routing key identifies the service. It lives in the body template.",
       docsUrl: "https://developer.pagerduty.com/docs/events-api-v2-overview",
     },
     hostHints: ["events.pagerduty.com"],

@@ -2,10 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import {
-  ConsoleHeader,
-  ConsolePage,
-} from "@/modules/dashboard/ui/components/console"
+import { ConsolePage } from "@/modules/dashboard/ui/components/console"
 import { useAction } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
@@ -138,7 +135,7 @@ const Rail = ({ stage }: { stage: Stage }) => {
 
 const SummaryChip = ({ label, value }: { label: string; value: string }) => (
   <div className="rounded-[10px] border border-[var(--console-hairline)] bg-muted/35 px-3 py-2">
-    <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+    <p className="text-xs font-medium text-muted-foreground">
       {label}
     </p>
     <p className="mt-0.5 text-sm font-medium text-foreground">{value}</p>
@@ -241,11 +238,11 @@ export const AiSetupView = () => {
 
   return (
     <ConsolePage className="gap-6" width="narrow">
-      <ConsoleHeader title="Set up with AI" />
-      <header className="flex flex-col gap-4 pt-2">
+      <header className="flex flex-col gap-5">
         <div>
-          <h2 className="dash-greeting">{STAGE_COPY[stage].title}</h2>
-          <p className="dash-page-lede mt-1.5 max-w-xl">
+          <p className="console-eyebrow mb-2">Set up with AI</p>
+          <h1 className="dash-greeting">{STAGE_COPY[stage].title}</h1>
+          <p className="dash-page-lede mt-2.5 max-w-xl">
             {STAGE_COPY[stage].blurb}
           </p>
         </div>
@@ -387,7 +384,7 @@ export const AiSetupView = () => {
               <span className="flex flex-col gap-1">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <BookOpenIcon className="size-4" />
-                  Knowledge base — {plan.knowledgeDocs.length} documents
+                  Knowledge base: {plan.knowledgeDocs.length} documents
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {plan.knowledgeDocs.map((doc) => doc.title).join(" · ") ||
@@ -404,7 +401,7 @@ export const AiSetupView = () => {
               <span className="flex flex-col gap-1">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   <PaletteIcon className="size-4" />
-                  Chat window — name, greeting, colour and help articles
+                  Chat window: name, greeting, colour and help articles
                 </span>
                 <span className="text-xs text-muted-foreground">
                   Assistant name “{plan.assistantName}”, {plan.helpTopics.length}{" "}
@@ -501,7 +498,7 @@ export const AiSetupView = () => {
           </span>
           <p className="text-sm leading-6 text-muted-foreground">
             Your knowledge base and chat window draft are ready. Publishing is
-            still yours to do — open the designer, look it over, and publish when
+            still yours to do. Open the designer, look it over, and publish when
             it reads the way you want.
           </p>
           <div className="flex flex-wrap gap-3">

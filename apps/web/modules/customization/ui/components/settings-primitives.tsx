@@ -9,8 +9,9 @@ import { cn } from "@workspace/ui/lib/utils"
  *
  * Every editor section is built from these four shapes — a titled group, a
  * label/control row, a set of choice cards and a numeric scrubber — so a
- * setting looks the same wherever it lives. Colours, radii and hairlines all
- * come from the console token set; nothing here invents its own.
+ * setting looks the same wherever it lives. A field sits straight on the
+ * section's sheet (`console-field`), not in a box of its own; only things you
+ * pick between (choice cards) and notices are framed.
  */
 
 type IconType = ComponentType<{ className?: string }>
@@ -20,13 +21,13 @@ type IconType = ComponentType<{ className?: string }>
 export const SettingsGroup = ({
   title,
   description,
-  icon: Icon,
   actions,
   children,
   className,
 }: {
   title: string
   description?: string
+  /** Kept so callers compile; a group is named by its title alone. */
   icon?: IconType
   actions?: ReactNode
   children: ReactNode
@@ -34,18 +35,13 @@ export const SettingsGroup = ({
 }) => (
   <section className={cn("min-w-0", className)}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-2.5">
-        {Icon ? (
-          <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="min-w-0">
+        <h3 className="console-section-title">{title}</h3>
+        {description ? (
+          <p className="mt-1 max-w-xl text-[0.8125rem] leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         ) : null}
-        <div className="min-w-0">
-          <h3 className="console-section-title">{title}</h3>
-          {description ? (
-            <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
       </div>
       {actions ? (
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
@@ -85,8 +81,9 @@ export const SettingRow = ({
 }) => (
   <div
     className={cn(
-      tone === "quiet" ? "console-card-quiet" : "console-inset",
-      "px-4 py-3.5",
+      tone === "quiet"
+        ? "console-card-quiet px-4 py-3.5"
+        : "console-field console-field-row",
       className
     )}
   >
@@ -274,7 +271,7 @@ export const NumberScrubber = ({
         </div>
       ) : null}
       {description ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           {description}
         </p>
       ) : null}
@@ -317,7 +314,7 @@ export const SettingsNotice = ({
     <div className="min-w-0">
       <p className="text-xs font-semibold text-foreground">{title}</p>
       {children ? (
-        <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+        <div className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {children}
         </div>
       ) : null}

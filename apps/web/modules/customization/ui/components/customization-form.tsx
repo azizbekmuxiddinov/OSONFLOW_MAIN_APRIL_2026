@@ -118,6 +118,7 @@ import {
   SettingsNotice,
 } from "./settings-primitives"
 import { FormSchema } from "../../types"
+import { DashIcon } from "@/modules/dashboard/ui/components/object-3d"
 import { widgetSettingsSchema } from "../../schemas"
 import {
   hasConvexHostedImageUrl,
@@ -1391,7 +1392,7 @@ export const CustomizationForm = ({
           value={activeTab}
         >
           {/* ── section nav ─────────────────────────────────────────────── */}
-          <aside className="animate-enter min-w-0 xl:sticky xl:top-4">
+          <aside className="min-w-0 xl:sticky xl:top-6">
             <div className="report-panel overflow-hidden">
               <TabsList className="flex h-auto w-full flex-row gap-1 overflow-x-auto bg-transparent p-2 xl:flex-col">
                 {SECTIONS.map((section) => (
@@ -1403,7 +1404,10 @@ export const CustomizationForm = ({
                     key={section.id}
                     value={section.id}
                   >
-                    <section.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-data-active:text-foreground" />
+                    <DashIcon
+                      className="mt-px size-5 shrink-0 text-muted-foreground group-data-active:text-foreground"
+                      icon={section.icon}
+                    />
                     <span className="hidden min-w-0 flex-1 xl:block">
                       <span className="block truncate text-xs font-medium text-foreground">
                         {section.label}
@@ -1436,26 +1440,21 @@ export const CustomizationForm = ({
           </aside>
 
           {/* ── editor ──────────────────────────────────────────────────── */}
-          <main className="animate-enter min-w-0 space-y-4">
+          <main className="min-w-0 space-y-4">
             <section className="report-panel overflow-hidden">
-              <div className="flex items-start justify-between gap-3 border-b border-[var(--console-hairline-soft)] px-4 py-3.5 sm:px-6">
-                <div className="flex min-w-0 items-start gap-2.5">
-                  <activeSection.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  <div className="min-w-0">
-                    <h2 className="console-section-title">
-                      {activeSection.label}
-                    </h2>
-                    <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                      {activeSection.description}
-                    </p>
-                  </div>
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--console-hairline-soft)] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
+                <div className="min-w-0">
+                  <h2 className="console-title">{activeSection.label}</h2>
+                  <p className="mt-1.5 max-w-xl text-[0.8125rem] leading-relaxed text-muted-foreground">
+                    {activeSection.description}
+                  </p>
                 </div>
-                <span className="console-label hidden shrink-0 sm:block">
+                <span className="console-label hidden shrink-0 pt-1.5 sm:block">
                   Autosaved
                 </span>
               </div>
 
-              <div className="p-4 sm:p-6">
+              <div className="px-5 py-5 sm:px-7 sm:py-6">
                 <TabsContent
                   className="mt-0 animate-in duration-200 fade-in-0 slide-in-from-right-2"
                   value="behaviour"
@@ -1477,7 +1476,7 @@ export const CustomizationForm = ({
                         )
 
                         return (
-                          <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+                          <FormItem className="console-field min-w-0 space-y-0">
                             <span className="text-xs font-medium text-foreground">
                               Chat response model
                             </span>
@@ -1515,7 +1514,7 @@ export const CustomizationForm = ({
                                 ))}
                               </SelectContent>
                             </Select>
-                            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                               Used for widget chat replies with your saved
                               OpenAI key. Live voice models are set in the Voice
                               section.
@@ -1530,7 +1529,7 @@ export const CustomizationForm = ({
                       control={form.control}
                       name="systemPrompt"
                       render={({ field }) => (
-                        <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+                        <FormItem className="console-field min-w-0 space-y-0">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <span className="text-xs font-medium text-foreground">
                               System prompt
@@ -1561,7 +1560,7 @@ export const CustomizationForm = ({
                               value={field.value ?? ""}
                             />
                           </FormControl>
-                          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                             Sent with every customer conversation. Keep it
                             specific about tone, escalation and what the
                             assistant must never do.
@@ -1594,7 +1593,7 @@ export const CustomizationForm = ({
                               }
                             />
                           </FormControl>
-                          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                             Saved with the draft and applied when you publish.
                           </p>
                           <FormMessage className="mt-1.5" />
@@ -1809,14 +1808,14 @@ export const CustomizationForm = ({
 
                           return (
                             <div
-                              className="console-inset grid gap-3 p-3 md:grid-cols-[1fr_1fr_auto]"
+                              className="console-inset grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
                               key={homeCard.id}
                             >
                               <FormField
                                 control={form.control}
                                 name={`homeCards.${cardIndex}.topicIndex`}
                                 render={({ field }) => (
-                                  <FormItem>
+                                  <FormItem className="min-w-0">
                                     <FormLabel className="text-xs font-medium">
                                       Topic
                                     </FormLabel>
@@ -1835,7 +1834,7 @@ export const CustomizationForm = ({
                                       value={String(field.value ?? 0)}
                                     >
                                       <FormControl>
-                                        <SelectTrigger className="bg-card">
+                                        <SelectTrigger className="w-full min-w-0 bg-card [&>span]:truncate">
                                           <SelectValue />
                                         </SelectTrigger>
                                       </FormControl>
@@ -1862,7 +1861,7 @@ export const CustomizationForm = ({
                                 control={form.control}
                                 name={`homeCards.${cardIndex}.articleIndex`}
                                 render={({ field }) => (
-                                  <FormItem>
+                                  <FormItem className="min-w-0">
                                     <FormLabel className="text-xs font-medium">
                                       Article
                                     </FormLabel>
@@ -1873,7 +1872,7 @@ export const CustomizationForm = ({
                                       value={String(field.value ?? 0)}
                                     >
                                       <FormControl>
-                                        <SelectTrigger className="bg-card">
+                                        <SelectTrigger className="w-full min-w-0 bg-card [&>span]:truncate">
                                           <SelectValue />
                                         </SelectTrigger>
                                       </FormControl>
@@ -1898,16 +1897,18 @@ export const CustomizationForm = ({
 
                               <div className="flex items-end md:justify-end">
                                 <Button
-                                  className="h-10 gap-1.5 text-xs"
+                                  aria-label="Remove"
+                                  className="size-9 text-muted-foreground hover:text-foreground"
                                   disabled={homeCardsArray.fields.length <= 1}
                                   onClick={() =>
                                     homeCardsArray.remove(cardIndex)
                                   }
+                                  size="icon"
+                                  title="Remove"
                                   type="button"
                                   variant="ghost"
                                 >
-                                  <Trash2Icon className="size-3.5" />
-                                  Remove
+                                  <Trash2Icon className="size-4" />
                                 </Button>
                               </div>
                             </div>
@@ -2028,7 +2029,7 @@ export const CustomizationForm = ({
                       control={form.control}
                       name="appearance.voiceLauncherLabel"
                       render={({ field }) => (
-                        <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+                        <FormItem className="console-field min-w-0 space-y-0">
                           <span className="text-xs font-medium text-foreground">
                             Voice launcher text
                           </span>
@@ -2039,7 +2040,7 @@ export const CustomizationForm = ({
                               placeholder="Talk with us"
                             />
                           </FormControl>
-                          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                             Shown beside the animated voice orb when live voice
                             opens the widget directly.
                           </p>
@@ -2072,8 +2073,11 @@ export const CustomizationForm = ({
             </div>
 
             {/* ── action bar ────────────────────────────────────────────── */}
-            <div className="sticky bottom-0 z-10 sm:bottom-4">
-              <div className="console-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 shadow-[var(--console-shadow-lift)] sm:px-5">
+            {/* One row from `sm` up: in the narrow middle column the
+                secondary buttons drop to their icons, so the bar never stacks
+                over the form. */}
+            <div className="@container sticky bottom-0 z-10 sm:bottom-4">
+              <div className="console-card flex items-center justify-between gap-3 px-4 py-3 shadow-[var(--console-shadow-lift)] sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   {autoSaveStatus === "saving" ? (
                     <Loader2Icon className="size-3.5 animate-spin text-muted-foreground" />
@@ -2081,7 +2085,7 @@ export const CustomizationForm = ({
                     <span
                       aria-hidden
                       className={cn(
-                        "console-dot",
+                        "console-dot shrink-0",
                         autoSaveStatus === "saved" || !form.formState.isDirty
                           ? "console-tone-positive"
                           : "console-tone-warning"
@@ -2089,7 +2093,7 @@ export const CustomizationForm = ({
                     />
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm leading-none font-medium">
+                    <p className="sr-only truncate text-sm leading-none font-medium @[22rem]:not-sr-only">
                       {autoSaveStatus === "saving"
                         ? "Saving…"
                         : autoSaveStatus === "saved"
@@ -2098,7 +2102,7 @@ export const CustomizationForm = ({
                             ? "Unsaved changes"
                             : "All changes saved"}
                     </p>
-                    <p className="mt-1 hidden truncate text-[11px] text-muted-foreground sm:block">
+                    <p className="mt-1 hidden truncate text-[11px] text-muted-foreground @[44rem]:block">
                       {isDraftDifferentFromPublished
                         ? "Publish to push this draft to your customers"
                         : "Live and draft are identical"}
@@ -2106,47 +2110,53 @@ export const CustomizationForm = ({
                   </div>
                 </div>
 
-                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
                   <Button
+                    aria-label="Preview link"
                     className="gap-1.5"
                     disabled={isBusy}
                     onClick={onCopyEmbedLink}
                     size="sm"
+                    title="Preview link"
                     type="button"
                     variant="ghost"
                   >
                     <LinkIcon className="size-3.5" />
-                    Preview link
+                    <span className="hidden @[44rem]:inline">
+                      Preview link
+                    </span>
                   </Button>
                   <Button
+                    aria-label="Save draft"
                     className="gap-1.5"
                     disabled={isBusy}
                     size="sm"
+                    title="Save draft"
                     type="submit"
                     variant="outline"
                   >
                     <SaveIcon className="size-3.5" />
-                    {form.formState.isSubmitting && !isPublishing
-                      ? "Saving…"
-                      : "Save draft"}
+                    <span className="hidden @[44rem]:inline">
+                      {form.formState.isSubmitting && !isPublishing
+                        ? "Saving…"
+                        : "Save draft"}
+                    </span>
                   </Button>
                   <Button
+                    aria-label="Test first"
                     className="gap-1.5"
                     disabled={isBusy}
                     onClick={onTestDraft}
                     size="sm"
+                    title="Test first"
                     type="button"
                     variant="outline"
                   >
                     <FlaskConicalIcon className="size-3.5" />
-                    Test first
+                    <span className="hidden @[44rem]:inline">Test first</span>
                   </Button>
                   <Button
-                    className={cn(
-                      "gap-1.5 transition-all duration-300",
-                      isDraftDifferentFromPublished &&
-                        "shadow-[0_20px_40px_-24px_color-mix(in_srgb,var(--primary)_80%,transparent)] ring-2 ring-primary/25"
-                    )}
+                    className="gap-1.5"
                     disabled={isBusy}
                     onClick={onPublishDraft}
                     size="sm"
@@ -2165,7 +2175,7 @@ export const CustomizationForm = ({
 
           {/* ── preview ─────────────────────────────────────────────────── */}
           <div className="hidden xl:block">
-            <div className="xl:animate-pop xl:sticky xl:top-4">
+            <div className="xl:sticky xl:top-6">
               <WidgetLivePreview
                 appearance={previewAppearance}
                 copy={previewCopy}

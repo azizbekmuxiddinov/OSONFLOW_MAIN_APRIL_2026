@@ -31,12 +31,13 @@ import {
 import { MemorySkeleton } from "../components/report-skeleton"
 import {
   FigureStrip,
+  ReportIntro,
   PageBar,
   ReportFilter,
-  ReportQuiet,
   ReportSection,
   StripFigure,
 } from "../components/report"
+import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
 import "../styles/report.css"
 import "../styles/memory.css"
 
@@ -45,11 +46,7 @@ const CUSTOMER_MEMORY_EXPORT_LIMIT = 5000
 type CustomerMemory = Doc<"customerMemories">
 type MemoryFilter = "all" | "attention" | "recent" | "resolved"
 
-const formatIntent = (intent: string) =>
-  intent
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ")
+const formatIntent = intentLabel
 
 const formatDate = (timestamp: number) =>
   new Intl.DateTimeFormat(undefined, {
@@ -293,7 +290,8 @@ const Dossier = ({
 
       <p className="memory-summary mt-4">{memory.summary}</p>
 
-      <dl className="console-inset mt-4 grid grid-cols-3 divide-x divide-[var(--report-rule)]">
+      {/* Three plain figures on the sheet, not a box inside the panel. */}
+      <dl className="mt-5 grid grid-cols-3 gap-4 border-y border-[var(--console-hairline-soft)] py-3.5">
         {(
           [
             ["Conversations", memory.totalConversations],
@@ -301,9 +299,10 @@ const Dossier = ({
             ["Needed your team", memory.totalEscalations],
           ] as const
         ).map(([label, value]) => (
-          <div className="px-3.5 py-2.5" key={label}>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="console-numeral mt-1 text-lg leading-none">{value}</dd>
+          // Figure above its label, with the term first in the markup.
+          <div className="flex min-w-0 flex-col-reverse" key={label}>
+            <dt className="mt-1.5 text-xs text-muted-foreground">{label}</dt>
+            <dd className="report-figure-value">{value}</dd>
           </div>
         ))}
       </dl>
@@ -329,7 +328,7 @@ const Dossier = ({
             </ol>
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">
-              Nothing specific captured yet — facts appear as this customer
+              Nothing specific captured yet. Facts appear as this customer
               shares them.
             </p>
           )}
@@ -401,6 +400,25 @@ const Dossier = ({
 }
 
 /* ── page ───────────────────────────────────────────────────────────────── */
+
+/** What a customer's notes hold, shown before there is anyone to remember. */
+const WHAT_IT_REMEMBERS = [
+  {
+    icon: UsersIcon,
+    title: "Who they are",
+    body: "Their name, how to reach them and the language they write in.",
+  },
+  {
+    icon: MessagesSquareIcon,
+    title: "What they asked",
+    body: "Every conversation and call, summed up in a line or two.",
+  },
+  {
+    icon: RepeatIcon,
+    title: "How it ended",
+    body: "Whether it was solved, and what to pick up next time they write.",
+  },
+] as const
 
 export const CustomerMemoryView = () => {
   const [searchQuery, setSearchQuery] = useState("")
@@ -523,43 +541,42 @@ export const CustomerMemoryView = () => {
               </Button>
             ) : null
           }
-          hint="Who each customer is, what they asked and how it ended — so nobody has to repeat themselves."
+          hint="Who each customer is, what they asked and how it ended, so nobody has to repeat themselves."
           title="Customer memory"
         />
 
-        <FigureStrip className="md:grid-cols-4">
-          <StripFigure
-            icon={BrainIcon}
-            label="Customers remembered"
-            note="People your assistant keeps notes on"
-            tone="accent"
-            value={everyone}
-          />
-          <StripFigure
-            icon={MessagesSquareIcon}
-            label="Conversations"
-            note="The history those notes are built from"
-            tone="info"
-            value={totalConversations}
-          />
-          <StripFigure
-            icon={RepeatIcon}
-            label="Came back this month"
-            note="Returning customers in the last 30 days"
-            tone="positive"
-            value={counts.recent}
-          />
-          <StripFigure
-            icon={UsersIcon}
-            label="Needed your team"
-            note="Read their history before you reply"
-            tone="warning"
-            value={counts.attention}
-          />
-        </FigureStrip>
-
         {everyone ? (
           <>
+            <FigureStrip className="md:grid-cols-4">
+              <StripFigure
+                icon={BrainIcon}
+                label="Customers remembered"
+                note="People your assistant keeps notes on"
+                tone="accent"
+                value={everyone}
+              />
+              <StripFigure
+                icon={MessagesSquareIcon}
+                label="Conversations"
+                note="The history those notes are built from"
+                tone="info"
+                value={totalConversations}
+              />
+              <StripFigure
+                icon={RepeatIcon}
+                label="Came back this month"
+                note="Returning customers in the last 30 days"
+                tone="positive"
+                value={counts.recent}
+              />
+              <StripFigure
+                icon={UsersIcon}
+                label="Needed your team"
+                note="Read their history before you reply"
+                tone="warning"
+                value={counts.attention}
+              />
+            </FigureStrip>
 
             <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
               <ReportSection
@@ -653,13 +670,11 @@ export const CustomerMemoryView = () => {
             </div>
           </>
         ) : (
-          <ReportSection title="No one to remember yet">
-            <ReportQuiet icon={BrainIcon}>
-              When a customer shares their email in chat or voice, your
-              assistant starts keeping notes — who they are, what they asked,
-              and how it ended — so nobody has to repeat themselves.
-            </ReportQuiet>
-          </ReportSection>
+          <ReportIntro
+            items={WHAT_IT_REMEMBERS}
+            lede="When a customer shares their email in chat or on a call, your assistant starts keeping notes on them, so nobody has to repeat themselves."
+            title="No one to remember yet"
+          />
         )}
       </div>
     </ConsolePage>

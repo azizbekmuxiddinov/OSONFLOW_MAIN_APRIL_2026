@@ -576,7 +576,7 @@ const AgentEditor = ({
               <div className="agent-exit-list">
                 {exits.length === 0 && (
                   <p className="agent-side-empty">
-                    None yet — the agent falls through its single default path.
+                    None yet. The agent falls through its single default path.
                   </p>
                 )}
                 {exits.map((exit) => (

@@ -79,7 +79,7 @@ export const VoiceCallSettingsFormFields = ({
           control={form.control}
           name="voiceCallSettings.idleTimeoutSeconds"
           render={({ field }) => (
-            <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+            <FormItem className="console-field min-w-0 space-y-0">
               <FormLabel className="text-xs font-medium">
                 Idle timeout
               </FormLabel>
@@ -112,7 +112,7 @@ export const VoiceCallSettingsFormFields = ({
           control={form.control}
           name="voiceCallSettings.maxDurationSeconds"
           render={({ field }) => (
-            <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+            <FormItem className="console-field min-w-0 space-y-0">
               <FormLabel className="text-xs font-medium">
                 Maximum call length
               </FormLabel>
@@ -146,7 +146,7 @@ export const VoiceCallSettingsFormFields = ({
         control={form.control}
         name="voiceCallSettings.customGoodbyePhrases"
         render={({ field }) => (
-          <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+          <FormItem className="console-field min-w-0 space-y-0">
             <FormLabel className="text-xs font-medium">
               Custom goodbye phrases
             </FormLabel>

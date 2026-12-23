@@ -152,7 +152,7 @@ export const WidgetToolsPicker = ({ value, onChange }: WidgetToolsPickerProps) =
 
       {isNoneSelected ? (
         <p className="console-tone-warning text-xs">
-          No tools selected — the assistant will answer from the system prompt
+          No tools selected. The assistant will answer from the system prompt
           alone.
         </p>
       ) : null}

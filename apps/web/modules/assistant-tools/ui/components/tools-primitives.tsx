@@ -174,7 +174,7 @@ export const FieldRow = ({
   </div>
 )
 
-/** A small uppercase heading with a count, used above index groups. */
+/** A small heading with a count, used above index groups. */
 export const GroupLabel = ({
   children,
   count,

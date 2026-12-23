@@ -31,7 +31,7 @@ export const customBlueprints: ToolBlueprint[] = [
     effect: "read",
     featured: true,
     summary:
-      "Read from any internal service — every parameter is appended to the URL as a query string.",
+      "Read from any internal service. Every parameter is appended to the URL as a query string.",
     tags: ["GET", "Read-only"],
     highlights: [
       "Start here for internal APIs: point at the endpoint, name the parameters, done.",
@@ -40,7 +40,7 @@ export const customBlueprints: ToolBlueprint[] = [
     ],
     auth: bearerAuth(
       "Bearer token",
-      "Optional — leave the credential blank for an open endpoint."
+      "Optional. Leave the credential blank for an open endpoint."
     ),
     endpointPlaceholder: "https://api.internal.example.com/v1/customers",
     setupHint:
@@ -66,13 +66,13 @@ export const customBlueprints: ToolBlueprint[] = [
       "Post a JSON body you shape yourself, with placeholders for whatever the model collected.",
     tags: ["POST", "Body template"],
     highlights: [
-      "The body template is the contract — the model fills placeholders, it never designs the payload.",
+      "The body template is the contract. The model fills placeholders and never designs the payload.",
       "Leave the template empty to post the raw arguments as a flat JSON object.",
       "Bearer, basic and custom header credentials are all masked in the editor.",
     ],
     auth: bearerAuth(
       "Bearer token",
-      "Optional — swap to a custom header if your API expects one."
+      "Optional. Swap to a custom header if your API expects one."
     ),
     endpointPlaceholder: "https://api.internal.example.com/v1/tickets",
     setupHint:
@@ -133,7 +133,7 @@ export const customBlueprints: ToolBlueprint[] = [
       "The simplest possible contract: your arguments arrive as flat JSON on one URL.",
     tags: ["POST", "No template"],
     highlights: [
-      "No headers, no body template — add a parameter and it appears in the payload.",
+      "No headers, no body template. Add a parameter and it appears in the payload.",
       "Good for a first integration you intend to replace with a typed one later.",
     ],
     auth: secretUrlAuth(
@@ -175,7 +175,7 @@ export const customBlueprints: ToolBlueprint[] = [
     endpointPlaceholder: "https://status.yourcompany.com/api/v2/summary.json",
     docsUrl: "https://developer.statuspage.io/",
     setupHint:
-      "Point at your status page's summary.json — no parameters are needed.",
+      "Point at your status page's summary.json. No parameters are needed.",
     voice: true,
     tool: {
       name: "check_service_status",
@@ -205,7 +205,7 @@ export const customBlueprints: ToolBlueprint[] = [
     id: "mcp_server",
     title: "MCP servers",
     vendor: "Model Context Protocol",
-    brand: "#a855f7",
+    brand: "#64748b",
     category: "custom",
     icon: ServerCogIcon,
     summary:

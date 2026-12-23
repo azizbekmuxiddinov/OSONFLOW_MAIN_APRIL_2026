@@ -6,7 +6,6 @@ import { usePaginatedQuery } from "convex/react"
 import { formatDistanceToNowStrict } from "date-fns"
 import { api } from "@workspace/backend/_generated/api"
 import {
-  BellIcon,
   CheckIcon,
   ChevronRightIcon,
   CompassIcon,
@@ -16,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { DashIcon, Object3D } from "../object-3d"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import {
@@ -48,7 +48,14 @@ export type AttentionCounts = {
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`
 
-export const AttentionMenu = ({ counts }: { counts: AttentionCounts }) => {
+export const AttentionMenu = ({
+  counts,
+  expanded = false,
+}: {
+  counts: AttentionCounts
+  /** A named row for the full sidebar instead of a rail tile. */
+  expanded?: boolean
+}) => {
   const [open, setOpen] = useState(false)
   const { setView } = useConversationView()
 
@@ -132,29 +139,49 @@ export const AttentionMenu = ({ counts }: { counts: AttentionCounts }) => {
   const isAllClear =
     !isWaitingLoading && waitingRows.length === 0 && summary.length === 0
 
+  const trigger = (
+<DropdownMenuTrigger asChild>
+      <button
+        aria-label={
+          badge > 0 ? `Needs you, ${badge} new` : "Needs you, nothing new"
+        }
+        className={cn(
+          expanded
+            ? "dash-nav-item relative flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px] text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
+            : "dash-rail-item relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground",
+          open && "bg-[var(--canvas-strong)] text-foreground"
+        )}
+        type="button"
+      >
+        <Object3D className="relative size-5" muted name="bell" />
+        {expanded ? (
+          <span aria-hidden className="flex-1 truncate">
+            Needs you
+          </span>
+        ) : null}
+        {expanded && badge > 0 ? (
+          <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--accent-blue)] px-1.5 text-[10.5px] leading-none font-semibold text-white tabular-nums">
+            {badge > 99 ? "99+" : badge}
+          </span>
+        ) : null}
+        {!expanded && badge > 0 ? (
+          <span className="dash-dot absolute top-1 right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--accent-blue)] px-1 text-[9.5px] leading-none font-semibold text-white tabular-nums ring-2 ring-[var(--canvas)]">
+            {badge > 9 ? "9+" : badge}
+          </span>
+        ) : null}
+      </button>
+    </DropdownMenuTrigger>
+  )
+
   return (
     <DropdownMenu onOpenChange={setOpen} open={open}>
-      <Hint align="center" side="right" text="Needs you">
-        <DropdownMenuTrigger asChild>
-          <button
-            aria-label={
-              badge > 0 ? `Needs you, ${badge} new` : "Needs you, nothing new"
-            }
-            className={cn(
-              "dash-rail-item relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground",
-              open && "bg-[var(--canvas-strong)] text-foreground"
-            )}
-            type="button"
-          >
-            <BellIcon className="size-[18px]" strokeWidth={1.8} />
-            {badge > 0 ? (
-              <span className="dash-dot absolute top-1 right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[var(--accent-blue)] px-1 text-[9.5px] leading-none font-semibold text-white tabular-nums ring-2 ring-[var(--canvas)]">
-                {badge > 9 ? "9+" : badge}
-              </span>
-            ) : null}
-          </button>
-        </DropdownMenuTrigger>
-      </Hint>
+      {expanded ? (
+        trigger
+      ) : (
+        <Hint align="center" side="right" text="Needs you">
+          {trigger}
+        </Hint>
+      )}
 
       <DropdownMenuContent
         align="end"
@@ -273,8 +300,8 @@ export const AttentionMenu = ({ counts }: { counts: AttentionCounts }) => {
                     key={row.id}
                   >
                     <Link href={row.href} onClick={row.onSelect}>
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/80">
-                        <row.icon className="size-3.5" />
+                      <span className="flex size-7 shrink-0 items-center justify-center">
+                        <DashIcon className="size-5" icon={row.icon} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-medium">

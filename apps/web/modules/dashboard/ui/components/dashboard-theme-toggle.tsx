@@ -7,12 +7,17 @@ import { useTheme } from "next-themes"
 import { Hint } from "@workspace/ui/components/hint"
 import { SidebarMenuButton } from "@workspace/ui/components/sidebar"
 
+import { Object3D } from "./object-3d"
+
 type DashboardThemeToggleProps = {
   sidebar?: boolean
+  /** A named row for the dashboard's full sidebar. */
+  labelled?: boolean
 }
 
 export const DashboardThemeToggle = ({
   sidebar = false,
+  labelled = false,
 }: DashboardThemeToggleProps) => {
   const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
@@ -28,17 +33,41 @@ export const DashboardThemeToggle = ({
       : "Light mode"
     : "Theme"
 
-  const icon = !mounted ? (
-    <MonitorIcon className="size-[18px]" strokeWidth={1.8} />
-  ) : nextTheme === "dark" ? (
-    <MoonIcon className="size-[18px]" strokeWidth={1.8} />
+  const icon = sidebar ? (
+    !mounted ? (
+      <MonitorIcon className="size-[18px]" strokeWidth={1.8} />
+    ) : nextTheme === "dark" ? (
+      <MoonIcon className="size-[18px]" strokeWidth={1.8} />
+    ) : (
+      <SunIcon className="size-[18px]" strokeWidth={1.8} />
+    )
   ) : (
-    <SunIcon className="size-[18px]" strokeWidth={1.8} />
+    <Object3D
+      className="size-5"
+      muted
+      name={mounted && nextTheme === "light" ? "sun" : "moon"}
+    />
   )
 
   const handleToggle = () => {
     if (!mounted) return
     setTheme(nextTheme)
+  }
+
+  if (labelled) {
+    return (
+      <button
+        aria-label={`Switch to ${label.toLowerCase()}`}
+        className="dash-nav-item relative flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13.5px] text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
+        onClick={handleToggle}
+        type="button"
+      >
+        <span className="dash-theme-icon" key={mounted ? nextTheme : "idle"}>
+          {icon}
+        </span>
+        <span className="flex-1 truncate">{label}</span>
+      </button>
+    )
   }
 
   if (sidebar) {

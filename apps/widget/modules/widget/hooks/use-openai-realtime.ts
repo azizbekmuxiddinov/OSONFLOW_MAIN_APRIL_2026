@@ -62,6 +62,29 @@ const parseJsonResponse = async <T>(response: Response): Promise<T> => {
   }
 }
 
+// How long a call may sit on "Connecting..." before it is given up. On some
+// networks the media path comes up but the event channel never opens, and
+// with no limit the visitor watched the spinner for as long as they waited.
+const CONNECT_TIMEOUT_MS = 20_000
+
+// The widget has no translation layer, so this one message follows the
+// visitor's browser language rather than arriving in English mid-way through
+// an Uzbek or Russian conversation.
+const connectTimeoutMessage = () => {
+  const language =
+    typeof navigator === "undefined" ? "" : navigator.language.toLowerCase()
+
+  if (language.startsWith("uz")) {
+    return "Qo'ng'iroq ulanmadi. Internet aloqangizni tekshirib, qaytadan urinib ko'ring."
+  }
+
+  if (language.startsWith("ru")) {
+    return "Не удалось соединиться. Проверьте интернет и попробуйте ещё раз."
+  }
+
+  return "The call couldn't connect. Check your connection and try again."
+}
+
 export const useOpenAIRealtime = () => {
   const organizationId = useAtomValue(organizationIdAtom)
   const agentId = useAtomValue(agentIdAtom)
@@ -87,8 +110,17 @@ export const useOpenAIRealtime = () => {
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([])
   const [error, setError] = useState<string | null>(null)
   const endCallRef = useRef<() => void>(() => {})
+  const connectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearConnectTimeout = () => {
+    if (connectTimeoutRef.current) {
+      clearTimeout(connectTimeoutRef.current)
+      connectTimeoutRef.current = null
+    }
+  }
 
   const endCall = () => {
+    clearConnectTimeout()
     dataChannelRef.current?.close()
     peerConnectionRef.current?.close()
     localStreamRef.current?.getTracks().forEach((track) => track.stop())
@@ -403,9 +435,19 @@ export const useOpenAIRealtime = () => {
       const dataChannel = peerConnection.createDataChannel("oai-events")
       dataChannelRef.current = dataChannel
       dataChannel.addEventListener("open", () => {
+        clearConnectTimeout()
         setIsConnected(true)
         setIsConnecting(false)
       })
+      clearConnectTimeout()
+      connectTimeoutRef.current = setTimeout(() => {
+        connectTimeoutRef.current = null
+
+        if (dataChannel.readyState !== "open") {
+          endCallRef.current()
+          setError(connectTimeoutMessage())
+        }
+      }, CONNECT_TIMEOUT_MS)
       dataChannel.addEventListener("message", (message) => {
         try {
           handleRealtimeEvent(JSON.parse(message.data))

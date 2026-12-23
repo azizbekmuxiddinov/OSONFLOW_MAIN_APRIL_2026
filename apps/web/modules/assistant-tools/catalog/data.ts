@@ -76,7 +76,7 @@ export const dataBlueprints: ToolBlueprint[] = [
       "Log a request, a lead or a booking into the base your operations team already works from.",
     tags: ["Base", "Write"],
     highlights: [
-      "Field names in the template are the contract — a renamed column fails loudly instead of writing junk.",
+      "Field names in the template are the contract. A renamed column fails loudly instead of writing junk.",
       "typecast lets Airtable coerce a select option it recognises.",
     ],
     auth: bearerAuth(
@@ -121,7 +121,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     tone: "neutral",
     effect: "read",
     summary:
-      "Search an internal wiki database — policies, inventory, FAQs — with a filter you define.",
+      "Search an internal wiki database (policies, inventory, FAQs) with a filter you define.",
     tags: ["Wiki", "Filter", "Read-only"],
     highlights: [
       "The integration only sees databases you explicitly share with it.",
@@ -129,7 +129,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     ],
     auth: bearerAuth(
       "Internal integration secret",
-      "Starts with ntn_ or secret_ — from notion.so/my-integrations.",
+      "Starts with ntn_ or secret_, from notion.so/my-integrations.",
       "https://developers.notion.com/docs/authorization"
     ),
     hostHints: ["api.notion.com"],
@@ -167,7 +167,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     tone: "neutral",
     effect: "write",
     summary:
-      "File a structured note into a Notion database — feedback, bug reports, call summaries.",
+      "File a structured note into a Notion database: feedback, bug reports, call summaries.",
     tags: ["Wiki", "Write"],
     highlights: [
       "Writes a real database row, so views and filters in Notion pick it up immediately.",
@@ -221,7 +221,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     tags: ["Postgres", "RPC", "Read-only"],
     highlights: [
       "The function is the interface: row-level security and shaping stay in the database.",
-      "No table access is granted — the assistant can only call what you exposed.",
+      "No table access is granted. The assistant can only call what you exposed.",
       "Use the anon key with RLS, or a service key when the function is security definer.",
     ],
     auth: bearerAuth(
@@ -261,7 +261,7 @@ export const dataBlueprints: ToolBlueprint[] = [
       "Insert straight into a table through PostgREST, with row-level security still enforced.",
     tags: ["Postgres", "REST", "Write"],
     highlights: [
-      "Row-level security policies apply to the key you paste — the tool cannot bypass them.",
+      "Row-level security policies apply to the key you paste. The tool cannot bypass them.",
       "Prefer: return=representation sends the inserted row back so the assistant can confirm it.",
     ],
     auth: bearerAuth(
@@ -337,7 +337,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     tone: "info",
     effect: "read",
     summary:
-      "Search an index you already run — product catalogue, docs, logs — from the conversation.",
+      "Search an index you already run (product catalogue, docs, logs) from the conversation.",
     tags: ["Search", "API key", "Read-only"],
     highlights: [
       "The query shape is fixed in the template; the model only supplies the search text.",
@@ -347,7 +347,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     auth: headerAuth(
       "Authorization",
       "Elasticsearch API key",
-      "Send it as ApiKey <base64-id:key> — created in Kibana under Stack Management.",
+      "Send it as ApiKey <base64-id:key>, created in Kibana under Stack Management.",
       "https://www.elastic.co/guide/en/elasticsearch/reference/current/security-api-create-api-key.html"
     ),
     hostHints: ["elastic-cloud.com", "found.io"],
@@ -387,7 +387,7 @@ export const dataBlueprints: ToolBlueprint[] = [
     tags: ["Database", "Read-only"],
     effect: "read",
     highlights: [
-      "Statements are stored and parameterised — the model fills placeholders, never writes SQL.",
+      "Statements are stored and parameterised. The model fills placeholders, never writes SQL.",
       "Needs a pooled connection and a credential vault, which is the piece still missing.",
     ],
   }),

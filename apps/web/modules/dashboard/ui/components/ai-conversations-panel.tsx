@@ -50,7 +50,6 @@ import {
 } from "../../constants"
 import { downloadConversationExport } from "../lib/conversation-export"
 import { InboxListEmpty } from "./inbox-empty-pane"
-import { SubnavToggle } from "./shell/subnav-toggle"
 
 type SessionFilterValue = "all" | "live" | "ended"
 
@@ -322,8 +321,7 @@ export const AIConversationsPanel = () => {
       <div className="shrink-0 px-3 pt-3 pb-2">
         <div className="mb-2.5 flex h-7 items-center justify-between gap-3 px-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <SubnavToggle className="-ml-1.5" />
-            <h2 className="truncate text-[1.0625rem] font-semibold tracking-tight">
+            <h2 className="truncate font-serif text-[1.3125rem] leading-tight font-semibold tracking-[-0.012em] text-foreground">
               Voice calls
             </h2>
           </div>

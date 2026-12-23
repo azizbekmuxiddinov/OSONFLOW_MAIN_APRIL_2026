@@ -12,7 +12,7 @@ const SHEETS_ICONS: Record<string, CatalogIcon> = {
 
 const SHEETS_SUMMARIES: Record<string, string> = {
   lookup:
-    "Find rows by any column — the assistant only receives the columns you return.",
+    "Find rows by any column. The assistant only receives the columns you return.",
   append: "Write a new row with the values the assistant collected.",
   update: "Match one row, then change only the columns you allow.",
   delete: "Match one row and remove it, with a unique-match guard.",
@@ -27,7 +27,7 @@ const SHEETS_EFFECTS: Record<string, ToolEffect> = {
 
 const SHEETS_HIGHLIGHTS: Record<string, string[]> = {
   lookup: [
-    "Column headers are read live from the sheet — no field mapping to maintain.",
+    "Column headers are read live from the sheet, with no field mapping to maintain.",
     "Server-side query on large sheets, so a 50,000-row tab stays fast.",
     "Return columns are allow-listed: the model never sees a column you did not pick.",
   ],
@@ -64,7 +64,7 @@ export const googleSheetsBlueprints: ToolBlueprint[] =
     auth: {
       kind: "google_oauth" as const,
       label: "Google account",
-      hint: "Connect once for the whole workspace — every Sheets tool reuses it.",
+      hint: "Connect once for the whole workspace. Every Sheets tool reuses it.",
       docsUrl: "https://developers.google.com/sheets/api",
     },
     docsUrl: "https://developers.google.com/sheets/api",

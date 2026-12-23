@@ -637,6 +637,9 @@ export const FollowUpsView = () => {
       ? `${Math.round((overview.replied / overview.sent) * 100)}%`
       : "—"
 
+  const hasSentAnything =
+    (overview?.sent ?? 0) > 0 || (broadcasts?.length ?? 0) > 0
+
   return (
     <ConsolePage width="wide">
       <div className="report flex flex-col gap-4">
@@ -652,36 +655,39 @@ export const FollowUpsView = () => {
           title="Follow-ups & broadcasts"
         />
 
-        <FigureStrip className="md:grid-cols-4">
-          <StripFigure
-            icon={SendIcon}
-            label="Follow-ups sent"
-            note="In the last 30 days"
-            tone="info"
-            value={overview ? overview.sent : "—"}
-          />
-          <StripFigure
-            icon={ReplyIcon}
-            label="Customers who replied"
-            note="Wrote back after a follow-up"
-            tone="positive"
-            value={overview ? overview.replied : "—"}
-          />
-          <StripFigure
-            icon={PercentIcon}
-            label="Reply rate"
-            note="Share of follow-ups that brought the customer back"
-            tone="accent"
-            value={replyRate}
-          />
-          <StripFigure
-            icon={MegaphoneIcon}
-            label="Broadcasts sent"
-            note="Most recent 20"
-            tone="warning"
-            value={broadcasts ? broadcasts.length : "—"}
-          />
-        </FigureStrip>
+        {/* Figures only once something has gone out: a row of zeros says nothing. */}
+        {hasSentAnything ? (
+          <FigureStrip className="md:grid-cols-4">
+            <StripFigure
+              icon={SendIcon}
+              label="Follow-ups sent"
+              note="In the last 30 days"
+              tone="info"
+              value={overview ? overview.sent : "—"}
+            />
+            <StripFigure
+              icon={ReplyIcon}
+              label="Customers who replied"
+              note="Wrote back after a follow-up"
+              tone="positive"
+              value={overview ? overview.replied : "—"}
+            />
+            <StripFigure
+              icon={PercentIcon}
+              label="Reply rate"
+              note="Share of follow-ups that brought the customer back"
+              tone="accent"
+              value={replyRate}
+            />
+            <StripFigure
+              icon={MegaphoneIcon}
+              label="Broadcasts sent"
+              note="Most recent 20"
+              tone="warning"
+              value={broadcasts ? broadcasts.length : "—"}
+            />
+          </FigureStrip>
+        ) : null}
 
         <div className="grid items-start gap-4 xl:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-4">
@@ -711,7 +717,7 @@ export const FollowUpsView = () => {
 
           <div className="flex min-w-0 flex-col gap-4">
             <ReportSection
-              lede="A new offer, holiday hours, a product back in stock — one message to everyone who wrote to you."
+              lede="A new offer, holiday hours, a product back in stock: one message to everyone who wrote to you."
               title="New broadcast"
             >
               <BroadcastComposer />

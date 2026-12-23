@@ -6,7 +6,9 @@ import { SearchIcon, XIcon } from "lucide-react"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 import "../styles/report.css"
-import { SubnavToggle } from "./shell/subnav-toggle"
+
+import { DashIcon } from "./object-3d"
+import { PageObject } from "./page-object"
 
 /**
  * Console primitives — the shared shell for every dashboard tab outside the
@@ -51,8 +53,8 @@ export const ConsolePage = ({
   <div className="console-page h-full min-h-0 overflow-x-hidden overflow-y-auto">
     <div
       className={cn(
-        "dash-page-body dash-stagger mx-auto flex w-full min-w-0 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7",
-        width === "default" && "max-w-[1400px]",
+        "dash-page-body dash-stagger mx-auto flex w-full min-w-0 flex-col",
+        width === "default" && "max-w-[1240px]",
         width === "wide" && "max-w-[1600px]",
         width === "narrow" && "max-w-3xl",
         className
@@ -83,35 +85,33 @@ export const ConsoleHeader = ({
   actions?: React.ReactNode
   className?: string
 }) => (
-  <>
-    {/* `icon` stays in the signature so callers keep compiling; the bar does
-        not draw a medallion beside the title. */}
-    <header
-      className={cn("dash-topbar", className)}
-      data-icon={Icon ? "" : undefined}
-    >
-      <div className="flex min-w-0 items-center gap-2">
-        <SubnavToggle className="-ml-1.5" />
+  // `icon` stays in the signature so callers keep compiling; the header does
+  // not draw a medallion beside the title.
+  <header
+    className={cn("dash-topbar", className)}
+    data-icon={Icon ? "" : undefined}
+  >
+    <div className="min-w-[min(100%,18rem)] flex-1">
+      {eyebrow ? <p className="console-eyebrow mb-2">{eyebrow}</p> : null}
+      <div className="flex min-w-0 items-center gap-x-3">
+        <PageObject />
         <h1 className="dash-topbar-title">{title}</h1>
       </div>
-      {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {actions}
+      {description ? (
+        <p className="dash-page-lede mt-2">{description}</p>
+      ) : null}
+      {meta ? (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {meta}
         </div>
       ) : null}
-    </header>
-    {eyebrow || description || meta ? (
-      <div className="min-w-0">
-        {eyebrow ? <p className="console-eyebrow mb-1.5">{eyebrow}</p> : null}
-        {description ? <p className="dash-page-lede">{description}</p> : null}
-        {meta ? (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {meta}
-          </div>
-        ) : null}
+    </div>
+    {actions ? (
+      <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 pt-1">
+        {actions}
       </div>
     ) : null}
-  </>
+  </header>
 )
 
 /** A single label/value fact for `ConsoleHeader`'s `meta` slot. */
@@ -180,32 +180,14 @@ export const Stat = ({
   flat?: boolean
   className?: string
 }) => (
+  // Number first, then what it counts, the same as `StripFigure`. `icon`
+  // stays in the signature so callers keep compiling.
   <div
-    className={cn(
-      flat ? "console-inset" : "bg-card",
-      "px-4 py-3.5 sm:px-5",
-      className
-    )}
+    className={cn(flat && "console-inset px-4 py-3.5 sm:px-5", "min-w-0", className)}
+    data-icon={Icon ? "" : undefined}
   >
-    <div className="flex items-start justify-between gap-3">
-      <p className="console-label truncate">{label}</p>
-      {Icon ? (
-        <span
-          className={cn(
-            "shrink-0 opacity-80",
-            tone === "neutral" || tone === "accent"
-              ? "text-muted-foreground"
-              : toneClass[tone]
-          )}
-        >
-          <Icon className="size-3.5" />
-        </span>
-      ) : null}
-    </div>
-
-    <p className="console-numeral mt-2.5 text-[1.6rem] leading-none sm:text-[1.75rem]">
-      {value}
-    </p>
+    <p className="report-stat-value">{value}</p>
+    <p className="mt-3 truncate text-sm font-medium text-foreground">{label}</p>
 
     {typeof progress === "number" ? (
       <div className={cn("console-meter mt-3", toneClass[tone])}>
@@ -217,7 +199,9 @@ export const Stat = ({
     ) : null}
 
     {hint ? (
-      <p className="mt-2.5 text-xs leading-snug text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-[0.8125rem] leading-snug text-muted-foreground">
+        {hint}
+      </p>
     ) : null}
   </div>
 )
@@ -259,18 +243,21 @@ export const PanelHeader = ({
 }) => (
   <div
     className={cn(
-      "flex flex-col gap-2 border-b border-[var(--console-hairline-soft)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+      "flex flex-col gap-2 border-b border-[var(--console-hairline-soft)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6",
       className
     )}
   >
     <div className="flex min-w-0 items-start gap-3">
       {Icon ? (
-        <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <DashIcon
+          className="mt-px size-[22px] shrink-0 text-muted-foreground"
+          icon={Icon}
+        />
       ) : null}
       <div className="min-w-0">
         <h2 className="console-section-title truncate">{title}</h2>
         {description ? (
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -291,7 +278,7 @@ export const PanelBody = ({
   className?: string
   flush?: boolean
 }) => (
-  <div className={cn(!flush && "px-4 py-4 sm:px-5 sm:py-5", className)}>
+  <div className={cn(!flush && "px-5 py-5 sm:px-6 sm:py-6", className)}>
     {children}
   </div>
 )
@@ -448,10 +435,12 @@ export const ConsoleSkeleton = ({
 }) => (
   <ConsolePage>
     <div className="dash-topbar">
-      <Skeleton className="h-5 w-40 rounded-md" />
+      <div className="space-y-3.5">
+        <Skeleton className="h-8 w-52 rounded-md" />
+        <Skeleton className="h-3 w-80 max-w-[60vw] rounded-full" />
+      </div>
       <Skeleton className="hidden h-8 w-28 rounded-lg sm:block" />
     </div>
-    <Skeleton className="h-3 w-full max-w-md rounded-full" />
     {stats > 0 ? (
       <div className="report-strip grid grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: stats }).map((_, index) => (

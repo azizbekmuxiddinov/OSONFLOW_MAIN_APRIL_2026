@@ -70,7 +70,6 @@ import {
 } from "../../atoms"
 import { downloadConversationExport } from "../lib/conversation-export"
 import { InboxListEmpty } from "./inbox-empty-pane"
-import { SubnavToggle } from "./shell/subnav-toggle"
 import {
   CONVERSATION_PRIORITIES,
   ConversationPriorityBadge,
@@ -131,9 +130,9 @@ const INBOX_VIEW_TITLES: Record<string, string> = {
 }
 
 const STATUS_ACCENT: Record<string, string> = {
-  unresolved: "bg-amber-400",
-  escalated: "bg-red-500",
-  resolved: "bg-emerald-500",
+  unresolved: "bg-[var(--console-warning)]",
+  escalated: "bg-[var(--console-critical)]",
+  resolved: "bg-[var(--console-positive)]",
 }
 
 const highlightMatch = (value: string | undefined, query: string) => {
@@ -399,8 +398,7 @@ export const ConversationsPanel = () => {
       <div className="shrink-0 px-3 pt-3 pb-2">
         <div className="mb-2.5 flex h-7 items-center justify-between gap-2 px-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <SubnavToggle className="-ml-1.5" />
-            <h2 className="truncate text-[1.0625rem] font-semibold tracking-tight text-foreground">
+            <h2 className="truncate font-serif text-[1.3125rem] leading-tight font-semibold tracking-[-0.012em] text-foreground">
               {activeViewLabel}
             </h2>
           </div>
@@ -621,7 +619,7 @@ export const ConversationsPanel = () => {
                               />
                               {showOperatorUnreadBadge && (
                                 <Badge
-                                  className="h-3.5 bg-amber-500 px-1 text-[10px] leading-none whitespace-nowrap text-black hover:bg-amber-500"
+                                  className="h-3.5 bg-[var(--console-warning)] px-1 text-[10px] leading-none whitespace-nowrap text-black hover:bg-[var(--console-warning)]"
                                   variant="default"
                                 >
                                   {conversation.unreadForOperatorCount} unread
@@ -642,7 +640,7 @@ export const ConversationsPanel = () => {
                               )}
                               {showVisitorUnreadBadge && (
                                 <Badge
-                                  className="ml-1 h-3.5 bg-rose-500 px-1 text-[10px] leading-none whitespace-nowrap text-white hover:bg-rose-500"
+                                  className="ml-1 h-3.5 bg-[var(--console-critical)] px-1 text-[10px] leading-none whitespace-nowrap text-white hover:bg-[var(--console-critical)]"
                                   variant="default"
                                 >
                                   Unread {conversation.unreadForContactCount}

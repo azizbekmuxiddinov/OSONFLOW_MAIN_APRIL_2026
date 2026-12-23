@@ -312,7 +312,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
             control={form.control}
             name="appearance.launcherLabel"
             render={({ field }) => (
-              <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+              <FormItem className="console-field min-w-0 space-y-0">
                 <span className="text-xs font-medium text-foreground">
                   Launcher label
                 </span>
@@ -323,7 +323,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
                     placeholder="Chat with us"
                   />
                 </FormControl>
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   Revealed next to the icon. Hidden when a launcher image is
                   set.
                 </p>
@@ -336,7 +336,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
             contrastAgainst={getContrastingTextColor(appearance.launcherColor)}
             contrastLabel="Launcher icon and label"
             description="Background of the floating button."
-            fallbackColor="#6366f1"
+            fallbackColor="#000000"
             form={form}
             label="Launcher colour"
             name="appearance.launcherColor"
@@ -349,7 +349,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
           render={({ field }) => (
             <FormItem className="min-w-0 space-y-0">
               <ImageUploadField
-                description="Replaces the icon entirely — the label is hidden when set."
+                description="Replaces the icon entirely. The label is hidden when set."
                 emptyHint="Circular crop · up to 5MB"
                 label="Launcher image"
                 onChange={(url) => field.onChange(url)}
@@ -368,7 +368,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
               <p className="text-xs font-medium text-foreground">
                 Launcher icon
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {hasLauncherImage
                   ? "Used if the launcher image is ever removed."
                   : "Drawn inside the floating button."}
@@ -395,7 +395,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
               <p className="text-xs font-medium text-foreground">
                 Attention motion
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 Plays every few seconds until the visitor opens the widget
                 once, then stops. Visitors who turned off motion in their
                 system settings never see it.
@@ -527,7 +527,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
               position={appearance.launcherPosition}
               size={Number(appearance.launcherSize)}
             />
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Raise the bottom offset to clear a cookie banner or a sticky
               checkout bar.
             </p>
@@ -628,7 +628,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
               position={appearance.launcherPosition}
               width={Number(appearance.widgetWidth)}
             />
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Shown on a 1440 × 900 page. A taller window fits more of the
               conversation; a wider one gives long answers and tables room.
             </p>
@@ -704,7 +704,7 @@ export const AppearanceFormFields = ({ form }: AppearanceFormFieldsProps) => {
                       <span className="text-xs font-medium text-foreground">
                         Quick replies
                       </span>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         Buttons under the message. Tapping one opens the
                         chat and sends it as the visitor&apos;s first
                         message. Leave a slot empty to hide it.

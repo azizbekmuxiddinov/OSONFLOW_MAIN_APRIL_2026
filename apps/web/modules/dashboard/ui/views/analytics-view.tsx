@@ -48,11 +48,13 @@ import { AnalyticsSkeleton } from "../components/report-skeleton"
 import {
   Delta,
   FigureStrip,
+  ReportIntro,
   PageBar,
   ReportQuiet,
   ReportSection,
   StripFigure,
 } from "../components/report"
+import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
 import "../styles/report.css"
 
 const ANALYTICS_EXPORT_LIMIT = 5000
@@ -76,11 +78,7 @@ const formatDuration = (ms: number | null) => {
   return rest ? `${hours}h ${rest}m` : `${hours}h`
 }
 
-const formatIntent = (intent: string) =>
-  intent
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ")
+const formatIntent = intentLabel
 
 const insightToCsvRow = (insight: ConversationInsight) => [
   insight._id,
@@ -285,7 +283,7 @@ const KnowledgeGaps = ({ overview }: { overview: Overview }) => {
   if (!overview.unansweredQuestions.length) {
     return (
       <ReportQuiet icon={LightbulbIcon}>
-        Nothing went unanswered in this window — the knowledge base covered
+        Nothing went unanswered in this window. The knowledge base covered
         every question.
       </ReportQuiet>
     )
@@ -543,6 +541,25 @@ const SignalTimeline = ({ overview }: { overview: Overview }) => {
 
 const WINDOW_OPTIONS = [7, 30, 90] as const
 
+/** What the report covers, shown before there is anything to report. */
+const WHAT_ANALYTICS_SHOWS = [
+  {
+    icon: CircleCheckIcon,
+    title: "What got resolved",
+    body: "How many conversations your assistant solved on its own, and how much of your team's time that saved.",
+  },
+  {
+    icon: UsersIcon,
+    title: "What was handed over",
+    body: "When a customer needed a person, and how long they waited for the first reply.",
+  },
+  {
+    icon: LightbulbIcon,
+    title: "What it still needs to learn",
+    body: "The questions it couldn't answer, so you can add the answer once.",
+  },
+] as const
+
 const WINDOW_LABELS: Record<number, string> = {
   7: "Last 7 days",
   30: "Last 30 days",
@@ -705,15 +722,17 @@ export const AnalyticsView = () => {
       <div className="report flex flex-col gap-4">
         <PageBar
           actions={
-            <Button
-              disabled={isExporting}
-              onClick={handleDownloadCsv}
-              size="sm"
-              variant="outline"
-            >
-              <DownloadIcon data-icon="inline-start" />
-              {isExporting ? t("Exporting...") : t("Download CSV")}
-            </Button>
+            total > 0 ? (
+              <Button
+                disabled={isExporting}
+                onClick={handleDownloadCsv}
+                size="sm"
+                variant="outline"
+              >
+                <DownloadIcon data-icon="inline-start" />
+                {isExporting ? t("Exporting...") : t("Download CSV")}
+              </Button>
+            ) : null
           }
           hint="How your assistant and team handled conversations: what got resolved, what was handed over, and what it still needs to learn."
           title="Analytics"
@@ -742,216 +761,230 @@ export const AnalyticsView = () => {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <span
-            className={cn(
-              "text-xs text-muted-foreground transition-opacity",
-              isChangingRange && "opacity-50"
-            )}
-          >
-            {total} conversations analysed
-          </span>
+          {total > 0 ? (
+            <span
+              className={cn(
+                "text-xs text-muted-foreground transition-opacity",
+                isChangingRange && "opacity-50"
+              )}
+            >
+              {total}{" "}
+              {total === 1 ? "conversation analysed" : "conversations analysed"}
+            </span>
+          ) : null}
         </div>
 
-        <FigureStrip className="md:grid-cols-3 xl:grid-cols-6">
-          <StripFigure
-            delta={
-              <Delta
-                current={total}
-                goodWhen="neutral"
-                hint={
-                  previous
-                    ? `${previous.totalConversations} in ${earlierPeriod}`
-                    : undefined
+        {total > 0 ? (
+          <>
+            <FigureStrip className="md:grid-cols-3 xl:grid-cols-6">
+              <StripFigure
+                delta={
+                  <Delta
+                    current={total}
+                    goodWhen="neutral"
+                    hint={
+                      previous
+                        ? `${previous.totalConversations} in ${earlierPeriod}`
+                        : undefined
+                    }
+                    previous={previous?.totalConversations}
+                  />
                 }
-                previous={previous?.totalConversations}
+                icon={MessagesSquareIcon}
+                label="Conversations"
+                note="Analysed in this window"
+                tone="info"
+                value={total}
               />
-            }
-            icon={MessagesSquareIcon}
-            label="Conversations"
-            note="Analysed in this window"
-            tone="info"
-            value={total}
-          />
-          <StripFigure
-            delta={
-              <Delta
-                current={overview.resolutionRate}
-                hint={
-                  previousRates
-                    ? `${previousRates.resolutionRate}% in ${earlierPeriod}`
-                    : undefined
+              <StripFigure
+                delta={
+                  <Delta
+                    current={overview.resolutionRate}
+                    hint={
+                      previousRates
+                        ? `${previousRates.resolutionRate}% in ${earlierPeriod}`
+                        : undefined
+                    }
+                    kind="points"
+                    previous={previousRates?.resolutionRate}
+                  />
                 }
-                kind="points"
-                previous={previousRates?.resolutionRate}
+                icon={SparklesIcon}
+                label="Resolved by the assistant"
+                note="Solved without your team"
+                tone="positive"
+                value={`${percentOf(counts.resolved, total)}%`}
               />
-            }
-            icon={SparklesIcon}
-            label="Resolved by the assistant"
-            note="Solved without your team"
-            tone="positive"
-            value={`${percentOf(counts.resolved, total)}%`}
-          />
-          <StripFigure
-            delta={
-              <Delta
-                current={overview.escalationRate}
-                goodWhen="down"
-                hint={
-                  previousRates
-                    ? `${previousRates.escalationRate}% in ${earlierPeriod}`
-                    : undefined
+              <StripFigure
+                delta={
+                  <Delta
+                    current={overview.escalationRate}
+                    goodWhen="down"
+                    hint={
+                      previousRates
+                        ? `${previousRates.escalationRate}% in ${earlierPeriod}`
+                        : undefined
+                    }
+                    kind="points"
+                    previous={previousRates?.escalationRate}
+                  />
                 }
-                kind="points"
-                previous={previousRates?.escalationRate}
+                icon={UsersIcon}
+                label="Handed to a person"
+                note="Share of conversations your team took over"
+                tone="info"
+                value={`${overview.escalationRate}%`}
               />
-            }
-            icon={UsersIcon}
-            label="Handed to a person"
-            note="Share of conversations your team took over"
-            tone="info"
-            value={`${overview.escalationRate}%`}
-          />
-          <StripFigure
-            delta={
-              <Delta
-                current={answerRate}
-                hint={
-                  previousRates
-                    ? `${100 - previousRates.unansweredRate}% in ${earlierPeriod}`
-                    : undefined
+              <StripFigure
+                delta={
+                  <Delta
+                    current={answerRate}
+                    hint={
+                      previousRates
+                        ? `${100 - previousRates.unansweredRate}% in ${earlierPeriod}`
+                        : undefined
+                    }
+                    kind="points"
+                    previous={
+                      previousRates ? 100 - previousRates.unansweredRate : undefined
+                    }
+                  />
                 }
-                kind="points"
-                previous={
-                  previousRates ? 100 - previousRates.unansweredRate : undefined
-                }
+                icon={CircleCheckIcon}
+                label="Answered fully"
+                note="Customers who got a complete answer"
+                tone="positive"
+                value={`${answerRate}%`}
               />
-            }
-            icon={CircleCheckIcon}
-            label="Answered fully"
-            note="Customers who got a complete answer"
-            tone="positive"
-            value={`${answerRate}%`}
-          />
-          <StripFigure
-            delta={
-              <Delta
-                current={overview.averageHumanResponseMs}
-                goodWhen="down"
-                hint={
-                  previous?.averageHumanResponseMs
-                    ? `${formatDuration(previous.averageHumanResponseMs)} in ${earlierPeriod}`
-                    : undefined
+              <StripFigure
+                delta={
+                  <Delta
+                    current={overview.averageHumanResponseMs}
+                    goodWhen="down"
+                    hint={
+                      previous?.averageHumanResponseMs
+                        ? `${formatDuration(previous.averageHumanResponseMs)} in ${earlierPeriod}`
+                        : undefined
+                    }
+                    kind="duration"
+                    previous={previous?.averageHumanResponseMs}
+                  />
                 }
-                kind="duration"
-                previous={previous?.averageHumanResponseMs}
+                icon={TimerIcon}
+                label="First human reply"
+                note="From the customer's first message to your team's reply"
+                tone="warning"
+                value={formatDuration(overview.averageHumanResponseMs)}
               />
-            }
-            icon={TimerIcon}
-            label="First human reply"
-            note="From the customer's first message to your team's reply"
-            tone="warning"
-            value={formatDuration(overview.averageHumanResponseMs)}
-          />
-          <StripFigure
-            delta={
-              <Delta
-                current={overview.humanSavedMinutes}
-                hint={
-                  previous
-                    ? `${previous.humanSavedMinutes}m in ${earlierPeriod}`
-                    : undefined
+              <StripFigure
+                delta={
+                  <Delta
+                    current={overview.humanSavedMinutes}
+                    hint={
+                      previous
+                        ? `${previous.humanSavedMinutes}m in ${earlierPeriod}`
+                        : undefined
+                    }
+                    kind="duration"
+                    previous={previous?.humanSavedMinutes}
+                  />
                 }
-                kind="duration"
-                previous={previous?.humanSavedMinutes}
+                icon={HourglassIcon}
+                label="Time saved"
+                note="Support minutes the assistant handled for you"
+                tone="accent"
+                value={savedTimeLabel}
               />
-            }
-            icon={HourglassIcon}
-            label="Time saved"
-            note="Support minutes the assistant handled for you"
-            tone="accent"
-            value={savedTimeLabel}
-          />
-        </FigureStrip>
+            </FigureStrip>
 
-        <ReportSection
-          actions={
-            total > 0 ? (
-              <div
-                aria-label="Show as"
-                className="flex items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
-                role="group"
-              >
-                {(
-                  [
-                    { id: "chart", label: "Chart", icon: ChartColumnBigIcon },
-                    { id: "table", label: "Table", icon: TableIcon },
-                  ] as const
-                ).map((option) => (
-                  <button
-                    aria-pressed={activityView === option.id}
-                    className={cn(
-                      "flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
-                      activityView === option.id
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                    key={option.id}
-                    onClick={() => setActivityView(option.id)}
-                    type="button"
+            <ReportSection
+              actions={
+                total > 0 ? (
+                  <div
+                    aria-label="Show as"
+                    className="flex items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
+                    role="group"
                   >
-                    <option.icon className="size-3.5" />
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            ) : null
-          }
-          className={cn("transition-opacity", isChangingRange && "opacity-60")}
-          lede="How many conversations came in, and how each one ended."
-          title="Conversations over time"
-        >
-          <ActivityChart daily={daily} view={activityView} />
-        </ReportSection>
+                    {(
+                      [
+                        { id: "chart", label: "Chart", icon: ChartColumnBigIcon },
+                        { id: "table", label: "Table", icon: TableIcon },
+                      ] as const
+                    ).map((option) => (
+                      <button
+                        aria-pressed={activityView === option.id}
+                        className={cn(
+                          "flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
+                          activityView === option.id
+                            ? "bg-background text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        )}
+                        key={option.id}
+                        onClick={() => setActivityView(option.id)}
+                        type="button"
+                      >
+                        <option.icon className="size-3.5" />
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null
+              }
+              className={cn("transition-opacity", isChangingRange && "opacity-60")}
+              lede="How many conversations came in, and how each one ended."
+              title="Conversations over time"
+            >
+              <ActivityChart daily={daily} view={activityView} />
+            </ReportSection>
 
-        <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          <ReportSection
-            lede="How every conversation in this window ended."
-            title="Outcomes"
-          >
-            <OutcomeWaffle counts={counts} total={total} />
-          </ReportSection>
+            <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              <ReportSection
+                lede="How every conversation in this window ended."
+                title="Outcomes"
+              >
+                <OutcomeWaffle counts={counts} total={total} />
+              </ReportSection>
 
-          <ReportSection
-            lede="The jobs customers came to get done, across chat and voice."
-            title="What customers asked for"
-          >
-            <IntentRanking overview={overview} />
-            <MoodStrip overview={overview} />
-          </ReportSection>
+              <ReportSection
+                lede="The jobs customers came to get done, across chat and voice."
+                title="What customers asked for"
+              >
+                <IntentRanking overview={overview} />
+                <MoodStrip overview={overview} />
+              </ReportSection>
 
-          <ReportSection
-            lede="How each channel ended — solved by the assistant, taken over by your team, or still open."
-            title="Chat and voice"
-          >
-            <ChannelSplit overview={overview} />
-          </ReportSection>
+              <ReportSection
+                lede="How each channel ended: solved by the assistant, taken over by your team, or still open."
+                title="Chat and voice"
+              >
+                <ChannelSplit overview={overview} />
+              </ReportSection>
 
-          <ReportSection
-            className="lg:col-span-1 2xl:col-span-1"
-            lede="Questions the assistant couldn't answer. Each one you answer stops the next customer from waiting."
-            title="What it still needs to learn"
-          >
-            <KnowledgeGaps overview={overview} />
-          </ReportSection>
+              <ReportSection
+                className="lg:col-span-1 2xl:col-span-1"
+                lede="Questions the assistant couldn't answer. Each one you answer stops the next customer from waiting."
+                title="What it still needs to learn"
+              >
+                <KnowledgeGaps overview={overview} />
+              </ReportSection>
 
-          <ReportSection
-            className="lg:col-span-1 2xl:col-span-2"
-            lede="The latest conversations, summarised as they were analysed."
-            title="Recent conversations"
-          >
-            <SignalTimeline overview={overview} />
-          </ReportSection>
-        </div>
+              <ReportSection
+                className="lg:col-span-1 2xl:col-span-2"
+                lede="The latest conversations, summarised as they were analysed."
+                title="Recent conversations"
+              >
+                <SignalTimeline overview={overview} />
+              </ReportSection>
+            </div>
+          </>
+        ) : (
+          <ReportIntro
+            className={cn("transition-opacity", isChangingRange && "opacity-60")}
+            items={WHAT_ANALYTICS_SHOWS}
+            lede="Nothing came in during this period. Once customers start writing, every conversation is read and summed up here. Try a longer period if you expected to see some."
+            title="No conversations to report on yet"
+          />
+        )}
       </div>
     </ConsolePage>
   )

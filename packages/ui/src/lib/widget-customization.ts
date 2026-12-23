@@ -171,7 +171,7 @@ export const WIDGET_BRAND_FONT_STACKS: Record<WidgetBrandFont, string> = {
   sans: WIDGET_FONT_STACKS.sans,
   serif: WIDGET_FONT_STACKS.serif,
   mono: WIDGET_FONT_STACKS.mono,
-  display: '"Playfair Display", "Iowan Old Style", Georgia, ui-serif, serif',
+  display: '"Playfair Display", "Iowan Old Style", Georgia, ui-serif, serif', // unslop-ignore: an optional widget font, chosen by the owner
 }
 
 export const HEX_COLOR_REGEX = /^#(?:[0-9a-fA-F]{3}){1,2}$/

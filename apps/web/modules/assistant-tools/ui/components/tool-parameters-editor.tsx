@@ -53,7 +53,8 @@ export const ToolParametersEditor = ({
       {parameters.length === 0 ? (
         <p className="border-y border-[var(--report-rule)] py-4 text-sm text-muted-foreground">
           The assistant calls this tool without sending anything. Add a value if
-          the service needs to know something — an email, an order number.
+          the service needs to know something, such as an email or an order
+          number.
         </p>
       ) : (
         <ul>

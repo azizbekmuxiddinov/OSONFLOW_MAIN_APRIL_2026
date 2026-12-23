@@ -14,17 +14,19 @@ import {
   GraduationCapIcon,
   LayoutGridIcon,
   MegaphoneIcon,
-  PaletteIcon,
+  MessageCircleIcon,
   WandSparklesIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react"
 
 import { ConsoleHeader, ConsolePage } from "../components/console"
+import { DashIcon } from "../components/object-3d"
 
 /**
- * Settings home, laid out like Intercom's: every setting the owner might look
- * for, grouped, each a tile with a coloured mark so the groups read at a glance.
+ * Settings home, set as an index: the group names down the left, and under
+ * each one its pages as plain rows. No card per page; the group headings and
+ * the rules between them do the sorting.
  */
 
 type Tile = {
@@ -36,21 +38,18 @@ type Tile = {
 
 type Group = {
   title: string
-  /** Hue of the group's marks; one per group, like Intercom's settings home. */
-  hue: string
   tiles: Tile[]
 }
 
 const GROUPS: Group[] = [
   {
     title: "Channels",
-    hue: "#e5578f",
     tiles: [
       {
         title: "Widget",
         description: "How the chat on your website looks, talks and behaves.",
         href: "/customization",
-        icon: PaletteIcon,
+        icon: MessageCircleIcon,
       },
       {
         title: "Integrations",
@@ -68,7 +67,6 @@ const GROUPS: Group[] = [
   },
   {
     title: "AI assistant",
-    hue: "#7c5cf2",
     tiles: [
       {
         title: "Knowledge",
@@ -104,7 +102,6 @@ const GROUPS: Group[] = [
   },
   {
     title: "Your team",
-    hue: "#2f80ed",
     tiles: [
       {
         title: "Telegram alerts",
@@ -122,7 +119,6 @@ const GROUPS: Group[] = [
   },
   {
     title: "Workspace",
-    hue: "#e8833a",
     tiles: [
       {
         title: "Plans & billing",
@@ -146,7 +142,6 @@ const GROUPS: Group[] = [
   },
   {
     title: "Personal",
-    hue: "#20a77b",
     tiles: [
       {
         title: "Your account",
@@ -162,40 +157,26 @@ export const SettingsView = () => (
   <ConsolePage className="max-w-5xl">
     <ConsoleHeader title="Settings" />
 
-    <div className="flex flex-col gap-8">
-      {GROUPS.map((group, index) => (
+    <div className="flex flex-col">
+      {GROUPS.map((group) => (
         <section
-          className={
-            index > 0
-              ? "border-t border-[var(--console-hairline-soft)] pt-7"
-              : undefined
-          }
+          className="grid gap-x-10 gap-y-3 border-t border-[var(--console-hairline)] py-7 first:border-t-0 first:pt-0 lg:grid-cols-[12rem_minmax(0,1fr)]"
           key={group.title}
         >
-          <h2 className="mb-3.5 text-[0.9375rem] font-semibold">
-            {group.title}
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="console-title pt-2.5 text-[1.25rem]">{group.title}</h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
             {group.tiles.map((tile) => (
               <li key={tile.href}>
                 <Link
-                  className="dash-tile dash-row group flex h-full items-start gap-3 rounded-xl px-3.5 py-3.5"
+                  className="dash-row group -mx-3 flex h-full items-start gap-3 rounded-lg px-3 py-2.5"
                   href={tile.href}
                 >
-                  <span
-                    className="flex size-8 shrink-0 items-center justify-center rounded-lg"
-                    style={{
-                      background: `color-mix(in srgb, ${group.hue} 16%, var(--card))`,
-                      color: `color-mix(in srgb, ${group.hue} 85%, var(--foreground))`,
-                    }}
-                  >
-                    <tile.icon className="size-4" />
-                  </span>
+                  <DashIcon className="size-6 shrink-0" icon={tile.icon} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.8125rem] font-medium">
+                    <span className="block text-[0.9375rem] font-medium">
                       {tile.title}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                    <span className="mt-0.5 block text-[0.8125rem] leading-snug text-pretty text-muted-foreground">
                       {tile.description}
                     </span>
                   </span>

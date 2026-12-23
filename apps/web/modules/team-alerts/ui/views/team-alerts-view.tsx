@@ -69,7 +69,7 @@ const ALERTS: { key: AlertKey; title: string; description: string }[] = [
     key: "digest",
     title: "Weekly summary",
     description:
-      "Every Monday at 9:00 — your week in numbers, and the questions your assistant couldn't answer, ready to answer by reply.",
+      "Every Monday at 9:00: your week in numbers, and the questions your assistant couldn't answer, ready to answer by reply.",
   },
 ]
 
@@ -80,7 +80,7 @@ const LANGUAGES: { value: TeamLanguage; label: string }[] = [
 ]
 
 const HOW_IT_WORKS = [
-  "Reply to an alert to answer the customer. They get your message on Telegram, Instagram, WhatsApp or your website chat — wherever they wrote from.",
+  "Reply to an alert to answer the customer. They get your message on Telegram, Instagram, WhatsApp or your website chat, wherever they wrote from.",
   "Tap “Mark resolved” when it's sorted.",
   "Reply to a question in the weekly summary with the answer, and your assistant learns it.",
   "Send /stop to the bot to pause alerts, and /resume to turn them back on.",
@@ -89,7 +89,7 @@ const HOW_IT_WORKS = [
 const SETUP_STEPS = [
   "Create a bot with @BotFather in Telegram and copy its token.",
   "Set it as TEAM_TELEGRAM_BOT_TOKEN in the Convex environment.",
-  "Come back here and tap “Connect Telegram” — each team member does this once.",
+  "Come back here and tap “Connect Telegram”. Each team member does this once.",
 ]
 
 /** A Telegram alert as the team sees it, so the page shows the result. */
@@ -123,7 +123,7 @@ const AlertPreview = () => (
     </div>
 
     <div className="team-alert-bubble team-alert-bubble-own ml-auto max-w-[80%] rounded-[14px] rounded-br-[4px] px-3 py-2 text-[0.8rem] leading-snug">
-      Yes — delivery to Samarkand takes 2 days.
+      Yes, delivery to Samarkand takes 2 days.
     </div>
     <div className="team-alert-bubble max-w-[70%] rounded-[14px] rounded-bl-[4px] px-3 py-2 text-[0.8rem] leading-snug">
       ✓ Sent to Dilnoza.
@@ -165,7 +165,7 @@ const ConnectPanel = () => {
     <div className="flex flex-col gap-4">
       <ol className="flex flex-col gap-2 text-sm text-foreground">
         {[
-          "Tap “Connect Telegram” — Telegram opens our bot.",
+          "Tap “Connect Telegram” and Telegram opens our bot.",
           "Press Start in Telegram.",
           "This page updates on its own once you're connected.",
         ].map((step, index) => (
@@ -219,7 +219,7 @@ const ConnectedPanel = ({ myLink }: { myLink: MyLink }) => {
       const { delivered } = await sendTest({})
 
       if (delivered > 0) {
-        toast.success("Test alert sent — check Telegram")
+        toast.success("Test alert sent. Check Telegram")
       } else {
         toast.error("Couldn't reach your Telegram. Try connecting again.")
       }
@@ -371,7 +371,7 @@ export const TeamAlertsView = () => {
     <ConsolePage width="wide">
       <div className="report flex flex-col gap-4">
         <PageBar
-          hint="Know the moment a customer needs a person, seems unhappy or leaves their contact details — and answer by replying to the alert."
+          hint="Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer by replying to the alert."
           meta={
             state.myLink ? (
               <Pill icon={CheckIcon} tone="positive">
@@ -384,31 +384,34 @@ export const TeamAlertsView = () => {
           title="Telegram alerts"
         />
 
-        <FigureStrip className="md:grid-cols-3">
-          <StripFigure
-            icon={UsersIcon}
-            label="Team members connected"
-            note="Each person connects their own Telegram"
-            tone="info"
-            value={state.team.length}
-          />
-          <StripFigure
-            icon={BellRingIcon}
-            label="Alerts you get"
-            note="Out of 5 kinds of alert"
-            tone="accent"
-            value={state.myLink ? `${alertsOn}/5` : "—"}
-          />
-          <StripFigure
-            icon={CalendarDaysIcon}
-            label="Weekly summary"
-            note="Every Monday at 9:00"
-            tone="positive"
-            value={
-              state.myLink ? (state.myLink.alerts.digest ? "On" : "Off") : "—"
-            }
-          />
-        </FigureStrip>
+        {/* Figures only once someone is connected: before that they are all blank. */}
+        {state.myLink || state.team.length > 0 ? (
+          <FigureStrip className="md:grid-cols-3">
+            <StripFigure
+              icon={UsersIcon}
+              label="Team members connected"
+              note="Each person connects their own Telegram"
+              tone="info"
+              value={state.team.length}
+            />
+            <StripFigure
+              icon={BellRingIcon}
+              label="Alerts you get"
+              note="Out of 5 kinds of alert"
+              tone="accent"
+              value={state.myLink ? `${alertsOn}/5` : "—"}
+            />
+            <StripFigure
+              icon={CalendarDaysIcon}
+              label="Weekly summary"
+              note="Every Monday at 9:00"
+              tone="positive"
+              value={
+                state.myLink ? (state.myLink.alerts.digest ? "On" : "Off") : "—"
+              }
+            />
+          </FigureStrip>
+        ) : null}
 
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-4">
@@ -494,7 +497,7 @@ export const TeamAlertsView = () => {
           </div>
 
           <ReportSection
-            lede="What an alert looks like — reply to it and the customer gets your answer."
+            lede="What an alert looks like. Reply to it and the customer gets your answer."
             title="Preview"
           >
             <AlertPreview />

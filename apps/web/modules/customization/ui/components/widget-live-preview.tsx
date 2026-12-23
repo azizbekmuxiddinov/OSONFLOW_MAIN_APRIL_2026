@@ -350,7 +350,7 @@ const ChatScreenMock = ({
                 borderRadius: `4px ${bubbleRadius}px ${bubbleRadius}px ${bubbleRadius}px`,
               }}
             >
-              Of course — here is how it works, step by step.
+              Of course. Here is how it works, step by step.
             </div>
             <div className="flex justify-end pt-1">
               <span

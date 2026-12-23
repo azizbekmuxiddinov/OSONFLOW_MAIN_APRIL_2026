@@ -5686,7 +5686,7 @@ export const WorkflowBuilderView = ({
                 draggable
                 onDragStart={(event) => onStepDragStart(event, step)}
                 onClick={() => addStepFromLibrary(step.type)}
-                title={`${step.description} — click to add, or drag onto the canvas`}
+                title={`${step.description} Click to add, or drag onto the canvas.`}
               >
                 <Icon name={step.icon} size={20} />
                 <span>{step.label}</span>
@@ -7212,7 +7212,7 @@ export const WorkflowBuilderView = ({
                       }
                       empty={
                         buttons.length === 0
-                          ? "Optional. Each button gets its own path — drag from its port on the canvas to where it leads."
+                          ? "Optional. Each button gets its own path. Drag from its port on the canvas to where it leads."
                           : undefined
                       }
                     >
@@ -9001,7 +9001,7 @@ export const WorkflowBuilderView = ({
                   <button
                     type="button"
                     className="inspector-footnote"
-                    title="Copy this step's reference — support can use it to find the step"
+                    title="Copy this step's reference. Support can use it to find the step"
                     onClick={() => {
                       void navigator.clipboard
                         ?.writeText(selectedNode.id)

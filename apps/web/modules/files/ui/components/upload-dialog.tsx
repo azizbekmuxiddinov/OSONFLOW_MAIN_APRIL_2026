@@ -180,17 +180,10 @@ export const UploadDialog = ({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            {uploadMode === "file" ? (
-              <FileIcon className="size-4 text-muted-foreground" />
-            ) : (
-              <GlobeIcon className="size-4 text-muted-foreground" />
-            )}
-            Add Knowledge Source
-          </DialogTitle>
+          <DialogTitle>Add content</DialogTitle>
           <DialogDescription>
-            Upload a document or provide a URL — your AI assistant will index it
-            automatically.
+            Upload a document or add a web page. Your assistant reads it and
+            starts answering from it.
           </DialogDescription>
         </DialogHeader>
 
@@ -301,7 +294,7 @@ export const UploadDialog = ({
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Public page URL — we fetch and index its readable content
+                  Public page URL. We fetch and index its readable content
                   automatically.
                 </p>
               </div>
@@ -348,7 +341,8 @@ export const UploadDialog = ({
           <Button
             className={cn(
               "min-w-28 transition-all",
-              uploadState === "success" && "bg-emerald-600 hover:bg-emerald-600"
+              uploadState === "success" &&
+                "bg-[var(--console-positive)] hover:bg-[var(--console-positive)]"
             )}
             disabled={!canSubmit}
             onClick={handleUpload}

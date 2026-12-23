@@ -140,7 +140,7 @@ const previewBundle = (
   } catch {
     return {
       kind: "invalid",
-      reason: "This isn't valid JSON — make sure you copied the whole file.",
+      reason: "This isn't valid JSON. Make sure you copied the whole file.",
     }
   }
 
@@ -282,7 +282,7 @@ export const OrgTransferView = () => {
         toast.success("Setup copied to your clipboard")
       } else {
         toast.success("Setup copy is ready", {
-          description: "Your clipboard isn't available — download the file instead.",
+          description: "Your clipboard isn't available. Download the file instead.",
         })
       }
     } catch (error) {
@@ -300,7 +300,7 @@ export const OrgTransferView = () => {
     if (copied) {
       toast.success("Copied again")
     } else {
-      toast.error("Clipboard unavailable — download the file instead")
+      toast.error("Clipboard unavailable. Download the file instead")
     }
   }
 
@@ -360,7 +360,7 @@ export const OrgTransferView = () => {
         setLastImportSummary(null)
         return
       }
-      toast.info("Your clipboard is empty — paste the file contents below")
+      toast.info("Your clipboard is empty. Paste the file contents below")
     } catch {
       toast.info("Paste the file contents into the box below")
     }
@@ -392,7 +392,7 @@ export const OrgTransferView = () => {
 
       const warnings = result.summary.warnings ?? []
       if (warnings.length > 0) {
-        toast.success("Setup imported — with a few notes below")
+        toast.success("Setup imported, with a few notes below")
       } else {
         toast.success("Setup imported")
       }
@@ -420,7 +420,7 @@ export const OrgTransferView = () => {
     <ConsolePage width="wide">
       <div className="report setup flex flex-col gap-4">
         <PageBar
-          hint="Take a copy of this organization — widget, knowledge base, saved replies, workflows, keys and webhooks — and bring it into another. Customer conversations stay where they are."
+          hint="Take a copy of this organization (widget, knowledge base, saved replies, workflows, keys and webhooks) and bring it into another. Customer conversations stay where they are."
           title="Data transfer"
         />
 
@@ -563,7 +563,7 @@ export const OrgTransferView = () => {
                       className="h-48 field-sizing-fixed resize-none font-mono text-xs"
                       id="transfer-paste"
                       onChange={(event) => setImportPayload(event.target.value)}
-                      placeholder='Paste the copied setup here — it starts with {"type":"osonflow-org-bundle"'
+                      placeholder='Paste the copied setup here. It starts with {"type":"osonflow-org-bundle"'
                       value={importPayload}
                     />
                     <button
@@ -643,7 +643,7 @@ export const OrgTransferView = () => {
                       </Label>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         Removes the sources already here first. Leave off to
-                        add alongside them — duplicates are skipped.
+                        add alongside them. Duplicates are skipped.
                       </p>
                     </div>
                     <Switch

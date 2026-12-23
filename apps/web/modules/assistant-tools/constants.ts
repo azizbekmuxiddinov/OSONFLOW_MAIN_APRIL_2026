@@ -65,7 +65,7 @@ export const GOOGLE_SHEETS_QUERY_STRATEGY_OPTIONS = [
   {
     value: "gviz" as const,
     label: "Server query (recommended)",
-    description: "Ask Google for matching rows only — best for large sheets",
+    description: "Ask Google for matching rows only. Best for large sheets",
   },
   {
     value: "scan" as const,

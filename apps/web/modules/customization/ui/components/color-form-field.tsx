@@ -52,7 +52,7 @@ const QUICK_SWATCHES = [
   "#15803d",
   "#c2410c",
   "#b91c1c",
-  "#6d28d9",
+  "#6d28d9", // unslop-ignore: a swatch the owner can pick for their own widget
   "#be185d",
   "#ffffff",
 ]
@@ -117,7 +117,7 @@ export const ColorFormField = ({
   name,
   label,
   description,
-  placeholder = "#6366f1",
+  placeholder = "#1e3a8a",
   fallbackColor = "#111111",
   contrastAgainst,
   contrastLabel = "Text on this colour",
@@ -152,7 +152,7 @@ export const ColorFormField = ({
         }
 
         return (
-          <FormItem className="console-inset min-w-0 space-y-0 px-3.5 py-3">
+          <FormItem className="console-field min-w-0 space-y-0">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-foreground">
                 {label}
@@ -232,7 +232,7 @@ export const ColorFormField = ({
             </div>
 
             {description ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 {description}
               </p>
             ) : null}

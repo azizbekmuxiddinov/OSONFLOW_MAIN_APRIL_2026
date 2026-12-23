@@ -46,7 +46,7 @@ export const builtinBlueprints: ToolBlueprint[] = [
     highlights: [
       "Moves the thread into the operator inbox with its full history attached.",
       "The assistant stops replying until an operator releases the thread.",
-      "Chat only — a voice call uses warm transfer instead.",
+      "Chat only. A voice call uses warm transfer instead.",
     ],
     builtinType: "handoff",
   },

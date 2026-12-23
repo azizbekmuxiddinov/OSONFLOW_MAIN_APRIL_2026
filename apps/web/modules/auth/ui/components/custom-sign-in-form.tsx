@@ -325,7 +325,7 @@ export const CustomSignInForm = () => {
       <div className="auth-step" key="reset-code">
         <AuthFormHeader
           backLabel="Back"
-          description="Enter the 6-digit code we just sent. It can take a minute to arrive — check your spam folder too."
+          description="Enter the 6-digit code we just sent. It can take a minute to arrive. Check your spam folder too."
           icon={MailCheckIcon}
           onBack={() => {
             signIn?.reset()

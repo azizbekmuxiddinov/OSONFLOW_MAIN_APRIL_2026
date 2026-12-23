@@ -212,7 +212,7 @@ const SAFEGUARDS = [
 ]
 
 /** Drawn in the loaded page's grid so nothing jumps when tools arrive. */
-const ToolsSkeleton = () => (
+export const ToolsSkeleton = () => (
   <ConsolePage width="wide">
     <div aria-busy="true" className="report flex flex-col gap-4" role="status">
       <span className="sr-only">Loading assistant tools</span>
@@ -884,7 +884,7 @@ export const AssistantToolsView = () => {
         isEnabled: false,
       })
       setIsDirty(false)
-      toast.success("Tool duplicated — it stays off until you enable it")
+      toast.success("Tool duplicated. It stays off until you enable it")
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Unable to duplicate this tool"
@@ -1064,7 +1064,7 @@ export const AssistantToolsView = () => {
     }
 
     if (!editor.enabledForChat) {
-      return "Tests run over the chat channel — enable Chat first."
+      return "Tests run over the chat channel. Enable Chat first."
     }
 
     return null
@@ -1110,7 +1110,7 @@ export const AssistantToolsView = () => {
           id: "google",
           label: "Connect your Google account",
           description:
-            "Connect once — every spreadsheet tool uses the same account.",
+            "Connect once and every spreadsheet tool uses the same account.",
           done: isGoogleConnected,
           action: toSetup,
         },
@@ -1140,7 +1140,7 @@ export const AssistantToolsView = () => {
           id: "google-calendar",
           label: "Connect Google Calendar",
           description:
-            "Connect once — every calendar tool uses the same account.",
+            "Connect once and every calendar tool uses the same account.",
           done: isGoogleCalendarConnected,
           action: toSetup,
         },
@@ -1175,7 +1175,7 @@ export const AssistantToolsView = () => {
           label: blueprintAuth?.label ?? "Add your key",
           description:
             credential === "placeholder"
-              ? "The example key from the template is still there — replace it with your real one."
+              ? "The example key from the template is still there. Replace it with your real one."
               : `${presentation.vendor} refuses the request without it.`,
           done: credential === "set",
           action: toSetup,
@@ -1268,7 +1268,7 @@ export const AssistantToolsView = () => {
     ? toolDisplayName(selectedTool)
     : (activeBlueprint?.title ?? "New tool")
   const panelStatus: ToolStatus = isNewTool
-    ? { tone: "attention", label: "Not added yet — save to finish" }
+    ? { tone: "attention", label: "Not added yet. Save to finish" }
     : isDirty
       ? { tone: "attention", label: "Unsaved changes" }
       : selectedTool
@@ -1294,8 +1294,8 @@ export const AssistantToolsView = () => {
         }
         hint={
           integrationTools.length
-            ? "What your assistant can look up and do in the apps you already use — while the customer is still chatting."
-            : "Connect the apps you already use and your assistant can check an order, book a meeting or add a lead — while the customer is still chatting."
+            ? "What your assistant can look up and do in the apps you already use, while the customer is still chatting."
+            : "Connect the apps you already use and your assistant can check an order, book a meeting or add a lead, while the customer is still chatting."
         }
         meta={
           attentionTools.length ? (
@@ -1392,7 +1392,7 @@ export const AssistantToolsView = () => {
         </label>
         <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-muted-foreground">
           Your assistant reads this to decide when the tool fits. Describe the
-          situation a customer is in — not the technology.
+          situation a customer is in, not the technology.
         </p>
         <Textarea
           className="mt-4 text-[0.95rem] leading-relaxed"
@@ -1505,7 +1505,7 @@ export const AssistantToolsView = () => {
 
       {selectedTool?.isBuiltin ? (
         <Callout tone="info">
-          Built-in tools run inside Osonflow — there&apos;s nothing to connect
+          Built-in tools run inside Osonflow. There&apos;s nothing to connect
           and no key to store.
         </Callout>
       ) : (
@@ -1669,8 +1669,8 @@ export const AssistantToolsView = () => {
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="POST">POST — send data</SelectItem>
-        <SelectItem value="GET">GET — fetch data</SelectItem>
+        <SelectItem value="POST">POST: send data</SelectItem>
+        <SelectItem value="GET">GET: fetch data</SelectItem>
       </SelectContent>
     </Select>
   )
@@ -1678,7 +1678,7 @@ export const AssistantToolsView = () => {
   const sheetsSetup = (
     <Steps>
       <Step
-        description="Connect once — every spreadsheet tool uses the same account."
+        description="Connect once and every spreadsheet tool uses the same account."
         done={isGoogleConnected}
         index={1}
         title="Connect your Google account"
@@ -1917,7 +1917,7 @@ export const AssistantToolsView = () => {
       </Step>
 
       <Step
-        description="Generated from your columns — your assistant collects exactly these from the customer."
+        description="Generated from your columns. Your assistant collects exactly these from the customer."
         done={editor.parameters.length > 0}
         index={4}
         title="Check what your assistant will ask for"
@@ -2097,7 +2097,7 @@ export const AssistantToolsView = () => {
   const calendarSetup = (
     <Steps>
       <Step
-        description="Connect once — every calendar tool uses the same account."
+        description="Connect once and every calendar tool uses the same account."
         done={isGoogleCalendarConnected}
         index={1}
         title="Connect Google Calendar"
@@ -2178,7 +2178,7 @@ export const AssistantToolsView = () => {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              A GET request has no body — every value is added to the web
+              A GET request has no body. Every value is added to the web
               address instead.
             </p>
           )}
@@ -2257,7 +2257,7 @@ export const AssistantToolsView = () => {
     <>
       <Steps>
         <Step
-          description="Your assistant's values arrive there as a simple JSON object — ideal for Zapier, Make, n8n or your own server."
+          description="Your assistant's values arrive there as a simple JSON object, ideal for Zapier, Make, n8n or your own server."
           done={Boolean(endpointValue)}
           index={1}
           title="Where it sends the data"
@@ -2482,7 +2482,7 @@ export const AssistantToolsView = () => {
             </>
           ) : (
             <span className="truncate text-muted-foreground">
-              Saved — changes apply everywhere this tool is on
+              Saved. Changes apply everywhere this tool is on
             </span>
           )}
           <Kbd className="hidden sm:inline-flex">⌘S</Kbd>
@@ -2709,7 +2709,7 @@ export const AssistantToolsView = () => {
             </ReportSection>
 
             <ReportSection
-              lede="Every outside address your tools reach, the key each one uses, and whether that key has actually been filled in."
+              lede="Every outside address your tools reach, the key each one uses, and whether that key has been filled in."
               title="Apps your assistant calls"
             >
               <ConnectionsInventory
@@ -2794,7 +2794,7 @@ export const AssistantToolsView = () => {
             </AlertDialogTitle>
             <AlertDialogDescription>
               Your assistant stops using it straight away. This can&apos;t be
-              undone — to pause it instead, switch it off.
+              undone. To pause it instead, switch it off.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

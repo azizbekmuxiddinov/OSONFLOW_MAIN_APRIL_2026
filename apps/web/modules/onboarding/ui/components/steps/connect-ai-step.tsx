@@ -44,7 +44,7 @@ export const ConnectAiStep = ({
         value: { apiKey: trimmed },
       })
       setApiKey("")
-      toast.success("Key saved — your assistant can now write answers")
+      toast.success("Key saved. Your assistant can now write answers")
     } catch {
       toast.error("Could not save that key. Check it and try again.")
     } finally {

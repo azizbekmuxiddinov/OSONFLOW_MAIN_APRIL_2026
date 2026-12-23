@@ -4,7 +4,9 @@ import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from "lucide-react"
 import { Hint } from "@workspace/ui/components/hint"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { SubnavToggle } from "./shell/subnav-toggle"
+import { heroForIcon } from "./object-3d"
+import { PageObject } from "./page-object"
+import { RollingNumber, isRollable } from "./rolling-number"
 
 /**
  * Report primitives — the working layout shared by the data tabs (Analytics,
@@ -12,9 +14,9 @@ import { SubnavToggle } from "./shell/subnav-toggle"
  * tabs). Styles live in `styles/report.css`, which the page importing these
  * must also import.
  *
- * Every tab reads the same way: a title with its actions, a row of figures,
- * then panels laid side by side so most of the page is visible at once.
- * Headings sit on their panel, never pinned beside a scrolling column.
+ * Every tab opens the same way: a serif title with one line under it and the
+ * page's actions beside it, the key figures standing on the page, then paper
+ * panels. Headings sit on their panel, never pinned beside a scrolling column.
  */
 
 type IconType = React.ComponentType<{ className?: string }>
@@ -42,24 +44,23 @@ export const PageBar = ({
   actions?: React.ReactNode
   className?: string
 }) => (
-  <>
-    {/* The bar stays put while the page scrolls under it, the way Intercom's
-        and Attio's page headers do: where you are and what you can do here
-        are always in reach. */}
-    <header className={cn("dash-topbar", className)}>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <SubnavToggle className="-ml-1.5" />
+  // The title block keeps a readable width, so on a phone the actions drop
+  // under it instead of squeezing it.
+  <header className={cn("dash-topbar", className)}>
+    <div className="min-w-[min(100%,18rem)] flex-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+        <PageObject />
         <h1 className="dash-topbar-title">{title}</h1>
         {meta}
       </div>
-      {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {actions}
-        </div>
-      ) : null}
-    </header>
-    {hint ? <p className="dash-page-lede">{hint}</p> : null}
-  </>
+      {hint ? <p className="dash-page-lede mt-2">{hint}</p> : null}
+    </div>
+    {actions ? (
+      <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 pt-1">
+        {actions}
+      </div>
+    ) : null}
+  </header>
 )
 
 /**
@@ -155,6 +156,13 @@ export const Delta = ({
   return hint ? <Hint text={hint}>{chip}</Hint> : chip
 }
 
+/**
+ * A figure that is a word ("Website chat") rather than a number. Set at
+ * number size it wraps onto two lines and dwarfs the figures beside it.
+ */
+const isWordFigure = (value: React.ReactNode) =>
+  typeof value === "string" && /\p{L}{3,}/u.test(value)
+
 export const StripFigure = ({
   label,
   value,
@@ -173,28 +181,28 @@ export const StripFigure = ({
   delta?: React.ReactNode
   className?: string
 }) => (
-  <div className={cn("report-stat min-w-0 px-4 py-4 sm:px-5", className)}>
-    <div className="flex min-w-0 items-start justify-between gap-2">
+  // `icon` and `tone` stay in the signature so callers keep compiling; the
+  // figures no longer carry a glyph each.
+  <div
+    className={cn("report-stat min-w-0", className)}
+    data-icon={Icon ? "" : undefined}
+    data-tone={tone}
+  >
+    <div className="flex min-w-0 items-end gap-2.5">
       <p
         className="report-stat-value"
         data-empty={isEmptyFigure(value) ? "" : undefined}
+        data-size={isWordFigure(value) ? "word" : undefined}
       >
-        {value}
+        {isRollable(value) ? <RollingNumber value={String(value)} /> : value}
       </p>
-      <span className="flex shrink-0 items-center gap-1.5">
-        {delta}
-        {Icon ? (
-          <span className="report-stat-icon mt-1" data-tone={tone}>
-            <Icon className="size-3.5" />
-          </span>
-        ) : null}
-      </span>
+      {delta ? <span className="pb-1">{delta}</span> : null}
     </div>
-    <p className="mt-2 truncate text-[0.8125rem] text-muted-foreground">
+    <p className="mt-3 line-clamp-2 text-sm leading-snug font-medium text-foreground">
       {label}
     </p>
     {note ? (
-      <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground/80">
+      <p className="mt-1 line-clamp-3 text-[0.8125rem] leading-snug text-muted-foreground">
         {note}
       </p>
     ) : null}
@@ -226,11 +234,11 @@ export const ReportSection = ({
       className
     )}
   >
-    <header className="flex items-start justify-between gap-3 px-4 pt-3.5 sm:px-5">
+    <header className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6">
       <div className="min-w-0">
         <h2 className="report-section-title">{title}</h2>
         {lede ? (
-          <p className="mt-1 text-[0.8rem] leading-snug text-muted-foreground">
+          <p className="mt-1.5 max-w-[60ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
             {lede}
           </p>
         ) : null}
@@ -244,7 +252,7 @@ export const ReportSection = ({
     <div
       className={cn(
         "min-h-0 min-w-0 flex-1",
-        flush ? "pt-3" : "px-4 pt-3.5 pb-4 sm:px-5",
+        flush ? "pt-4" : "px-5 pt-4 pb-5 sm:px-6 sm:pb-6",
         bodyClassName
       )}
     >
@@ -252,6 +260,70 @@ export const ReportSection = ({
     </div>
   </section>
 )
+
+/**
+ * What a page shows before it has anything in it: what will appear here and
+ * how it gets here, on one sheet. The points sit side by side with a hairline
+ * between them rather than in a card each; pass `numbered` when they are steps
+ * that happen in order.
+ */
+export const ReportIntro = ({
+  title,
+  lede,
+  items,
+  numbered = false,
+  actions,
+  className,
+}: {
+  title: string
+  lede?: string
+  items: readonly { title: string; body: string; icon?: IconType }[]
+  numbered?: boolean
+  actions?: React.ReactNode
+  className?: string
+}) => {
+  const List = numbered ? "ol" : "ul"
+
+  return (
+    <section className={cn("report-panel px-6 py-7 sm:px-9 sm:py-9", className)}>
+      <h2 className="console-title text-[1.5rem]">{title}</h2>
+      {lede ? (
+        <p className="mt-2.5 max-w-[62ch] text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">
+          {lede}
+        </p>
+      ) : null}
+      <List
+        className={cn(
+          "report-columns mt-8 grid gap-y-7 sm:grid-cols-2",
+          items.length === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4"
+        )}
+      >
+        {items.map((item, index) => (
+          <li className="min-w-0" key={item.title}>
+            {numbered ? (
+              <span aria-hidden className="report-intro-number">
+                {index + 1}
+              </span>
+            ) : item.icon ? (
+              (heroForIcon(item.icon, "size-14 -ml-1.5 -mb-1") ?? (
+                <span className="dash-mark">
+                  <item.icon className="size-4" />
+                </span>
+              ))
+            ) : null}
+            <p className="mt-3.5 text-sm font-medium text-foreground">
+              {item.title}
+            </p>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-pretty text-muted-foreground">
+              {item.body}
+            </p>
+          </li>
+        ))}
+      </List>
+      {actions ? <div className="mt-8 flex flex-wrap gap-2">{actions}</div> : null}
+    </section>
+  )
+}
 
 /** An empty state: a quiet tile with an optional icon, never a bare line. */
 export const ReportQuiet = ({
@@ -269,11 +341,13 @@ export const ReportQuiet = ({
       className
     )}
   >
-    {Icon ? (
-      <span className="report-empty-icon">
-        <Icon className="size-4" />
-      </span>
-    ) : null}
+    {Icon
+      ? (heroForIcon(Icon, "size-16") ?? (
+          <span className="report-empty-icon">
+            <Icon className="size-4" />
+          </span>
+        ))
+      : null}
     <p className="max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
       {children}
     </p>

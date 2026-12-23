@@ -397,9 +397,9 @@ const PATTERNS: PatternSpec[] = [
     "Режим шага: {0}. Сменить режим.",
   ],
   [
-    "{x} — click to add, or drag onto the canvas",
-    "{0} — qo'shish uchun bosing yoki kanvasga sudrang",
-    "{0} — нажмите, чтобы добавить, или перетащите на холст",
+    "{x} Click to add, or drag onto the canvas.",
+    "{0} Qo'shish uchun bosing yoki kanvasga sudrang.",
+    "{0} Нажмите, чтобы добавить, или перетащите на холст.",
   ],
   [
     "Later steps can use it as {x}.",
