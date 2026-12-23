@@ -1,7 +1,5 @@
 import type * as React from "react"
 
-import { heroForIcon } from "./object-3d"
-
 /**
  * What the right-hand pane of an inbox shows before anything is picked, and
  * the small empty state at the top of an inbox list. Chat and voice share
@@ -28,13 +26,11 @@ export const InboxEmptyPane = ({
   /** Shortcut hints shown under the description. */
   children?: React.ReactNode
 }) => (
-  <div className="dash-rise flex h-full w-full flex-col items-center justify-center bg-background p-6">
+  <div className="flex h-full w-full flex-col items-center justify-center bg-background p-6">
     <div className="flex max-w-[26rem] flex-col items-center text-center">
-      {heroForIcon(Icon, "size-28") ?? (
-        <span className="dash-empty-mark">
+      <span className="dash-empty-mark">
           <Icon className="size-5" />
         </span>
-      )}
       <p className="console-title mt-5 text-[1.5rem]">{title}</p>
       <p className="mt-2 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">
         {description}
@@ -59,12 +55,10 @@ export const InboxListEmpty = ({
   description: string
   action?: React.ReactNode
 }) => (
-  <div className="dash-rise mx-auto mt-12 flex max-w-[230px] flex-col items-center text-center">
-    {heroForIcon(Icon, "size-16") ?? (
-      <span className="dash-empty-mark size-10!">
+  <div className="mx-auto mt-12 flex max-w-[230px] flex-col items-center text-center">
+    <span className="dash-empty-mark size-10!">
         <Icon className="size-[18px]" />
       </span>
-    )}
     <p className="mt-4 text-[0.8125rem] font-semibold text-foreground">
       {title}
     </p>

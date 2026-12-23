@@ -20,6 +20,13 @@ import {
 } from "@convex-dev/agent"
 import { search } from "../system/ai/tools/search"
 import {
+  SHOP_TOOL_NAMES,
+  buildShopGuidance,
+  buildShopTools,
+  loadShopChatContext,
+  shopFingerprint,
+} from "../system/ai/tools/shopTools"
+import {
   buildChatToolsFingerprint,
   buildToolAwareSystemPrompt,
   filterAssistantToolsByIds,
@@ -569,11 +576,27 @@ const runVisitorMessageTurn = async (
   // which meant the organizations sending the most traffic never got a single
   // hit. What actually matters is whether a live tool ran while producing a
   // given answer, and that is decided per answer further down.
+  //
+  // A customer with an order is answered live too: "where is my order" is a
+  // whole question, but the answer is theirs alone.
+  const shop = shouldTriggerAgent
+    ? await loadShopChatContext(ctx, {
+        organizationId: conversation.organizationId,
+        threadId: args.threadId,
+        enabledToolIds,
+      })
+    : null
   const bypassReplyCache =
-    attachments.length > 0 || !isSelfContainedQuestion(args.prompt)
+    attachments.length > 0 ||
+    !isSelfContainedQuestion(args.prompt) ||
+    Boolean(shop?.orders.length)
 
-  const liveToolNames = getLiveChatToolNames(activeTools)
-  const toolsFingerprint = buildChatToolsFingerprint(activeTools)
+  const liveToolNames = [
+    ...getLiveChatToolNames(activeTools),
+    ...SHOP_TOOL_NAMES,
+  ]
+  const toolsFingerprint =
+    buildChatToolsFingerprint(activeTools) + shopFingerprint(shop)
 
   // With attachments the visitor's message is written here rather than by the
   // generate call below, so the uploads can be bound to a real message id
@@ -678,10 +701,12 @@ const runVisitorMessageTurn = async (
         legacyTools
       )
 
-      const toolAwareSystemPrompt = buildToolAwareSystemPrompt(
-        systemPrompt,
-        activeTools
-      )
+      const toolAwareSystemPrompt = [
+        buildToolAwareSystemPrompt(systemPrompt, activeTools),
+        shop ? buildShopGuidance(shop, Date.now()) : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n")
 
       const modelPrompt = attachments.length
         ? [
@@ -720,7 +745,12 @@ const runVisitorMessageTurn = async (
           // Anchors the reply to the message saved above so the prompt
           // override is used for this call only and never written back.
           promptMessageId,
-          tools: chatTools,
+          tools: shop
+            ? {
+                ...chatTools,
+                ...buildShopTools(conversation.organizationId, shop),
+              }
+            : chatTools,
         },
         {
           contextOptions: {

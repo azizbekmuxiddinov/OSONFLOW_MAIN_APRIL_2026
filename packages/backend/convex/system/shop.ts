@@ -1,0 +1,382 @@
+import { v } from "convex/values"
+import type { Doc } from "../_generated/dataModel"
+import {
+  internalMutation,
+  internalQuery,
+  type MutationCtx,
+  type QueryCtx,
+} from "../_generated/server"
+import { getContactChannel } from "../lib/conversationChannel"
+import { checkRateLimit } from "../lib/rateLimits"
+import {
+  describeProduct,
+  isAvailable,
+  quoteOrder,
+  searchProducts,
+  type Quote,
+} from "../lib/shop"
+import {
+  cancelOrder,
+  getShopSettings,
+  listContactOrders,
+  listProducts,
+  moveStock,
+} from "../lib/shopStore"
+import { scheduleTeamAlert } from "../lib/teamAlertHooks"
+
+/**
+ * The shop as the assistant sees it: whether there is one, what is on the
+ * shelf, and the one way an order gets placed.
+ */
+
+/** Below this the whole list fits in an answer, so nothing can be missed. */
+const SHORT_CATALOGUE = 30
+const MAX_MATCHES = 8
+const MAX_NAMES = 60
+
+/** An identical order this soon after the last one is the same order twice. */
+const DUPLICATE_WINDOW_MS = 30 * 60 * 1000
+
+const lineValidator = v.object({
+  product: v.string(),
+  option: v.optional(v.string()),
+  quantity: v.number(),
+})
+
+const conversationOf = async (
+  ctx: QueryCtx | MutationCtx,
+  threadId: string
+) =>
+  await ctx.db
+    .query("conversations")
+    .withIndex("by_thread_id", (q) => q.eq("threadId", threadId))
+    .unique()
+
+const activeProducts = async (
+  ctx: QueryCtx | MutationCtx,
+  organizationId: string
+) =>
+  (await listProducts(ctx, organizationId)).filter((item) => item.isActive)
+
+/**
+ * Null for an organization with nothing to sell, which is most of them: no
+ * tools, no extra prompt, nothing on the token bill.
+ */
+export const getChatContext = internalQuery({
+  args: { organizationId: v.string(), threadId: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const settings = await getShopSettings(ctx, args.organizationId)
+
+    if (!settings.takesOrders) {
+      return null
+    }
+
+    const products = await activeProducts(ctx, args.organizationId)
+
+    if (products.length === 0) {
+      return null
+    }
+
+    const conversation = args.threadId
+      ? await conversationOf(ctx, args.threadId)
+      : null
+    const orders =
+      conversation?.organizationId === args.organizationId
+        ? await listContactOrders(ctx, conversation.contactSessionId, 3)
+        : []
+
+    return {
+      settings,
+      productCount: products.length,
+      orders: orders.map((order) => ({
+        number: order.number,
+        status: order.status,
+        items: order.items,
+        total: order.total,
+        phone: order.phone,
+        address: order.address,
+        customerName: order.customerName,
+        createdAt: order.createdAt,
+      })),
+    }
+  },
+})
+
+export const findProducts = internalQuery({
+  args: {
+    organizationId: v.string(),
+    query: v.string(),
+    withPhotos: v.boolean(),
+  },
+  returns: v.string(),
+  handler: async (ctx, args): Promise<string> => {
+    const products = await activeProducts(ctx, args.organizationId)
+    const matches = searchProducts(products, args.query)
+    const shown = matches.slice(0, MAX_MATCHES)
+    const lines: string[] = []
+
+    for (const [index, product] of shown.entries()) {
+      const photo =
+        args.withPhotos && index < 3 && product.imageStorageId
+          ? await ctx.storage.getUrl(product.imageStorageId)
+          : null
+      lines.push(
+        `- ${describeProduct(product)}${photo ? `; photo: ![${product.name}](${photo})` : ""}`
+      )
+    }
+
+    // The customer's word for a thing is often not the one on the list, so
+    // whatever did not match is still named for the assistant to judge.
+    const rest = products.filter((product) => !shown.includes(product))
+    const others = rest
+      .slice(0, products.length <= SHORT_CATALOGUE ? rest.length : MAX_NAMES)
+      .map((product) =>
+        products.length <= SHORT_CATALOGUE
+          ? `- ${describeProduct(product, { withDetails: false })}`
+          : `- ${product.name}${isAvailable(product) ? "" : " (sold out)"}`
+      )
+
+    return [
+      shown.length
+        ? `Best matches:\n${lines.join("\n")}`
+        : "Nothing matched those words directly.",
+      others.length
+        ? `Also on the product list${rest.length > others.length ? ` (${rest.length - others.length} more not shown, search again with other words)` : ""}:\n${others.join("\n")}`
+        : "There are no other products.",
+    ].join("\n\n")
+  },
+})
+
+const orderFields = {
+  organizationId: v.string(),
+  items: v.array(lineValidator),
+}
+
+/** Prices an order without placing it. */
+export const quote = internalQuery({
+  args: orderFields,
+  handler: async (
+    ctx,
+    args
+  ): Promise<{ quote: Quote } | { problems: string[] }> =>
+    quoteOrder(
+      await activeProducts(ctx, args.organizationId),
+      args.items,
+      await getShopSettings(ctx, args.organizationId)
+    ),
+})
+
+const sameItems = (
+  left: Doc<"orders">["items"],
+  right: Doc<"orders">["items"]
+) => {
+  const keyOf = (items: Doc<"orders">["items"]) =>
+    items
+      .map((item) => `${item.productId}:${item.option ?? ""}:${item.quantity}`)
+      .sort()
+      .join("|")
+
+  return keyOf(left) === keyOf(right)
+}
+
+/**
+ * Places the order in one transaction: the price is worked out again here and
+ * must still be the one the customer agreed to, and the stock is taken in the
+ * same breath, so two customers cannot buy the last pair.
+ */
+export const placeOrder = internalMutation({
+  args: {
+    ...orderFields,
+    threadId: v.string(),
+    agreedTotal: v.number(),
+    customerName: v.string(),
+    phone: v.string(),
+    address: v.string(),
+    note: v.optional(v.string()),
+  },
+  handler: async (
+    ctx,
+    args
+  ): Promise<
+    | { status: "placed" | "duplicate"; number: number; total: number }
+    | { status: "changed"; quote: Quote }
+    | { status: "refused"; problems: string[] }
+  > => {
+    const conversation = await conversationOf(ctx, args.threadId)
+
+    if (
+      !conversation ||
+      conversation.organizationId !== args.organizationId
+    ) {
+      return { status: "refused", problems: ["This chat was not found."] }
+    }
+
+    const settings = await getShopSettings(ctx, args.organizationId)
+
+    if (!settings.takesOrders) {
+      return { status: "refused", problems: ["Orders are switched off."] }
+    }
+
+    const priced = quoteOrder(
+      await activeProducts(ctx, args.organizationId),
+      args.items,
+      settings
+    )
+    const now = Date.now()
+    const recent = await listContactOrders(
+      ctx,
+      conversation.contactSessionId,
+      5
+    )
+
+    // Checked before stock: a repeat of the order that took the last one
+    // would otherwise be told it is sold out.
+    const requestedLines = args.items.length
+    const repeat = recent.find(
+      (order) =>
+        order.status === "new" &&
+        now - order.createdAt < DUPLICATE_WINDOW_MS &&
+        ("quote" in priced
+          ? sameItems(
+              order.items,
+              priced.quote.lines as Doc<"orders">["items"]
+            )
+          : order.items.length === requestedLines &&
+            order.total === args.agreedTotal)
+    )
+
+    if (repeat) {
+      return {
+        status: "duplicate",
+        number: repeat.number,
+        total: repeat.total,
+      }
+    }
+
+    if ("problems" in priced) {
+      return { status: "refused", problems: priced.problems }
+    }
+
+    if (priced.quote.total !== args.agreedTotal) {
+      return { status: "changed", quote: priced.quote }
+    }
+
+    const limit = await checkRateLimit(ctx, "shopOrderByContact", {
+      key: conversation.contactSessionId,
+    })
+
+    if (!limit.ok) {
+      return {
+        status: "refused",
+        problems: [
+          "This customer has placed many orders in the last hour. Hand the conversation to a person.",
+        ],
+      }
+    }
+
+    const last = await ctx.db
+      .query("orders")
+      .withIndex("by_organization_id_and_number", (q) =>
+        q.eq("organizationId", args.organizationId)
+      )
+      .order("desc")
+      .first()
+    const number = (last?.number ?? 1000) + 1
+    const items = priced.quote.lines as Doc<"orders">["items"]
+    const session = await ctx.db.get(conversation.contactSessionId)
+
+    await moveStock(ctx, items, -1)
+
+    const orderId = await ctx.db.insert("orders", {
+      organizationId: args.organizationId,
+      number,
+      status: "new",
+      items,
+      subtotal: priced.quote.subtotal,
+      deliveryFee: priced.quote.deliveryFee,
+      total: priced.quote.total,
+      customerName: args.customerName,
+      phone: args.phone,
+      address: args.address,
+      ...(args.note ? { note: args.note } : {}),
+      channel: getContactChannel(session),
+      conversationId: conversation._id,
+      contactSessionId: conversation.contactSessionId,
+      createdAt: now,
+      updatedAt: now,
+    })
+
+    await scheduleTeamAlert(ctx, args.organizationId, {
+      kind: "order",
+      orderId,
+    })
+
+    return { status: "placed", number, total: priced.quote.total }
+  },
+})
+
+/** A customer may take back an order nobody has sent yet. */
+export const cancelByCustomer = internalMutation({
+  args: {
+    organizationId: v.string(),
+    threadId: v.string(),
+    number: v.optional(v.number()),
+  },
+  handler: async (
+    ctx,
+    args
+  ): Promise<{
+    status: "cancelled" | "too_late" | "not_found" | "which"
+    numbers: number[]
+  }> => {
+    const conversation = await conversationOf(ctx, args.threadId)
+
+    if (
+      !conversation ||
+      conversation.organizationId !== args.organizationId
+    ) {
+      return { status: "not_found", numbers: [] }
+    }
+
+    const orders = await listContactOrders(
+      ctx,
+      conversation.contactSessionId,
+      20
+    )
+    const open = orders.filter((order) => order.status === "new")
+    const order = args.number
+      ? orders.find((item) => item.number === args.number)
+      : open.length === 1
+        ? open[0]
+        : undefined
+
+    if (!order) {
+      return open.length > 1
+        ? { status: "which", numbers: open.map((item) => item.number) }
+        : orders.some((item) => item.status === "sent")
+          ? { status: "too_late", numbers: [] }
+          : { status: "not_found", numbers: [] }
+    }
+
+    if (order.status === "cancelled") {
+      return { status: "cancelled", numbers: [order.number] }
+    }
+
+    if (order.status !== "new") {
+      return { status: "too_late", numbers: [order.number] }
+    }
+
+    await cancelOrder(ctx, order, "customer")
+    await scheduleTeamAlert(ctx, args.organizationId, {
+      kind: "order",
+      orderId: order._id,
+    })
+
+    return { status: "cancelled", numbers: [order.number] }
+  },
+})
+
+export const getOrderForAlert = internalQuery({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => await ctx.db.get(args.orderId),
+})

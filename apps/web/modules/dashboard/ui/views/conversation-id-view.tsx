@@ -60,7 +60,6 @@ import {
   imageFilesFromDataTransfer,
 } from "@workspace/ui/lib/chat-attachments"
 import { AIResponse } from "@workspace/ui/components/ai/response"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import { Form, FormField } from "@workspace/ui/components/form"
 import { z } from "zod"
 import { useForm } from "react-hook-form"
@@ -95,6 +94,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { ContactPanel } from "../components/contact-panel"
+import { CustomerAvatar } from "../components/customer-avatar"
 
 // An operator can reply with images alone, so the text field is allowed to be
 // empty and the send button checks the attachment tray instead.
@@ -691,8 +691,8 @@ export const ConversationIdView = ({
           onClick={() => setIsContactPanelOpen(true)}
           type="button"
         >
-          <DicebearAvatar
-            seed={conversation.contactSession._id}
+          <CustomerAvatar
+            name={conversation.contactSession.name}
             size={32}
             imageUrl={instagramProfilePic}
             className="shrink-0"
@@ -842,7 +842,7 @@ export const ConversationIdView = ({
                   <AIMessageTime timestamp={message._creationTime} />
                   <AIMessageContent
                     translate="no"
-                    className="rounded-xl border-0 bg-muted shadow-none group-[.is-user]:bg-[var(--bubble-operator)] group-[.is-user]:text-foreground"
+                    className="rounded-2xl border-0 bg-[var(--bubble-customer)] px-3.5 py-2.5 shadow-none group-[.is-user]:bg-[var(--bubble-operator)] group-[.is-user]:text-foreground"
                   >
                     {messageText.trim() ? (
                       <AIResponse>{messageText}</AIResponse>
@@ -857,8 +857,8 @@ export const ConversationIdView = ({
                     ) : null}
                   </AIMessageContent>
                   {message.role === "user" && (
-                    <DicebearAvatar
-                      seed={conversation?.contactSessionId ?? "user"}
+                    <CustomerAvatar
+                      name={conversation?.contactSession.name}
                       size={32}
                       imageUrl={instagramProfilePic}
                     />

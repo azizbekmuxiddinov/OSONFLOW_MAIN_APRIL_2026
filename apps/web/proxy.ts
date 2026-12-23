@@ -62,6 +62,8 @@ const isAppRoute = createRouteMatcher([
   "/files(.*)",
   "/integrations(.*)",
   "/leads(.*)",
+  "/orders(.*)",
+  "/products(.*)",
   "/org-selection(.*)",
   "/org-transfer(.*)",
   "/organization-created(.*)",

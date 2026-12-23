@@ -57,7 +57,6 @@ import {
 } from "@/modules/dashboard/ui/components/report"
 import "@/modules/dashboard/ui/styles/report.css"
 import "../styles/knowledge.css"
-import { DashIcon } from "@/modules/dashboard/ui/components/object-3d"
 
 type ViewerPayload =
   | { kind: "text"; filename: string; sourceUrl?: string; content: string }
@@ -165,7 +164,7 @@ function AskKnowledge({
   return (
     <div>
       <form
-        className="knowledge-ask glass flex items-center gap-2 py-1.5 pr-1.5 pl-4"
+        className="knowledge-ask flex items-center gap-2 py-1.5 pr-1.5 pl-4"
         onSubmit={handleSubmit}
       >
         <label className="sr-only" htmlFor="knowledge-question">
@@ -453,10 +452,7 @@ const AddContentPanel = ({
         {rows.map((row) => {
           const inner = (
             <>
-              <DashIcon
-                className="size-6 shrink-0 text-muted-foreground"
-                icon={row.icon}
-              />
+              <row.icon className="size-[18px] shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[0.8125rem] font-medium text-foreground">
                   {row.title}

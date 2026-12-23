@@ -7,8 +7,6 @@ import { useTheme } from "next-themes"
 import { Hint } from "@workspace/ui/components/hint"
 import { SidebarMenuButton } from "@workspace/ui/components/sidebar"
 
-import { Object3D } from "./object-3d"
-
 type DashboardThemeToggleProps = {
   sidebar?: boolean
   /** A named row for the dashboard's full sidebar. */
@@ -33,20 +31,12 @@ export const DashboardThemeToggle = ({
       : "Light mode"
     : "Theme"
 
-  const icon = sidebar ? (
-    !mounted ? (
+  const icon = !mounted ? (
       <MonitorIcon className="size-[18px]" strokeWidth={1.8} />
     ) : nextTheme === "dark" ? (
       <MoonIcon className="size-[18px]" strokeWidth={1.8} />
     ) : (
       <SunIcon className="size-[18px]" strokeWidth={1.8} />
-    )
-  ) : (
-    <Object3D
-      className="size-5"
-      muted
-      name={mounted && nextTheme === "light" ? "sun" : "moon"}
-    />
   )
 
   const handleToggle = () => {
@@ -62,9 +52,7 @@ export const DashboardThemeToggle = ({
         onClick={handleToggle}
         type="button"
       >
-        <span className="dash-theme-icon" key={mounted ? nextTheme : "idle"}>
-          {icon}
-        </span>
+        {icon}
         <span className="flex-1 truncate">{label}</span>
       </button>
     )
@@ -94,10 +82,7 @@ export const DashboardThemeToggle = ({
         onClick={handleToggle}
         type="button"
       >
-        {/* The icon turns as it swaps, so the change reads as one gesture. */}
-        <span className="dash-theme-icon" key={mounted ? nextTheme : "idle"}>
-          {icon}
-        </span>
+        {icon}
       </button>
     </Hint>
   )

@@ -31,7 +31,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import { usePathname, useRouter } from "next/navigation"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { format, isToday, isYesterday } from "date-fns"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import {
   PhoneIcon,
   CircleIcon,
@@ -50,6 +49,7 @@ import {
 } from "../../constants"
 import { downloadConversationExport } from "../lib/conversation-export"
 import { InboxListEmpty } from "./inbox-empty-pane"
+import { CustomerAvatar } from "./customer-avatar"
 
 type SessionFilterValue = "all" | "live" | "ended"
 
@@ -85,7 +85,7 @@ const highlightMatch = (value: string | undefined, query: string) => {
   return (
     <>
       {value.slice(0, startIndex)}
-      <mark className="rounded bg-amber-200/70 px-0.5 text-current dark:bg-amber-800/50">
+      <mark className="rounded bg-[var(--wait-soft)] px-0.5 text-current">
         {value.slice(startIndex, endIndex)}
       </mark>
       {value.slice(endIndex)}
@@ -317,11 +317,11 @@ export const AIConversationsPanel = () => {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[color-mix(in_srgb,var(--canvas)_60%,var(--background))] text-foreground">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background text-foreground">
       <div className="shrink-0 px-3 pt-3 pb-2">
         <div className="mb-2.5 flex h-7 items-center justify-between gap-3 px-1">
           <div className="flex min-w-0 items-center gap-1.5">
-            <h2 className="truncate font-serif text-[1.3125rem] leading-tight font-semibold tracking-[-0.012em] text-foreground">
+            <h2 className="truncate text-[1.375rem] leading-tight font-bold tracking-[-0.03em] text-foreground">
               Voice calls
             </h2>
           </div>
@@ -343,7 +343,7 @@ export const AIConversationsPanel = () => {
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Search voice calls"
-            className="h-8 rounded-lg border border-[var(--console-hairline-soft)] bg-background pr-14 pl-8 text-sm shadow-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
+            className="h-8 rounded-[10px] border-transparent bg-muted pr-14 pl-8 text-sm shadow-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
             onChange={(event) => setSearchQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape" && searchQuery) {
@@ -483,29 +483,18 @@ export const AIConversationsPanel = () => {
                             <ContextMenuTrigger asChild>
                               <Link
                                 className={cn(
-                                  "group relative block rounded-lg px-2.5 py-2.5 transition-colors duration-150",
+                                  "group relative block rounded-xl px-2.5 py-2.5 transition-colors duration-150",
                                   isActive
                                     ? "dash-pill"
-                                    : "hover:bg-background/70 active:bg-background"
+                                    : "hover:bg-muted/60"
                                 )}
                                 href={`/ai-conversations/${conversation._id}`}
                               >
-                                <div
-                                  className={cn(
-                                    "absolute top-2.5 bottom-2.5 -left-px w-0.5 rounded-r-full bg-foreground transition-opacity",
-                                    isActive
-                                      ? "opacity-100"
-                                      : "opacity-0 group-hover:opacity-25"
-                                  )}
-                                />
 
                                 <div className="flex items-start gap-3">
-                                  <DicebearAvatar
-                                    seed={
-                                      conversation.contactSession?._id ??
-                                      conversation._id
-                                    }
-                                    size={38}
+                                  <CustomerAvatar
+                                    name={visitorLabel}
+                                    size={32}
                                     badgeImageUrl={countryFlagUrl}
                                     className="mt-0.5 shrink-0"
                                   />
@@ -568,7 +557,7 @@ export const AIConversationsPanel = () => {
                                         </span>
                                       </span>
                                       {unreadCount > 0 ? (
-                                        <span className="console-numeral console-tone-critical console-tone-wash flex h-5 items-center rounded-full border px-2 text-[0.66rem]">
+                                        <span className="console-numeral flex h-5 items-center rounded-full bg-[var(--ask)] px-2 text-[#15122b]! text-[0.66rem]">
                                           {unreadCount > 99
                                             ? "99+"
                                             : unreadCount}{" "}

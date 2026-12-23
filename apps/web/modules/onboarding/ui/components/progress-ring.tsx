@@ -48,7 +48,7 @@ export const ProgressRing = ({
           fill="none"
           r={radius}
           stroke={
-            isComplete ? "var(--console-positive)" : "var(--primary)"
+            isComplete ? "var(--brand-ink)" : "var(--primary)"
           }
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}

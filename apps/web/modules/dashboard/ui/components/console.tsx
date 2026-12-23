@@ -7,9 +7,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 import "../styles/report.css"
 
-import { DashIcon } from "./object-3d"
-import { PageObject } from "./page-object"
-
 /**
  * Console primitives — the shared shell for every dashboard tab outside the
  * Workflows builder and the Conversations inbox.
@@ -53,7 +50,7 @@ export const ConsolePage = ({
   <div className="console-page h-full min-h-0 overflow-x-hidden overflow-y-auto">
     <div
       className={cn(
-        "dash-page-body dash-stagger mx-auto flex w-full min-w-0 flex-col",
+        "dash-page-body mx-auto flex w-full min-w-0 flex-col",
         width === "default" && "max-w-[1240px]",
         width === "wide" && "max-w-[1600px]",
         width === "narrow" && "max-w-3xl",
@@ -93,10 +90,7 @@ export const ConsoleHeader = ({
   >
     <div className="min-w-[min(100%,18rem)] flex-1">
       {eyebrow ? <p className="console-eyebrow mb-2">{eyebrow}</p> : null}
-      <div className="flex min-w-0 items-center gap-x-3">
-        <PageObject />
-        <h1 className="dash-topbar-title">{title}</h1>
-      </div>
+      <h1 className="dash-topbar-title">{title}</h1>
       {description ? (
         <p className="dash-page-lede mt-2">{description}</p>
       ) : null}
@@ -249,10 +243,7 @@ export const PanelHeader = ({
   >
     <div className="flex min-w-0 items-start gap-3">
       {Icon ? (
-        <DashIcon
-          className="mt-px size-[22px] shrink-0 text-muted-foreground"
-          icon={Icon}
-        />
+        <Icon className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
       ) : null}
       <div className="min-w-0">
         <h2 className="console-section-title truncate">{title}</h2>

@@ -66,6 +66,11 @@ const ALERTS: { key: AlertKey; title: string; description: string }[] = [
     description: "A new lead from your website chat.",
   },
   {
+    key: "order",
+    title: "A customer places an order",
+    description: "What they bought, the total, their address and phone.",
+  },
+  {
     key: "digest",
     title: "Weekly summary",
     description:
@@ -346,7 +351,7 @@ const AlertPreferences = ({ myLink }: { myLink: MyLink | null }) => {
             </span>
           </span>
           <Switch
-            checked={myLink ? myLink.alerts[alert.key] : true}
+            checked={myLink?.alerts[alert.key] ?? true}
             disabled={!myLink || myLink.isPaused}
             onCheckedChange={(checked) => toggle(alert.key, checked)}
           />
@@ -423,7 +428,7 @@ export const TeamAlertsView = () => {
                 <ol className="flex flex-col gap-3">
                   {SETUP_STEPS.map((step, index) => (
                     <li className="flex items-start gap-3" key={step}>
-                      <span className="report-stat-icon" data-tone="accent">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white">
                         <span className="text-[0.7rem] font-semibold tabular-nums">
                           {index + 1}
                         </span>
@@ -511,7 +516,7 @@ export const TeamAlertsView = () => {
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {HOW_IT_WORKS.map((line, index) => (
               <li className="console-inset flex items-start gap-3 p-3.5" key={line}>
-                <span className="report-stat-icon" data-tone="accent">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white">
                   <span className="text-[0.7rem] font-semibold tabular-nums">
                     {index + 1}
                   </span>

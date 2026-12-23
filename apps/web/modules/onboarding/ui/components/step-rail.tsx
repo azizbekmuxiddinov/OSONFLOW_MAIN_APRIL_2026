@@ -31,7 +31,7 @@ const Marker = ({
     className={cn(
       "relative z-10 flex size-[23px] shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold transition-all duration-200",
       isDone
-        ? "border-transparent bg-[var(--console-positive)] text-white"
+        ? "border-transparent bg-[var(--brand)] text-white"
         : isActive
           ? "border-primary bg-background text-primary ring-4 ring-primary/15"
           : "border-[var(--console-hairline)] bg-background text-muted-foreground group-hover:border-foreground/40"

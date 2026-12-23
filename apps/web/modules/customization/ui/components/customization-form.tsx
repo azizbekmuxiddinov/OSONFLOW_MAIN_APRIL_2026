@@ -118,7 +118,6 @@ import {
   SettingsNotice,
 } from "./settings-primitives"
 import { FormSchema } from "../../types"
-import { DashIcon } from "@/modules/dashboard/ui/components/object-3d"
 import { widgetSettingsSchema } from "../../schemas"
 import {
   hasConvexHostedImageUrl,
@@ -1404,10 +1403,7 @@ export const CustomizationForm = ({
                     key={section.id}
                     value={section.id}
                   >
-                    <DashIcon
-                      className="mt-px size-5 shrink-0 text-muted-foreground group-data-active:text-foreground"
-                      icon={section.icon}
-                    />
+                    <section.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-data-active:text-[var(--brand-ink)]" />
                     <span className="hidden min-w-0 flex-1 xl:block">
                       <span className="block truncate text-xs font-medium text-foreground">
                         {section.label}

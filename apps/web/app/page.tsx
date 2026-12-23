@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { HomeLandingPage } from "@/modules/marketing/ui/components/home-landing"
+import { FAQ } from "@/modules/marketing/lib/site-copy"
 
 const title = "Osonflow — AI customer support for chat and voice"
 const description =
@@ -35,5 +36,23 @@ export const metadata: Metadata = {
 }
 
 export default function LandingPage() {
-  return <HomeLandingPage />
+  return (
+    <>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: FAQ.map(({ q, a }) => ({
+              "@type": "Question",
+              name: q,
+              acceptedAnswer: { "@type": "Answer", text: a },
+            })),
+          }),
+        }}
+        type="application/ld+json"
+      />
+      <HomeLandingPage />
+    </>
+  )
 }

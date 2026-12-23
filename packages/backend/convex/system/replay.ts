@@ -22,6 +22,14 @@ import { supportAgent } from "./ai/agents/supportAgent"
 import { CHAT_MAX_OUTPUT_TOKENS, SUPPORT_AGENT_PROMPT } from "./ai/constants"
 import { isSelfContainedQuestion } from "./ai/replyCache"
 import {
+  FIND_PRODUCTS_TOOL,
+  PLACE_ORDER_TOOL,
+  buildShopGuidance,
+  loadShopChatContext,
+  placeOrderSchema,
+  productQuerySchema,
+} from "./ai/tools/shopTools"
+import {
   buildToolAwareSystemPrompt,
   filterAssistantToolsByIds,
 } from "./assistantTools/getChatTools"
@@ -324,6 +332,37 @@ const buildParameterSchema = (
 const NOT_RUN_RESULT =
   "(Test run: this action was not really performed and returned no data. Answer as you would if it had worked.)"
 
+/** Products are looked up for real; an order is only noted, never placed. */
+const buildSandboxShopTools = (
+  ctx: any,
+  organizationId: string,
+  actions: string[]
+) => ({
+  [FIND_PRODUCTS_TOOL]: tool({
+    description:
+      "Look up the shop's products: prices, sizes or variants, how many are left, photos.",
+    inputSchema: productQuerySchema,
+    execute: async ({ query }): Promise<string> =>
+      await ctx.runQuery((internal as any).system.shop.findProducts, {
+        organizationId,
+        query,
+        withPhotos: false,
+      }),
+  }),
+  [PLACE_ORDER_TOOL]: tool({
+    description:
+      "Get the exact total for an order (confirmed: false), or place it once the customer has agreed (confirmed: true).",
+    inputSchema: placeOrderSchema,
+    execute: async (): Promise<string> => {
+      if (!actions.includes("order")) {
+        actions.push("order")
+      }
+
+      return "Still needed from the customer: their delivery address and phone number. Ask for them."
+    },
+  }),
+})
+
 /**
  * The assistant's tools, made safe to call: knowledge search is real, the rest
  * only note that they were reached for. `actions` collects the tool types, so
@@ -511,10 +550,16 @@ export const run = internalAction({
       )
       const useLegacyTools =
         activeTools.length === 0 && settings.enabledToolIds === undefined
-      const system = buildToolAwareSystemPrompt(
-        settings.systemPrompt,
-        activeTools
-      )
+      const shop = await loadShopChatContext(ctx, {
+        organizationId: runDoc.organizationId,
+        enabledToolIds: settings.enabledToolIds,
+      })
+      const system = [
+        buildToolAwareSystemPrompt(settings.systemPrompt, activeTools),
+        shop ? buildShopGuidance(shop, Date.now()) : null,
+      ]
+        .filter(Boolean)
+        .join("\n\n")
       const model = getOpenAIChatModelFromSecretValue(
         openAIPlugin?.secretValue,
         settings.chatModel
@@ -533,14 +578,19 @@ export const run = internalAction({
                 model,
                 system,
                 prompt: pair.question,
-                tools: buildSandboxTools(ctx, {
-                  organizationId: runDoc.organizationId,
-                  tools: activeTools,
-                  useLegacyTools,
-                  model: settings.chatModel,
-                  openAISecretValue: openAIPlugin?.secretValue,
-                  actions,
-                }),
+                tools: {
+                  ...buildSandboxTools(ctx, {
+                    organizationId: runDoc.organizationId,
+                    tools: activeTools,
+                    useLegacyTools,
+                    model: settings.chatModel,
+                    openAISecretValue: openAIPlugin?.secretValue,
+                    actions,
+                  }),
+                  ...(shop
+                    ? buildSandboxShopTools(ctx, runDoc.organizationId, actions)
+                    : {}),
+                },
                 stopWhen: stepCountIs(6),
                 maxOutputTokens: CHAT_MAX_OUTPUT_TOKENS,
               })

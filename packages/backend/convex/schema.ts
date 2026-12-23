@@ -423,12 +423,15 @@ const teamAlertTypeValidator = v.union(
   v.literal("waiting"),
   v.literal("upset"),
   v.literal("lead"),
+  v.literal("order"),
   v.literal("digest"),
   v.literal("question"),
   v.literal("test")
 )
 
 const teamAlertPreferencesValidator = v.object({
+  /** Unset on links made before orders existed, which means on. */
+  order: v.optional(v.boolean()),
   handoff: v.boolean(),
   waiting: v.boolean(),
   upset: v.boolean(),
@@ -448,6 +451,13 @@ const followUpChannelValidator = v.union(
   v.literal("telegram"),
   v.literal("instagram"),
   v.literal("whatsapp")
+)
+
+const orderStatusValidator = v.union(
+  v.literal("new"),
+  v.literal("sent"),
+  v.literal("delivered"),
+  v.literal("cancelled")
 )
 
 const replayVerdictValidator = v.union(
@@ -540,6 +550,66 @@ export default defineSchema({
   })
     .index("by_storage_id", ["storageId"])
     .index("by_organization_id", ["organizationId"]),
+  // What the business sells. Prices are whole so'm. A product with options
+  // (sizes, colours) counts its stock per option; unset stock is not counted.
+  products: defineTable({
+    organizationId: v.string(),
+    name: v.string(),
+    description: v.optional(v.string()),
+    price: v.number(),
+    stock: v.optional(v.number()),
+    options: v.optional(
+      v.array(v.object({ name: v.string(), stock: v.optional(v.number()) }))
+    ),
+    imageStorageId: v.optional(v.id("_storage")),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_id", ["organizationId"]),
+  shopSettings: defineTable({
+    organizationId: v.string(),
+    /** Whether the assistant may sell. Unset row: yes, once there are products. */
+    takesOrders: v.boolean(),
+    deliveryFee: v.optional(v.number()),
+    freeDeliveryFrom: v.optional(v.number()),
+    /** Where and how fast they deliver, in the owner's words. */
+    deliveryNote: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_organization_id", ["organizationId"]),
+  // Paid in cash on delivery, so "delivered" also means paid. Lines keep the
+  // name and price they were sold at; later edits to a product leave them be.
+  orders: defineTable({
+    organizationId: v.string(),
+    number: v.number(),
+    status: orderStatusValidator,
+    items: v.array(
+      v.object({
+        productId: v.id("products"),
+        name: v.string(),
+        option: v.optional(v.string()),
+        price: v.number(),
+        quantity: v.number(),
+      })
+    ),
+    subtotal: v.number(),
+    deliveryFee: v.number(),
+    total: v.number(),
+    customerName: v.string(),
+    phone: v.string(),
+    address: v.string(),
+    note: v.optional(v.string()),
+    channel: followUpChannelValidator,
+    conversationId: v.id("conversations"),
+    contactSessionId: v.id("contactSessions"),
+    cancelledBy: v.optional(v.union(v.literal("customer"), v.literal("team"))),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_organization_id_and_number", ["organizationId", "number"])
+    .index("by_organization_id_and_status", ["organizationId", "status"])
+    .index("by_organization_id_and_created_at", ["organizationId", "createdAt"])
+    .index("by_contact_session_id", ["contactSessionId"])
+    .index("by_conversation_id", ["conversationId"]),
   // An image sent inside a conversation, by a visitor or by an operator.
   //
   // Attachments live beside the thread rather than inside the agent message

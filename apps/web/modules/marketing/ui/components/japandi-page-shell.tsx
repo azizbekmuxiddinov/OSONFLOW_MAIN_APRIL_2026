@@ -2,58 +2,42 @@
 
 import { useLayoutEffect } from "react"
 
-import { JapandiLandingNav } from "./japandi-landing-nav"
-import { secondaryFooterMarkup } from "./landing-chrome"
+import { SiteFooter } from "./site/site-footer"
+import { SiteFrame } from "./site/site-frame"
+import { SiteHeader } from "./site/site-header"
 
 const LANDING_STYLES_ID = "osonflow-landing-styles"
 const LANDING_STYLES_HREF = "/landing/japandi-landing.css"
 
-// Secondary pages need the landing's typography and palette but none of its
-// behaviour, so this shell loads only the stylesheet — no main.js, no motion
-// layer. The stylesheet is removed on unmount for the same reason the landing
-// page removes it: it is a global sheet and must not leak into the dashboard.
-function ensureLandingStyles() {
-  if (document.getElementById(LANDING_STYLES_ID)) {
-    return
-  }
-
-  const link = document.createElement("link")
-  link.id = LANDING_STYLES_ID
-  link.rel = "stylesheet"
-  link.href = LANDING_STYLES_HREF
-  document.head.appendChild(link)
-}
-
-function removeLandingStyles() {
-  document.getElementById(LANDING_STYLES_ID)?.remove()
-
-  document
-    .querySelectorAll('link[rel="stylesheet"][href*="japandi-landing"]')
-    .forEach((node) => {
-      node.remove()
-    })
-}
-
+/**
+ * Docs and legal pages: the site's own header and footer around long-form
+ * content. The article styles still come from japandi-landing.css, with its
+ * type and accent tokens pointed at the site's (see "Long-form pages" in
+ * site.css). It is a global sheet, so it is removed on the way out.
+ */
 export const JapandiPageShell = ({
   children,
 }: {
   children: React.ReactNode
 }) => {
   useLayoutEffect(() => {
-    ensureLandingStyles()
-    return removeLandingStyles
+    if (!document.getElementById(LANDING_STYLES_ID)) {
+      const link = document.createElement("link")
+      link.id = LANDING_STYLES_ID
+      link.rel = "stylesheet"
+      link.href = LANDING_STYLES_HREF
+      document.head.appendChild(link)
+    }
+    return () => document.getElementById(LANDING_STYLES_ID)?.remove()
   }, [])
 
   return (
-    <div className="japandi-landing">
-      <JapandiLandingNav />
-      <main id="main">
-        {children}
-        <div
-          dangerouslySetInnerHTML={{ __html: secondaryFooterMarkup }}
-          suppressHydrationWarning
-        />
-      </main>
-    </div>
+    <SiteFrame>
+      <SiteHeader />
+      <div className="japandi-landing">
+        <main id="main">{children}</main>
+      </div>
+      <SiteFooter />
+    </SiteFrame>
   )
 }

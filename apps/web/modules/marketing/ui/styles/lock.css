@@ -1,0 +1,107 @@
+/* ============================================================
+   The two pieces of the mark (components/site/lock.tsx).
+
+   Used by the public site and by sign in. The page around them sets
+   --ask, --ultra, --wait, --linen and --ease. On the site, wide
+   screens draw the long version; everywhere else the taller one.
+   ============================================================ */
+
+/* --u is one of the mark's own units: it is 40 of them tall. */
+.lock {
+  position: relative;
+  container-type: inline-size;
+  --tall: 0.8;
+  aspect-ratio: 1 / var(--tall);
+}
+.half {
+  --u: calc(100cqw / var(--phone));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.half > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--fill);
+  transition: fill 500ms var(--ease);
+}
+.half > svg[data-fit="wide"] {
+  display: none;
+}
+.half[data-tone="ask"] {
+  --fill: var(--ask);
+}
+.half[data-tone="answer"] {
+  --fill: var(--ultra);
+  color: #fff;
+}
+.half[data-tone="person"] {
+  --fill: var(--wait);
+}
+.half[data-tone="white"] {
+  --fill: #fff;
+}
+.half[data-tone="soft"] {
+  --fill: var(--linen);
+}
+/* Words stay inside the straight run, clear of the slanted end. */
+.half__in {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  height: 42%;
+}
+.half__in > * {
+  pointer-events: auto;
+}
+.half[data-side="top"] .half__in {
+  top: 0;
+  left: calc(var(--u) * 36);
+  right: calc(var(--u) * 4);
+}
+.half[data-side="bottom"] .half__in {
+  bottom: 0;
+  left: calc(var(--u) * 6);
+  right: calc(var(--u) * 35);
+}
+.half__say {
+  font-size: clamp(17px, 5.4cqw, 26px);
+  line-height: 1.14;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@media (min-width: 720px) {
+  :where(.site) .lock {
+    aspect-ratio: var(--wide) / 40;
+  }
+  :where(.site) .half {
+    --u: calc(100cqw / var(--wide));
+  }
+  :where(.site) .half > svg[data-fit="wide"] {
+    display: block;
+  }
+  :where(.site) .half > svg[data-fit="phone"] {
+    display: none;
+  }
+  :where(.site) .half[data-side="top"] .half__in {
+    left: calc(var(--u) * 37);
+    right: calc(var(--u) * 6);
+  }
+  :where(.site) .half[data-side="bottom"] .half__in {
+    left: calc(var(--u) * 7);
+    right: calc(var(--u) * 37);
+  }
+  :where(.site) .half__say {
+    font-size: 5.1cqw;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+  html:is([lang="ru"], [lang="uz"]) .half__say {
+    font-size: 4.3cqw;
+  }
+}

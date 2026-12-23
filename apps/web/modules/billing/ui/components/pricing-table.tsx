@@ -1,12 +1,10 @@
 "use client"
 
-import { useRef } from "react"
 import { CheckIcon, CreditCardIcon, ExternalLinkIcon, MinusIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
-import { Object3D } from "@/modules/dashboard/ui/components/object-3d"
 
 import "../styles/plan-card.css"
 
@@ -77,18 +75,16 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* The plan as the card you'd carry: what you're on, at a glance, with
-          the plain facts beside it. */}
-      <section className="flex flex-col items-start gap-x-12 gap-y-6 md:flex-row md:items-center">
+      {/* What you are on, with the plain facts beside it. */}
+      <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <PlanCard
           isPro={isPro}
-          periodEnd={periodEnd}
           status={
             isPro ? formatStatusLabel(subscription.status) : "Free forever"
           }
           statusTone={isPastDue ? "critical" : isPro ? "positive" : "neutral"}
         />
-        <dl className="grid w-full max-w-md grid-cols-2 gap-x-8 gap-y-5">
+        <dl className="report-panel grid content-between gap-x-8 gap-y-6 p-6 sm:grid-cols-2 sm:p-8">
           <Cell
             label="Price"
             value={
@@ -208,87 +204,26 @@ const Cell = ({
   </div>
 )
 
-/**
- * The plan as a card: Pro in the logo's ultramarine, Free in linen. It leans
- * toward the pointer and a sheen follows it across, the way a real card
- * catches the light when you turn it.
- */
+/** The plan you are on: Pro in the logo's ultramarine, Free in white. */
 const PlanCard = ({
   isPro,
   status,
   statusTone,
-  periodEnd,
 }: {
   isPro: boolean
   status: string
   statusTone: "neutral" | "positive" | "critical"
-  periodEnd: string | null
-}) => {
-  const ref = useRef<HTMLDivElement>(null)
-
-  const handleMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const card = ref.current
-    if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return
-    }
-    const box = card.getBoundingClientRect()
-    const x = (event.clientX - box.left) / box.width
-    const y = (event.clientY - box.top) / box.height
-    card.style.setProperty("--plan-x", `${(x * 100).toFixed(1)}%`)
-    card.style.setProperty("--plan-y", `${(y * 100).toFixed(1)}%`)
-    card.style.setProperty("--plan-rx", `${((0.5 - y) * 12).toFixed(2)}deg`)
-    card.style.setProperty("--plan-ry", `${((x - 0.5) * 16).toFixed(2)}deg`)
-  }
-
-  const handleLeave = () => {
-    const card = ref.current
-    if (!card) return
-    card.style.setProperty("--plan-rx", "0deg")
-    card.style.setProperty("--plan-ry", "0deg")
-  }
-
-  return (
-    <div className="plan-card-stage">
-      <div
-        className="plan-card"
-        data-plan={isPro ? "pro" : "free"}
-        onPointerLeave={handleLeave}
-        onPointerMove={handleMove}
-        ref={ref}
-      >
-        <span aria-hidden className="plan-card-lines" />
-        <span aria-hidden className="plan-card-sheen" />
-
-        <div className="relative flex items-start justify-between">
-          <div>
-            <p className="plan-card-brand">Osonflow</p>
-            <p className="plan-card-name">{isPro ? "Pro" : "Free"}</p>
-          </div>
-          <Object3D
-            className="size-11"
-            name={isPro ? "key" : "widget"}
-          />
-        </div>
-
-        <span aria-hidden className="plan-card-chip" />
-
-        <div className="relative flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="plan-card-label">
-              {periodEnd ? "Renews" : "Plan"}
-            </p>
-            <p className="plan-card-value truncate">
-              {periodEnd ?? (isPro ? "Monthly" : "No card needed")}
-            </p>
-          </div>
-          <span className="plan-card-status" data-tone={statusTone}>
-            {status}
-          </span>
-        </div>
-      </div>
+}) => (
+  <div className="plan-card" data-plan={isPro ? "pro" : "free"}>
+    <div className="flex items-start justify-between gap-4">
+      <p className="text-sm font-semibold">Osonflow</p>
+      <span className="plan-card-status" data-tone={statusTone}>
+        {status}
+      </span>
     </div>
-  )
-}
+    <p className="plan-card-name">{isPro ? "Pro" : "Free"}</p>
+  </div>
+)
 
 const PlanHeading = ({
   name,

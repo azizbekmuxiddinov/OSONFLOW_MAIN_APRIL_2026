@@ -2716,51 +2716,19 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "эскалировано",
   },
   // Sign in, create account and recovery.
-  "Terms": {
+  Terms: {
     uz: "Shartlar",
     ru: "Условия",
   },
-  "Legal": {
+  Legal: {
     uz: "Huquqiy ma'lumot",
     ru: "Правовая информация",
-  },
-  "What your assistant does": {
-    uz: "Yordamchingiz nima qiladi",
-    ru: "Что делает ваш ассистент",
-  },
-  "Your website, Telegram, WhatsApp and Instagram": {
-    uz: "Saytingiz, Telegram, WhatsApp va Instagram",
-    ru: "Ваш сайт, Telegram, WhatsApp и Instagram",
-  },
-  "Behind the scenes": {
-    uz: "Parda ortida",
-    ru: "За кулисами",
-  },
-  "Looking up the order…": {
-    uz: "Buyurtma qidirilmoqda…",
-    ru: "Ищем заказ…",
-  },
-  "Order found": {
-    uz: "Buyurtma topildi",
-    ru: "Заказ найден",
-  },
-  "Shipped today, arrives tomorrow": {
-    uz: "Bugun jo'natildi, ertaga yetib boradi",
-    ru: "Отправлен сегодня, доставка завтра",
   },
   "Your assistant": {
     uz: "Yordamchingiz",
     ru: "Ваш ассистент",
   },
-  "Every customer answered, in their own language.": {
-    uz: "Har bir mijozga o'z tilida javob.",
-    ru: "Каждый клиент получает ответ на своём языке.",
-  },
-  "Your assistant replies day and night, checks the tools you already use, and brings in your team when a person is needed.": {
-    uz: "Yordamchingiz kechayu kunduz javob beradi, siz foydalanadigan vositalarni tekshiradi va inson kerak bo'lganda jamoangizni jalb qiladi.",
-    ru: "Ваш ассистент отвечает днём и ночью, проверяет данные в ваших привычных инструментах и подключает команду, когда нужен человек.",
-  },
-  "Back": {
+  Back: {
     uz: "Orqaga",
     ru: "Назад",
   },
@@ -2804,7 +2772,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Kodni qayta yuborish",
     ru: "Отправить код ещё раз",
   },
-  "Account": {
+  Account: {
     uz: "Hisob",
     ru: "Аккаунт",
   },
@@ -2812,25 +2780,13 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hisob yaratish",
     ru: "Создать аккаунт",
   },
-  "Loading": {
+  Loading: {
     uz: "Yuklanmoqda",
     ru: "Загрузка",
   },
   "Confirm it's you": {
     uz: "Bu siz ekanligingizni tasdiqlang",
     ru: "Подтвердите, что это вы",
-  },
-  "Open your authenticator app and enter the 6-digit code it shows for Osonflow.": {
-    uz: "Autentifikator ilovangizni oching va Osonflow uchun ko'rsatilgan 6 xonali kodni kiriting.",
-    ru: "Откройте приложение-аутентификатор и введите 6-значный код для Osonflow.",
-  },
-  "We texted a 6-digit code to the phone number on your account.": {
-    uz: "Hisobingizdagi telefon raqamiga 6 xonali kod yubordik.",
-    ru: "Мы отправили 6-значный код на номер телефона вашего аккаунта.",
-  },
-  "We emailed a 6-digit code to the address on your account.": {
-    uz: "Hisobingizdagi email manziliga 6 xonali kod yubordik.",
-    ru: "Мы отправили 6-значный код на email вашего аккаунта.",
   },
   "Verification code": {
     uz: "Tasdiqlash kodi",
@@ -2848,11 +2804,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Parolni tiklash",
     ru: "Сброс пароля",
   },
-  "Enter the email you sign in with and we'll send you a code to choose a new password.": {
-    uz: "Kirishda foydalanadigan emailingizni kiriting — yangi parol tanlash uchun kod yuboramiz.",
-    ru: "Введите email, с которым входите, и мы пришлём код для нового пароля.",
-  },
-  "Email": {
+  Email: {
     uz: "Email",
     ru: "Email",
   },
@@ -2868,11 +2820,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Emailingizni tekshiring",
     ru: "Проверьте почту",
   },
-  "Enter the 6-digit code we just sent. It can take a minute to arrive. Check your spam folder too.": {
-    uz: "Hozirgina yuborgan 6 xonali kodni kiriting. U bir daqiqada kelishi mumkin — spam jildini ham tekshiring.",
-    ru: "Введите 6-значный код, который мы только что отправили. Он может прийти в течение минуты — проверьте и папку «Спам».",
-  },
-  "Change": {
+  Change: {
     uz: "O'zgartirish",
     ru: "Изменить",
   },
@@ -2880,17 +2828,13 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Tiklash kodi",
     ru: "Код сброса",
   },
-  "Continue": {
+  Continue: {
     uz: "Davom etish",
     ru: "Продолжить",
   },
   "Choose a new password": {
     uz: "Yangi parol tanlang",
     ru: "Придумайте новый пароль",
-  },
-  "Pick something you haven't used here before. You'll be signed in straight away.": {
-    uz: "Bu yerda avval ishlatmagan parolni tanlang. Shundan so'ng darhol tizimga kirasiz.",
-    ru: "Выберите пароль, который вы здесь ещё не использовали. После этого вы сразу войдёте.",
   },
   "New password": {
     uz: "Yangi parol",
@@ -2912,11 +2856,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Xush kelibsiz",
     ru: "С возвращением",
   },
-  "Sign in to reply to customers, teach your assistant and see how it's doing.": {
-    uz: "Mijozlarga javob berish, yordamchingizni o'rgatish va natijalarni ko'rish uchun kiring.",
-    ru: "Войдите, чтобы отвечать клиентам, обучать ассистента и следить за результатами.",
-  },
-  "Password": {
+  Password: {
     uz: "Parol",
     ru: "Пароль",
   },
@@ -2936,10 +2876,6 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Sizda allaqachon hisob bor",
     ru: "У вас уже есть аккаунт",
   },
-  "This email already has an Osonflow account. Sign in to pick up where you left off.": {
-    uz: "Bu email bilan Osonflow hisobi allaqachon mavjud. To'xtagan joyingizdan davom etish uchun kiring.",
-    ru: "С этим email уже есть аккаунт Osonflow. Войдите, чтобы продолжить с того места, где остановились.",
-  },
   "Go to sign in": {
     uz: "Kirishga o'tish",
     ru: "Перейти ко входу",
@@ -2951,10 +2887,6 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   "Create your account": {
     uz: "Hisobingizni yarating",
     ru: "Создайте аккаунт",
-  },
-  "Set up an AI assistant that answers your customers in minutes. No credit card needed.": {
-    uz: "Mijozlaringizga javob beradigan AI yordamchini bir necha daqiqada sozlang. Bank kartasi talab qilinmaydi.",
-    ru: "Настройте AI-ассистента, который отвечает вашим клиентам, за несколько минут. Банковская карта не нужна.",
   },
   "First name": {
     uz: "Ism",
@@ -2979,10 +2911,6 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   "Signing you in…": {
     uz: "Tizimga kirilmoqda…",
     ru: "Выполняем вход…",
-  },
-  "This only takes a moment.": {
-    uz: "Bu bir lahza vaqt oladi.",
-    ru: "Это займёт всего мгновение.",
   },
   // Developer API page
   "Developer API": {
@@ -3037,11 +2965,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Kalitlaringiz",
     ru: "Ваши ключи",
   },
-  "Usage": {
+  Usage: {
     uz: "Foydalanish",
     ru: "Использование",
   },
-  "Limits": {
+  Limits: {
     uz: "Cheklovlar",
     ru: "Лимиты",
   },
@@ -3057,7 +2985,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Cheklovlarni saqlash",
     ru: "Сохранить лимиты",
   },
-  "Discard": {
+  Discard: {
     uz: "Bekor qilish",
     ru: "Отменить",
   },
@@ -3129,7 +3057,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Kalitni yangilash",
     ru: "Перевыпустить ключ",
   },
-  "Revoke": {
+  Revoke: {
     uz: "Bekor qilish",
     ru: "Отозвать",
   },
@@ -3145,7 +3073,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Bu kalit bekor qilinsinmi?",
     ru: "Отозвать этот ключ?",
   },
-  "Never": {
+  Never: {
     uz: "Hech qachon",
     ru: "Никогда",
   },
@@ -3305,22 +3233,25 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Javob bera olmadi",
     ru: "Не смог ответить",
   },
-  "Learned": {
+  Learned: {
     uz: "O'rganildi",
     ru: "Выучено",
   },
-  "Nothing to review. When someone on your team answers a customer, answers worth keeping appear here.": {
-    uz: "Ko'rib chiqadigan narsa yo'q. Jamoangizdan kimdir mijozga javob berganda, saqlashga arziydigan javoblar shu yerda paydo bo'ladi.",
-    ru: "Пока нечего проверять. Когда кто-то из команды отвечает клиенту, полезные ответы появятся здесь.",
-  },
-  "Your assistant has answered every question so far. Questions it can't answer will appear here.": {
-    uz: "Yordamchingiz hozircha barcha savollarga javob berdi. U javob bera olmagan savollar shu yerda paydo bo'ladi.",
-    ru: "Пока ассистент ответил на все вопросы. Вопросы, на которые он не сможет ответить, появятся здесь.",
-  },
-  "Nothing learned yet. Approved answers are listed here, and you can edit or remove them at any time.": {
-    uz: "Hali hech narsa o'rganilmagan. Tasdiqlangan javoblar shu yerda turadi — ularni istalgan vaqtda tahrirlash yoki o'chirish mumkin.",
-    ru: "Пока ничего не выучено. Одобренные ответы появятся здесь — их можно изменить или удалить в любой момент.",
-  },
+  "Nothing to review. When someone on your team answers a customer, answers worth keeping appear here.":
+    {
+      uz: "Ko'rib chiqadigan narsa yo'q. Jamoangizdan kimdir mijozga javob berganda, saqlashga arziydigan javoblar shu yerda paydo bo'ladi.",
+      ru: "Пока нечего проверять. Когда кто-то из команды отвечает клиенту, полезные ответы появятся здесь.",
+    },
+  "Your assistant has answered every question so far. Questions it can't answer will appear here.":
+    {
+      uz: "Yordamchingiz hozircha barcha savollarga javob berdi. U javob bera olmagan savollar shu yerda paydo bo'ladi.",
+      ru: "Пока ассистент ответил на все вопросы. Вопросы, на которые он не сможет ответить, появятся здесь.",
+    },
+  "Nothing learned yet. Approved answers are listed here, and you can edit or remove them at any time.":
+    {
+      uz: "Hali hech narsa o'rganilmagan. Tasdiqlangan javoblar shu yerda turadi — ularni istalgan vaqtda tahrirlash yoki o'chirish mumkin.",
+      ru: "Пока ничего не выучено. Одобренные ответы появятся здесь — их можно изменить или удалить в любой момент.",
+    },
   "From a chat your team answered": {
     uz: "Jamoangiz javob bergan suhbatdan",
     ru: "Из чата, где ответила ваша команда",
@@ -3333,7 +3264,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Suhbatni ochish",
     ru: "Открыть диалог",
   },
-  "Answer": {
+  Answer: {
     uz: "Javob",
     ru: "Ответ",
   },
@@ -3341,7 +3272,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchingiz beradigan javobni yozing",
     ru: "Напишите ответ, который должен давать ассистент",
   },
-  "Remove": {
+  Remove: {
     uz: "O'chirish",
     ru: "Удалить",
   },
@@ -3369,18 +3300,20 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchingiz jamoangiz biladigan narsalarni o'rganadi.",
     ru: "Ассистент учится тому, что уже знает ваша команда.",
   },
-  "When someone on your team answers a customer, or a customer asks something your assistant can't answer, it lands here. Check the answer and approve it — from then on, your assistant answers it on its own.": {
-    uz: "Jamoangizdan kimdir mijozga javob bersa yoki mijoz yordamchingiz javob bera olmaydigan savol bersa, u shu yerga tushadi. Javobni tekshirib tasdiqlang — shundan keyin yordamchingiz bunga o'zi javob beradi.",
-    ru: "Когда кто-то из команды отвечает клиенту или клиент задаёт вопрос, на который ассистент не может ответить, это попадает сюда. Проверьте ответ и одобрите его — дальше ассистент будет отвечать сам.",
-  },
+  "When someone on your team answers a customer, or a customer asks something your assistant can't answer, it lands here. Check the answer and approve it — from then on, your assistant answers it on its own.":
+    {
+      uz: "Jamoangizdan kimdir mijozga javob bersa yoki mijoz yordamchingiz javob bera olmaydigan savol bersa, u shu yerga tushadi. Javobni tekshirib tasdiqlang — shundan keyin yordamchingiz bunga o'zi javob beradi.",
+      ru: "Когда кто-то из команды отвечает клиенту или клиент задаёт вопрос, на который ассистент не может ответить, это попадает сюда. Проверьте ответ и одобрите его — дальше ассистент будет отвечать сам.",
+    },
   "Answer these from Telegram": {
     uz: "Bularga Telegram'dan javob bering",
     ru: "Отвечайте на них из Telegram",
   },
-  "— every Monday you get the week's open questions and can reply with the answer.": {
-    uz: "— har dushanba haftaning ochiq savollari keladi va ularga javob yozib yuborishingiz mumkin.",
-    ru: "— каждый понедельник приходят открытые вопросы за неделю, и на них можно ответить прямо в чате.",
-  },
+  "— every Monday you get the week's open questions and can reply with the answer.":
+    {
+      uz: "— har dushanba haftaning ochiq savollari keladi va ularga javob yozib yuborishingiz mumkin.",
+      ru: "— каждый понедельник приходят открытые вопросы за неделю, и на них можно ответить прямо в чате.",
+    },
   "Waiting for you": {
     uz: "Sizni kutmoqda",
     ru: "Ждут вас",
@@ -3445,10 +3378,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Mijoz jim qolsa, eslatma yuborish",
     ru: "Напоминать, когда клиент замолчал",
   },
-  "If a customer stops replying after your assistant answered them, it sends one short message to check in. Never more than one per conversation, and never to someone waiting on your team.": {
-    uz: "Agar mijoz yordamchingiz javobidan keyin yozishdan to'xtasa, u holidan xabar olish uchun bitta qisqa xabar yuboradi. Har bir suhbatda bittadan ortiq emas va jamoangizdan javob kutayotgan mijozga hech qachon yuborilmaydi.",
-    ru: "Если клиент перестал отвечать после ответа ассистента, тот отправит одно короткое сообщение, чтобы уточнить, всё ли в порядке. Не больше одного на диалог и никогда — тому, кто ждёт ответа от команды.",
-  },
+  "If a customer stops replying after your assistant answered them, it sends one short message to check in. Never more than one per conversation, and never to someone waiting on your team.":
+    {
+      uz: "Agar mijoz yordamchingiz javobidan keyin yozishdan to'xtasa, u holidan xabar olish uchun bitta qisqa xabar yuboradi. Har bir suhbatda bittadan ortiq emas va jamoangizdan javob kutayotgan mijozga hech qachon yuborilmaydi.",
+      ru: "Если клиент перестал отвечать после ответа ассистента, тот отправит одно короткое сообщение, чтобы уточнить, всё ли в порядке. Не больше одного на диалог и никогда — тому, кто ждёт ответа от команды.",
+    },
   "Wait before following up": {
     uz: "Eslatmadan oldin kutish",
     ru: "Сколько ждать перед напоминанием",
@@ -3461,10 +3395,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchi o'zi yozsin",
     ru: "Пусть напишет ассистент",
   },
-  "One short message in the customer's own language, written from the conversation. It never invents prices or offers.": {
-    uz: "Suhbat asosida mijozning o'z tilida yozilgan bitta qisqa xabar. U hech qachon narx yoki taklif o'ylab topmaydi.",
-    ru: "Одно короткое сообщение на языке клиента, написанное по ходу диалога. Цены и акции он никогда не придумывает.",
-  },
+  "One short message in the customer's own language, written from the conversation. It never invents prices or offers.":
+    {
+      uz: "Suhbat asosida mijozning o'z tilida yozilgan bitta qisqa xabar. U hech qachon narx yoki taklif o'ylab topmaydi.",
+      ru: "Одно короткое сообщение на языке клиента, написанное по ходу диалога. Цены и акции он никогда не придумывает.",
+    },
   "Use my message": {
     uz: "Mening xabarim",
     ru: "Моё сообщение",
@@ -3473,10 +3408,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Har safar bir xil xabar. Uni mijozlaringiz tilida yozing.",
     ru: "Каждый раз одно и то же сообщение. Напишите его на языке ваших клиентов.",
   },
-  "Salom {name}! Savolingizga javob oldingizmi? Yana yordam kerak bo'lsa, yozing.": {
-    uz: "Salom {name}! Savolingizga javob oldingizmi? Yana yordam kerak bo'lsa, yozing.",
-    ru: "Здравствуйте, {name}! Вы получили ответ на свой вопрос? Если нужна помощь — пишите.",
-  },
+  "Salom {name}! Savolingizga javob oldingizmi? Yana yordam kerak bo'lsa, yozing.":
+    {
+      uz: "Salom {name}! Savolingizga javob oldingizmi? Yana yordam kerak bo'lsa, yozing.",
+      ru: "Здравствуйте, {name}! Вы получили ответ на свой вопрос? Если нужна помощь — пишите.",
+    },
   "Write {name} to use the customer's first name.": {
     uz: "Mijoz ismini qo'yish uchun {name} deb yozing.",
     ru: "Напишите {name}, чтобы подставить имя клиента.",
@@ -3485,14 +3421,15 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Har bir mijozning ismini qo'yish uchun {name} deb yozing.",
     ru: "Напишите {name}, чтобы подставить имя каждого клиента.",
   },
-  "Where": {
+  Where: {
     uz: "Qayerda",
     ru: "Где",
   },
-  "Instagram and WhatsApp only allow a message within 24 hours of the customer's last one, so follow-ups there always go out within a day. On the website, the customer sees it the next time they open the chat.": {
-    uz: "Instagram va WhatsApp mijozning oxirgi xabaridan keyin faqat 24 soat ichida yozishga ruxsat beradi, shuning uchun u yerda eslatmalar doim bir kun ichida yuboriladi. Saytda mijoz uni chatni keyingi safar ochganda ko'radi.",
-    ru: "Instagram и WhatsApp разрешают писать только в течение 24 часов после последнего сообщения клиента, поэтому там напоминания всегда уходят в течение суток. На сайте клиент увидит его, когда снова откроет чат.",
-  },
+  "Instagram and WhatsApp only allow a message within 24 hours of the customer's last one, so follow-ups there always go out within a day. On the website, the customer sees it the next time they open the chat.":
+    {
+      uz: "Instagram va WhatsApp mijozning oxirgi xabaridan keyin faqat 24 soat ichida yozishga ruxsat beradi, shuning uchun u yerda eslatmalar doim bir kun ichida yuboriladi. Saytda mijoz uni chatni keyingi safar ochganda ko'radi.",
+      ru: "Instagram и WhatsApp разрешают писать только в течение 24 часов после последнего сообщения клиента, поэтому там напоминания всегда уходят в течение суток. На сайте клиент увидит его, когда снова откроет чат.",
+    },
   "Follow-up settings saved": {
     uz: "Eslatma sozlamalari saqlandi",
     ru: "Настройки напоминаний сохранены",
@@ -3509,7 +3446,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali eslatma yuborilmagan. Ular yuborilishi bilan shu yerda paydo bo'ladi.",
     ru: "Напоминаний пока не было. Они появятся здесь, как только будут отправлены.",
   },
-  "Customer": {
+  Customer: {
     uz: "Mijoz",
     ru: "Клиент",
   },
@@ -3533,10 +3470,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ulanmagan",
     ru: "Не подключено",
   },
-  "Instagram and WhatsApp only allow a message to people who wrote to you in the last 24 hours, so only they are counted. If a customer replies, the conversation starts with your broadcast so your assistant knows what they are answering.": {
-    uz: "Instagram va WhatsApp faqat so'nggi 24 soatda sizga yozganlarga xabar yuborishga ruxsat beradi, shuning uchun faqat ular hisoblanadi. Mijoz javob bersa, suhbat sizning xabaringiz bilan boshlanadi — yordamchingiz u nimaga javob berayotganini biladi.",
-    ru: "Instagram и WhatsApp разрешают писать только тем, кто писал вам за последние 24 часа, поэтому считаются только они. Если клиент ответит, диалог начнётся с вашей рассылки — ассистент будет знать, на что он отвечает.",
-  },
+  "Instagram and WhatsApp only allow a message to people who wrote to you in the last 24 hours, so only they are counted. If a customer replies, the conversation starts with your broadcast so your assistant knows what they are answering.":
+    {
+      uz: "Instagram va WhatsApp faqat so'nggi 24 soatda sizga yozganlarga xabar yuborishga ruxsat beradi, shuning uchun faqat ular hisoblanadi. Mijoz javob bersa, suhbat sizning xabaringiz bilan boshlanadi — yordamchingiz u nimaga javob berayotganini biladi.",
+      ru: "Instagram и WhatsApp разрешают писать только тем, кто писал вам за последние 24 часа, поэтому считаются только они. Если клиент ответит, диалог начнётся с вашей рассылки — ассистент будет знать, на что он отвечает.",
+    },
   "Send broadcast": {
     uz: "Xabarni yuborish",
     ru: "Отправить рассылку",
@@ -3569,11 +3507,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Xabarni to'xtatib bo'lmadi",
     ru: "Не удалось остановить рассылку",
   },
-  "Sending": {
+  Sending: {
     uz: "Yuborilmoqda",
     ru: "Отправляется",
   },
-  "Stopped": {
+  Stopped: {
     uz: "To'xtatildi",
     ru: "Остановлено",
   },
@@ -3581,7 +3519,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yuborilgan xabarlar",
     ru: "Отправленные рассылки",
   },
-  "Stop": {
+  Stop: {
     uz: "To'xtatish",
     ru: "Остановить",
   },
@@ -3593,10 +3531,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Jim qolgan mijozlarni qaytaring.",
     ru: "Возвращайте замолчавших клиентов.",
   },
-  "Most customers who stop replying just got distracted. Your assistant can check in with them automatically — and when you have news, you can message everyone who wrote to you on Telegram, Instagram or WhatsApp at once.": {
-    uz: "Yozishdan to'xtagan mijozlarning ko'pchiligi shunchaki chalg'igan bo'ladi. Yordamchingiz ulardan avtomatik ravishda hol so'rashi mumkin — yangiligingiz bo'lsa esa, Telegram, Instagram yoki WhatsApp'da sizga yozgan hammaga birdaniga xabar yuborasiz.",
-    ru: "Большинство клиентов, которые перестали отвечать, просто отвлеклись. Ассистент может сам им напомнить о себе — а когда есть новости, вы можете сразу написать всем, кто писал вам в Telegram, Instagram или WhatsApp.",
-  },
+  "Most customers who stop replying just got distracted. Your assistant can check in with them automatically — and when you have news, you can message everyone who wrote to you on Telegram, Instagram or WhatsApp at once.":
+    {
+      uz: "Yozishdan to'xtagan mijozlarning ko'pchiligi shunchaki chalg'igan bo'ladi. Yordamchingiz ulardan avtomatik ravishda hol so'rashi mumkin — yangiligingiz bo'lsa esa, Telegram, Instagram yoki WhatsApp'da sizga yozgan hammaga birdaniga xabar yuborasiz.",
+      ru: "Большинство клиентов, которые перестали отвечать, просто отвлеклись. Ассистент может сам им напомнить о себе — а когда есть новости, вы можете сразу написать всем, кто писал вам в Telegram, Instagram или WhatsApp.",
+    },
   "Follow-ups sent": {
     uz: "Yuborilgan eslatmalar",
     ru: "Отправлено напоминаний",
@@ -3625,18 +3564,20 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Avtomatik eslatmalar",
     ru: "Автоматические напоминания",
   },
-  "One friendly check-in, sent by your assistant, when a customer stops replying.": {
-    uz: "Mijoz yozishdan to'xtaganda yordamchingiz yuboradigan bitta samimiy eslatma.",
-    ru: "Одно дружеское напоминание от ассистента, когда клиент перестаёт отвечать.",
-  },
-  "Broadcasts": {
+  "One friendly check-in, sent by your assistant, when a customer stops replying.":
+    {
+      uz: "Mijoz yozishdan to'xtaganda yordamchingiz yuboradigan bitta samimiy eslatma.",
+      ru: "Одно дружеское напоминание от ассистента, когда клиент перестаёт отвечать.",
+    },
+  Broadcasts: {
     uz: "Xabarnomalar",
     ru: "Рассылки",
   },
-  "A new offer, holiday hours, a product back in stock: one message to everyone who wrote to you.": {
-    uz: "Yangi taklif, bayram kunlari ish vaqti, qayta sotuvga chiqqan mahsulot — sizga yozgan hammaga bitta xabar.",
-    ru: "Новое предложение, праздничный график, товар снова в наличии — одно сообщение всем, кто вам писал.",
-  },
+  "A new offer, holiday hours, a product back in stock: one message to everyone who wrote to you.":
+    {
+      uz: "Yangi taklif, bayram kunlari ish vaqti, qayta sotuvga chiqqan mahsulot — sizga yozgan hammaga bitta xabar.",
+      ru: "Новое предложение, праздничный график, товар снова в наличии — одно сообщение всем, кто вам писал.",
+    },
   "A customer asks for a person": {
     uz: "Mijoz xodim bilan gaplashmoqchi",
     ru: "Клиент просит сотрудника",
@@ -3673,26 +3614,29 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Haftalik hisobot",
     ru: "Итоги недели",
   },
-  "Every Monday at 9:00: your week in numbers, and the questions your assistant couldn't answer, ready to answer by reply.": {
-    uz: "Har dushanba soat 9:00 da — haftangiz raqamlarda va yordamchingiz javob bera olmagan savollar, ularga javob yozishingiz mumkin.",
-    ru: "Каждый понедельник в 9:00 — ваша неделя в цифрах и вопросы, на которые ассистент не смог ответить: на них можно ответить прямо в чате.",
-  },
-  "Русский": {
+  "Every Monday at 9:00: your week in numbers, and the questions your assistant couldn't answer, ready to answer by reply.":
+    {
+      uz: "Har dushanba soat 9:00 da — haftangiz raqamlarda va yordamchingiz javob bera olmagan savollar, ularga javob yozishingiz mumkin.",
+      ru: "Каждый понедельник в 9:00 — ваша неделя в цифрах и вопросы, на которые ассистент не смог ответить: на них можно ответить прямо в чате.",
+    },
+  Русский: {
     uz: "Ruscha",
     ru: "Русский",
   },
-  "Reply to an alert to answer the customer. They get your message on Telegram, Instagram, WhatsApp or your website chat, wherever they wrote from.": {
-    uz: "Mijozga javob berish uchun bildirishnomaga javob yozing. Xabaringiz unga Telegram, Instagram, WhatsApp yoki sayt chatida — u qayerdan yozgan bo'lsa, o'sha yerda yetib boradi.",
-    ru: "Ответьте на уведомление, чтобы написать клиенту. Он получит сообщение в Telegram, Instagram, WhatsApp или в чате на сайте — там, откуда писал.",
-  },
+  "Reply to an alert to answer the customer. They get your message on Telegram, Instagram, WhatsApp or your website chat, wherever they wrote from.":
+    {
+      uz: "Mijozga javob berish uchun bildirishnomaga javob yozing. Xabaringiz unga Telegram, Instagram, WhatsApp yoki sayt chatida — u qayerdan yozgan bo'lsa, o'sha yerda yetib boradi.",
+      ru: "Ответьте на уведомление, чтобы написать клиенту. Он получит сообщение в Telegram, Instagram, WhatsApp или в чате на сайте — там, откуда писал.",
+    },
   "Tap “Mark resolved” when it's sorted.": {
     uz: "Masala hal bo'lgach, «Hal qilindi»ni bosing.",
     ru: "Когда вопрос решён, нажмите «Решено».",
   },
-  "Reply to a question in the weekly summary with the answer, and your assistant learns it.": {
-    uz: "Haftalik hisobotdagi savolga javob yozing — yordamchingiz uni o'rganadi.",
-    ru: "Ответьте на вопрос из итогов недели — и ассистент его выучит.",
-  },
+  "Reply to a question in the weekly summary with the answer, and your assistant learns it.":
+    {
+      uz: "Haftalik hisobotdagi savolga javob yozing — yordamchingiz uni o'rganadi.",
+      ru: "Ответьте на вопрос из итогов недели — и ассистент его выучит.",
+    },
   "Send /stop to the bot to pause alerts, and /resume to turn them back on.": {
     uz: "Bildirishnomalarni to'xtatish uchun botga /stop, qayta yoqish uchun /resume yuboring.",
     ru: "Отправьте боту /stop, чтобы приостановить уведомления, и /resume, чтобы включить их снова.",
@@ -3769,18 +3713,20 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Mijozlarga xizmatni Telegram'dan boshqaring.",
     ru: "Управляйте поддержкой из Telegram.",
   },
-  "Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer them by replying to the alert. No need to keep the dashboard open.": {
-    uz: "Mijozga xodim kerak bo'lsa, u norozi bo'lsa yoki aloqa ma'lumotlarini qoldirsa — darhol biling va bildirishnomaga javob yozib, unga javob bering. Panelni ochiq tutish shart emas.",
-    ru: "Сразу узнавайте, когда клиенту нужен сотрудник, он недоволен или оставил контакты, — и отвечайте ему прямо на уведомление. Держать панель открытой не нужно.",
-  },
+  "Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer them by replying to the alert. No need to keep the dashboard open.":
+    {
+      uz: "Mijozga xodim kerak bo'lsa, u norozi bo'lsa yoki aloqa ma'lumotlarini qoldirsa — darhol biling va bildirishnomaga javob yozib, unga javob bering. Panelni ochiq tutish shart emas.",
+      ru: "Сразу узнавайте, когда клиенту нужен сотрудник, он недоволен или оставил контакты, — и отвечайте ему прямо на уведомление. Держать панель открытой не нужно.",
+    },
   "Telegram alerts aren't switched on for this workspace yet.": {
     uz: "Bu ish maydoni uchun Telegram bildirishnomalari hali yoqilmagan.",
     ru: "Уведомления в Telegram для этого пространства ещё не включены.",
   },
-  "For the administrator: create a bot with @BotFather and set its token as TEAM_TELEGRAM_BOT_TOKEN in the Convex environment.": {
-    uz: "Administrator uchun: @BotFather orqali bot yarating va uning tokenini Convex muhitida TEAM_TELEGRAM_BOT_TOKEN sifatida o'rnating.",
-    ru: "Для администратора: создайте бота через @BotFather и укажите его токен как TEAM_TELEGRAM_BOT_TOKEN в окружении Convex.",
-  },
+  "For the administrator: create a bot with @BotFather and set its token as TEAM_TELEGRAM_BOT_TOKEN in the Convex environment.":
+    {
+      uz: "Administrator uchun: @BotFather orqali bot yarating va uning tokenini Convex muhitida TEAM_TELEGRAM_BOT_TOKEN sifatida o'rnating.",
+      ru: "Для администратора: создайте бота через @BotFather и укажите его токен как TEAM_TELEGRAM_BOT_TOKEN в окружении Convex.",
+    },
   "Your Telegram": {
     uz: "Telegram'ingiz",
     ru: "Ваш Telegram",
@@ -3805,19 +3751,19 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Jamoangizdagi Telegram'da bildirishnoma oladigan odamlar.",
     ru: "Участники команды, которые получают уведомления в Telegram.",
   },
-  "Worse": {
+  Worse: {
     uz: "Yomonroq",
     ru: "Хуже",
   },
-  "Changed": {
+  Changed: {
     uz: "O'zgardi",
     ru: "Изменилось",
   },
-  "Better": {
+  Better: {
     uz: "Yaxshiroq",
     ru: "Лучше",
   },
-  "Same": {
+  Same: {
     uz: "Bir xil",
     ru: "Так же",
   },
@@ -3861,14 +3807,16 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "E'lon qilishdan oldin sinab ko'ring",
     ru: "Проверка перед публикацией",
   },
-  "Real questions your customers asked, answered again with your draft. Nothing is sent to anyone, and bookings or other actions don't really run.": {
-    uz: "Mijozlaringiz bergan haqiqiy savollarga qoralamangiz bilan qaytadan javob beriladi. Hech kimga hech narsa yuborilmaydi, bron va boshqa amallar aslida bajarilmaydi.",
-    ru: "На реальные вопросы ваших клиентов отвечает ваш черновик. Никому ничего не отправляется, бронирования и другие действия на самом деле не выполняются.",
-  },
-  "See how your draft answers the questions customers really ask, before they see it.": {
-    uz: "Qoralamangiz mijozlarning haqiqiy savollariga qanday javob berishini ular ko'rishidan oldin ko'ring.",
-    ru: "Посмотрите, как черновик отвечает на настоящие вопросы клиентов, — раньше, чем это увидят они.",
-  },
+  "Real questions your customers asked, answered again with your draft. Nothing is sent to anyone, and bookings or other actions don't really run.":
+    {
+      uz: "Mijozlaringiz bergan haqiqiy savollarga qoralamangiz bilan qaytadan javob beriladi. Hech kimga hech narsa yuborilmaydi, bron va boshqa amallar aslida bajarilmaydi.",
+      ru: "На реальные вопросы ваших клиентов отвечает ваш черновик. Никому ничего не отправляется, бронирования и другие действия на самом деле не выполняются.",
+    },
+  "See how your draft answers the questions customers really ask, before they see it.":
+    {
+      uz: "Qoralamangiz mijozlarning haqiqiy savollariga qanday javob berishini ular ko'rishidan oldin ko'ring.",
+      ru: "Посмотрите, как черновик отвечает на настоящие вопросы клиентов, — раньше, чем это увидят они.",
+    },
   "Run the check": {
     uz: "Tekshirishni boshlash",
     ru: "Запустить проверку",
@@ -3889,14 +3837,16 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Tekshirish yakunlanmadi. Qaytadan urinib ko'ring.",
     ru: "Проверка не завершилась. Попробуйте запустить её снова.",
   },
-  "There are no customer questions to test with yet. Once customers chat with your assistant, this check uses their real questions.": {
-    uz: "Sinash uchun hali mijoz savollari yo'q. Mijozlar yordamchingiz bilan yozishgach, bu tekshiruv ularning haqiqiy savollaridan foydalanadi.",
-    ru: "Пока нет вопросов клиентов для проверки. Когда клиенты начнут общаться с ассистентом, проверка будет использовать их реальные вопросы.",
-  },
-  "Your draft has changed since this check. Run it again to see the latest version.": {
-    uz: "Bu tekshiruvdan keyin qoralamangiz o'zgardi. Oxirgi versiyani ko'rish uchun qaytadan ishga tushiring.",
-    ru: "Черновик изменился после этой проверки. Запустите её снова, чтобы увидеть последнюю версию.",
-  },
+  "There are no customer questions to test with yet. Once customers chat with your assistant, this check uses their real questions.":
+    {
+      uz: "Sinash uchun hali mijoz savollari yo'q. Mijozlar yordamchingiz bilan yozishgach, bu tekshiruv ularning haqiqiy savollaridan foydalanadi.",
+      ru: "Пока нет вопросов клиентов для проверки. Когда клиенты начнут общаться с ассистентом, проверка будет использовать их реальные вопросы.",
+    },
+  "Your draft has changed since this check. Run it again to see the latest version.":
+    {
+      uz: "Bu tekshiruvdan keyin qoralamangiz o'zgardi. Oxirgi versiyani ko'rish uchun qaytadan ishga tushiring.",
+      ru: "Черновик изменился после этой проверки. Запустите её снова, чтобы увидеть последнюю версию.",
+    },
   "Check again": {
     uz: "Qayta tekshirish",
     ru: "Проверить снова",
@@ -4033,7 +3983,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchi siz uchun bajargan daqiqalar",
     ru: "Минуты поддержки, которые ассистент взял на себя",
   },
-  "Outcomes": {
+  Outcomes: {
     uz: "Natijalar",
     ru: "Итоги",
   },
@@ -4041,22 +3991,25 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Shu davrdagi har bir suhbat qanday yakunlangani.",
     ru: "Чем закончился каждый диалог за этот период.",
   },
-  "Once customers talk to your assistant, this shows how much it handled on its own and where your team stepped in.": {
-    uz: "Mijozlar yordamchingiz bilan yozisha boshlagach, bu yerda u qanchasini o'zi hal qilgani va jamoangiz qayerda aralashgani ko'rinadi.",
-    ru: "Когда клиенты начнут общаться с ассистентом, здесь будет видно, сколько он решил сам и где подключалась команда.",
-  },
-  "Questions the assistant couldn't answer. Each one you answer stops the next customer from waiting.": {
-    uz: "Yordamchi javob bera olmagan savollar. Har biriga javob bersangiz, keyingi mijoz kutib qolmaydi.",
-    ru: "Вопросы, на которые ассистент не ответил. Каждый ваш ответ избавит следующего клиента от ожидания.",
-  },
+  "Once customers talk to your assistant, this shows how much it handled on its own and where your team stepped in.":
+    {
+      uz: "Mijozlar yordamchingiz bilan yozisha boshlagach, bu yerda u qanchasini o'zi hal qilgani va jamoangiz qayerda aralashgani ko'rinadi.",
+      ru: "Когда клиенты начнут общаться с ассистентом, здесь будет видно, сколько он решил сам и где подключалась команда.",
+    },
+  "Questions the assistant couldn't answer. Each one you answer stops the next customer from waiting.":
+    {
+      uz: "Yordamchi javob bera olmagan savollar. Har biriga javob bersangiz, keyingi mijoz kutib qolmaydi.",
+      ru: "Вопросы, на которые ассистент не ответил. Каждый ваш ответ избавит следующего клиента от ожидания.",
+    },
   "Each square is 1% of conversations": {
     uz: "Har bir katak suhbatlarning 1% i",
     ru: "Каждый квадрат — 1% диалогов",
   },
-  "Everyone who left their details in your chat or wrote to you on Telegram, WhatsApp or Instagram.": {
-    uz: "Chatingizda ma'lumot qoldirgan yoki Telegram, WhatsApp yoki Instagram'da sizga yozgan hamma.",
-    ru: "Все, кто оставил контакты в чате или написал вам в Telegram, WhatsApp или Instagram.",
-  },
+  "Everyone who left their details in your chat or wrote to you on Telegram, WhatsApp or Instagram.":
+    {
+      uz: "Chatingizda ma'lumot qoldirgan yoki Telegram, WhatsApp yoki Instagram'da sizga yozgan hamma.",
+      ru: "Все, кто оставил контакты в чате или написал вам в Telegram, WhatsApp или Instagram.",
+    },
   "People who left their details": {
     uz: "Ma'lumot qoldirganlar",
     ru: "Оставили контакты",
@@ -4081,7 +4034,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ko'pchilik lidlar qayerdan kelgan",
     ru: "Откуда пришло больше всего лидов",
   },
-  "People": {
+  People: {
     uz: "Odamlar",
     ru: "Люди",
   },
@@ -4089,7 +4042,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Saralang, qidiring va bir bosishda bog'laning.",
     ru: "Фильтруйте, ищите и связывайтесь в один клик.",
   },
-  "Arrivals": {
+  Arrivals: {
     uz: "Kelganlar",
     ru: "Поступления",
   },
@@ -4101,10 +4054,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali hech kim ma'lumot qoldirmagan",
     ru: "Пока никто не оставил контакты",
   },
-  "Who each customer is, what they asked and how it ended, so nobody has to repeat themselves.": {
-    uz: "Har bir mijoz kim, nima so'ragan va qanday yakunlangan — hech kim takrorlashiga to'g'ri kelmaydi.",
-    ru: "Кто каждый клиент, что спрашивал и чем всё закончилось — чтобы никому не пришлось повторяться.",
-  },
+  "Who each customer is, what they asked and how it ended, so nobody has to repeat themselves.":
+    {
+      uz: "Har bir mijoz kim, nima so'ragan va qanday yakunlangan — hech kim takrorlashiga to'g'ri kelmaydi.",
+      ru: "Кто каждый клиент, что спрашивал и чем всё закончилось — чтобы никому не пришлось повторяться.",
+    },
   "Customers remembered": {
     uz: "Eslab qolingan mijozlar",
     ru: "Клиентов в памяти",
@@ -4137,10 +4091,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali eslab qoladigan hech kim yo'q",
     ru: "Пока некого запоминать",
   },
-  "Price lists, policies, FAQs and web pages your assistant answers from, in your own words, not guesses.": {
-    uz: "Narxlar ro'yxati, qoidalar, savol-javoblar va veb-sahifalar — yordamchingiz taxmin bilan emas, sizning so'zlaringiz bilan javob beradi.",
-    ru: "Прайс-листы, правила, ответы на вопросы и веб-страницы, по которым отвечает ассистент, — вашими словами, а не догадками.",
-  },
+  "Price lists, policies, FAQs and web pages your assistant answers from, in your own words, not guesses.":
+    {
+      uz: "Narxlar ro'yxati, qoidalar, savol-javoblar va veb-sahifalar — yordamchingiz taxmin bilan emas, sizning so'zlaringiz bilan javob beradi.",
+      ru: "Прайс-листы, правила, ответы на вопросы и веб-страницы, по которым отвечает ассистент, — вашими словами, а не догадками.",
+    },
   "Documents and pages added": {
     uz: "Qo'shilgan hujjat va sahifalar",
     ru: "Добавлено документов и страниц",
@@ -4173,15 +4128,15 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Bilim bazangizdan so'rang",
     ru: "Спросите базу знаний",
   },
-  "Clear": {
+  Clear: {
     uz: "Tozalash",
     ru: "Очистить",
   },
-  "Saved": {
+  Saved: {
     uz: "Saqlangan",
     ru: "Сохранено",
   },
-  "Reused": {
+  Reused: {
     uz: "Qayta ishlatilgan",
     ru: "Использовано",
   },
@@ -4201,22 +4156,24 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Telegram'dan javob berish",
     ru: "Отвечать из Telegram",
   },
-  "Answers your team gave in chats, and questions your assistant couldn't answer. Approve one and your assistant answers it on its own from then on.": {
-    uz: "Jamoangiz chatlarda bergan javoblar va yordamchingiz javob bera olmagan savollar. Birini tasdiqlang — shundan keyin yordamchingiz unga o'zi javob beradi.",
-    ru: "Ответы команды из чатов и вопросы, на которые ассистент не ответил. Одобрите — и дальше ассистент будет отвечать сам.",
-  },
+  "Answers your team gave in chats, and questions your assistant couldn't answer. Approve one and your assistant answers it on its own from then on.":
+    {
+      uz: "Jamoangiz chatlarda bergan javoblar va yordamchingiz javob bera olmagan savollar. Birini tasdiqlang — shundan keyin yordamchingiz unga o'zi javob beradi.",
+      ru: "Ответы команды из чатов и вопросы, на которые ассистент не ответил. Одобрите — и дальше ассистент будет отвечать сам.",
+    },
   "Customers asked, the assistant didn't know": {
     uz: "Mijozlar so'radi, yordamchi bilmadi",
     ru: "Клиенты спросили, ассистент не знал",
   },
-  "Answers": {
+  Answers: {
     uz: "Javoblar",
     ru: "Ответы",
   },
-  "Check in automatically with customers who went quiet, and message everyone who wrote to you at once.": {
-    uz: "Jim qolgan mijozlardan avtomatik hol so'rang va sizga yozgan hammaga birdaniga xabar yuboring.",
-    ru: "Автоматически напоминайте замолчавшим клиентам и пишите сразу всем, кто вам писал.",
-  },
+  "Check in automatically with customers who went quiet, and message everyone who wrote to you at once.":
+    {
+      uz: "Jim qolgan mijozlardan avtomatik hol so'rang va sizga yozgan hammaga birdaniga xabar yuboring.",
+      ru: "Автоматически напоминайте замолчавшим клиентам и пишите сразу всем, кто вам писал.",
+    },
   "Follow-ups on": {
     uz: "Eslatmalar yoqilgan",
     ru: "Напоминания включены",
@@ -4249,22 +4206,25 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali xabarnoma yo'q. Yuborilganlari yetkazilganlar soni bilan shu yerda ko'rinadi.",
     ru: "Рассылок пока нет. Отправленные появятся здесь с числом доставок.",
   },
-  "Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer by replying to the alert.": {
-    uz: "Mijozga xodim kerak bo'lsa, u norozi bo'lsa yoki aloqa ma'lumotlarini qoldirsa — darhol biling va bildirishnomaga javob yozib, unga javob bering.",
-    ru: "Сразу узнавайте, когда клиенту нужен сотрудник, он недоволен или оставил контакты, — и отвечайте прямо на уведомление.",
-  },
+  "Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer by replying to the alert.":
+    {
+      uz: "Mijozga xodim kerak bo'lsa, u norozi bo'lsa yoki aloqa ma'lumotlarini qoldirsa — darhol biling va bildirishnomaga javob yozib, unga javob bering.",
+      ru: "Сразу узнавайте, когда клиенту нужен сотрудник, он недоволен или оставил контакты, — и отвечайте прямо на уведомление.",
+    },
   "No one on your team is connected yet.": {
     uz: "Jamoangizdan hali hech kim ulanmagan.",
     ru: "Из команды пока никто не подключён.",
   },
-  "Take a copy of this organization (widget, knowledge base, saved replies, workflows, keys and webhooks) and bring it into another. Customer conversations stay where they are.": {
-    uz: "Bu tashkilotning nusxasini oling — vidjet, bilim bazasi, saqlangan javoblar, workflowlar, kalitlar va webhooklar — va boshqasiga olib o'ting. Mijozlar bilan suhbatlar joyida qoladi.",
-    ru: "Сделайте копию этой организации — виджет, база знаний, шаблоны ответов, workflow, ключи и вебхуки — и перенесите её в другую. Диалоги с клиентами остаются на месте.",
-  },
-  "Put your assistant on your website and the messaging apps your customers already use.": {
-    uz: "Yordamchingizni saytingizga va mijozlaringiz foydalanadigan messenjerlarga qo'ying.",
-    ru: "Разместите ассистента на сайте и в мессенджерах, которыми пользуются ваши клиенты.",
-  },
+  "Take a copy of this organization (widget, knowledge base, saved replies, workflows, keys and webhooks) and bring it into another. Customer conversations stay where they are.":
+    {
+      uz: "Bu tashkilotning nusxasini oling — vidjet, bilim bazasi, saqlangan javoblar, workflowlar, kalitlar va webhooklar — va boshqasiga olib o'ting. Mijozlar bilan suhbatlar joyida qoladi.",
+      ru: "Сделайте копию этой организации — виджет, база знаний, шаблоны ответов, workflow, ключи и вебхуки — и перенесите её в другую. Диалоги с клиентами остаются на месте.",
+    },
+  "Put your assistant on your website and the messaging apps your customers already use.":
+    {
+      uz: "Yordamchingizni saytingizga va mijozlaringiz foydalanadigan messenjerlarga qo'ying.",
+      ru: "Разместите ассистента на сайте и в мессенджерах, которыми пользуются ваши клиенты.",
+    },
   "needs attention": {
     uz: "e'tibor talab qiladi",
     ru: "требует внимания",
@@ -4277,22 +4237,25 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "messenjer ulangan",
     ru: "мессенджеров подключено",
   },
-  "What your assistant can look up and do in the apps you already use, while the customer is still chatting.": {
-    uz: "Yordamchingiz siz foydalanadigan ilovalarda nimani topa oladi va bajara oladi — mijoz hali yozishayotgan paytda.",
-    ru: "Что ассистент может найти и сделать в ваших приложениях — пока клиент ещё в чате.",
-  },
-  "Connect the apps you already use and your assistant can check an order, book a meeting or add a lead, while the customer is still chatting.": {
-    uz: "Foydalanadigan ilovalaringizni ulang — yordamchingiz buyurtmani tekshiradi, uchrashuvga yozadi yoki lid qo'shadi, mijoz hali yozishayotgan paytda.",
-    ru: "Подключите приложения, которыми пользуетесь, — и ассистент проверит заказ, запишет на встречу или добавит лида, пока клиент ещё в чате.",
-  },
+  "What your assistant can look up and do in the apps you already use, while the customer is still chatting.":
+    {
+      uz: "Yordamchingiz siz foydalanadigan ilovalarda nimani topa oladi va bajara oladi — mijoz hali yozishayotgan paytda.",
+      ru: "Что ассистент может найти и сделать в ваших приложениях — пока клиент ещё в чате.",
+    },
+  "Connect the apps you already use and your assistant can check an order, book a meeting or add a lead, while the customer is still chatting.":
+    {
+      uz: "Foydalanadigan ilovalaringizni ulang — yordamchingiz buyurtmani tekshiradi, uchrashuvga yozadi yoki lid qo'shadi, mijoz hali yozishayotgan paytda.",
+      ru: "Подключите приложения, которыми пользуетесь, — и ассистент проверит заказ, запишет на встречу или добавит лида, пока клиент ещё в чате.",
+    },
   "All connected apps switched off": {
     uz: "Barcha ulangan ilovalar o'chirilgan",
     ru: "Все подключённые приложения выключены",
   },
-  "Keys let your developers start chats, read conversations and keep the knowledge base up to date from your website, app or CRM.": {
-    uz: "Kalitlar dasturchilaringizga saytingiz, ilovangiz yoki CRM'dan chat boshlash, suhbatlarni o'qish va bilim bazasini yangilab turish imkonini beradi.",
-    ru: "Ключи позволяют вашим разработчикам начинать чаты, читать диалоги и обновлять базу знаний с сайта, из приложения или CRM.",
-  },
+  "Keys let your developers start chats, read conversations and keep the knowledge base up to date from your website, app or CRM.":
+    {
+      uz: "Kalitlar dasturchilaringizga saytingiz, ilovangiz yoki CRM'dan chat boshlash, suhbatlarni o'qish va bilim bazasini yangilab turish imkonini beradi.",
+      ru: "Ключи позволяют вашим разработчикам начинать чаты, читать диалоги и обновлять базу знаний с сайта, из приложения или CRM.",
+    },
   "API on": {
     uz: "API yoqilgan",
     ru: "API включён",
@@ -4301,14 +4264,15 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "API o'chirilgan",
     ru: "API выключен",
   },
-  "Access": {
+  Access: {
     uz: "Kirish",
     ru: "Доступ",
   },
-  "Where your developers send requests, and the switch for every key at once.": {
-    uz: "Dasturchilaringiz so'rov yuboradigan manzil va barcha kalitlar uchun yagona tugma.",
-    ru: "Куда разработчики отправляют запросы, и общий выключатель для всех ключей.",
-  },
+  "Where your developers send requests, and the switch for every key at once.":
+    {
+      uz: "Dasturchilaringiz so'rov yuboradigan manzil va barcha kalitlar uchun yagona tugma.",
+      ru: "Куда разработчики отправляют запросы, и общий выключатель для всех ключей.",
+    },
   "Team members connected": {
     uz: "Ulangan jamoa a'zolari",
     ru: "Подключено участников",
@@ -4329,11 +4293,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Har dushanba soat 9:00 da",
     ru: "Каждый понедельник в 9:00",
   },
-  "On": {
+  On: {
     uz: "Yoqilgan",
     ru: "Вкл.",
   },
-  "Off": {
+  Off: {
     uz: "O'chirilgan",
     ru: "Выкл.",
   },
@@ -4353,11 +4317,12 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Uni Convex muhitida TEAM_TELEGRAM_BOT_TOKEN sifatida o'rnating.",
     ru: "Укажите его как TEAM_TELEGRAM_BOT_TOKEN в окружении Convex.",
   },
-  "Come back here and tap “Connect Telegram”. Each team member does this once.": {
-    uz: "Shu yerga qaytib, «Telegram'ni ulash»ni bosing — har bir jamoa a'zosi buni bir marta qiladi.",
-    ru: "Вернитесь сюда и нажмите «Подключить Telegram» — каждый участник делает это один раз.",
-  },
-  "Preview": {
+  "Come back here and tap “Connect Telegram”. Each team member does this once.":
+    {
+      uz: "Shu yerga qaytib, «Telegram'ni ulash»ni bosing — har bir jamoa a'zosi buni bir marta qiladi.",
+      ru: "Вернитесь сюда и нажмите «Подключить Telegram» — каждый участник делает это один раз.",
+    },
+  Preview: {
     uz: "Ko'rinishi",
     ru: "Предпросмотр",
   },
@@ -4429,18 +4394,20 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Javob shu yerga tushadi",
     ru: "Ответ попадает сюда",
   },
-  "Prices, policies and how-tos worth keeping are picked out for you, and so are questions the assistant couldn't answer.": {
-    uz: "Saqlashga arziydigan narxlar, qoidalar va yo'riqnomalar siz uchun ajratib olinadi — yordamchi javob bera olmagan savollar ham.",
-    ru: "Цены, правила и инструкции, которые стоит сохранить, отбираются для вас — как и вопросы, на которые ассистент не ответил.",
-  },
+  "Prices, policies and how-tos worth keeping are picked out for you, and so are questions the assistant couldn't answer.":
+    {
+      uz: "Saqlashga arziydigan narxlar, qoidalar va yo'riqnomalar siz uchun ajratib olinadi — yordamchi javob bera olmagan savollar ham.",
+      ru: "Цены, правила и инструкции, которые стоит сохранить, отбираются для вас — как и вопросы, на которые ассистент не ответил.",
+    },
   "Approve it once": {
     uz: "Bir marta tasdiqlang",
     ru: "Одобрите один раз",
   },
-  "It goes into your knowledge base, and your assistant answers it on its own from then on.": {
-    uz: "U bilim bazangizga tushadi va yordamchingiz shundan keyin unga o'zi javob beradi.",
-    ru: "Ответ попадает в базу знаний, и дальше ассистент отвечает сам.",
-  },
+  "It goes into your knowledge base, and your assistant answers it on its own from then on.":
+    {
+      uz: "U bilim bazangizga tushadi va yordamchingiz shundan keyin unga o'zi javob beradi.",
+      ru: "Ответ попадает в базу знаний, и дальше ассистент отвечает сам.",
+    },
   "Connect Telegram, Instagram or WhatsApp": {
     uz: "Telegram, Instagram yoki WhatsApp'ni ulang",
     ru: "Подключите Telegram, Instagram или WhatsApp",
@@ -4465,7 +4432,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ovozli qo'ng'iroqlar",
     ru: "Голосовые звонки",
   },
-  "Knowledge": {
+  Knowledge: {
     uz: "Bilimlar",
     ru: "Знания",
   },
@@ -4473,7 +4440,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Saytingizga joylang",
     ru: "Разместите на сайте",
   },
-  "Widget": {
+  Widget: {
     uz: "Vidjet",
     ru: "Виджет",
   },
@@ -4481,7 +4448,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Natijalar",
     ru: "Результаты",
   },
-  "Settings": {
+  Settings: {
     uz: "Sozlamalar",
     ru: "Настройки",
   },
@@ -4509,6 +4476,46 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Suhbatlarni ochish",
     ru: "Открыть входящие",
   },
+  "Key saved": {
+    uz: "Kalit saqlandi",
+    ru: "Ключ сохранён",
+  },
+  "No key yet": {
+    uz: "Kalit hali yo'q",
+    ru: "Ключа пока нет",
+  },
+  "Nothing added yet": {
+    uz: "Hali hech narsa qo'shilmagan",
+    ru: "Пока ничего не добавлено",
+  },
+  "10+ sources added": {
+    uz: "10 tadan ortiq manba qo'shildi",
+    ru: "Добавлено больше 10 источников",
+  },
+  "Still on the defaults": {
+    uz: "Hali standart ko'rinishda",
+    ru: "Пока стандартный вид",
+  },
+  "A visitor has opened it": {
+    uz: "Mehmon vidjetni ochdi",
+    ru: "Посетитель уже открыл виджет",
+  },
+  "No visitors yet": {
+    uz: "Hali mehmonlar yo'q",
+    ru: "Посетителей пока нет",
+  },
+  "Waiting for the first one": {
+    uz: "Birinchi suhbat kutilmoqda",
+    ru: "Ждём первый диалог",
+  },
+  Payments: {
+    uz: "To'lovlar",
+    ru: "Платежи",
+  },
+  "No card": {
+    uz: "Karta yo'q",
+    ru: "Карта не привязана",
+  },
   "Finish setting up": {
     uz: "Sozlashni yakunlang",
     ru: "Завершите настройку",
@@ -4525,11 +4532,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Oxirgi 7 kun",
     ru: "Последние 7 дней",
   },
-  "chat": {
+  chat: {
     uz: "chat",
     ru: "чат",
   },
-  "voice": {
+  voice: {
     uz: "ovozli",
     ru: "голос",
   },
@@ -4597,10 +4604,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ochilganda",
     ru: "Открывается на",
   },
-  "What a visitor sees the moment the widget opens. Past chats and help articles stay one tap away either way.": {
-    uz: "Vidjet ochilganda tashrif buyuruvchi birinchi nimani ko'radi. Oldingi suhbatlar va yordam maqolalari har doim bir bosishda.",
-    ru: "Что посетитель видит сразу при открытии виджета. Прошлые чаты и статьи помощи в любом случае в одном касании.",
-  },
+  "What a visitor sees the moment the widget opens. Past chats and help articles stay one tap away either way.":
+    {
+      uz: "Vidjet ochilganda tashrif buyuruvchi birinchi nimani ko'radi. Oldingi suhbatlar va yordam maqolalari har doim bir bosishda.",
+      ru: "Что посетитель видит сразу при открытии виджета. Прошлые чаты и статьи помощи в любом случае в одном касании.",
+    },
   "The conversation": {
     uz: "Suhbat",
     ru: "Разговор",
@@ -4621,18 +4629,21 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "«Xodim bilan gaplashish» tugmasi",
     ru: "Кнопка «Поговорить с человеком»",
   },
-  "Offered under the assistant's replies so a visitor can ask for a teammate.": {
-    uz: "Yordamchi javoblari ostida chiqadi, tashrif buyuruvchi xodimni chaqira oladi.",
-    ru: "Показывается под ответами ассистента, чтобы посетитель мог позвать сотрудника.",
-  },
-  "Your day at a glance: what is waiting for you, and how the assistant did this week.": {
-    uz: "Kuningiz bir qarashda: sizni nima kutmoqda va yordamchi bu hafta qanday ishladi.",
-    ru: "Ваш день одним взглядом: что вас ждёт и как ассистент сработал за неделю.",
-  },
-  "Messages sent later to people who asked for something, so nobody is forgotten.": {
-    uz: "Biror narsa so'raganlarga keyinroq yuboriladigan xabarlar — hech kim unutilmaydi.",
-    ru: "Сообщения, отправляемые позже тем, кто что-то просил, — никто не забыт.",
-  },
+  "Offered under the assistant's replies so a visitor can ask for a teammate.":
+    {
+      uz: "Yordamchi javoblari ostida chiqadi, tashrif buyuruvchi xodimni chaqira oladi.",
+      ru: "Показывается под ответами ассистента, чтобы посетитель мог позвать сотрудника.",
+    },
+  "Your day at a glance: what is waiting for you, and how the assistant did this week.":
+    {
+      uz: "Kuningiz bir qarashda: sizni nima kutmoqda va yordamchi bu hafta qanday ishladi.",
+      ru: "Ваш день одним взглядом: что вас ждёт и как ассистент сработал за неделю.",
+    },
+  "Messages sent later to people who asked for something, so nobody is forgotten.":
+    {
+      uz: "Biror narsa so'raganlarga keyinroq yuboriladigan xabarlar — hech kim unutilmaydi.",
+      ru: "Сообщения, отправляемые позже тем, кто что-то просил, — никто не забыт.",
+    },
   "Who has been in touch, and what the assistant remembers about them.": {
     uz: "Kim bog'langan va yordamchi ular haqida nimani eslaydi.",
     ru: "Кто обращался и что ассистент о них помнит.",
@@ -4641,10 +4652,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "U nimani biladi va nima qilishiga ruxsat bor.",
     ru: "Что он знает и что ему разрешено делать.",
   },
-  "Questions it could not answer, with suggested replies for you to approve or correct.": {
-    uz: "Javob bera olmagan savollar va siz tasdiqlashingiz yoki tuzatishingiz uchun taklif qilingan javoblar.",
-    ru: "Вопросы без ответа с предложенными ответами — подтвердите или исправьте.",
-  },
+  "Questions it could not answer, with suggested replies for you to approve or correct.":
+    {
+      uz: "Javob bera olmagan savollar va siz tasdiqlashingiz yoki tuzatishingiz uchun taklif qilingan javoblar.",
+      ru: "Вопросы без ответа с предложенными ответами — подтвердите или исправьте.",
+    },
   "A message to your team's Telegram when a customer needs a person.": {
     uz: "Mijozga xodim kerak bo'lganda jamoangiz Telegramiga xabar.",
     ru: "Сообщение в Telegram вашей команды, когда клиенту нужен человек.",
@@ -4653,23 +4665,24 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Har hafta tekshiring.",
     ru: "Проверяйте еженедельно.",
   },
-  "How often the assistant finished the job on its own, and the questions it could not answer.": {
-    uz: "Yordamchi ishni qanchalik tez-tez o'zi yakunlagani va javob bera olmagan savollar.",
-    ru: "Как часто ассистент справлялся сам и на какие вопросы не ответил.",
-  },
+  "How often the assistant finished the job on its own, and the questions it could not answer.":
+    {
+      uz: "Yordamchi ishni qanchalik tez-tez o'zi yakunlagani va javob bera olmagan savollar.",
+      ru: "Как часто ассистент справлялся сам и на какие вопросы не ответил.",
+    },
   "Your plan, usage and invoices. Found under Settings.": {
     uz: "Tarifingiz, foydalanish va hisob-fakturalar. Sozlamalar bo'limida.",
     ru: "Ваш тариф, использование и счета. В разделе «Настройки».",
   },
-  "Free": {
+  Free: {
     uz: "Bepul",
     ru: "Бесплатно",
   },
-  "Pro": {
+  Pro: {
     uz: "Pro",
     ru: "Pro",
   },
-  "Current": {
+  Current: {
     uz: "Joriy",
     ru: "Текущий",
   },
@@ -4717,7 +4730,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hisob-fakturalar va to'lov",
     ru: "Счета и оплата",
   },
-  "Plan": {
+  Plan: {
     uz: "Tarif",
     ru: "Тариф",
   },
@@ -4729,7 +4742,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Kirish tugaydi",
     ru: "Доступ до",
   },
-  "Price": {
+  Price: {
     uz: "Narx",
     ru: "Цена",
   },
@@ -4737,34 +4750,39 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Doimiy bepul",
     ru: "Бесплатно навсегда",
   },
-  "You have every premium feature. Invoices and payment methods live in the Polar portal.": {
-    uz: "Barcha premium imkoniyatlar sizda. Hisob-fakturalar va to'lov usullari Polar portalida.",
-    ru: "У вас все премиум-функции. Счета и способы оплаты — в портале Polar.",
-  },
-  "Start free and move to Pro when you need voice, knowledge base training and analytics.": {
-    uz: "Bepul boshlang va ovoz, bilimlar bazasi va analitika kerak bo'lganda Pro'ga o'ting.",
-    ru: "Начните бесплатно и переходите на Pro, когда понадобятся голос, база знаний и аналитика.",
-  },
-  "Your last payment did not go through. Update your card in Polar to keep Pro features running.": {
-    uz: "Oxirgi to'lov o'tmadi. Pro imkoniyatlari ishlashda davom etishi uchun Polar'da kartangizni yangilang.",
-    ru: "Последний платёж не прошёл. Обновите карту в Polar, чтобы Pro продолжал работать.",
-  },
+  "You have every premium feature. Invoices and payment methods live in the Polar portal.":
+    {
+      uz: "Barcha premium imkoniyatlar sizda. Hisob-fakturalar va to'lov usullari Polar portalida.",
+      ru: "У вас все премиум-функции. Счета и способы оплаты — в портале Polar.",
+    },
+  "Start free and move to Pro when you need voice, knowledge base training and analytics.":
+    {
+      uz: "Bepul boshlang va ovoz, bilimlar bazasi va analitika kerak bo'lganda Pro'ga o'ting.",
+      ru: "Начните бесплатно и переходите на Pro, когда понадобятся голос, база знаний и аналитика.",
+    },
+  "Your last payment did not go through. Update your card in Polar to keep Pro features running.":
+    {
+      uz: "Oxirgi to'lov o'tmadi. Pro imkoniyatlari ishlashda davom etishi uchun Polar'da kartangizni yangilang.",
+      ru: "Последний платёж не прошёл. Обновите карту в Polar, чтобы Pro продолжал работать.",
+    },
   "/ month": {
     uz: "/ oy",
     ru: "/ мес.",
   },
-  "Conversations you plan step by step: greet the visitor, offer buttons, collect details, hand over to your team. The published one answers every new chat in your widget.": {
-    uz: "Qadamma-qadam rejalashtiriladigan suhbatlar: salomlashish, tugmalar, ma'lumot yig'ish, jamoaga topshirish. Nashr qilingani vidjetdagi har bir yangi chatga javob beradi.",
-    ru: "Разговоры, которые вы планируете по шагам: приветствие, кнопки, сбор данных, передача команде. Опубликованный отвечает на каждый новый чат в виджете.",
-  },
+  "Conversations you plan step by step: greet the visitor, offer buttons, collect details, hand over to your team. The published one answers every new chat in your widget.":
+    {
+      uz: "Qadamma-qadam rejalashtiriladigan suhbatlar: salomlashish, tugmalar, ma'lumot yig'ish, jamoaga topshirish. Nashr qilingani vidjetdagi har bir yangi chatga javob beradi.",
+      ru: "Разговоры, которые вы планируете по шагам: приветствие, кнопки, сбор данных, передача команде. Опубликованный отвечает на каждый новый чат в виджете.",
+    },
   "Answer common questions with a flow you design": {
     uz: "Ko'p beriladigan savollarga o'zingiz tuzgan oqim bilan javob bering",
     ru: "Отвечайте на частые вопросы по сценарию, который вы задали",
   },
-  "Describe what should happen and the AI drafts the steps, or start from a blank canvas.": {
-    uz: "Nima bo'lishi kerakligini yozing — AI qadamlarni tuzadi, yoki bo'sh kanvasdan boshlang.",
-    ru: "Опишите, что должно происходить, и AI набросает шаги — или начните с чистого листа.",
-  },
+  "Describe what should happen and the AI drafts the steps, or start from a blank canvas.":
+    {
+      uz: "Nima bo'lishi kerakligini yozing — AI qadamlarni tuzadi, yoki bo'sh kanvasdan boshlang.",
+      ru: "Опишите, что должно происходить, и AI набросает шаги — или начните с чистого листа.",
+    },
   "Blank canvas": {
     uz: "Bo'sh kanvas",
     ru: "Чистый лист",
@@ -4781,10 +4799,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "yangi suhbatlarga javob bermoqda.",
     ru: "отвечает на новые разговоры.",
   },
-  "None of your workflows is answering yet. Your assistant handles every chat on its own until you publish one.": {
-    uz: "Hozircha hech bir workflow javob bermayapti. Birini nashr qilmaguningizcha yordamchi har bir chatni o'zi boshqaradi.",
-    ru: "Пока ни один workflow не отвечает. Пока вы не опубликуете один, ассистент ведёт все чаты сам.",
-  },
+  "None of your workflows is answering yet. Your assistant handles every chat on its own until you publish one.":
+    {
+      uz: "Hozircha hech bir workflow javob bermayapti. Birini nashr qilmaguningizcha yordamchi har bir chatni o'zi boshqaradi.",
+      ru: "Пока ни один workflow не отвечает. Пока вы не опубликуете один, ассистент ведёт все чаты сам.",
+    },
   "Search workflows": {
     uz: "Workflowlarni qidirish",
     ru: "Поиск workflow",
@@ -4793,10 +4812,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Oxirgi tahrir",
     ru: "Изменён",
   },
-  "How the chat on your website looks, talks and behaves. Changes stay in a draft until you publish, and every published version can be rolled back.": {
-    uz: "Saytingizdagi chat qanday ko'rinishi, gapirishi va ishlashi. O'zgarishlar nashr qilinmaguncha qoralamada qoladi, har bir nashr qilingan versiyani qaytarish mumkin.",
-    ru: "Как чат на вашем сайте выглядит, говорит и работает. Изменения остаются в черновике до публикации, любую опубликованную версию можно откатить.",
-  },
+  "How the chat on your website looks, talks and behaves. Changes stay in a draft until you publish, and every published version can be rolled back.":
+    {
+      uz: "Saytingizdagi chat qanday ko'rinishi, gapirishi va ishlashi. O'zgarishlar nashr qilinmaguncha qoralamada qoladi, har bir nashr qilingan versiyani qaytarish mumkin.",
+      ru: "Как чат на вашем сайте выглядит, говорит и работает. Изменения остаются в черновике до публикации, любую опубликованную версию можно откатить.",
+    },
   "First screen": {
     uz: "Birinchi ekran",
     ru: "Первый экран",
@@ -4813,10 +4833,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Tashrif buyuruvchi yordamchi bilan gaplashganda, matni shu yerda paydo bo'ladi.",
     ru: "Когда посетитель поговорит с ассистентом, расшифровка появится здесь.",
   },
-  "Pick a call from the list to read the full transcript, with the page it started on and how long it lasted.": {
-    uz: "To'liq matnni, qaysi sahifada boshlangani va qancha davom etganini ko'rish uchun ro'yxatdan qo'ng'iroqni tanlang.",
-    ru: "Выберите звонок, чтобы прочитать расшифровку, страницу, с которой он начался, и длительность.",
-  },
+  "Pick a call from the list to read the full transcript, with the page it started on and how long it lasted.":
+    {
+      uz: "To'liq matnni, qaysi sahifada boshlangani va qancha davom etganini ko'rish uchun ro'yxatdan qo'ng'iroqni tanlang.",
+      ru: "Выберите звонок, чтобы прочитать расшифровку, страницу, с которой он начался, и длительность.",
+    },
   "No voice calls yet": {
     uz: "Hozircha ovozli qo'ng'iroqlar yo'q",
     ru: "Голосовых звонков пока нет",
@@ -4829,7 +4850,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Qo'ng'iroqlarni qidirish",
     ru: "Поиск звонков",
   },
-  "Person": {
+  Person: {
     uz: "Shaxs",
     ru: "Человек",
   },
@@ -4845,7 +4866,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Bog'lanish",
     ru: "Связаться",
   },
-  "Reports": {
+  Reports: {
     uz: "Hisobotlar",
     ru: "Отчёты",
   },
@@ -4861,23 +4882,23 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Muhimligi belgilangan",
     ru: "С приоритетом",
   },
-  "Train": {
+  Train: {
     uz: "O'rgatish",
     ru: "Обучение",
   },
-  "Act": {
+  Act: {
     uz: "Harakatlar",
     ru: "Действия",
   },
-  "Workspace": {
+  Workspace: {
     uz: "Ish maydoni",
     ru: "Рабочее пространство",
   },
-  "Personal": {
+  Personal: {
     uz: "Shaxsiy",
     ru: "Личное",
   },
-  "Organization": {
+  Organization: {
     uz: "Tashkilot",
     ru: "Организация",
   },
@@ -4921,7 +4942,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Menyuni ochish",
     ru: "Открыть меню",
   },
-  "Menu": {
+  Menu: {
     uz: "Menyu",
     ru: "Меню",
   },
@@ -4929,10 +4950,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Oxirgi 90 kun",
     ru: "Последние 90 дней",
   },
-  "How your assistant and team handled conversations: what got resolved, what was handed over, and what it still needs to learn.": {
-    uz: "Yordamchi va jamoangiz suhbatlarni qanday boshqargani: nima hal qilindi, nima topshirildi va yana nimani o'rganishi kerak.",
-    ru: "Как ассистент и команда вели разговоры: что решено, что передано и чему ещё нужно научиться.",
-  },
+  "How your assistant and team handled conversations: what got resolved, what was handed over, and what it still needs to learn.":
+    {
+      uz: "Yordamchi va jamoangiz suhbatlarni qanday boshqargani: nima hal qilindi, nima topshirildi va yana nimani o'rganishi kerak.",
+      ru: "Как ассистент и команда вели разговоры: что решено, что передано и чему ещё нужно научиться.",
+    },
   "How the chat on your website looks, talks and behaves.": {
     uz: "Saytingizdagi chat qanday ko'rinishi, gapirishi va ishlashi.",
     ru: "Как чат на сайте выглядит, говорит и работает.",
@@ -4989,11 +5011,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ism, email, parol va kirish usuli.",
     ru: "Имя, email, пароль и способ входа.",
   },
-  "person": {
+  person: {
     uz: "kishi",
     ru: "человек",
   },
-  "people": {
+  people: {
     uz: "kishi",
     ru: "человек",
   },
@@ -5057,7 +5079,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "⌘K istalgan joyda",
     ru: "⌘K откуда угодно",
   },
-  "Reopen": {
+  Reopen: {
     uz: "Qayta ochish",
     ru: "Открыть снова",
   },
@@ -5077,7 +5099,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Xodim kutmoqda deb belgilandi",
     ru: "Отмечено: ждёт человека",
   },
-  "Undo": {
+  Undo: {
     uz: "Bekor qilish",
     ru: "Отменить",
   },
@@ -5093,15 +5115,15 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Suhbatni yangilab bo'lmadi. Qayta urinib ko'ring.",
     ru: "Не удалось обновить разговор. Попробуйте ещё раз.",
   },
-  "Details": {
+  Details: {
     uz: "Tafsilotlar",
     ru: "Подробности",
   },
-  "Conversation": {
+  Conversation: {
     uz: "Suhbat",
     ru: "Разговор",
   },
-  "Assignee": {
+  Assignee: {
     uz: "Mas'ul",
     ru: "Исполнитель",
   },
@@ -5109,7 +5131,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Xodim kutmoqda",
     ru: "Ждёт человека",
   },
-  "Closed": {
+  Closed: {
     uz: "Yopilgan",
     ru: "Закрыт",
   },
@@ -5137,7 +5159,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Kontent qo'shish",
     ru: "Добавить контент",
   },
-  "Content": {
+  Content: {
     uz: "Kontent",
     ru: "Контент",
   },
@@ -5165,15 +5187,15 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Javoblarni o'zingiz yozing",
     ru: "Напишите ответы сами",
   },
-  "Phone": {
+  Phone: {
     uz: "Telefon",
     ru: "Телефон",
   },
-  "Handle": {
+  Handle: {
     uz: "Nik",
     ru: "Ник",
   },
-  "Page": {
+  Page: {
     uz: "Sahifa",
     ru: "Страница",
   },
@@ -5201,7 +5223,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yordamchi nimani eslaydi",
     ru: "Что помнит ассистент",
   },
-  "Session": {
+  Session: {
     uz: "Seans",
     ru: "Сессия",
   },
@@ -5213,7 +5235,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Panelda sichqonchasiz harakatlaning.",
     ru: "Перемещайтесь по панели без мыши.",
   },
-  "Anywhere": {
+  Anywhere: {
     uz: "Istalgan joyda",
     ru: "Везде",
   },
@@ -5257,11 +5279,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "haftasiga o'rtacha",
     ru: "в неделю в среднем",
   },
-  "Day": {
+  Day: {
     uz: "Kun",
     ru: "День",
   },
-  "Week": {
+  Week: {
     uz: "Hafta",
     ru: "Неделя",
   },
@@ -5273,7 +5295,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "O'tkazilgan",
     ru: "Передано",
   },
-  "Chart": {
+  Chart: {
     uz: "Diagramma",
     ru: "График",
   },
@@ -5281,10 +5303,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Ko'rinish",
     ru: "Показать как",
   },
-  "No conversations in this period yet. Each day gets a column here as soon as customers start writing in.": {
-    uz: "Bu davrda hali suhbatlar yo'q. Mijozlar yoza boshlashi bilan har bir kun bu yerda alohida ustun bo'lib ko'rinadi.",
-    ru: "За этот период диалогов пока нет. Как только клиенты начнут писать, каждый день появится здесь отдельным столбцом.",
-  },
+  "No conversations in this period yet. Each day gets a column here as soon as customers start writing in.":
+    {
+      uz: "Bu davrda hali suhbatlar yo'q. Mijozlar yoza boshlashi bilan har bir kun bu yerda alohida ustun bo'lib ko'rinadi.",
+      ru: "За этот период диалогов пока нет. Как только клиенты начнут писать, каждый день появится здесь отдельным столбцом.",
+    },
   "Conversations over time": {
     uz: "Suhbatlar vaqt bo'yicha",
     ru: "Диалоги по времени",
@@ -5293,11 +5316,11 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Qancha suhbat kelgani va har biri qanday yakunlangani.",
     ru: "Сколько диалогов поступило и чем закончился каждый.",
   },
-  "Up": {
+  Up: {
     uz: "Oshdi",
     ru: "Рост",
   },
-  "Down": {
+  Down: {
     uz: "Kamaydi",
     ru: "Снижение",
   },
@@ -5305,7 +5328,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "O'zgarmadi",
     ru: "Без изменений",
   },
-  "Shortcuts": {
+  Shortcuts: {
     uz: "Tezkor havolalar",
     ru: "Быстрые действия",
   },
@@ -5337,7 +5360,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Suhbatlarni jamoangiz bilan bo'lishing",
     ru: "Работайте с входящими вместе с командой",
   },
-  "Recent": {
+  Recent: {
     uz: "So'nggi",
     ru: "Недавние",
   },
@@ -5425,22 +5448,25 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali ko'rib chiqiladigan javoblar yo'q",
     ru: "Пока нет ответов для проверки",
   },
-  "Once your team replies to customers, the answers worth keeping are collected here for you to approve.": {
-    uz: "Jamoangiz mijozlarga javob bergach, saqlashga arziydigan javoblar tasdiqlashingiz uchun shu yerga yig'iladi.",
-    ru: "Когда ваша команда ответит клиентам, ответы, которые стоит сохранить, соберутся здесь, чтобы вы их одобрили.",
-  },
+  "Once your team replies to customers, the answers worth keeping are collected here for you to approve.":
+    {
+      uz: "Jamoangiz mijozlarga javob bergach, saqlashga arziydigan javoblar tasdiqlashingiz uchun shu yerga yig'iladi.",
+      ru: "Когда ваша команда ответит клиентам, ответы, которые стоит сохранить, соберутся здесь, чтобы вы их одобрили.",
+    },
   live: {
     uz: "jonli",
     ru: "сейчас",
   },
-  "A chat button on your website that answers visitors with your knowledge base, day and night. Add the code once. Changes you make in Widget customization appear on your site automatically.": {
-    uz: "Saytingizdagi chat tugmasi mehmonlarga kechayu kunduz bilim bazangiz asosida javob beradi. Kodni bir marta qo'shing. «Vidjetni sozlash»da qilgan o'zgarishlaringiz saytda avtomatik paydo bo'ladi.",
-    ru: "Кнопка чата на вашем сайте, которая днём и\u00a0ночью отвечает посетителям по вашей базе знаний. Добавьте код один раз. Изменения в\u00a0«Настройке виджета» появятся на сайте автоматически.",
-  },
-  "When a customer shares their email in chat or on a call, your assistant starts keeping notes on them, so nobody has to repeat themselves.": {
-    uz: "Mijoz chatda yoki qo'ng'iroqda emailini qoldirganda, yordamchingiz u haqida qaydlar yurita boshlaydi — hech kim takrorlashiga to'g'ri kelmaydi.",
-    ru: "Когда клиент оставляет email в чате или во время звонка, ассистент начинает вести о нём заметки — чтобы никому не пришлось повторяться.",
-  },
+  "A chat button on your website that answers visitors with your knowledge base, day and night. Add the code once. Changes you make in Widget customization appear on your site automatically.":
+    {
+      uz: "Saytingizdagi chat tugmasi mehmonlarga kechayu kunduz bilim bazangiz asosida javob beradi. Kodni bir marta qo'shing. «Vidjetni sozlash»da qilgan o'zgarishlaringiz saytda avtomatik paydo bo'ladi.",
+      ru: "Кнопка чата на вашем сайте, которая днём и\u00a0ночью отвечает посетителям по вашей базе знаний. Добавьте код один раз. Изменения в\u00a0«Настройке виджета» появятся на сайте автоматически.",
+    },
+  "When a customer shares their email in chat or on a call, your assistant starts keeping notes on them, so nobody has to repeat themselves.":
+    {
+      uz: "Mijoz chatda yoki qo'ng'iroqda emailini qoldirganda, yordamchingiz u haqida qaydlar yurita boshlaydi — hech kim takrorlashiga to'g'ri kelmaydi.",
+      ru: "Когда клиент оставляет email в чате или во время звонка, ассистент начинает вести о нём заметки — чтобы никому не пришлось повторяться.",
+    },
   "Who they are": {
     uz: "Ular kim",
     ru: "Кто они",
@@ -5469,34 +5495,38 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hali hisobot uchun suhbatlar yo'q",
     ru: "Пока нет диалогов для отчёта",
   },
-  "Nothing came in during this period. Once customers start writing, every conversation is read and summed up here. Try a longer period if you expected to see some.": {
-    uz: "Bu davrda hech narsa kelmadi. Mijozlar yoza boshlagach, har bir suhbat o'qilib, shu yerda jamlanadi. Suhbatlar bo'lishi kerak deb o'ylasangiz, uzoqroq davrni tanlang.",
-    ru: "За этот период ничего не пришло. Когда клиенты начнут писать, каждый диалог будет прочитан и подытожен здесь. Если диалоги должны были быть, выберите период подлиннее.",
-  },
+  "Nothing came in during this period. Once customers start writing, every conversation is read and summed up here. Try a longer period if you expected to see some.":
+    {
+      uz: "Bu davrda hech narsa kelmadi. Mijozlar yoza boshlagach, har bir suhbat o'qilib, shu yerda jamlanadi. Suhbatlar bo'lishi kerak deb o'ylasangiz, uzoqroq davrni tanlang.",
+      ru: "За этот период ничего не пришло. Когда клиенты начнут писать, каждый диалог будет прочитан и подытожен здесь. Если диалоги должны были быть, выберите период подлиннее.",
+    },
   "What got resolved": {
     uz: "Nima hal bo'ldi",
     ru: "Что удалось решить",
   },
-  "How many conversations your assistant solved on its own, and how much of your team's time that saved.": {
-    uz: "Yordamchingiz nechta suhbatni o'zi hal qilgani va bu jamoangizning qancha vaqtini tejagani.",
-    ru: "Сколько диалогов ассистент решил сам и сколько времени это сэкономило вашей команде.",
-  },
+  "How many conversations your assistant solved on its own, and how much of your team's time that saved.":
+    {
+      uz: "Yordamchingiz nechta suhbatni o'zi hal qilgani va bu jamoangizning qancha vaqtini tejagani.",
+      ru: "Сколько диалогов ассистент решил сам и сколько времени это сэкономило вашей команде.",
+    },
   "What was handed over": {
     uz: "Nima odamga topshirildi",
     ru: "Что передали человеку",
   },
-  "When a customer needed a person, and how long they waited for the first reply.": {
-    uz: "Mijozga qachon odam kerak bo'lgani va birinchi javobni qancha kutgani.",
-    ru: "Когда клиенту понадобился человек и сколько он ждал первого ответа.",
-  },
+  "When a customer needed a person, and how long they waited for the first reply.":
+    {
+      uz: "Mijozga qachon odam kerak bo'lgani va birinchi javobni qancha kutgani.",
+      ru: "Когда клиенту понадобился человек и сколько он ждал первого ответа.",
+    },
   "The questions it couldn't answer, so you can add the answer once.": {
     uz: "U javob bera olmagan savollar — javobni bir marta qo'shib qo'yishingiz uchun.",
     ru: "Вопросы, на которые он не смог ответить, — чтобы вы один раз добавили ответ.",
   },
-  "Upload a document or add a web page. Your assistant reads it and starts answering from it.": {
-    uz: "Hujjat yuklang yoki veb-sahifa qo'shing. Yordamchingiz uni o'qib chiqadi va shu asosda javob bera boshlaydi.",
-    ru: "Загрузите документ или добавьте веб-страницу. Ассистент прочитает её и начнёт отвечать по ней.",
-  },
+  "Upload a document or add a web page. Your assistant reads it and starts answering from it.":
+    {
+      uz: "Hujjat yuklang yoki veb-sahifa qo'shing. Yordamchingiz uni o'qib chiqadi va shu asosda javob bera boshlaydi.",
+      ru: "Загрузите документ или добавьте веб-страницу. Ассистент прочитает её и начнёт отвечать по ней.",
+    },
   "Billing and payments": {
     uz: "To'lovlar",
     ru: "Оплата и счета",
@@ -5521,12 +5551,531 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Hisobga kirish",
     ru: "Доступ к аккаунту",
   },
-  "Complaints": {
+  Complaints: {
     uz: "Shikoyatlar",
     ru: "Жалобы",
   },
-  "Other": {
+  Other: {
     uz: "Boshqa",
     ru: "Другое",
+  },
+  "Yes, I'm here.": {
+    uz: "Ha, men shu yerdaman.",
+    ru: "Да, я\u00a0здесь.",
+  },
+  "Enter the code from your authenticator app.": {
+    uz: "Autentifikator ilovangizdagi kodni kiriting.",
+    ru: "Введите код из\u00a0приложения для\u00a0входа.",
+  },
+  "We texted you a code.": {
+    uz: "Sizga SMS orqali kod yubordik.",
+    ru: "Мы отправили вам код по\u00a0SMS.",
+  },
+  "We emailed you a code.": {
+    uz: "Emailingizga kod yubordik.",
+    ru: "Мы отправили код на\u00a0вашу почту.",
+  },
+  "We'll email you a code.": {
+    uz: "Emailingizga kod yuboramiz.",
+    ru: "Отправим код на\u00a0вашу почту.",
+  },
+  "No code yet? Look in spam.": {
+    uz: "Kod kelmadimi? Spam papkasini tekshiring.",
+    ru: "Нет кода? Загляните в\u00a0спам.",
+  },
+  "Free. No card needed.": {
+    uz: "Bepul. Karta kerak emas.",
+    ru: "Бесплатно. Карта не\u00a0нужна.",
+  },
+
+  // Shop: products and orders.
+  Shop: {
+    uz: "Do'kon",
+    ru: "Магазин",
+  },
+  Orders: {
+    uz: "Buyurtmalar",
+    ru: "Заказы",
+  },
+  Products: {
+    uz: "Mahsulotlar",
+    ru: "Товары",
+  },
+  "What your assistant sold in the chat. Customers pay in cash when it arrives.":
+    {
+      uz: "Yordamchingiz chatda sotganlari. Mijozlar yetkazilganda naqd to'laydi.",
+      ru: "Что ассистент продал в чате. Клиенты платят наличными при получении.",
+    },
+  "What you sell, at your prices. Your assistant offers these to customers and never makes up a price.":
+    {
+      uz: "Siz sotadigan mahsulotlar, sizning narxlaringizda. Yordamchingiz ularni mijozlarga taklif qiladi va narxni o'zidan to'qimaydi.",
+      ru: "Что вы продаёте и по каким ценам. Ассистент предлагает эти товары клиентам и никогда не выдумывает цену.",
+    },
+  "Paste a list": {
+    uz: "Ro'yxatni joylash",
+    ru: "Вставить список",
+  },
+  "Add product": {
+    uz: "Mahsulot qo'shish",
+    ru: "Добавить товар",
+  },
+  "Add products": {
+    uz: "Mahsulot qo'shish",
+    ru: "Добавить товары",
+  },
+  "Add your first product": {
+    uz: "Birinchi mahsulotni qo'shish",
+    ru: "Добавить первый товар",
+  },
+  "Add what you sell. Your assistant takes the orders.": {
+    uz: "Sotadigan narsangizni qo'shing. Buyurtmani yordamchingiz oladi.",
+    ru: "Добавьте свои товары. Заказы примет ассистент.",
+  },
+  "It answers with your prices and photos, asks for the address and phone, and sends you the finished order.":
+    {
+      uz: "U narx va rasmlaringiz bilan javob beradi, manzil va telefonni so'raydi va sizga tayyor buyurtmani yuboradi.",
+      ru: "Он отвечает с вашими ценами и фото, спрашивает адрес и телефон и присылает вам готовый заказ.",
+    },
+  "Do you have white trainers in 42?": {
+    uz: "42 razmerli oq krossovka bormi?",
+    ru: "Есть белые кроссовки 42 размера?",
+  },
+  "Yes, one pair left. They're 690 000 so'm. Where should we deliver?": {
+    uz: "Ha, bitta juft qoldi. Narxi 690 000 so'm. Qayerga yetkazib beraylik?",
+    ru: "Да, осталась одна пара. Цена 690 000 сум. Куда доставить?",
+  },
+  "Chilonzor 9, building 12": {
+    uz: "Chilonzor 9, 12-uy",
+    ru: "Чиланзар 9, дом 12",
+  },
+  "Your assistant sells these in chat": {
+    uz: "Yordamchingiz bularni chatda sotadi",
+    ru: "Ассистент продаёт это в чате",
+  },
+  "Selling in chat is off": {
+    uz: "Chatda sotish o'chirilgan",
+    ru: "Продажи в чате выключены",
+  },
+  "Sell in chat": {
+    uz: "Chatda sotish",
+    ru: "Продавать в чате",
+  },
+  "Free delivery. Cash on delivery.": {
+    uz: "Yetkazib berish bepul. Yetkazilganda naqd to'lanadi.",
+    ru: "Бесплатная доставка. Оплата наличными при получении.",
+  },
+  "Delivery settings": {
+    uz: "Yetkazib berish sozlamalari",
+    ru: "Настройки доставки",
+  },
+  "Sold out": {
+    uz: "Tugagan",
+    ru: "Нет в наличии",
+  },
+  "Always available": {
+    uz: "Doim bor",
+    ru: "Всегда в наличии",
+  },
+  "On sale": {
+    uz: "Sotuvda",
+    ru: "В продаже",
+  },
+  "1 product": {
+    uz: "1 ta mahsulot",
+    ru: "1 товар",
+  },
+  "Search products": {
+    uz: "Mahsulot qidirish",
+    ru: "Поиск товаров",
+  },
+  "No product matches your search.": {
+    uz: "Qidiruvga mos mahsulot topilmadi.",
+    ru: "По запросу товаров не найдено.",
+  },
+  "Edit product": {
+    uz: "Mahsulotni tahrirlash",
+    ru: "Изменить товар",
+  },
+  "New product": {
+    uz: "Yangi mahsulot",
+    ru: "Новый товар",
+  },
+  "Your assistant tells customers exactly what you write here.": {
+    uz: "Yordamchingiz mijozlarga aynan shu yerda yozganingizni aytadi.",
+    ru: "Ассистент сообщает клиентам именно то, что вы здесь напишете.",
+  },
+  "Change photo": {
+    uz: "Rasmni almashtirish",
+    ru: "Заменить фото",
+  },
+  "Add a photo": {
+    uz: "Rasm qo'shish",
+    ru: "Добавить фото",
+  },
+  "Customers see it in the chat": {
+    uz: "Mijozlar uni chatda ko'radi",
+    ru: "Клиенты увидят его в чате",
+  },
+  "Remove photo": {
+    uz: "Rasmni olib tashlash",
+    ru: "Убрать фото",
+  },
+  "Material, colour, warranty: whatever customers ask about.": {
+    uz: "Material, rang, kafolat: mijozlar so'raydigan hamma narsa.",
+    ru: "Материал, цвет, гарантия: всё, о чём спрашивают клиенты.",
+  },
+  "Sizes or colours": {
+    uz: "O'lcham yoki rang",
+    ru: "Размеры или цвета",
+  },
+  "How many left": {
+    uz: "Nechta qoldi",
+    ru: "Сколько осталось",
+  },
+  "Remove option": {
+    uz: "Variantni olib tashlash",
+    ru: "Убрать вариант",
+  },
+  "Leave the number empty if you don't count it.": {
+    uz: "Sanamasangiz, sonini bo'sh qoldiring.",
+    ru: "Если не считаете остаток, оставьте число пустым.",
+  },
+  "Leave it empty if you don't count it. When it reaches zero, your assistant says it's sold out.":
+    {
+      uz: "Sanamasangiz, bo'sh qoldiring. Nolga yetganda yordamchingiz tugaganini aytadi.",
+      ru: "Если не считаете остаток, оставьте пустым. Когда дойдёт до нуля, ассистент скажет, что товар закончился.",
+    },
+  "Add sizes or colours": {
+    uz: "O'lcham yoki rang qo'shish",
+    ru: "Добавить размеры или цвета",
+  },
+  "Product added": {
+    uz: "Mahsulot qo'shildi",
+    ru: "Товар добавлен",
+  },
+  "Product deleted": {
+    uz: "Mahsulot o'chirildi",
+    ru: "Товар удалён",
+  },
+  "Delete product": {
+    uz: "Mahsulotni o'chirish",
+    ru: "Удалить товар",
+  },
+  "Delete this product?": {
+    uz: "Bu mahsulot o'chirilsinmi?",
+    ru: "Удалить этот товар?",
+  },
+  "Your assistant stops offering it. Orders already placed stay as they are.": {
+    uz: "Yordamchingiz uni endi taklif qilmaydi. Berilgan buyurtmalar o'zgarmaydi.",
+    ru: "Ассистент перестанет его предлагать. Уже сделанные заказы не изменятся.",
+  },
+  "Couldn't save the product. Try again.": {
+    uz: "Mahsulotni saqlab bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось сохранить товар. Попробуйте ещё раз.",
+  },
+  "Couldn't delete the product. Try again.": {
+    uz: "Mahsulotni o'chirib bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось удалить товар. Попробуйте ещё раз.",
+  },
+  "Couldn't save. Try again.": {
+    uz: "Saqlab bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось сохранить. Попробуйте ещё раз.",
+  },
+  "That photo couldn't be opened. Try a JPG or PNG.": {
+    uz: "Bu rasmni ochib bo'lmadi. JPG yoki PNG tanlang.",
+    ru: "Не удалось открыть фото. Выберите JPG или PNG.",
+  },
+  "Your assistant adds this to every order. Customers pay in cash when it arrives.":
+    {
+      uz: "Yordamchingiz buni har bir buyurtmaga qo'shadi. Mijozlar yetkazilganda naqd to'laydi.",
+      ru: "Ассистент добавляет это к каждому заказу. Клиенты платят наличными при получении.",
+    },
+  "Delivery price": {
+    uz: "Yetkazib berish narxi",
+    ru: "Цена доставки",
+  },
+  "Leave it empty if delivery is free.": {
+    uz: "Yetkazib berish bepul bo'lsa, bo'sh qoldiring.",
+    ru: "Если доставка бесплатная, оставьте пустым.",
+  },
+  "Free for orders from": {
+    uz: "Shu summadan bepul",
+    ru: "Бесплатно при заказе от",
+  },
+  "Leave it empty to charge for every delivery.": {
+    uz: "Har safar pullik bo'lsa, bo'sh qoldiring.",
+    ru: "Оставьте пустым, если доставка всегда платная.",
+  },
+  "Where and how fast you deliver": {
+    uz: "Qayerga va qancha vaqtda yetkazasiz",
+    ru: "Куда и как быстро доставляете",
+  },
+  "Your assistant answers questions about delivery with this.": {
+    uz: "Yordamchingiz yetkazib berish haqidagi savollarga shu bilan javob beradi.",
+    ru: "Этим ассистент отвечает на вопросы о доставке.",
+  },
+  "Tashkent in one day, other regions in three": {
+    uz: "Toshkentga bir kunda, viloyatlarga uch kunda",
+    ru: "По Ташкенту за день, в другие регионы за три",
+  },
+  "Copy rows from Excel or Google Sheets and paste them here.": {
+    uz: "Excel yoki Google Sheets'dan qatorlarni nusxalab, shu yerga joylang.",
+    ru: "Скопируйте строки из Excel или Google Таблиц и вставьте сюда.",
+  },
+  "Your products": {
+    uz: "Mahsulotlaringiz",
+    ru: "Ваши товары",
+  },
+  "Columns in this order: name, price, how many left, description. The last two can be empty.":
+    {
+      uz: "Ustunlar tartibi: nomi, narxi, nechta qolgani, tavsif. Oxirgi ikkitasi bo'sh bo'lishi mumkin.",
+      ru: "Порядок столбцов: название, цена, остаток, описание. Последние два можно оставить пустыми.",
+    },
+  "1 row has no price and will be left out": {
+    uz: "1 qatorda narx yo'q, u qo'shilmaydi",
+    ru: "В 1 строке нет цены, она не будет добавлена",
+  },
+  "1 product added": {
+    uz: "1 ta mahsulot qo'shildi",
+    ru: "Добавлен 1 товар",
+  },
+  "Couldn't add the products. Try again.": {
+    uz: "Mahsulotlarni qo'shib bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось добавить товары. Попробуйте ещё раз.",
+  },
+  "Adding…": {
+    uz: "Qo'shilmoqda…",
+    ru: "Добавляем…",
+  },
+  "To send": {
+    uz: "Yuborish kerak",
+    ru: "К отправке",
+  },
+  "On the way": {
+    uz: "Yo'lda",
+    ru: "В пути",
+  },
+  Delivered: {
+    uz: "Yetkazildi",
+    ru: "Доставлен",
+  },
+  Cancelled: {
+    uz: "Bekor qilingan",
+    ru: "Отменён",
+  },
+  "Mark as sent": {
+    uz: "Yuborish",
+    ru: "Отправить",
+  },
+  "Marked as sent": {
+    uz: "Yuborildi deb belgilandi",
+    ru: "Отмечен отправленным",
+  },
+  "Delivered and paid": {
+    uz: "Yetkazildi va to'landi",
+    ru: "Доставлен и оплачен",
+  },
+  "Marked as delivered": {
+    uz: "Yetkazildi deb belgilandi",
+    ru: "Отмечен доставленным",
+  },
+  "Couldn't undo. Try again.": {
+    uz: "Ortga qaytarib bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось отменить действие. Попробуйте ещё раз.",
+  },
+  "Couldn't update the order. Try again.": {
+    uz: "Buyurtmani yangilab bo'lmadi. Qayta urinib ko'ring.",
+    ru: "Не удалось обновить заказ. Попробуйте ещё раз.",
+  },
+  "The customer cancelled this order in the chat.": {
+    uz: "Mijoz bu buyurtmani chatda bekor qilgan.",
+    ru: "Клиент отменил этот заказ в чате.",
+  },
+  "Your team cancelled this order.": {
+    uz: "Bu buyurtmani jamoangiz bekor qilgan.",
+    ru: "Этот заказ отменила ваша команда.",
+  },
+  "Cash on delivery": {
+    uz: "Yetkazilganda naqd",
+    ru: "Наличными при получении",
+  },
+  "Deliver to": {
+    uz: "Yetkazish manzili",
+    ru: "Куда доставить",
+  },
+  Address: {
+    uz: "Manzil",
+    ru: "Адрес",
+  },
+  Note: {
+    uz: "Izoh",
+    ru: "Примечание",
+  },
+  "Order restored": {
+    uz: "Buyurtma tiklandi",
+    ru: "Заказ восстановлен",
+  },
+  "Restore order": {
+    uz: "Buyurtmani tiklash",
+    ru: "Восстановить заказ",
+  },
+  "Cancel order": {
+    uz: "Buyurtmani bekor qilish",
+    ru: "Отменить заказ",
+  },
+  "Order cancelled": {
+    uz: "Buyurtma bekor qilindi",
+    ru: "Заказ отменён",
+  },
+  "Cancel this order?": {
+    uz: "Bu buyurtma bekor qilinsinmi?",
+    ru: "Отменить этот заказ?",
+  },
+  "The products go back on sale. The customer isn't told, so write to them in the chat.":
+    {
+      uz: "Mahsulotlar yana sotuvga qaytadi. Mijozga xabar bormaydi, unga chatda yozing.",
+      ru: "Товары вернутся в продажу. Клиент не получит уведомления, напишите ему в чате.",
+    },
+  "Every order has been sent.": {
+    uz: "Hamma buyurtma yuborilgan.",
+    ru: "Все заказы отправлены.",
+  },
+  "Nothing is on the way right now.": {
+    uz: "Hozir yo'lda buyurtma yo'q.",
+    ru: "Сейчас в пути ничего нет.",
+  },
+  "Delivered orders show up here.": {
+    uz: "Yetkazilgan buyurtmalar shu yerda ko'rinadi.",
+    ru: "Здесь появятся доставленные заказы.",
+  },
+  "No order has been cancelled.": {
+    uz: "Bekor qilingan buyurtma yo'q.",
+    ru: "Отменённых заказов нет.",
+  },
+  "No order matches your search.": {
+    uz: "Qidiruvga mos buyurtma topilmadi.",
+    ru: "По запросу заказов не найдено.",
+  },
+  "No orders to show.": {
+    uz: "Ko'rsatadigan buyurtma yo'q.",
+    ru: "Заказов пока нет.",
+  },
+  "Ready for your first order": {
+    uz: "Birinchi buyurtmaga hammasi tayyor",
+    ru: "Всё готово к первому заказу",
+  },
+  "Orders from your chats land here": {
+    uz: "Chatdagi buyurtmalar shu yerga tushadi",
+    ru: "Здесь появятся заказы из чатов",
+  },
+  "When a customer buys in the chat, the order shows up here with their address and phone. Try it yourself as a customer.":
+    {
+      uz: "Mijoz chatda xarid qilsa, buyurtma manzili va telefoni bilan shu yerda chiqadi. O'zingiz mijoz sifatida sinab ko'ring.",
+      ru: "Когда клиент купит в чате, заказ появится здесь с адресом и телефоном. Попробуйте сами в роли клиента.",
+    },
+  "Add what you sell, and your assistant takes orders from customers in the chat, day and night.":
+    {
+      uz: "Sotadigan narsangizni qo'shing, yordamchingiz mijozlardan chatda kechayu kunduz buyurtma oladi.",
+      ru: "Добавьте свои товары, и ассистент будет принимать заказы в чате днём и ночью.",
+    },
+  "Try ordering": {
+    uz: "Buyurtma berib ko'rish",
+    ru: "Попробовать заказать",
+  },
+  "Sold in the last 7 days": {
+    uz: "So'nggi 7 kunda sotildi",
+    ru: "Продано за последние 7 дней",
+  },
+  "1 order": {
+    uz: "1 ta buyurtma",
+    ru: "1 заказ",
+  },
+  "Waiting to be sent": {
+    uz: "Yuborilishini kutmoqda",
+    ru: "Ждут отправки",
+  },
+  "Nothing to send": {
+    uz: "Yuboradigan narsa yo'q",
+    ru: "Отправлять нечего",
+  },
+  "New orders show up here until you mark them as sent.": {
+    uz: "Yangi buyurtmalar yuborildi deb belgilaguningizcha shu yerda turadi.",
+    ru: "Новые заказы видны здесь, пока вы не отметите их отправленными.",
+  },
+  "All orders": {
+    uz: "Barcha buyurtmalar",
+    ru: "Все заказы",
+  },
+  "Filter orders": {
+    uz: "Buyurtmalarni saralash",
+    ru: "Фильтр заказов",
+  },
+  "Search orders": {
+    uz: "Buyurtma qidirish",
+    ru: "Поиск заказов",
+  },
+  "Number, phone or product": {
+    uz: "Raqam, telefon yoki mahsulot",
+    ru: "Номер, телефон или товар",
+  },
+  "Sold in chat": {
+    uz: "Chatda sotildi",
+    ru: "Продано в чате",
+  },
+  "1 order to send": {
+    uz: "1 ta buyurtmani yuborish kerak",
+    ru: "1 заказ к отправке",
+  },
+  "See the address and mark it as sent": {
+    uz: "Manzilni ko'ring va yuborildi deb belgilang",
+    ru: "Посмотрите адрес и отметьте отправку",
+  },
+  "A customer places an order": {
+    uz: "Mijoz buyurtma beradi",
+    ru: "Клиент делает заказ",
+  },
+  "What they bought, the total, their address and phone.": {
+    uz: "Nima olgani, jami summa, manzili va telefoni.",
+    ru: "Что купили, сумма, адрес и телефон.",
+  },
+  "Takes an order": {
+    uz: "Buyurtma oladi",
+    ru: "Принимает заказ",
+  },
+  "Give the product a name of up to 120 characters.": {
+    uz: "Mahsulotga 120 belgigacha nom bering.",
+    ru: "Укажите название до 120 символов.",
+  },
+  "Enter a price above zero.": {
+    uz: "Noldan katta narx kiriting.",
+    ru: "Укажите цену больше нуля.",
+  },
+  "Stock must be a whole number.": {
+    uz: "Qoldiq butun son bo'lishi kerak.",
+    ru: "Остаток должен быть целым числом.",
+  },
+  "Two options have the same name.": {
+    uz: "Ikkita variantning nomi bir xil.",
+    ru: "У двух вариантов одинаковое название.",
+  },
+  "You already have a product with this name.": {
+    uz: "Bunday nomli mahsulot allaqachon bor.",
+    ru: "Товар с таким названием уже есть.",
+  },
+  "Choose an image of up to 5 MB.": {
+    uz: "5 MB gacha rasm tanlang.",
+    ru: "Выберите изображение до 5 МБ.",
+  },
+  "Upload the photo again.": {
+    uz: "Rasmni qaytadan yuklang.",
+    ru: "Загрузите фото ещё раз.",
+  },
+  "Check the phone number.": {
+    uz: "Telefon raqamini tekshiring.",
+    ru: "Проверьте номер телефона.",
+  },
+  "Enter the delivery address.": {
+    uz: "Yetkazish manzilini kiriting.",
+    ru: "Укажите адрес доставки.",
   },
 }

@@ -14,18 +14,10 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@workspace/ui/components/input-otp"
-import {
-  ArrowRightIcon,
-  KeyRoundIcon,
-  LockKeyholeIcon,
-  MailCheckIcon,
-  ShieldCheckIcon,
-} from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 import { finalizeAuthSession } from "@/modules/auth/lib/finalize-auth"
-import { AuthDivider } from "./auth-divider"
 import {
   AuthErrors,
   AuthModeSwitch,
@@ -35,6 +27,7 @@ import {
 } from "./auth-fields"
 import { AuthFormHeader } from "./auth-form-header"
 import { AuthSocialButtons } from "./auth-social-buttons"
+import { useAuthProgress } from "./auth-stage"
 
 type SignInStep =
   | "credentials"
@@ -97,6 +90,21 @@ export const CustomSignInForm = () => {
   const [newPassword, setNewPassword] = useState("")
 
   const isLoading = fetchStatus === "fetching"
+
+  const done = {
+    credentials: (/.@.+\../.test(email) ? 0.5 : 0) + (password ? 0.42 : 0),
+    forgot: /.@.+\../.test(email) ? 0.3 : 0,
+    mfa: 0.88 + mfaCode.length * 0.01,
+    "reset-code": 0.3 + resetCode.length * 0.05,
+    "new-password": 0.6 + Math.min(8, newPassword.length) * 0.04,
+  }[step]
+  const refused =
+    !!errors?.global?.length ||
+    Object.values(errors?.fields ?? {}).some(Boolean)
+  useAuthProgress(
+    isLoading ? Math.min(1, done + 0.08) : done,
+    refused && !isLoading
+  )
 
   const completeSignIn = async () => {
     if (!signIn) return
@@ -211,12 +219,11 @@ export const CustomSignInForm = () => {
           backLabel="Back to sign in"
           description={
             codeChannel === "totp"
-              ? "Open your authenticator app and enter the 6-digit code it shows for Osonflow."
+              ? "Enter the code from your authenticator app."
               : codeChannel === "phone"
-                ? "We texted a 6-digit code to the phone number on your account."
-                : "We emailed a 6-digit code to the address on your account."
+                ? "We texted you a code."
+                : "We emailed you a code."
           }
-          icon={ShieldCheckIcon}
           onBack={backToSignIn}
           title="Confirm it's you"
         />
@@ -273,8 +280,7 @@ export const CustomSignInForm = () => {
       <div className="auth-step" key="forgot">
         <AuthFormHeader
           backLabel="Back to sign in"
-          description="Enter the email you sign in with and we'll send you a code to choose a new password."
-          icon={KeyRoundIcon}
+          description="We'll email you a code."
           onBack={backToSignIn}
           title="Reset your password"
         />
@@ -325,8 +331,7 @@ export const CustomSignInForm = () => {
       <div className="auth-step" key="reset-code">
         <AuthFormHeader
           backLabel="Back"
-          description="Enter the 6-digit code we just sent. It can take a minute to arrive. Check your spam folder too."
-          icon={MailCheckIcon}
+          description="No code yet? Look in spam."
           onBack={() => {
             signIn?.reset()
             setStep("forgot")
@@ -397,11 +402,7 @@ export const CustomSignInForm = () => {
   if (step === "new-password") {
     return (
       <div className="auth-step" key="new-password">
-        <AuthFormHeader
-          description="Pick something you haven't used here before. You'll be signed in straight away."
-          icon={LockKeyholeIcon}
-          title="Choose a new password"
-        />
+        <AuthFormHeader title="Choose a new password" />
 
         <form className="space-y-6" onSubmit={handleNewPassword}>
           <FieldGroup>
@@ -446,13 +447,10 @@ export const CustomSignInForm = () => {
     <div className="auth-step" key="credentials">
       <AuthModeSwitch mode="sign-in" />
 
-      <AuthFormHeader
-        description="Sign in to reply to customers, teach your assistant and see how it's doing."
-        title="Welcome back"
-      />
+      <AuthFormHeader title="Welcome back" />
 
       <AuthSocialButtons mode="sign-in" redirectUrl={redirectUrl} />
-      <AuthDivider />
+      <p className="auth-or">or use your email</p>
 
       <form className="space-y-6" onSubmit={handleCredentials}>
         <FieldGroup>
@@ -483,7 +481,7 @@ export const CustomSignInForm = () => {
             <div className="flex items-center justify-between gap-3">
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <button
-                className="auth-link text-[0.84rem]"
+                className="auth-link"
                 onClick={() => {
                   signIn?.reset()
                   setStep("forgot")
@@ -517,14 +515,7 @@ export const CustomSignInForm = () => {
           disabled={isLoading}
           type="submit"
         >
-          {isLoading ? (
-            <Busy label="Signing in…" />
-          ) : (
-            <>
-              Sign in
-              <ArrowRightIcon aria-hidden className="auth-arrow size-4" />
-            </>
-          )}
+          {isLoading ? <Busy label="Signing in…" /> : "Sign in"}
         </Button>
       </form>
     </div>

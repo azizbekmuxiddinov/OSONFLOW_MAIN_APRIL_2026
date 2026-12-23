@@ -4,10 +4,6 @@ import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from "lucide-react"
 import { Hint } from "@workspace/ui/components/hint"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { heroForIcon } from "./object-3d"
-import { PageObject } from "./page-object"
-import { RollingNumber, isRollable } from "./rolling-number"
-
 /**
  * Report primitives — the working layout shared by the data tabs (Analytics,
  * Leads, Customer memory, Knowledge base, Teach, Follow-ups and the setup
@@ -49,7 +45,6 @@ export const PageBar = ({
   <header className={cn("dash-topbar", className)}>
     <div className="min-w-[min(100%,18rem)] flex-1">
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <PageObject />
         <h1 className="dash-topbar-title">{title}</h1>
         {meta}
       </div>
@@ -194,7 +189,7 @@ export const StripFigure = ({
         data-empty={isEmptyFigure(value) ? "" : undefined}
         data-size={isWordFigure(value) ? "word" : undefined}
       >
-        {isRollable(value) ? <RollingNumber value={String(value)} /> : value}
+        {value}
       </p>
       {delta ? <span className="pb-1">{delta}</span> : null}
     </div>
@@ -305,11 +300,9 @@ export const ReportIntro = ({
                 {index + 1}
               </span>
             ) : item.icon ? (
-              (heroForIcon(item.icon, "size-14 -ml-1.5 -mb-1") ?? (
-                <span className="dash-mark">
+              <span className="dash-mark">
                   <item.icon className="size-4" />
                 </span>
-              ))
             ) : null}
             <p className="mt-3.5 text-sm font-medium text-foreground">
               {item.title}
@@ -341,13 +334,11 @@ export const ReportQuiet = ({
       className
     )}
   >
-    {Icon
-      ? (heroForIcon(Icon, "size-16") ?? (
-          <span className="report-empty-icon">
+    {Icon ? (
+      <span className="report-empty-icon">
             <Icon className="size-4" />
           </span>
-        ))
-      : null}
+    ) : null}
     <p className="max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
       {children}
     </p>

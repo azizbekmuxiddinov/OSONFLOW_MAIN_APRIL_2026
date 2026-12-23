@@ -19,12 +19,15 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import {
+  ArrowRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  GlobeIcon,
   MenuIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
+  SearchIcon,
 } from "lucide-react"
 
 import { Hint } from "@workspace/ui/components/hint"
@@ -45,7 +48,6 @@ import {
 import type { Language } from "@/lib/i18n/translations"
 import { useConversationView } from "../../hooks/use-conversation-view"
 import { DashboardThemeToggle } from "../dashboard-theme-toggle"
-import { DashIcon, Object3D } from "../object-3d"
 import { AttentionMenu } from "./attention-menu"
 import { CommandMenu } from "./command-menu"
 import { ShortcutsDialog } from "./shortcuts-dialog"
@@ -61,18 +63,12 @@ import { recordRecentPage } from "./recent-pages"
 /** How long after "G" the second key still counts as a go-to shortcut. */
 const GO_TO_WINDOW_MS = 1200
 
-/** One easing and one spring for everything the shell moves. */
+/** The one easing the shell uses. */
 const EASE_OUT = [0.16, 1, 0.3, 1] as const
-const PILL_SPRING = {
-  type: "spring",
-  stiffness: 520,
-  damping: 42,
-  mass: 0.8,
-} as const
 
 /**
  * The dashboard frame: a sidebar that names every area (Vercel-style, opening
- * an area slides to its pages) on the warm canvas, and the page itself in a
+ * an area slides to its pages) on the linen canvas, and the page itself in a
  * panel floating beside it. Collapsed, the sidebar is a narrow icon rail.
  */
 
@@ -256,6 +252,11 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
     api.private.learning.counts,
     hasOrganization ? {} : "skip"
   )
+  const newOrders =
+    useQuery(
+      api.private.orders.getNewCount,
+      hasOrganization ? {} : "skip"
+    ) ?? 0
   const markConversationsRead = useMutation(
     api.private.conversations.markAllAsRead
   )
@@ -329,6 +330,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
       ? 0
       : voiceUnreadCount,
     "/teach": answersWaiting,
+    "/orders": newOrders,
   }
 
   const setup =
@@ -348,31 +350,9 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
       ? conversationUnreadCount + voiceUnreadCount > 0
       : id === "assistant"
         ? answersWaiting > 0
-        : false
-
-  // A new page settles in rather than snapping: a short fade and a 4px rise
-  // each time the top-level page changes. Moving inside a page (opening a
-  // conversation, a workflow) does not replay it.
-  const pageRef = useRef<HTMLElement>(null)
-  const pageKey = pathname.split("/")[1] ?? ""
-  useEffect(() => {
-    const node = pageRef.current
-    if (
-      !node ||
-      typeof node.animate !== "function" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return
-    }
-
-    node.animate(
-      [
-        { opacity: 0, transform: "translateY(4px)" },
-        { opacity: 1, transform: "translateY(0)" },
-      ],
-      { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
-    )
-  }, [pageKey])
+        : id === "shop"
+          ? newOrders > 0
+          : false
 
   return (
     <>
@@ -390,6 +370,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                       unreadConversations: conversationUnreadCount,
                       unreadCalls: voiceUnreadCount,
                       answersWaiting,
+                      newOrders,
                       setup,
                     }}
                     expanded
@@ -454,6 +435,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                     unreadConversations: conversationUnreadCount,
                     unreadCalls: voiceUnreadCount,
                     answersWaiting,
+                    newOrders,
                     setup,
                   }}
                 />
@@ -465,7 +447,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                   onClick={() => setIsCommandOpen(true)}
                   type="button"
                 >
-                  <Object3D className="size-5" muted name="search" />
+                  <SearchIcon className="size-[18px]" strokeWidth={1.8} />
                 </button>
               </Hint>
               <LanguageSwitcher
@@ -511,9 +493,8 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
             </header>
 
             <main
-              className="dash-page relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-[18px]"
+              className="dash-page relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-[20px]"
               id="main"
-              ref={pageRef}
             >
               {children}
             </main>
@@ -674,11 +655,11 @@ const ExpandedNav = ({
 
       <div className="pr-1.5 pb-2">
         <button
-          className="dash-nav-item flex h-9 w-full items-center gap-2.5 rounded-lg bg-background/70 px-2.5 text-left text-[13.5px] text-muted-foreground shadow-[0_0_0_1px_var(--console-hairline)] hover:text-foreground dark:bg-white/[0.04]"
+          className="dash-nav-item flex h-9 w-full items-center gap-2.5 rounded-lg bg-background px-2.5 text-left text-[13.5px] text-muted-foreground hover:text-foreground dark:bg-white/[0.06]"
           onClick={onSearch}
           type="button"
         >
-          <Object3D className="relative size-[18px]" muted name="search" />
+          <SearchIcon className="size-4" strokeWidth={1.8} />
           <span className="flex-1 truncate">Find</span>
           <kbd className="rounded-[5px] px-1.5 text-[10.5px] font-medium text-muted-foreground shadow-[0_0_0_1px_var(--console-hairline)]">
             ⌘K
@@ -712,7 +693,7 @@ const ExpandedNav = ({
                 </span>
               </div>
               <div className="pt-1">
-                <AreaSections area={drilled} counts={counts} pillId="tree-pill" />
+                <AreaSections area={drilled} counts={counts} />
               </div>
             </motion.div>
           ) : (
@@ -784,30 +765,19 @@ const AreaRow = ({
         className={cn(
           sidebarRowClass,
           active
-            ? "font-medium text-foreground"
-            : "text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
+            ? "dash-nav-active"
+            : "text-foreground/80 hover:bg-[var(--canvas-strong)] hover:text-foreground"
         )}
         href={area.href}
         onClick={hasPages ? onOpen : undefined}
       >
-        {active ? (
-          <motion.span
-            className="dash-pill absolute inset-0 rounded-lg"
-            layoutId="tree-pill"
-            transition={PILL_SPRING}
-          />
-        ) : null}
-        <DashIcon
-          className="relative size-5 shrink-0"
-          icon={area.icon}
-          muted={!active}
-        />
+        <area.icon className="size-[18px] shrink-0" strokeWidth={1.8} />
         <span className="relative min-w-0 flex-1 truncate">{area.label}</span>
         {dot ? (
           <span className="dash-dot relative size-2 shrink-0 rounded-full bg-[var(--console-critical)]" />
         ) : null}
         {hasPages ? (
-          <ChevronRightIcon className="relative size-3.5 shrink-0 text-muted-foreground/70" />
+          <ChevronRightIcon className="relative size-3.5 shrink-0 opacity-60" />
         ) : null}
       </Link>
     </>
@@ -824,9 +794,8 @@ const LanguageRow = () => {
         sidebarRowClass,
         "cursor-pointer text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground"
       )}
-      data-object-host=""
     >
-      <Object3D className="relative size-5" muted name="language" />
+      <GlobeIcon className="size-[18px]" strokeWidth={1.8} />
       <span className="flex-1 truncate">{LANGUAGE_LABELS[language]}</span>
       <ChevronsUpDownIcon className="size-3.5 text-muted-foreground/70" />
       <select
@@ -888,25 +857,12 @@ const RailLink = ({
       className={cn(
         "dash-rail-item relative flex size-9 items-center justify-center rounded-[10px]",
         active
-          ? "text-[var(--brand-ink)]"
+          ? "dash-nav-active"
           : "text-muted-foreground hover:bg-[var(--canvas-strong)] hover:text-foreground"
       )}
       href={area.href}
     >
-      {/* One white tile that glides between areas instead of blinking. */}
-      {active ? (
-        <motion.span
-          className="dash-pill absolute inset-0 rounded-[10px]"
-          layoutId="rail-pill"
-          transition={PILL_SPRING}
-        />
-      ) : null}
-      <DashIcon
-        className="relative size-[22px]"
-        icon={area.icon}
-        muted={!active}
-        strokeWidth={active ? 2.1 : 1.8}
-      />
+      <area.icon className="size-[18px]" strokeWidth={1.8} />
       {dot ? (
         <span className="dash-dot absolute top-1.5 right-1.5 size-2 rounded-full bg-[var(--console-critical)] ring-2 ring-[var(--canvas)]" />
       ) : null}
@@ -934,11 +890,9 @@ const AreaNav = ({
 const AreaSections = ({
   area,
   counts,
-  pillId,
 }: {
   area: NavArea
   counts: Record<string, number>
-  pillId?: string
 }) => {
   const pathname = usePathname()
   const { view, setView } = useConversationView()
@@ -972,7 +926,6 @@ const AreaSections = ({
               }
               item={item}
               key={`${item.url}-${item.view ?? item.title}`}
-              pillId={pillId}
               onSelect={item.view ? () => setView(item.view!) : undefined}
             />
           ))}
@@ -987,47 +940,30 @@ const NavLink = ({
   active,
   count,
   onSelect,
-  pillId,
 }: {
   item: NavItem
   active: boolean
   count: number
   onSelect?: () => void
-  pillId?: string
 }) => (
   <Link
     aria-current={active ? "page" : undefined}
     className={cn(
       "dash-nav-item group/nav relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px]",
       active
-        ? "font-medium text-foreground"
-        : "text-foreground/75 hover:bg-[var(--canvas-strong)] hover:text-foreground",
-      active && !pillId && "dash-pill"
+        ? "dash-nav-active"
+        : "text-foreground/80 hover:bg-[var(--canvas-strong)] hover:text-foreground"
     )}
     href={item.url}
     onClick={onSelect}
   >
-    {active && pillId ? (
-      <motion.span
-        className="dash-pill absolute inset-0 rounded-lg"
-        layoutId={pillId}
-        transition={PILL_SPRING}
-      />
-    ) : null}
-    <DashIcon
-      className={cn(
-        "relative size-[18px] shrink-0 transition-colors",
-        active
-          ? "text-[var(--brand-ink)]"
-          : "text-muted-foreground group-hover/nav:text-foreground/80"
-      )}
-      icon={item.icon}
-      muted={!active}
+    <item.icon
+      className={cn("size-4 shrink-0", !active && "text-muted-foreground")}
       strokeWidth={1.8}
     />
     <span className="relative min-w-0 flex-1 truncate">{item.title}</span>
     {count > 0 ? (
-      <span className="relative inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--accent-blue)] px-1.5 text-[10.5px] leading-none font-semibold text-white tabular-nums">
+      <span className="relative inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[var(--ask)] px-1.5 text-[10.5px] leading-none font-semibold text-[#15122b] tabular-nums">
         {count > 99 ? "99+" : count}
       </span>
     ) : null}
@@ -1047,7 +983,7 @@ const SetupCard = ({ setup }: { setup: { done: number; total: number } }) => (
       <span className="ml-auto text-[11px] font-medium text-white/55 tabular-nums">
         {setup.done}/{setup.total}
       </span>
-      <Object3D className="size-4" name="arrow" />
+      <ArrowRightIcon className="size-3.5 text-white/70" />
     </span>
     <span className="mt-1.5 block text-xs leading-snug text-white/65">
       Finish the last steps so your assistant can answer customers.
@@ -1075,7 +1011,7 @@ const SetupRing = ({ done, total }: { done: number; total: number }) => {
         cy="9"
         fill="none"
         r={radius}
-        stroke="#4ade80"
+        stroke="var(--ask)"
         strokeDasharray={circumference}
         strokeDashoffset={circumference * (1 - progress)}
         strokeLinecap="round"

@@ -6,18 +6,18 @@ import { usePaginatedQuery } from "convex/react"
 import { formatDistanceToNowStrict } from "date-fns"
 import { api } from "@workspace/backend/_generated/api"
 import {
+  BellIcon,
   CheckIcon,
   ChevronRightIcon,
   CompassIcon,
   GraduationCapIcon,
   InboxIcon,
   PhoneIcon,
+  ShoppingBagIcon,
   type LucideIcon,
 } from "lucide-react"
 
-import { DashIcon, Object3D } from "../object-3d"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +28,7 @@ import { Hint } from "@workspace/ui/components/hint"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useConversationView } from "../../hooks/use-conversation-view"
+import { CustomerAvatar } from "../customer-avatar"
 
 /**
  * Everything that is waiting on a person, reachable from any page: the
@@ -42,6 +43,7 @@ export type AttentionCounts = {
   unreadConversations: number
   unreadCalls: number
   answersWaiting: number
+  newOrders: number
   setup: { done: number; total: number } | null
 }
 
@@ -71,7 +73,10 @@ export const AttentionMenu = ({
   const isWaitingLoading = open && waiting.status === "LoadingFirstPage"
 
   const badge =
-    counts.unreadConversations + counts.unreadCalls + counts.answersWaiting
+    counts.unreadConversations +
+    counts.unreadCalls +
+    counts.answersWaiting +
+    counts.newOrders
 
   const summary: {
     id: string
@@ -81,6 +86,17 @@ export const AttentionMenu = ({
     href: string
     onSelect?: () => void
   }[] = [
+    ...(counts.newOrders > 0
+      ? [
+          {
+            id: "orders",
+            icon: ShoppingBagIcon,
+            title: plural(counts.newOrders, "order to send", "orders to send"),
+            body: "See the address and mark it as sent",
+            href: "/orders",
+          },
+        ]
+      : []),
     ...(counts.unreadConversations > 0
       ? [
           {
@@ -153,7 +169,7 @@ export const AttentionMenu = ({
         )}
         type="button"
       >
-        <Object3D className="relative size-5" muted name="bell" />
+        <BellIcon className="relative size-[18px]" strokeWidth={1.8} />
         {expanded ? (
           <span aria-hidden className="flex-1 truncate">
             Needs you
@@ -240,13 +256,13 @@ export const AttentionMenu = ({
                       key={conversation._id}
                     >
                       <Link href={`/conversations/${conversation._id}`}>
-                        <DicebearAvatar
+                        <CustomerAvatar
                           className="shrink-0"
                           imageUrl={
                             conversation.contactSession.metadata
                               ?.instagramProfilePic
                           }
-                          seed={conversation.contactSession._id}
+                          name={conversation.contactSession.name}
                           size={28}
                         />
                         <span className="min-w-0 flex-1">
@@ -301,7 +317,7 @@ export const AttentionMenu = ({
                   >
                     <Link href={row.href} onClick={row.onSelect}>
                       <span className="flex size-7 shrink-0 items-center justify-center">
-                        <DashIcon className="size-5" icon={row.icon} />
+                        <row.icon className="size-4 text-muted-foreground" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-medium">

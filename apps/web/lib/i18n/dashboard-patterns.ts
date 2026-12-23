@@ -43,6 +43,45 @@ const PATTERNS: PatternSpec[] = [
   ["{n} min", "{0} daqiqa", "{0} мин"],
   ["Last {n} days", "So'nggi {0} kun", "Последние {0} {0:день|дня|дней}"],
 
+  // Shop.
+  ["{n} left", "{0} ta qoldi", "Осталось {0}"],
+  ["{n} products", "{0} ta mahsulot", "{0} {0:товар|товара|товаров}"],
+  [
+    "Add {n} products",
+    "{0} ta mahsulotni qo'shish",
+    "Добавить {0} {0:товар|товара|товаров}",
+  ],
+  ["{n} products added", "{0} ta mahsulot qo'shildi", "Добавлено товаров: {0}"],
+  [
+    "{n} skipped, already on your list",
+    "{0} tasi o'tkazib yuborildi, ro'yxatda bor",
+    "Пропущено {0}, уже есть в списке",
+  ],
+  ["and {n} more", "va yana {0} ta", "и ещё {0}"],
+  [
+    "{n} rows have no price and will be left out",
+    "{0} ta qatorda narx yo'q, ular qo'shilmaydi",
+    "Без цены строк: {0}, они не будут добавлены",
+  ],
+  ["{n} orders", "{0} ta buyurtma", "{0} {0:заказ|заказа|заказов}"],
+  [
+    "{n} orders to send",
+    "{0} ta buyurtmani yuborish kerak",
+    "{0} {0:заказ|заказа|заказов} к отправке",
+  ],
+  [
+    "Delivery {x}, free from {x}. Cash on delivery.",
+    "Yetkazib berish {0}, {1}dan bepul. Yetkazilganda naqd to'lanadi.",
+    "Доставка {0}, бесплатно от {1}. Оплата наличными при получении.",
+  ],
+  [
+    "Delivery {x}. Cash on delivery.",
+    "Yetkazib berish {0}. Yetkazilganda naqd to'lanadi.",
+    "Доставка {0}. Оплата наличными при получении.",
+  ],
+  ["Option {n}", "{0}-variant", "Вариант {0}"],
+  ["Not enough {x} left.", "{0} yetarli emas.", "Недостаточно товара: {0}."],
+
   // Counts.
   ["{n} tool", "{0} ta vosita", "{0} {0:инструмент|инструмента|инструментов}"],
   ["{n} tools", "{0} ta vosita", "{0} {0:инструмент|инструмента|инструментов}"],
@@ -183,26 +222,26 @@ const PATTERNS: PatternSpec[] = [
     "Haftalik suhbatlar, jami {0} ta. Har bir haftani o'qish uchun strelka tugmalaridan foydalaning.",
     "Диалоги по неделям, всего {0}. Используйте стрелки, чтобы прочитать каждую неделю.",
   ],
-  [
-    "{n} pts",
-    "{0} punkt",
-    "{0} п.п.",
-  ],
+  ["{n} pts", "{0} punkt", "{0} п.п."],
   [
     "{x} in the {n} days before",
     "Oldingi {1} kunda: {0}",
     "За предыдущие {1} дн.: {0}",
   ],
+  ["{n} source added", "{0} ta manba qo'shildi", "Добавлен {0} источник"],
   [
-    "{n}% the week before",
-    "Oldingi haftada: {0}%",
-    "Неделей ранее: {0}%",
+    "{n} sources added",
+    "{0} ta manba qo'shildi",
+    "Добавлено {0} {0:источник|источника|источников}",
   ],
   [
-    "{n} the week before",
-    "Oldingi haftada: {0}",
-    "Неделей ранее: {0}",
+    "Last 7 days, {n} the week before",
+    "7 kunda, oldingi haftada {0}",
+    "За 7 дней, неделей ранее {0}",
   ],
+  ["{n}% of conversations", "Suhbatlarning {0}%", "{0}% диалогов"],
+  ["{n}% the week before", "Oldingi haftada: {0}%", "Неделей ранее: {0}%"],
+  ["{n} the week before", "Oldingi haftada: {0}", "Неделей ранее: {0}"],
   [
     "Needs you, {n} new",
     "Sizni kutmoqda, {0} ta yangi",
@@ -472,6 +511,8 @@ const PATTERNS: PatternSpec[] = [
     "Bu rasm juda katta. Cheklov — {0}.",
     "Изображение слишком большое. Лимит — {0}.",
   ],
+  // Last, because {x} would also take the longer lines that end this way.
+  ["{x} the week before", "undan oldingi haftada {0}", "{0} неделей ранее"],
 ]
 
 // ---------------------------------------------------------------------------

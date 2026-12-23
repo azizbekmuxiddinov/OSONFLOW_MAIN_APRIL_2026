@@ -64,13 +64,13 @@ export const PasswordStrength = ({ password }: { password: string }) => {
           : "Strong password"
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div aria-hidden className="auth-strength" data-score={score}>
         <span />
         <span />
         <span />
       </div>
-      <p aria-live="polite" className="text-xs text-[var(--auth-ink-soft)]">
+      <p aria-live="polite" className="text-xs text-[var(--ink-2)]">
         {hint}
       </p>
     </div>
@@ -154,7 +154,7 @@ export const ResendCodeButton = ({
       {isSending ? <Spinner className="size-3.5" /> : null}
       <span>Resend code</span>
       {isCoolingDown ? (
-        <span className="text-[var(--auth-ink-faint)] tabular-nums">
+        <span className="text-[var(--ink-2)] tabular-nums">
           0:{String(secondsLeft).padStart(2, "0")}
         </span>
       ) : null}
@@ -172,7 +172,6 @@ export const AuthModeSwitch = ({ mode }: { mode: "sign-in" | "sign-up" }) => {
 
   return (
     <nav aria-label="Account" className="auth-switch" data-mode={mode}>
-      <span aria-hidden className="auth-switch__thumb" />
       <Link
         aria-current={mode === "sign-in" ? "page" : undefined}
         className="auth-switch__item"
@@ -199,21 +198,11 @@ export const AuthModeSwitch = ({ mode }: { mode: "sign-in" | "sign-up" }) => {
 export const AuthFormSkeleton = () => (
   <div aria-busy="true" className="auth-step" role="status">
     <span className="sr-only">Loading</span>
-    <Skeleton className="h-12 w-full rounded-full" />
-    <div className="space-y-3">
-      <Skeleton className="h-10 w-3/5 rounded-xl" />
-      <Skeleton className="h-4 w-4/5 rounded-full" />
-    </div>
-    <Skeleton className="h-12 w-full rounded-full" />
-    <Skeleton className="h-px w-full" />
-    <div className="space-y-2">
-      <Skeleton className="h-3.5 w-16 rounded-full" />
-      <Skeleton className="h-12 w-full rounded-2xl" />
-    </div>
-    <div className="space-y-2">
-      <Skeleton className="h-3.5 w-20 rounded-full" />
-      <Skeleton className="h-12 w-full rounded-2xl" />
-    </div>
-    <Skeleton className="h-12 w-full rounded-full" />
+    <Skeleton className="auth-bone h-12" />
+    <Skeleton className="auth-bone h-12 w-3/5" />
+    <Skeleton className="auth-bone h-14" />
+    <Skeleton className="auth-bone mt-4 h-14" />
+    <Skeleton className="auth-bone h-14" />
+    <Skeleton className="auth-bone h-14" />
   </div>
 )

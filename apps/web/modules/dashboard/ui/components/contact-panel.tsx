@@ -4,7 +4,6 @@ import { getCountryFlagUrl, getCountryFromTimezone } from "@/lib/country-utils"
 import { api } from "@workspace/backend/_generated/api"
 import { Id } from "@workspace/backend/_generated/dataModel"
 import { Button } from "@workspace/ui/components/button"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useAction, useQuery } from "convex/react"
 import { useParams } from "next/navigation"
@@ -31,6 +30,8 @@ import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
 import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
+import { ContactOrders } from "@/modules/shop/ui/components/contact-orders"
+import { CustomerAvatar } from "./customer-avatar"
 
 type InfoItem = {
   label: string
@@ -74,6 +75,10 @@ export const ContactPanel = () => {
   const customerMemory = useQuery(
     api.private.customerMemories.getByEmail,
     contactSession?.email ? { email: contactSession.email } : "skip"
+  )
+  const orders = useQuery(
+    api.private.orders.getForConversation,
+    conversationId ? { conversationId } : "skip"
   )
   const [isRefreshingInstagramProfile, setIsRefreshingInstagramProfile] =
     useState(false)
@@ -365,7 +370,7 @@ export const ContactPanel = () => {
         {/* Profile */}
         <div className="border-b border-[var(--console-hairline-soft)] px-4 py-4">
           <div className="flex items-center gap-3">
-            <DicebearAvatar
+            <CustomerAvatar
               badgeImageUrl={
                 countryInfo?.code
                   ? getCountryFlagUrl(countryInfo.code)
@@ -373,7 +378,7 @@ export const ContactPanel = () => {
               }
               className="shrink-0"
               imageUrl={instagramProfilePic}
-              seed={contactSession._id}
+              name={contactSession.name}
               size={40}
             />
             <div className="min-w-0 flex-1">
@@ -442,9 +447,27 @@ export const ContactPanel = () => {
         {/* Sections, all open, Intercom-style */}
         <Accordion
           className="w-full"
-          defaultValue={[...sections.map((section) => section.id), "memory"]}
+          defaultValue={[
+            "orders",
+            ...sections.map((section) => section.id),
+            "memory",
+          ]}
           type="multiple"
         >
+          {orders?.length ? (
+            <AccordionItem
+              className="border-b border-[var(--console-hairline-soft)]"
+              value="orders"
+            >
+              <AccordionTrigger className="px-4 py-3 text-xs font-medium text-muted-foreground hover:bg-muted/30 hover:no-underline">
+                Orders
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pt-0 pb-3.5">
+                <ContactOrders orders={orders} />
+              </AccordionContent>
+            </AccordionItem>
+          ) : null}
+
           {sections.map((section) => (
             <AccordionItem
               className="border-b border-[var(--console-hairline-soft)]"

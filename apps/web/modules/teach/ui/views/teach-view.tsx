@@ -28,7 +28,6 @@ import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { getConvexErrorMessage } from "@/lib/convex-error"
 import { ConsolePage } from "@/modules/dashboard/ui/components/console"
-import { Object3D } from "@/modules/dashboard/ui/components/object-3d"
 import {
   FigureStrip,
   PageBar,
@@ -171,9 +170,6 @@ const AnswerCard = ({ item, tab }: { item: LearnedAnswer; tab: Tab }) => {
       <div className="mt-3 flex flex-col gap-2.5">
         {/* the customer */}
         <div className="flex items-end gap-2 pr-8">
-          <span aria-hidden className="teach-avatar">
-            <Object3D className="size-5" name="contacts" />
-          </span>
           {isEditing ? (
             <Input
               aria-label="Question"
@@ -205,9 +201,6 @@ const AnswerCard = ({ item, tab }: { item: LearnedAnswer; tab: Tab }) => {
               {item.answer}
             </p>
           )}
-          <span aria-hidden className="teach-avatar">
-            <Object3D className="size-5" name="bot" />
-          </span>
         </div>
       </div>
 

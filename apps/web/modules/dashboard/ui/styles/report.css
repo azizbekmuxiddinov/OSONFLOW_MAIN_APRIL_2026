@@ -1,34 +1,35 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Report — the layout shared by the data tabs.
 
-   A serif title, the key figures standing on the page between two rules, then
-   paper panels with room around them. Nothing is pinned beside a scrolling
-   column. The only filled shapes are the data marks and the one brand accent.
+   A title, the key figures on one white sheet, then more white sheets on the
+   linen page. No outlines, no shadows; spacing and type do the sorting.
 
-   Outcome colours are status colours (the mark *means* resolved / handed over /
-   still open). Validated with the dataviz palette checker against the glass
-   ground in both modes; green↔amber sits in the 6–8 ΔE CVD band in dark, so the
-   "open" outcome is also drawn hollow — shape is the secondary encoding.
+   Outcome colours say who has the conversation, the same three as the public
+   site: ultramarine is Osonflow, yellow is your team, pink is the customer
+   still waiting. They are the brand hues stepped until the set passes the
+   dataviz palette checker (lightness, CVD, contrast) on both surfaces; yellow
+   sits under 3:1 on white, so every chart using it also labels it and has a
+   table or counts beside it.
    ──────────────────────────────────────────────────────────────────────────── */
 
 .report {
-  --outcome-resolved: #219761;
-  --outcome-handed: #2b8cd5;
-  --outcome-open: #d49824;
-  --mood-positive: #2a78d6;
-  --mood-neutral: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
-  --mood-negative: #eb6834;
-  --report-rule: color-mix(in srgb, var(--foreground) 10%, transparent);
-  --report-rule-strong: color-mix(in srgb, var(--foreground) 18%, transparent);
-  --report-track: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --outcome-resolved: #3a04ff;
+  --outcome-handed: #d99a00;
+  --outcome-open: #ea5aa3;
+  --mood-positive: #3a04ff;
+  --mood-neutral: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+  --mood-negative: #ea5aa3;
+  --report-rule: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --report-rule-strong: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --report-track: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 
 .dark .report {
-  --outcome-resolved: #239d6a;
-  --outcome-handed: #347ec4;
-  --outcome-open: #c38824;
-  --mood-positive: #3987e5;
-  --mood-negative: #d95926;
+  --outcome-resolved: #7466ff;
+  --outcome-handed: #b88700;
+  --outcome-open: #dd5c9f;
+  --mood-positive: #7466ff;
+  --mood-negative: #dd5c9f;
 }
 
 /* Prose inside panels; the page itself opens on data, not a sentence. */
@@ -47,51 +48,41 @@
 
 /* ── figures ───────────────────────────────────────────────────────────── */
 
-/* The figures stand on the page itself: no card, no icons, just a rule above
-   and below and a hairline between neighbours. The number is set in the
-   brand's serif, large, with what it counts underneath. */
+/* The figures share one white sheet: the number large, what it counts under
+   it. Space separates them, not rules. */
 .report-strip {
-  overflow: hidden;
-  padding-block: 1.5rem;
-  row-gap: 1.75rem;
-  border-block: 1px solid var(--report-rule, var(--console-hairline));
+  border-radius: var(--console-radius, 20px);
+  background: var(--card);
+  padding: 1.5rem 1.5rem 1.625rem;
+  gap: 1.75rem 1.5rem;
 }
 
-/* Columns are a wide gutter apart with a hairline down the middle of it,
-   drawn by each cell to its left; the strip clips the one that would fall
-   outside the first column, however the row wraps. */
-.report-strip,
+@media (min-width: 48rem) {
+  .report-strip {
+    padding: 1.75rem 2rem 1.875rem;
+    column-gap: 2rem;
+  }
+}
+
 .report-columns {
-  overflow: hidden;
-  column-gap: 3rem;
-}
-
-.report-strip > *,
-.report-columns > * {
-  position: relative;
-}
-
-.report-strip > *::before,
-.report-columns > *::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -1.5rem;
-  width: 1px;
-  background: var(--report-rule, var(--console-hairline));
-}
-
-.report-stat-icon {
-  display: none;
+  column-gap: 2.5rem;
 }
 
 .report-stat-value {
   font-family: var(--font-serif);
-  font-size: 2.375rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
   color: var(--foreground);
+}
+
+@media (max-width: 39.99rem) {
+  .report-stat-value {
+    font-size: 2.125rem;
+  }
 }
 
 /* A word or a date rather than a number: smaller, so it fits its column. */
@@ -103,8 +94,9 @@
   display: flex;
   flex-wrap: wrap;
   align-content: flex-end;
-  min-height: 2.375rem;
-  letter-spacing: -0.012em;
+  min-height: 2.6rem;
+  letter-spacing: -0.02em;
+  white-space: normal;
   font-variant-numeric: lining-nums proportional-nums;
 }
 
@@ -143,20 +135,21 @@
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
-  width: min(100%, 9.5rem);
+  width: min(100%, 13rem);
   aspect-ratio: 1;
+}
+
+/* Three columns again from here, so the legend needs the room back. */
+@media (min-width: 96rem) {
+  .report-waffle {
+    width: min(100%, 9.5rem);
+  }
 }
 
 .report-cell {
   border-radius: 4px;
   background: var(--report-track);
-  /* backwards, not both: a held end-state would pin opacity and block the
-     legend focus dimming below. */
-  animation: report-cell-in 460ms var(--motion-snappy) backwards;
-  animation-delay: calc(var(--i) * 5ms);
-  transition:
-    opacity 200ms var(--motion-snappy),
-    transform 200ms var(--motion-snappy);
+  transition: opacity 200ms var(--motion-snappy);
 }
 
 .report-cell[data-outcome="resolved"] {
@@ -167,10 +160,8 @@
   background: var(--outcome-handed);
 }
 
-/* Hollow: the shape, not only the hue, says "not finished". */
 .report-cell[data-outcome="open"] {
-  background: color-mix(in srgb, var(--outcome-open) 14%, transparent);
-  box-shadow: inset 0 0 0 2px var(--outcome-open);
+  background: var(--outcome-open);
 }
 
 .report-waffle[data-focus] .report-cell {
@@ -181,7 +172,6 @@
 .report-waffle[data-focus="handed"] .report-cell[data-outcome="handed"],
 .report-waffle[data-focus="open"] .report-cell[data-outcome="open"] {
   opacity: 1;
-  transform: scale(1.06);
 }
 
 .report-swatch {
@@ -200,7 +190,7 @@
 }
 
 .report-swatch[data-outcome="open"] {
-  box-shadow: inset 0 0 0 2px var(--outcome-open);
+  background: var(--outcome-open);
 }
 
 .report-legend-item {
@@ -230,42 +220,24 @@
 .report-panel {
   border-radius: var(--console-radius, 16px);
   background: var(--card);
-  box-shadow: var(--console-shadow);
 }
 
 .report-section-title {
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
   color: var(--foreground);
 }
 
 /* ── answers as an exchange ───────────────────────────────────────────── */
 
-/* A question to teach, drawn as the chat it came from: a hairline sheet, the
+/* A question to teach, drawn as the chat it came from: the
    customer's bubble on the left, the assistant's reply on the right. */
 .teach-exchange {
   border-radius: 16px;
-  box-shadow: 0 0 0 1px var(--console-hairline);
-  transition: box-shadow 240ms var(--motion-snappy);
-}
-
-.teach-exchange:focus-within {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--brand-ink) 45%, transparent),
-    0 12px 30px -18px color-mix(in srgb, var(--brand-ink) 45%, transparent);
-}
-
-.teach-avatar {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  background: var(--muted);
+  transition: background-color 200ms ease;
 }
 
 /* The bubbles double as the fields: same shape whether read or edited. */
@@ -286,19 +258,20 @@
 
 .teach-bubble-customer {
   border-radius: 16px 16px 16px 5px;
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  color: var(--foreground);
+  background: var(--ask);
+  color: #15122b;
 }
 
 .teach-bubble-assistant {
   border-radius: 16px 16px 5px 16px;
-  background: color-mix(in srgb, var(--brand-ink) 10%, transparent);
-  color: var(--foreground);
+  background: var(--brand);
+  color: #fff;
 }
 
+/* Still being written: white until you teach it. */
 .teach-bubble-assistant:is(textarea) {
-  background: color-mix(in srgb, var(--brand-ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-ink) 22%, transparent);
+  background: var(--card);
+  color: var(--foreground);
 }
 
 .teach-bubble:is(input, textarea):focus-visible {
@@ -371,9 +344,6 @@
   height: 100%;
   border-radius: 999px;
   background: var(--primary);
-  transform-origin: left center;
-  animation: report-grow 760ms var(--motion-smooth) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 .report-row {
@@ -396,8 +366,6 @@
 
 .report-stack > span {
   min-width: 4px;
-  transform-origin: left center;
-  animation: report-grow 760ms var(--motion-smooth) backwards;
 }
 
 .report-stack > span:first-child {
@@ -448,11 +416,7 @@
   bottom: 0.5rem;
   left: 0.3125rem;
   width: 1px;
-  background: linear-gradient(
-    180deg,
-    var(--report-rule-strong),
-    transparent
-  );
+  background: var(--report-rule);
 }
 
 .report-node {
@@ -468,26 +432,6 @@
 .report-node[data-filled] {
   background: currentColor;
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
-}
-
-@keyframes report-cell-in {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes report-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 
 /* ── loading ───────────────────────────────────────────────────────────── */
@@ -510,8 +454,8 @@
 
 /* ── activity over time ────────────────────────────────────────────────── */
 
-/* Stacked columns on one baseline. The 2px gap between segments and the
-   hollow "still open" segment are part of the encoding, as in the waffle. */
+/* Stacked columns on one baseline. The 2px gap between segments is part of
+   the encoding. */
 .report-activity {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -587,73 +531,42 @@
   transition: background-color 140ms ease;
 }
 
-/* Today: an ultramarine dot under its column. */
+/* Today: a dot under its column. */
 .report-activity-slot[data-current]::after {
   content: "";
   position: absolute;
-  bottom: -9px;
+  bottom: -10px;
   left: 50%;
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: var(--brand-ink);
+  background: var(--foreground);
   translate: -50% 0;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-ink) 18%, transparent);
 }
 
 .report-activity-slot[data-active] {
   background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
 }
 
-/* Each column is a small clay cylinder like the dashboard's 3D objects: lit
-   from the left, shaded on the right, standing on a soft contact shadow. */
+/* Flat columns on the baseline, a 2px gap between segments. */
 .report-activity-stack {
-  position: relative;
   display: flex;
   width: 100%;
-  max-width: 22px;
+  max-width: 20px;
   min-height: 4px;
   flex-direction: column-reverse;
   gap: 2px;
-  transform-origin: bottom;
-  animation: report-activity-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
-  animation-delay: calc(var(--i) * 14ms);
   transition: opacity 160ms ease;
-}
-
-.report-activity-stack::after {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  left: -15%;
-  right: -15%;
-  height: 6px;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(20 16 60 / 0.18), transparent);
 }
 
 .report-activity-stack > span {
   min-height: 2px;
   flex-basis: 0;
-  background-image: linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.32) 0%,
-    rgb(255 255 255 / 0.08) 38%,
-    rgb(0 0 0 / 0) 60%,
-    rgb(0 0 0 / 0.14) 100%
-  ) !important;
-  border-radius: 3px;
 }
 
 /* column-reverse: the last segment in the markup is the one on top. */
 .report-activity-stack > span:last-child {
-  border-radius: 999px 999px 3px 3px;
-}
-
-.report-activity-stack > span:first-child {
-  border-bottom-left-radius: 2px;
-  border-bottom-right-radius: 2px;
+  border-radius: 4px 4px 0 0;
 }
 
 .report-activity-stack > [data-outcome="resolved"] {
@@ -665,8 +578,7 @@
 }
 
 .report-activity-stack > [data-outcome="open"] {
-  background: color-mix(in srgb, var(--outcome-open) 16%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--outcome-open);
+  background: var(--outcome-open);
 }
 
 .report-activity-plot[data-active]
@@ -776,12 +688,6 @@
   color: var(--muted-foreground);
 }
 
-@keyframes report-activity-in {
-  from {
-    transform: scaleY(0);
-  }
-}
-
 @keyframes report-activity-readout-in {
   from {
     opacity: 0;
@@ -820,34 +726,7 @@
   color: color-mix(in srgb, var(--console-critical) 78%, var(--foreground));
 }
 
-/* ── spark columns ─────────────────────────────────────────────────────── */
-
-.report-spark {
-  display: inline-flex;
-  height: 1.75rem;
-  flex-shrink: 0;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.report-spark > span {
-  width: 4px;
-  min-height: 2px;
-  border-radius: 1.5px 1.5px 0 0;
-  background: color-mix(in srgb, var(--foreground) 20%, transparent);
-}
-
-.report-spark > span[data-empty] {
-  height: 2px;
-  background: color-mix(in srgb, var(--foreground) 9%, transparent);
-}
-
-.report-spark > span[data-current]:not([data-empty]) {
-  background: var(--accent-blue);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .report-activity-stack,
   .report-activity-readout {
     animation: none;
   }
@@ -856,72 +735,16 @@
 /* Sections sit a clear step apart; the page wrapper sets the rhythm, not
    each view. Unlayered, so it wins over the per-view gap utility. */
 .dash-page-body > .report {
-  gap: 2rem;
+  gap: 1.25rem;
 }
 
-@media (min-width: 48rem) {
-  .dash-page-body > .report {
-    gap: 2.5rem;
-  }
-}
-
-/* ── setup steps on Home ───────────────────────────────────────────────── */
-
-/* One line running through the steps, with a dot per step sitting on it. */
-.home-step-track {
-  position: relative;
-  display: flex;
-  height: 1.25rem;
-  align-items: center;
-}
-
-.home-step-track::before {
-  content: "";
-  position: absolute;
-  inset: 50% -1rem auto 0;
-  height: 1px;
-  background: var(--console-hairline);
-}
-
-.home-step:last-child .home-step-track::before {
-  right: 0;
-}
-
-.home-step-dot {
-  position: relative;
-  display: inline-flex;
-  width: 1.25rem;
-  height: 1.25rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  color: #fff;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1.5px var(--console-hairline);
-}
-
-.home-step-dot[data-state="done"] {
-  background: var(--brand);
-  box-shadow: none;
-}
-
-.home-step-dot[data-state="next"] {
-  box-shadow:
-    inset 0 0 0 1.5px var(--brand-ink),
-    0 0 0 4px color-mix(in srgb, var(--brand-ink) 14%, transparent);
-}
-
-.home-step-dot[data-state="next"]::after {
-  content: "";
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 999px;
-  background: var(--brand-ink);
+.dash-page-body > .report > .dash-topbar {
+  margin-bottom: 0.5rem;
 }
 
 /* ── first-run sheet ───────────────────────────────────────────────────── */
 
-/* The step number, in the title's serif and the brand colour. */
+/* The step number, in the brand colour. */
 .report-intro-number {
   display: block;
   font-family: var(--font-serif);
@@ -931,17 +754,4 @@
   letter-spacing: -0.02em;
   font-variant-numeric: lining-nums;
   color: var(--brand-ink);
-}
-
-/* "Next", sitting on the line beside its dot. */
-.home-step-tag {
-  position: relative;
-  margin-left: 0.625rem;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--brand-ink);
-  background: color-mix(in srgb, var(--brand-ink) 12%, var(--card));
 }

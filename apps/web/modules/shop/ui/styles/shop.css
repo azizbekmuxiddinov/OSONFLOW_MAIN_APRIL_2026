@@ -1,0 +1,207 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Shop: products and orders.
+
+   The dashboard's three colours keep their meaning here. Ultramarine is what
+   Osonflow did (the sales it made), yellow is an order waiting for a person to
+   send it, and everything else stays quiet.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.shop-top {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .shop-top {
+    grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr);
+  }
+}
+
+.shop-sales,
+.shop-queue {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  border-radius: 24px;
+  padding: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .shop-sales,
+  .shop-queue {
+    padding: 1.75rem 2rem;
+  }
+}
+
+.shop-sales {
+  container-type: inline-size;
+  background: var(--brand);
+  color: #fff;
+}
+
+.shop-queue {
+  background: var(--card);
+}
+
+.shop-queue[data-busy] {
+  background: var(--wait);
+  color: #15122b;
+}
+
+.shop-figure {
+  font-size: clamp(2.25rem, 10.5cqw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.shop-queue .shop-figure {
+  font-size: 4rem;
+}
+
+.shop-figure-unit {
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── rows ──────────────────────────────────────────────────────────────── */
+
+.shop-row {
+  position: relative;
+  border-top: 1px solid var(--console-hairline-soft);
+  transition: background-color 140ms ease;
+}
+
+.shop-row:hover {
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+/* The whole row opens it; buttons inside sit above this. */
+.shop-row-open {
+  outline: none;
+  text-align: left;
+}
+
+.shop-row-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.shop-row:has(.shop-row-open:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.shop-row[data-muted] .shop-row-fade {
+  opacity: 0.5;
+}
+
+.shop-photo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.shop-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── order status ──────────────────────────────────────────────────────── */
+
+.shop-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.125rem 0.5625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.shop-status[data-status="new"] {
+  background: var(--wait);
+  color: #15122b;
+}
+
+.shop-status[data-status="sent"] {
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand-ink);
+}
+
+.dark .shop-status[data-status="sent"] {
+  background: color-mix(in srgb, var(--brand) 34%, transparent);
+}
+
+.shop-status[data-status="delivered"] {
+  background: color-mix(in srgb, var(--console-positive) 14%, transparent);
+  color: color-mix(in srgb, var(--console-positive) 82%, var(--foreground));
+}
+
+/* ── the example chat on an empty page ─────────────────────────────────── */
+
+.shop-example {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 26rem;
+}
+
+.shop-example > p {
+  max-width: 88%;
+  border-radius: 18px;
+  padding: 0.625rem 0.9375rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.shop-example > p[data-from="customer"] {
+  justify-self: end;
+  border-bottom-right-radius: 5px;
+  background: var(--ask);
+  color: #15122b;
+}
+
+.shop-example > p[data-from="assistant"] {
+  justify-self: start;
+  border-bottom-left-radius: 5px;
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── product form ──────────────────────────────────────────────────────── */
+
+.shop-drop {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: 16px;
+  padding: 0.75rem;
+  background: var(--muted);
+  text-align: left;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.shop-drop:hover,
+.shop-drop[data-over] {
+  background: color-mix(in srgb, var(--brand) 9%, var(--muted));
+}
+
+.shop-drop:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}

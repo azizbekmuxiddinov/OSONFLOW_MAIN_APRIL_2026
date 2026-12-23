@@ -8,6 +8,13 @@ import { escalateConversation } from "../system/ai/tools/escalateConversation"
 import { resolveConversation } from "../system/ai/tools/resolveConversation"
 import { search } from "../system/ai/tools/search"
 import {
+  SHOP_TOOL_NAMES,
+  buildShopGuidance,
+  buildShopTools,
+  loadShopChatContext,
+  shopFingerprint,
+} from "../system/ai/tools/shopTools"
+import {
   buildChatToolsFingerprint,
   buildToolAwareSystemPrompt,
   filterAssistantToolsByIds,
@@ -182,12 +189,23 @@ export const generateChannelReply = async (
     configuredTools,
     args.enabledToolIds
   )
-  const toolsFingerprint = buildChatToolsFingerprint(activeTools)
-  const liveToolNames = getLiveChatToolNames(activeTools)
+  const shop = await loadShopChatContext(ctx, {
+    organizationId: args.organizationId,
+    threadId: args.threadId,
+    enabledToolIds: args.enabledToolIds,
+  })
+  const toolsFingerprint =
+    buildChatToolsFingerprint(activeTools) + shopFingerprint(shop)
+  const liveToolNames = [
+    ...getLiveChatToolNames(activeTools),
+    ...SHOP_TOOL_NAMES,
+  ]
 
   // A message that only means something next to the one before it is always
-  // answered live, since the cache is keyed on the words alone.
-  const canUseReplyCache = isSelfContainedQuestion(args.text)
+  // answered live, since the cache is keyed on the words alone. So is anything
+  // from a customer with an order: "where is my order" has their own answer.
+  const canUseReplyCache =
+    isSelfContainedQuestion(args.text) && !shop?.orders.length
 
   if (canUseReplyCache) {
     const cachedReply = await ctx.runQuery(
@@ -251,10 +269,12 @@ export const generateChannelReply = async (
     args.enabledToolIds,
     legacyTools
   )
-  const toolAwareSystemPrompt = buildToolAwareSystemPrompt(
-    args.systemPrompt,
-    activeTools
-  )
+  const toolAwareSystemPrompt = [
+    buildToolAwareSystemPrompt(args.systemPrompt, activeTools),
+    shop ? buildShopGuidance(shop, Date.now()) : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
 
   const result = await supportAgent.generateText(
     ctx,
@@ -268,7 +288,9 @@ export const generateChannelReply = async (
             ...(args.modelPrompt ? { prompt: args.modelPrompt } : {}),
           }
         : { prompt: args.modelPrompt ?? args.text }),
-      tools: chatTools,
+      tools: shop
+        ? { ...chatTools, ...buildShopTools(args.organizationId, shop) }
+        : chatTools,
     },
     {
       contextOptions: {

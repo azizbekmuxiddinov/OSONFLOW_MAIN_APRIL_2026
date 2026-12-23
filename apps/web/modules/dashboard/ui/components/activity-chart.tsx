@@ -339,31 +339,3 @@ export const ActivityChart = ({
     </figure>
   )
 }
-
-/**
- * The same days as a strip of tiny columns, for a figure cell. It has no axis
- * or hover of its own: the number beside it is the reading.
- */
-export const ActivitySpark = ({
-  daily,
-  className,
-}: {
-  daily: ActivityDay[]
-  className?: string
-}) => {
-  const totals = daily.map(totalOf)
-  const max = Math.max(1, ...totals)
-
-  return (
-    <span aria-hidden className={cn("report-spark", className)}>
-      {totals.map((total, index) => (
-        <span
-          data-current={index === totals.length - 1 ? "" : undefined}
-          data-empty={total ? undefined : ""}
-          key={daily[index]!.day}
-          style={{ height: total ? `${Math.max(12, (total / max) * 100)}%` : undefined }}
-        />
-      ))}
-    </span>
-  )
-}

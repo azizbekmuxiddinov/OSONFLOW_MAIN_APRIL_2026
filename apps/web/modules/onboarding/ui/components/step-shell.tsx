@@ -32,7 +32,7 @@ export const StepShell = ({
 
   return (
     <section
-      className="console-card animate-in overflow-hidden duration-300 fade-in-0 slide-in-from-bottom-2"
+      className="console-card overflow-hidden"
       key={step.id}
     >
       <header className="flex flex-col gap-4 border-b border-[var(--console-hairline-soft)] px-5 py-5 sm:px-7 sm:py-6">
@@ -41,7 +41,7 @@ export const StepShell = ({
             className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-[12px] border transition-colors",
               isDone
-                ? "border-transparent bg-[var(--console-positive)] text-white"
+                ? "border-transparent bg-[var(--brand)] text-white"
                 : "border-[var(--console-hairline)] bg-muted/45 text-foreground"
             )}
           >

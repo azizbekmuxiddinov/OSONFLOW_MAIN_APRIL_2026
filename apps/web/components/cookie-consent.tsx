@@ -27,12 +27,14 @@ export const CookieConsent = () => {
 
   return (
     // Not a modal: it must not trap focus or block the page, because nothing
-    // non-essential is loaded until the visitor answers.
+    // non-essential is loaded until the visitor answers. The strip around the
+    // card lets clicks through, and in the dashboard the card keeps to the
+    // bottom right, clear of the language and theme rows in the sidebar.
     <aside
       aria-labelledby="cookie-consent-heading"
-      className="fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-lg border bg-card p-5 text-card-foreground shadow-lg sm:flex-row sm:items-center sm:gap-6">
+      <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-4 rounded-lg border bg-card p-5 text-card-foreground shadow-lg sm:flex-row sm:items-center sm:gap-6 md:in-[:root:has(.dash-shell)]:mr-0 md:in-[:root:has(.dash-shell)]:max-w-sm md:in-[:root:has(.dash-shell)]:flex-col md:in-[:root:has(.dash-shell)]:items-start md:in-[:root:has(.dash-shell)]:gap-4">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold" id="cookie-consent-heading">
             Cookies on Osonflow

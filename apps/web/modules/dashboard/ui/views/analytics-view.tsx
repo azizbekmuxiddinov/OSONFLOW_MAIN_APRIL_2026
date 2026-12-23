@@ -364,14 +364,7 @@ const ChannelSplit = ({ overview }: { overview: Overview }) => (
                     key={key}
                     style={{
                       width: `${(count / metric.total) * 100}%`,
-                      background:
-                        key === "open"
-                          ? "color-mix(in srgb, var(--outcome-open) 22%, transparent)"
-                          : `var(--outcome-${key})`,
-                      boxShadow:
-                        key === "open"
-                          ? "inset 0 0 0 2px var(--outcome-open)"
-                          : undefined,
+                      background: `var(--outcome-${key})`,
                     }}
                     title={`${OUTCOME_LABEL[key]}: ${count}`}
                   />
@@ -407,8 +400,8 @@ const ChannelSplit = ({ overview }: { overview: Overview }) => (
   </div>
 )
 
-/** Sentiment is diverging (two poles, neutral midpoint), so it gets its own
- *  blue/orange pair rather than borrowing the outcome status colours. */
+/** Sentiment is diverging (two poles, neutral midpoint), so it runs from
+ *  the brand blue to pink through a neutral grey. */
 const MoodStrip = ({ overview }: { overview: Overview }) => {
   const order = ["positive", "neutral", "negative"] as const
   const counts = Object.fromEntries(
@@ -483,7 +476,7 @@ const STATUS_NODE: Record<
   unresolved: {
     label: "Still open",
     color: "var(--outcome-open)",
-    filled: false,
+    filled: true,
   },
 }
 
@@ -596,8 +589,11 @@ export const AnalyticsView = () => {
   const { total, counts } = getOutcomes(overview)
   const humanSavedHours = Math.floor(overview.humanSavedMinutes / 60)
   const humanSavedRemainder = overview.humanSavedMinutes % 60
+  // Past ten hours the minutes are noise, and they do not fit the column.
   const savedTimeLabel = humanSavedHours
-    ? `${humanSavedHours}h ${humanSavedRemainder}m`
+    ? humanSavedHours >= 10 || !humanSavedRemainder
+      ? `${humanSavedHours}h`
+      : `${humanSavedHours}h ${humanSavedRemainder}m`
     : `${overview.humanSavedMinutes}m`
   const answerRate = total ? 100 - overview.unansweredRate : 0
 
@@ -969,7 +965,7 @@ export const AnalyticsView = () => {
               </ReportSection>
 
               <ReportSection
-                className="lg:col-span-1 2xl:col-span-2"
+                className="lg:col-span-2"
                 lede="The latest conversations, summarised as they were analysed."
                 title="Recent conversations"
               >

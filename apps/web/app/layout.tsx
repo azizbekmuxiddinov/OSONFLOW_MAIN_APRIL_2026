@@ -8,7 +8,7 @@ import { CookieConsent } from "@/components/cookie-consent"
 import { Providers } from "@/components/theme-provider"
 import { appPath } from "@/lib/urls"
 import { cn } from "@workspace/ui/lib/utils"
-import { Toaster3D } from "@/components/toaster-3d"
+import { Toaster } from "@workspace/ui/components/sonner"
 
 // Note: `alternates.canonical` is deliberately NOT set here. Metadata is merged
 // down the tree, so a canonical on the root layout would silently point every
@@ -122,7 +122,7 @@ export default function RootLayout({
             >
               Skip to main content
             </a>
-            <Toaster3D />
+            <Toaster />
             {children}
             <CookieConsent />
           </Providers>

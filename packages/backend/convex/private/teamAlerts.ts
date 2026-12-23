@@ -20,6 +20,7 @@ const languageValidator = v.union(
 )
 
 const alertsValidator = v.object({
+  order: v.optional(v.boolean()),
   handoff: v.boolean(),
   waiting: v.boolean(),
   upset: v.boolean(),

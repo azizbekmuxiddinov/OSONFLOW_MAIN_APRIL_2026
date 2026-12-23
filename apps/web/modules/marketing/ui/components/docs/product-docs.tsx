@@ -87,7 +87,13 @@ const EMBED_SNIPPET = INTEGRATION_SNIPPET_BUILDERS.html5({
   position: "bottom-right",
 })
 
-const DashLink = ({ href, children }: { href: string; children: ReactNode }) => (
+const DashLink = ({
+  href,
+  children,
+}: {
+  href: string
+  children: ReactNode
+}) => (
   <a className="api-docs__link" href={appPath(href)}>
     {children}
   </a>
@@ -196,8 +202,8 @@ export const ProductDocs = () => {
                 <p>
                   Osonflow puts an AI assistant on your website and in your
                   messengers. It answers customers from the documents and pages
-                  you give it — and nothing else — and hands the conversation
-                  to your team when a person is needed.
+                  you give it — and nothing else — and hands the conversation to
+                  your team when a person is needed.
                 </p>
                 <p>
                   This guide follows the dashboard from top to bottom. If you
@@ -209,7 +215,9 @@ export const ProductDocs = () => {
                 </p>
                 <div className="docs-cards">
                   <a className="docs-card" href="#quickstart">
-                    <span className="docs-card__title">Set up in five steps</span>
+                    <span className="docs-card__title">
+                      Set up in five steps
+                    </span>
                     <span className="docs-card__body">
                       Switch it on, teach it, make it yours, add it to your
                       site.
@@ -311,15 +319,14 @@ export const ProductDocs = () => {
                     the source it came from so your team can check it.
                   </li>
                   <li>
-                    <strong>You get the hard ones.</strong>{" "}
-                    When a question
+                    <strong>You get the hard ones.</strong> When a question
                     can&apos;t be answered from your content, or a customer asks
                     for a person, the conversation is escalated to your team.
                   </li>
                   <li>
                     <strong>It gets better.</strong> Questions it could not
-                    answer show up in AI performance, so you know what to add
-                    to the knowledge base next.
+                    answer show up in AI performance, so you know what to add to
+                    the knowledge base next.
                   </li>
                 </ul>
               </Section>
@@ -390,10 +397,10 @@ export const ProductDocs = () => {
                 title="Customer memory"
               >
                 <p>
-                  When someone comes back a second time, the assistant
-                  remembers what it learned about them — their name, their
-                  order, what they asked last time — so they don&apos;t have to
-                  repeat themselves.{" "}
+                  When someone comes back a second time, the assistant remembers
+                  what it learned about them — their name, their order, what
+                  they asked last time — so they don&apos;t have to repeat
+                  themselves.{" "}
                   <DashLink href="/customer-memory">Customer memory</DashLink>{" "}
                   shows what it remembers about each person.
                 </p>
@@ -404,8 +411,8 @@ export const ProductDocs = () => {
               <Section eyebrow="Go live" id="website-chat" title="Website chat">
                 <p>
                   A chat button on your website that answers visitors with your
-                  knowledge base, day and night. Add the code once — changes
-                  you make in Widget customization appear on your site
+                  knowledge base, day and night. Add the code once — changes you
+                  make in Widget customization appear on your site
                   automatically.
                 </p>
                 <p>
@@ -431,14 +438,13 @@ export const ProductDocs = () => {
                 title="Widget customization"
               >
                 <p>
-                  Behaviour, copy, brand, launcher and voice for the widget
-                  your customers see. Everything is edited as a draft and
-                  published as a version you can roll back.
+                  Behaviour, copy, brand, launcher and voice for the widget your
+                  customers see. Everything is edited as a draft and published
+                  as a version you can roll back.
                 </p>
                 <ul>
                   <li>
-                    <strong>Brand:</strong>{" "}
-                    the assistant&apos;s name, logo,
+                    <strong>Brand:</strong> the assistant&apos;s name, logo,
                     colours, radius and typeface. Every visitor-facing colour
                     pair is checked live for contrast.
                   </li>
@@ -447,13 +453,13 @@ export const ProductDocs = () => {
                     home screen and the placeholder in the message box.
                   </li>
                   <li>
-                    <strong>Launcher:</strong> the button that sits on your
-                    page when the chat is closed, plus an optional invitation
-                    that appears above it.
+                    <strong>Launcher:</strong> the button that sits on your page
+                    when the chat is closed, plus an optional invitation that
+                    appears above it.
                   </li>
                   <li>
-                    <strong>Help content:</strong> the topics and articles
-                    shown on the widget home screen.
+                    <strong>Help content:</strong> the topics and articles shown
+                    on the widget home screen.
                   </li>
                   <li>
                     <strong>Voice:</strong> let visitors talk to the assistant
@@ -515,13 +521,16 @@ export const ProductDocs = () => {
                       "Escalated",
                       "Your team has it — the customer asked for a person, the assistant could not answer from your content, or someone on your team replied. The assistant stops replying.",
                     ],
-                    ["Resolved", "Done and closed. No more messages go into it."],
+                    [
+                      "Resolved",
+                      "Done and closed. No more messages go into it.",
+                    ],
                   ]}
                 />
                 <p>
                   You can step in as a human at any point. Your first reply
-                  escalates the conversation, so from then on the customer
-                  hears only from your team.
+                  escalates the conversation, so from then on the customer hears
+                  only from your team.
                 </p>
               </Section>
 
@@ -600,8 +609,9 @@ export const ProductDocs = () => {
                 <p>
                   Things the assistant can do beyond talking — look something
                   up, write a row into a spreadsheet, book a call. Set them up
-                  in <DashLink href="/assistant-tools">Assistant tools</DashLink>
-                  , then choose which ones each widget may use. For example:
+                  in{" "}
+                  <DashLink href="/assistant-tools">Assistant tools</DashLink>,
+                  then choose which ones each widget may use. For example:
                 </p>
                 <ul>
                   <li>
@@ -676,10 +686,14 @@ export const ProductDocs = () => {
                 </p>
               </Section>
 
-              <Section eyebrow="Account" id="data-transfer" title="Data transfer">
+              <Section
+                eyebrow="Account"
+                id="data-transfer"
+                title="Data transfer"
+              >
                 <p>
-                  Move a whole setup between organizations — for example from
-                  a test organization to the real one.{" "}
+                  Move a whole setup between organizations — for example from a
+                  test organization to the real one.{" "}
                   <DashLink href="/org-transfer">Data transfer</DashLink>{" "}
                   exports your knowledge sources and widget as one Osonflow
                   setup file, which you download or copy and then import into

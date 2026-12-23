@@ -1,0 +1,444 @@
+/**
+ * The shop's rules with no database in them: how a product is found by the
+ * words a customer used, what an order costs, and what has to be true before an
+ * order the assistant filled in may be placed.
+ *
+ * The assistant never decides a price. It names products and amounts; the
+ * totals, the stock and the checks below are all worked out here.
+ */
+
+export const MAX_PRODUCTS = 500
+export const MAX_PRODUCT_OPTIONS = 30
+export const MAX_ORDER_LINES = 20
+export const MAX_LINE_QUANTITY = 100
+export const MAX_PRICE = 1_000_000_000_000
+
+export type ProductOption = { name: string; stock?: number }
+
+export type ShopProduct = {
+  _id: string
+  name: string
+  description?: string
+  price: number
+  stock?: number
+  options?: ProductOption[]
+  isActive: boolean
+}
+
+export type DeliveryRules = {
+  deliveryFee?: number
+  freeDeliveryFrom?: number
+}
+
+export type RequestedLine = {
+  product: string
+  option?: string
+  quantity: number
+}
+
+export type OrderLine = {
+  productId: string
+  name: string
+  option?: string
+  price: number
+  quantity: number
+}
+
+/* ── words ──────────────────────────────────────────────────────────────── */
+
+const CYRILLIC: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z",
+  и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
+  с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "s", ч: "ch", ш: "sh", щ: "sh",
+  ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "k", ғ: "g",
+  ҳ: "h",
+}
+
+/**
+ * One spelling for a word however it was typed: the same product is written in
+ * Uzbek Latin on the list, in Cyrillic by one customer and without its
+ * apostrophes by the next.
+ */
+export const normalizeWords = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[ʻʼ‘’'`´]/g, "")
+    .replace(/[а-яёўқғҳ]/g, (letter) => CYRILLIC[letter] ?? letter)
+    .replace(/q/g, "k")
+    .replace(/w/g, "v")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+
+const tokensOf = (value: string) =>
+  normalizeWords(value).split(" ").filter(Boolean)
+
+const commonPrefix = (left: string, right: string) => {
+  let index = 0
+  while (index < left.length && left[index] === right[index]) index += 1
+  return index
+}
+
+/** How well one word matches another, allowing for the endings Uzbek adds. */
+const wordMatch = (wanted: string, word: string) => {
+  if (wanted === word) return 1
+  // Numbers are sizes and models: 42 is not 420.
+  if (/^\d+$/.test(wanted) || /^\d+$/.test(word)) return 0
+  const shared = commonPrefix(wanted, word)
+  if (shared >= 3 && (shared === wanted.length || shared === word.length)) {
+    return 0.8
+  }
+  return shared >= 4 && shared / Math.max(wanted.length, word.length) >= 0.6
+    ? 0.5
+    : 0
+}
+
+const bestMatch = (wanted: string, words: string[]) =>
+  words.reduce((best, word) => Math.max(best, wordMatch(wanted, word)), 0)
+
+export const scoreProduct = (product: ShopProduct, query: string) => {
+  const wanted = tokensOf(query)
+  const name = tokensOf(product.name)
+  const rest = tokensOf(
+    [product.description ?? "", ...(product.options ?? []).map((o) => o.name)].join(" ")
+  )
+
+  return wanted.reduce(
+    (score, word) => score + bestMatch(word, name) * 3 + bestMatch(word, rest),
+    0
+  )
+}
+
+export const searchProducts = <T extends ShopProduct>(
+  products: T[],
+  query: string
+): T[] =>
+  products
+    .map((product) => ({ product, score: scoreProduct(product, query) }))
+    .filter(({ score }) => score > 0)
+    .sort((left, right) => right.score - left.score)
+    .map(({ product }) => product)
+
+/**
+ * The one product a name stands for, or the ones it could stand for. An order
+ * is never placed on a guess between two.
+ */
+export const resolveProduct = <T extends ShopProduct>(
+  products: T[],
+  name: string
+): { product: T } | { candidates: T[] } => {
+  const wanted = normalizeWords(name)
+  const exact = products.filter((item) => normalizeWords(item.name) === wanted)
+
+  if (exact.length === 1) return { product: exact[0]! }
+  if (exact.length > 1) return { candidates: exact }
+
+  const words = wanted.split(" ").filter(Boolean)
+  const complete = products.filter((item) => {
+    const itemWords = tokensOf(item.name)
+    return (
+      words.length > 0 && words.every((word) => bestMatch(word, itemWords) > 0)
+    )
+  })
+
+  if (complete.length === 1) return { product: complete[0]! }
+
+  return {
+    candidates: (complete.length
+      ? complete
+      : searchProducts(products, name)
+    ).slice(0, 5),
+  }
+}
+
+/* ── money and stock ────────────────────────────────────────────────────── */
+
+export const groupDigits = (value: number) =>
+  Math.round(value)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+
+export const formatSom = (value: number) => `${groupDigits(value)} so'm`
+
+export const isAvailable = (product: ShopProduct) =>
+  product.options?.length
+    ? product.options.some((option) => option.stock !== 0)
+    : product.stock !== 0
+
+const stockWords = (stock?: number) =>
+  stock === undefined ? "in stock" : stock > 0 ? `${stock} left` : "sold out"
+
+/** One product as the assistant reads it. */
+export const describeProduct = (
+  product: ShopProduct,
+  { withDetails = true }: { withDetails?: boolean } = {}
+) => {
+  const parts = [`${product.name} — ${formatSom(product.price)}`]
+
+  if (product.options?.length) {
+    parts.push(
+      `options: ${product.options
+        .map((option) => `${option.name} (${stockWords(option.stock)})`)
+        .join(", ")}`
+    )
+  } else {
+    parts.push(stockWords(product.stock))
+  }
+
+  if (withDetails && product.description) {
+    parts.push(product.description.replace(/\s+/g, " ").slice(0, 400))
+  }
+
+  return parts.join("; ")
+}
+
+export const deliveryFeeFor = (subtotal: number, rules: DeliveryRules) => {
+  const fee = rules.deliveryFee ?? 0
+  return rules.freeDeliveryFrom !== undefined &&
+    subtotal >= rules.freeDeliveryFrom
+    ? 0
+    : fee
+}
+
+export type Quote = {
+  lines: OrderLine[]
+  subtotal: number
+  deliveryFee: number
+  total: number
+}
+
+/**
+ * Prices a requested order from the product list. Anything that stops it —
+ * an unknown product, a missing size, too few left — comes back as a sentence
+ * the assistant can act on.
+ */
+export const quoteOrder = <T extends ShopProduct>(
+  products: T[],
+  requested: RequestedLine[],
+  rules: DeliveryRules
+): { quote: Quote } | { problems: string[] } => {
+  const problems: string[] = []
+  const lines = new Map<string, OrderLine & { available?: number }>()
+
+  if (requested.length === 0) {
+    return { problems: ["No products were given."] }
+  }
+
+  if (requested.length > MAX_ORDER_LINES) {
+    return {
+      problems: [`An order can hold at most ${MAX_ORDER_LINES} products.`],
+    }
+  }
+
+  for (const request of requested) {
+    const found = resolveProduct(products, request.product)
+
+    if (!("product" in found)) {
+      problems.push(
+        found.candidates.length
+          ? `"${request.product}" could be: ${found.candidates
+              .map((item) => item.name)
+              .join(" / ")}. Ask which one.`
+          : `"${request.product}" is not on the product list.`
+      )
+      continue
+    }
+
+    const { product } = found
+    const quantity = request.quantity
+
+    if (
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > MAX_LINE_QUANTITY
+    ) {
+      problems.push(
+        `The amount of ${product.name} must be between 1 and ${MAX_LINE_QUANTITY}.`
+      )
+      continue
+    }
+
+    let option: ProductOption | undefined
+
+    if (product.options?.length) {
+      const wanted = normalizeWords(request.option ?? "")
+      const choices = product.options
+        .filter((item) => item.stock !== 0)
+        .map((item) => item.name)
+        .join(", ")
+      option = wanted
+        ? product.options.find((item) => normalizeWords(item.name) === wanted)
+        : undefined
+
+      if (!option) {
+        problems.push(
+          choices
+            ? `${product.name} needs an option${request.option ? ` ("${request.option}" is not one of them)` : ""}. Available: ${choices}. Ask which one.`
+            : `${product.name} is sold out.`
+        )
+        continue
+      }
+    }
+
+    const available = option ? option.stock : product.stock
+    const key = `${product._id}:${option?.name ?? ""}`
+    const line = lines.get(key)
+
+    lines.set(key, {
+      productId: product._id,
+      name: product.name,
+      ...(option ? { option: option.name } : {}),
+      price: product.price,
+      quantity: (line?.quantity ?? 0) + quantity,
+      available,
+    })
+  }
+
+  for (const line of lines.values()) {
+    const label = line.option ? `${line.name} (${line.option})` : line.name
+
+    if (line.available !== undefined && line.quantity > line.available) {
+      problems.push(
+        line.available > 0
+          ? `Only ${line.available} of ${label} left; the customer asked for ${line.quantity}.`
+          : `${label} is sold out.`
+      )
+    } else if (line.quantity > MAX_LINE_QUANTITY) {
+      problems.push(`At most ${MAX_LINE_QUANTITY} of ${label} per order.`)
+    }
+  }
+
+  if (problems.length > 0) {
+    return { problems }
+  }
+
+  const orderLines = Array.from(lines.values()).map(
+    ({ available: _available, ...line }) => line
+  )
+  const subtotal = orderLines.reduce(
+    (sum, line) => sum + line.price * line.quantity,
+    0
+  )
+  const deliveryFee = deliveryFeeFor(subtotal, rules)
+
+  return {
+    quote: {
+      lines: orderLines,
+      subtotal,
+      deliveryFee,
+      total: subtotal + deliveryFee,
+    },
+  }
+}
+
+export const describeLine = (line: {
+  name: string
+  option?: string
+  quantity: number
+}) => `${line.quantity} × ${line.name}${line.option ? ` (${line.option})` : ""}`
+
+export const describeQuote = (quote: Quote) =>
+  [
+    ...quote.lines.map(
+      (line) =>
+        `${describeLine(line)} = ${formatSom(line.price * line.quantity)}`
+    ),
+    `Delivery: ${quote.deliveryFee ? formatSom(quote.deliveryFee) : "free"}`,
+    `Total: ${formatSom(quote.total)}`,
+  ].join("\n")
+
+/* ── what the customer really said ──────────────────────────────────────── */
+
+export type ChatLine = { role: "user" | "assistant"; text: string }
+
+const digitsOf = (value: string) => value.replace(/\D/g, "")
+
+export const normalizePhone = (value: string) => {
+  const digits = digitsOf(value)
+
+  if (digits.length < 7 || digits.length > 15) {
+    return null
+  }
+
+  // A local Uzbek number written without its country code.
+  if (digits.length === 9) return `+998${digits}`
+
+  return digits.length > 9 ? `+${digits}` : digits
+}
+
+/** The customer typed this number themselves; models fill gaps with samples. */
+export const customerGavePhone = (phone: string, chat: ChatLine[]) => {
+  const tail = digitsOf(phone).slice(-7)
+
+  return (
+    tail.length === 7 &&
+    chat.some(
+      (line) => line.role === "user" && digitsOf(line.text).includes(tail)
+    )
+  )
+}
+
+/** At least one real word of the address came from the customer. */
+export const customerGaveAddress = (address: string, chat: ChatLine[]) => {
+  const said = new Set(
+    chat
+      .filter((line) => line.role === "user")
+      .flatMap((line) => tokensOf(line.text))
+  )
+  const words = tokensOf(address).filter(
+    (word) => word.length >= 3 || /\d/.test(word)
+  )
+
+  return words.some((word) => bestMatch(word, Array.from(said)) > 0)
+}
+
+/**
+ * The assistant told the customer this exact total, and they answered since.
+ * "Yes" only means something once there was a price to say yes to.
+ */
+export const customerSawTotal = (total: number, chat: ChatLine[]) => {
+  const lastCustomerLine = chat.map((line) => line.role).lastIndexOf("user")
+  const plain = String(Math.round(total))
+  const short = total % 1000 === 0 ? String(total / 1000) : null
+
+  return chat
+    .slice(0, Math.max(0, lastCustomerLine))
+    .filter((line) => line.role === "assistant")
+    .slice(-4)
+    .some((line) => {
+      const text = line.text.replace(/(\d)[\s.,'’_](?=\d{3}(?!\d))/gu, "$1")
+
+      return (
+        new RegExp(`(?<!\\d)${plain}(?!\\d)`).test(text) ||
+        (short !== null &&
+          new RegExp(
+            `(?<!\\d)${short}\\s?(?:ming|минг|тыс|k\\b|к(?![а-яё]))`,
+            "i"
+          ).test(text))
+      )
+    })
+}
+
+/* ── photos in replies ──────────────────────────────────────────────────── */
+
+const MARKDOWN_PHOTO = /!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g
+
+/**
+ * The website chat draws a Markdown photo itself. A messaging app would show
+ * the raw link, so there the photo is taken out and sent as a photo.
+ */
+export const splitReplyPhotos = (reply: string) => {
+  const photos = Array.from(
+    new Set(Array.from(reply.matchAll(MARKDOWN_PHOTO), (match) => match[1]!))
+  ).slice(0, 3)
+
+  return {
+    photos,
+    text: photos.length
+      ? reply
+          .replace(MARKDOWN_PHOTO, "")
+          .replace(/[ \t]+\n/g, "\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim()
+      : reply,
+  }
+}

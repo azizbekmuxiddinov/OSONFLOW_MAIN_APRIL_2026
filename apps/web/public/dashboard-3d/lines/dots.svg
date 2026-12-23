@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560">
-<defs><radialGradient id="f" cx="560" cy="0" r="560" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<mask id="m"><rect width="560" height="560" fill="url(#f)"/></mask></defs>
-<g mask="url(#m)" fill="none" stroke="#000" stroke-width="1"><pattern id="d" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.15" fill="#000"/></pattern><rect width="560" height="560" fill="url(#d)" stroke="none"/></g></svg>

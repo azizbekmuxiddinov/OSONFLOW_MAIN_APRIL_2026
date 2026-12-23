@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  Fragment,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react"
+import { Fragment, useMemo, useState, useSyncExternalStore } from "react"
 
 import {
   DEVELOPER_API_ENDPOINTS,
@@ -742,8 +737,7 @@ export const ApiDocs = ({ baseUrl }: { baseUrl: string }) => {
                     Developer API page. They are shared by all of its keys.
                   </li>
                   <li>
-                    <strong>A key</strong>{" "}
-                    can be given tighter limits of its
+                    <strong>A key</strong> can be given tighter limits of its
                     own, counted separately — so one busy integration cannot use
                     up what the others need. A key&apos;s limits can never be
                     looser than its organization&apos;s.
@@ -897,8 +891,7 @@ export const ApiDocs = ({ baseUrl }: { baseUrl: string }) => {
                   after 15 seconds, 1 minute and 5 minutes — four attempts in
                   all. Other <Code>4xx</Code> answers are treated as final.
                   Because a delivery can arrive more than once, use the event{" "}
-                  <Code>id</Code>{" "}
-                  to ignore repeats. Recent deliveries and your
+                  <Code>id</Code> to ignore repeats. Recent deliveries and your
                   server&apos;s responses are listed by{" "}
                   <a className="api-docs__link" href="#webhooks.deliveries">
                     List deliveries

@@ -20,6 +20,7 @@ import {
   downloadTelegramAudio,
   saveCustomerVoiceNote,
 } from "../lib/voiceNotes"
+import { splitReplyPhotos } from "../lib/shop"
 
 type TelegramIntegration = {
   _id: any
@@ -230,6 +231,31 @@ const sendTelegramFile = async ({
   }
 
   return body.result
+}
+
+/** A product photo in a reply. Losing one must not lose the answer with it. */
+const sendTelegramPhoto = async ({
+  botToken,
+  chatId,
+  photo,
+}: {
+  botToken: string
+  chatId: string
+  photo: string
+}) => {
+  try {
+    const response = await fetch(telegramApiUrl(botToken, "sendPhoto"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, photo }),
+    })
+
+    if (!response.ok) {
+      console.error("Telegram product photo failed", response.status)
+    }
+  } catch (error) {
+    console.error("Telegram product photo failed", error)
+  }
 }
 
 export const upsertIntegration = internalMutation({
@@ -784,11 +810,23 @@ export const handleIncomingUpdate: any = internalAction({
     )
 
     if (replyText) {
-      await sendTelegramMessage({
-        botToken: integration.botToken,
-        chatId: chatIdString,
-        text: replyText,
-      })
+      const reply = splitReplyPhotos(replyText)
+
+      for (const photo of reply.photos) {
+        await sendTelegramPhoto({
+          botToken: integration.botToken,
+          chatId: chatIdString,
+          photo,
+        })
+      }
+
+      if (reply.text) {
+        await sendTelegramMessage({
+          botToken: integration.botToken,
+          chatId: chatIdString,
+          text: reply.text,
+        })
+      }
     }
 
     return { handled: true }

@@ -17,6 +17,8 @@ const APP_ONLY_PATHS = [
   "/files",
   "/integrations",
   "/leads",
+  "/orders",
+  "/products",
   "/org-selection",
   "/org-transfer",
   "/organization-created",

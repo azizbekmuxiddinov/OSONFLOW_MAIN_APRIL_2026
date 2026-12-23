@@ -21,7 +21,6 @@ import {
 } from "lucide-react"
 
 import { ConsoleHeader, ConsolePage } from "../components/console"
-import { DashIcon } from "../components/object-3d"
 
 /**
  * Settings home, set as an index: the group names down the left, and under
@@ -171,7 +170,7 @@ export const SettingsView = () => (
                   className="dash-row group -mx-3 flex h-full items-start gap-3 rounded-lg px-3 py-2.5"
                   href={tile.href}
                 >
-                  <DashIcon className="size-6 shrink-0" icon={tile.icon} />
+                  <tile.icon className="mt-0.5 size-[18px] shrink-0 text-[var(--brand-ink)]" strokeWidth={1.8} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[0.9375rem] font-medium">
                       {tile.title}

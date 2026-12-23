@@ -22,8 +22,10 @@ import {
   MegaphoneIcon,
   MonitorSmartphoneIcon,
   MessageCircleIcon,
+  PackageIcon,
   PhoneIcon,
   SettingsIcon,
+  ShoppingBagIcon,
   SparklesIcon,
   UserPlusIcon,
   UsersIcon,
@@ -128,6 +130,21 @@ export const NAV_AREAS: NavArea[] = [
         items: [
           { title: "Tools", url: "/assistant-tools", icon: WrenchIcon },
           { title: "Workflows", url: "/workflows", icon: GitBranchIcon },
+        ],
+      },
+    ],
+  },
+  {
+    id: "shop",
+    label: "Shop",
+    icon: ShoppingBagIcon,
+    href: "/orders",
+    match: ["/orders", "/products"],
+    sections: [
+      {
+        items: [
+          { title: "Orders", url: "/orders", icon: ShoppingBagIcon },
+          { title: "Products", url: "/products", icon: PackageIcon },
         ],
       },
     ],
@@ -242,6 +259,8 @@ export const GO_TO_SHORTCUTS: {
   { key: "a", title: "Answers", url: "/teach" },
   { key: "t", title: "Tools", url: "/assistant-tools" },
   { key: "f", title: "Workflows", url: "/workflows" },
+  { key: "o", title: "Orders", url: "/orders" },
+  { key: "p", title: "Products", url: "/products" },
   { key: "l", title: "Leads", url: "/leads" },
   { key: "r", title: "Analytics", url: "/analytics" },
   { key: "w", title: "Widget", url: "/customization" },

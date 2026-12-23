@@ -1,0 +1,294 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Home.
+
+   The week is told with the logo: its top piece is what customers asked, its
+   bottom piece is what Osonflow answered (marketing/ui/components/site/
+   lock.tsx draws the shapes; the numbers and sizes are this page's). Yellow
+   sits beside them only when somebody is waiting for a person. Everything
+   under that is white and quiet.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.home-week {
+  --ultra: var(--brand);
+  --linen: var(--card);
+  --ease: var(--motion-snappy);
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .home-week {
+    grid-template-columns: minmax(0, 1.9fr) minmax(18rem, 1fr);
+  }
+}
+
+/* On a phone the marketing styles already draw the taller version. */
+.home-week .half__in {
+  gap: 0.75rem;
+}
+
+.home-week .lock {
+  align-self: start;
+  width: 100%;
+}
+
+@media (min-width: 40rem) {
+  .home-week .lock {
+    aspect-ratio: var(--wide) / 40;
+  }
+
+  .home-week .half {
+    --u: calc(100cqw / var(--wide));
+  }
+
+  .home-week .half > svg[data-fit="wide"] {
+    display: block;
+  }
+
+  .home-week .half > svg[data-fit="phone"] {
+    display: none;
+  }
+
+  .home-week .half[data-side="top"] .half__in {
+    left: calc(var(--u) * 37);
+    right: calc(var(--u) * 5);
+  }
+
+  .home-week .half[data-side="bottom"] .half__in {
+    left: calc(var(--u) * 8);
+    right: calc(var(--u) * 33);
+  }
+}
+
+.home-week .half[data-tone="ask"] {
+  color: #15122b;
+}
+
+/* The whole piece is the link. */
+.home-piece {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: clamp(0.625rem, 2.4cqw, 1.125rem);
+  border-radius: 12px;
+  outline: none;
+}
+
+.home-piece:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.home-piece-value {
+  font-size: clamp(2.5rem, 12cqw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Four digits and more still have to fit beside their label. */
+.home-piece-value[data-long] {
+  font-size: clamp(1.75rem, 8cqw, 3.75rem);
+}
+
+.home-piece-label {
+  display: block;
+  font-size: clamp(0.875rem, 2.7cqw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.home-piece-note {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  opacity: 0.8;
+}
+
+@media (hover: hover) {
+  .home-piece:hover .home-piece-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ── waiting for a person ──────────────────────────────────────────────── */
+
+.home-waiting {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 24px;
+  padding: 1.25rem;
+  background: var(--card);
+}
+
+.home-waiting[data-busy] {
+  background: var(--wait);
+  color: #15122b;
+}
+
+.home-waiting-value {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.home-waiting-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline: -0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 12px;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.home-waiting-row:hover {
+  background: rgb(21 18 43 / 0.08);
+}
+
+.home-waiting-row:focus-visible {
+  outline: 2px solid #15122b;
+}
+
+/* ── setup, until it is done ───────────────────────────────────────────── */
+
+.home-setup {
+  border-radius: 24px;
+  padding: 1.5rem;
+  background: var(--brand);
+  color: #fff;
+}
+
+@media (min-width: 48rem) {
+  .home-setup {
+    padding: 2rem 2.25rem 2.25rem;
+  }
+}
+
+.home-setup-count {
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.home-setup-step {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 16px;
+  padding: 0.875rem 1rem 1rem;
+  background: rgb(255 255 255 / 0.12);
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.home-setup-step:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.home-setup-step:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* On a phone a step is one line, not a tile. */
+@media (max-width: 39.99rem) {
+  .home-setup-step {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+  }
+
+  .home-setup-step > :first-child {
+    grid-row: span 2;
+  }
+
+  .home-setup-step > :first-child > svg {
+    display: none;
+  }
+
+  .home-setup-step > :nth-child(2) {
+    margin-top: 0;
+  }
+
+  .home-setup-step > :nth-child(3) {
+    grid-column: 2;
+    margin-top: 0.125rem;
+  }
+}
+
+/* The one to do now. */
+.home-setup-step[data-state="next"] {
+  background: #fff;
+  color: #15122b;
+}
+
+.home-setup-mark {
+  display: inline-flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.home-setup-step[data-state="done"] .home-setup-mark {
+  background: #fff;
+  color: var(--brand);
+}
+
+.home-setup-step[data-state="next"] .home-setup-mark {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── what they asked and it could not answer ───────────────────────────── */
+
+/* Each question is the customer's own bubble. */
+.home-question {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 14px 14px 14px 4px;
+  padding: 0.5rem 0.8125rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  background: var(--ask-soft);
+  color: var(--foreground);
+}
+
+.home-arrivals {
+  display: flex;
+  min-height: 5rem;
+  flex: 1;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.home-arrivals > span {
+  min-height: 3px;
+  flex: 1 1 0;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--brand-ink) 24%, transparent);
+}
+
+.home-arrivals > span[data-today] {
+  background: var(--brand-ink);
+}

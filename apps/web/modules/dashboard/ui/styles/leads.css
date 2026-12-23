@@ -6,8 +6,8 @@
    lead list, with one-click contact), and where they come from (origins).
 
    Status dots reuse the report's outcome colours so a colour means the same
-   thing on every page: green resolved, blue with your team, hollow amber
-   waiting on you. Channels are identity, not status, so they take the
+   thing on every page: ultramarine answered, yellow with your team, pink
+   still waiting. Channels are identity, not status, so they take the
    categorical series in a fixed order.
    ──────────────────────────────────────────────────────────────────────────── */
 
@@ -44,9 +44,6 @@
   min-height: 2px;
   border-radius: 4px 4px 0 0;
   background: color-mix(in srgb, var(--primary) 45%, transparent);
-  transform-origin: bottom center;
-  animation: leads-bar-in 620ms var(--motion-smooth) backwards;
-  animation-delay: calc(var(--i) * 14ms);
   transition: background-color 160ms var(--motion-snappy);
 }
 
@@ -90,9 +87,8 @@
   border-radius: 999px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent);
+  color: #15122b;
+  background: var(--ask);
 }
 
 .leads-new {
@@ -121,7 +117,7 @@
 }
 
 .leads-status-dot[data-status="waiting"] {
-  box-shadow: inset 0 0 0 2px var(--outcome-open);
+  background: var(--outcome-open);
 }
 
 .leads-status-dot[data-status="assistant"] {
@@ -178,14 +174,6 @@
   background: var(--series);
 }
 
-@keyframes leads-bar-in {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
 
 .leads-row:last-child {
   border-bottom: 0;

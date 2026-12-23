@@ -35,10 +35,7 @@
   justify-content: center;
   border-radius: 999px;
   color: var(--primary);
-  background: var(--glass-raised, var(--card));
-  box-shadow:
-    var(--glass-edge, none),
-    0 10px 24px -14px rgb(30 41 90 / 0.35);
+  background: var(--muted);
 }
 
 .transfer-manifest > li {
@@ -67,8 +64,4 @@
 
 .transfer-option:first-child {
   border-top: 1px solid var(--report-rule);
-}
-
-.transfer-result {
-  animation: setup-panel-in 320ms var(--motion-snappy) backwards;
 }

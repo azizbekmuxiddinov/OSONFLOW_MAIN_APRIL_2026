@@ -20,6 +20,7 @@ import {
   downloadAudioFromUrl,
   saveCustomerVoiceNote,
 } from "../lib/voiceNotes"
+import { splitReplyPhotos } from "../lib/shop"
 
 type InstagramIntegration = {
   _id: any
@@ -278,6 +279,37 @@ const sendInstagramMessage = async ({
   }
 
   return body
+}
+
+/** A product photo in a reply. Losing one must not lose the answer with it. */
+const sendInstagramPhoto = async ({
+  accessToken,
+  recipientId,
+  photo,
+}: {
+  accessToken: string
+  recipientId: string
+  photo: string
+}) => {
+  try {
+    const response = await fetch(instagramMessagesApiUrl(), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        recipient: { id: recipientId },
+        message: { attachment: { type: "image", payload: { url: photo } } },
+      }),
+    })
+
+    if (!response.ok) {
+      console.error("Instagram product photo failed", response.status)
+    }
+  } catch (error) {
+    console.error("Instagram product photo failed", error)
+  }
 }
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
@@ -1218,13 +1250,25 @@ const handleIncomingMessage = async ({
   )
 
   if (replyText) {
-    try {
-      await sendInstagramMessage({
+    const reply = splitReplyPhotos(replyText)
+
+    for (const photo of reply.photos) {
+      await sendInstagramPhoto({
         accessToken: integration.accessToken,
-        instagramUserId: integration.instagramUserId,
         recipientId: senderId,
-        text: replyText,
+        photo,
       })
+    }
+
+    try {
+      if (reply.text) {
+        await sendInstagramMessage({
+          accessToken: integration.accessToken,
+          instagramUserId: integration.instagramUserId,
+          recipientId: senderId,
+          text: reply.text,
+        })
+      }
     } catch (error) {
       console.error("Instagram automatic reply failed", error)
     }

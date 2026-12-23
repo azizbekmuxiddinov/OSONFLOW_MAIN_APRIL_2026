@@ -1,0 +1,320 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import { useMutation, useQuery } from "convex/react"
+import { ClipboardPasteIcon, PlusIcon } from "lucide-react"
+import { toast } from "sonner"
+
+import { api } from "@workspace/backend/_generated/api"
+import { Button } from "@workspace/ui/components/button"
+import { Skeleton } from "@workspace/ui/components/skeleton"
+import { Switch } from "@workspace/ui/components/switch"
+
+import {
+  ConsolePage,
+  ConsoleSearch,
+} from "@/modules/dashboard/ui/components/console"
+import { PageBar, ReportQuiet } from "@/modules/dashboard/ui/components/report"
+import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
+import "@/modules/dashboard/ui/styles/report.css"
+
+import { errorText, useMoney } from "../../lib/money"
+import { DeliverySheet, type ShopSettings } from "../components/delivery-sheet"
+import { PasteSheet } from "../components/paste-sheet"
+import { ProductSheet, type ShopProduct } from "../components/product-sheet"
+import { ProductPhoto } from "../components/shop-parts"
+import "../styles/shop.css"
+
+const SEARCH_FROM = 8
+
+const ROW_GRID =
+  "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:px-6 md:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_3rem]"
+
+/** How many are left, in words, and whether that is a problem. */
+const stockOf = (product: ShopProduct) => {
+  if (product.options?.length) {
+    const left = product.options.filter((option) => option.stock !== 0)
+    return left.length ? null : "Sold out"
+  }
+
+  return product.stock === undefined
+    ? "Always available"
+    : product.stock === 0
+      ? "Sold out"
+      : `${product.stock} left`
+}
+
+const ProductRow = ({
+  product,
+  onOpen,
+}: {
+  product: ShopProduct
+  onOpen: () => void
+}) => {
+  const money = useMoney()
+  const setActive = useMutation(api.private.products.setActive)
+  const stock = stockOf(product)
+
+  return (
+    <li
+      className={`shop-row ${ROW_GRID}`}
+      data-muted={product.isActive ? undefined : ""}
+    >
+      <ProductPhoto className="shop-row-fade" url={product.imageUrl} />
+      <button
+        className="shop-row-open shop-row-fade min-w-0"
+        onClick={onOpen}
+        type="button"
+      >
+        <span
+          className="block truncate text-[0.9375rem] font-semibold"
+          translate="no"
+        >
+          {product.name}
+        </span>
+        {product.description ? (
+          <span
+            className="block truncate text-[0.8125rem] text-muted-foreground"
+            translate="no"
+          >
+            {product.description}
+          </span>
+        ) : null}
+      </button>
+
+      <p className="shop-row-fade col-start-2 min-w-0 truncate text-[0.8125rem] text-muted-foreground md:col-start-auto">
+        {stock ? (
+          <span className={stock === "Sold out" ? "text-destructive" : ""}>
+            {stock}
+          </span>
+        ) : (
+          <span translate="no">
+            {product.options!.map((option, index) => (
+              <span key={option.name}>
+                {index ? ", " : ""}
+                <span
+                  className={
+                    option.stock === 0 ? "line-through opacity-60" : ""
+                  }
+                >
+                  {option.name}
+                </span>
+                {option.stock ? ` (${option.stock})` : ""}
+              </span>
+            ))}
+          </span>
+        )}
+      </p>
+      <p className="shop-row-fade col-start-2 text-[0.9375rem] font-semibold tabular-nums md:col-start-auto md:text-right">
+        {money(product.price)}
+      </p>
+      <Switch
+        aria-label="On sale"
+        checked={product.isActive}
+        className="relative z-10 col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto"
+        onCheckedChange={(isActive) =>
+          void setActive({ productId: product._id, isActive }).catch(
+            (error: unknown) =>
+              toast.error(errorText(error, "Couldn't save. Try again."))
+          )
+        }
+      />
+    </li>
+  )
+}
+
+/** Whether the assistant sells, and on what terms, in one line. */
+const SellingBar = ({
+  settings,
+  onEditDelivery,
+}: {
+  settings: ShopSettings
+  onEditDelivery: () => void
+}) => {
+  const money = useMoney()
+  const saveSettings = useMutation(api.private.products.saveSettings)
+
+  return (
+    <section className="report-panel flex flex-wrap items-center gap-x-5 gap-y-4 px-5 py-4 sm:px-6">
+      <Switch
+        aria-label="Sell in chat"
+        checked={settings.takesOrders}
+        onCheckedChange={(takesOrders) =>
+          void saveSettings({
+            takesOrders,
+            deliveryFee: settings.deliveryFee,
+            freeDeliveryFrom: settings.freeDeliveryFrom,
+            deliveryNote: settings.deliveryNote,
+          }).catch((error: unknown) =>
+            toast.error(errorText(error, "Couldn't save. Try again."))
+          )
+        }
+      />
+      <div className="min-w-[min(100%,14rem)] flex-1">
+        <h2 className="text-[0.9375rem] leading-snug font-semibold">
+          {settings.takesOrders
+            ? "Your assistant sells these in chat"
+            : "Selling in chat is off"}
+        </h2>
+        <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
+          {settings.deliveryFee
+            ? settings.freeDeliveryFrom
+              ? `Delivery ${money(settings.deliveryFee)}, free from ${money(settings.freeDeliveryFrom)}. Cash on delivery.`
+              : `Delivery ${money(settings.deliveryFee)}. Cash on delivery.`
+            : "Free delivery. Cash on delivery."}
+        </p>
+      </div>
+      <Button onClick={onEditDelivery} size="sm" variant="secondary">
+        Delivery settings
+      </Button>
+    </section>
+  )
+}
+
+const ProductsEmpty = ({
+  onAdd,
+  onPaste,
+}: {
+  onAdd: () => void
+  onPaste: () => void
+}) => (
+  <section className="report-panel grid items-center gap-10 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+    <div>
+      <h2 className="max-w-[18ch] text-[1.75rem] leading-[1.12] font-bold tracking-[-0.035em] text-balance">
+        Add what you sell. Your assistant takes the orders.
+      </h2>
+      <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
+        It answers with your prices and photos, asks for the address and phone,
+        and sends you the finished order.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button onClick={onAdd} size="lg">
+          <PlusIcon data-icon="inline-start" />
+          Add your first product
+        </Button>
+        <Button onClick={onPaste} size="lg" variant="secondary">
+          Paste a list
+        </Button>
+      </div>
+    </div>
+    <div className="shop-example w-full lg:w-[24rem]">
+      <p data-from="customer">Do you have white trainers in 42?</p>
+      <p data-from="assistant">
+        Yes, one pair left. They&apos;re 690 000 so&apos;m. Where should we
+        deliver?
+      </p>
+      <p data-from="customer">Chilonzor 9, building 12</p>
+    </div>
+  </section>
+)
+
+export const ProductsView = () => {
+  const shop = useQuery(api.private.products.getShop, {})
+  const [search, setSearch] = useState("")
+  const [editing, setEditing] = useState<ShopProduct | "new" | null>(null)
+  const [isPasting, setIsPasting] = useState(false)
+  const [isEditingDelivery, setIsEditingDelivery] = useState(false)
+
+  const wanted = search.trim().toLowerCase()
+  const shown = useMemo(
+    () =>
+      (shop?.products ?? []).filter(
+        (product) =>
+          !wanted ||
+          `${product.name} ${product.description ?? ""}`
+            .toLowerCase()
+            .includes(wanted)
+      ),
+    [shop?.products, wanted]
+  )
+  const hasProducts = Boolean(shop?.products.length)
+
+  return (
+    <ConsolePage>
+      <div className="report flex flex-col gap-4">
+        <PageBar
+          actions={
+            hasProducts ? (
+              <>
+                <Button onClick={() => setIsPasting(true)} variant="secondary">
+                  <ClipboardPasteIcon data-icon="inline-start" />
+                  Paste a list
+                </Button>
+                <Button onClick={() => setEditing("new")}>
+                  <PlusIcon data-icon="inline-start" />
+                  Add product
+                </Button>
+              </>
+            ) : null
+          }
+          hint="What you sell, at your prices. Your assistant offers these to customers and never makes up a price."
+          title="Products"
+        />
+
+        {shop === undefined ? (
+          <div className="report-panel p-5">
+            <Skeleton className="mb-5 h-9 w-64 rounded-lg" />
+            <SkeletonRows count={6} trailing={2} />
+          </div>
+        ) : !hasProducts ? (
+          <ProductsEmpty
+            onAdd={() => setEditing("new")}
+            onPaste={() => setIsPasting(true)}
+          />
+        ) : (
+          <>
+            <SellingBar
+              onEditDelivery={() => setIsEditingDelivery(true)}
+              settings={shop.settings}
+            />
+            <section className="report-panel overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                <h2 className="report-section-title">
+                  {shop.products.length === 1
+                    ? "1 product"
+                    : `${shop.products.length} products`}
+                </h2>
+                {shop.products.length >= SEARCH_FROM ? (
+                  <ConsoleSearch
+                    aria-label="Search products"
+                    className="w-full sm:w-64"
+                    onChange={setSearch}
+                    placeholder="Search products"
+                    value={search}
+                  />
+                ) : null}
+              </div>
+              {shown.length ? (
+                <ul>
+                  {shown.map((product) => (
+                    <ProductRow
+                      key={product._id}
+                      onOpen={() => setEditing(product)}
+                      product={product}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <ReportQuiet>No product matches your search.</ReportQuiet>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+
+      {editing ? (
+        <ProductSheet
+          onClose={() => setEditing(null)}
+          product={editing === "new" ? null : editing}
+        />
+      ) : null}
+      {isPasting ? <PasteSheet onClose={() => setIsPasting(false)} /> : null}
+      {isEditingDelivery && shop ? (
+        <DeliverySheet
+          onClose={() => setIsEditingDelivery(false)}
+          settings={shop.settings}
+        />
+      ) : null}
+    </ConsolePage>
+  )
+}

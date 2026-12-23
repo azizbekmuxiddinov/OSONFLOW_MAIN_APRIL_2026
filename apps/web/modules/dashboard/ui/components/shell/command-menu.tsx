@@ -22,7 +22,6 @@ import {
 import { toast } from "sonner"
 
 import { Dialog, DialogContent, DialogTitle } from "@workspace/ui/components/dialog"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -33,7 +32,7 @@ import {
 } from "../../hooks/use-conversation-view"
 import { NAV_AREAS, goToKeyFor } from "./navigation"
 import { readRecentPages } from "./recent-pages"
-import { DashIcon } from "../object-3d"
+import { CustomerAvatar } from "../customer-avatar"
 
 /**
  * ⌘K, the way Intercom's "Search actions" bar works: type to jump to any page
@@ -431,17 +430,15 @@ export const CommandMenu = ({
                       type="button"
                     >
                       {item.avatarSeed ? (
-                        <DicebearAvatar seed={item.avatarSeed} size={20} />
+                        <CustomerAvatar name={item.label} size={20} />
                       ) : item.icon ? (
-                        <DashIcon
+                        <item.icon
                           className={cn(
                             "size-[18px] shrink-0",
                             isActive
                               ? "text-foreground"
                               : "text-muted-foreground"
                           )}
-                          icon={item.icon}
-                          playing={isActive}
                           strokeWidth={1.8}
                         />
                       ) : null}

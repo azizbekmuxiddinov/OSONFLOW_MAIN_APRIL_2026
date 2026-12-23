@@ -14,6 +14,7 @@ import {
   type ConversationChannel,
 } from "../lib/conversationChannel"
 import { checkRateLimit } from "../lib/rateLimits"
+import { describeLine, groupDigits } from "../lib/shop"
 import {
   DEFAULT_TEAM_ALERTS,
   callTeamBot,
@@ -46,6 +47,7 @@ const alertPreferenceValidator = v.union(
   v.literal("waiting"),
   v.literal("upset"),
   v.literal("lead"),
+  v.literal("order"),
   v.literal("digest")
 )
 
@@ -54,6 +56,7 @@ const alertTypeValidator = v.union(
   v.literal("waiting"),
   v.literal("upset"),
   v.literal("lead"),
+  v.literal("order"),
   v.literal("digest"),
   v.literal("question"),
   v.literal("test")
@@ -112,7 +115,7 @@ export const listLinksForAlert = internalQuery({
         return true
       }
 
-      return !link.isPaused && link.alerts[args.preference]
+      return !link.isPaused && (link.alerts[args.preference] ?? true)
     })
   },
 })
@@ -279,7 +282,7 @@ const deliver = async (
   }: {
     organizationId: string
     alertType: TeamAlertType
-    preference?: "handoff" | "waiting" | "upset" | "lead" | "digest"
+    preference?: "handoff" | "waiting" | "upset" | "lead" | "order" | "digest"
     userId?: string
     conversationId?: Id<"conversations">
     learnedAnswerId?: Id<"learnedAnswers">
@@ -508,6 +511,64 @@ export const alertLead = internalAction({
           [{ text: copy.leadsButton, url: `${getDashboardUrl()}/leads` }],
         ],
       }),
+    })
+  },
+})
+
+/** An order was placed in a chat, or taken back by the customer. */
+export const alertOrder = internalAction({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => {
+    const order: Doc<"orders"> | null = await ctx.runQuery(
+      (internal as any).system.shop.getOrderForAlert,
+      { orderId: args.orderId }
+    )
+
+    if (!order) {
+      return
+    }
+
+    await deliver(ctx, {
+      organizationId: order.organizationId,
+      alertType: "order",
+      preference: "order",
+      conversationId: order.conversationId,
+      build: (copy, language) => {
+        const money = (value: number) =>
+          `${groupDigits(value)} ${language === "ru" ? "сум" : "so'm"}`
+
+        return {
+          html: [
+            order.status === "cancelled"
+              ? copy.orderCancelled(order.number, order.channel)
+              : copy.order(order.number, order.channel),
+            [
+              ...order.items.map(
+                (item) =>
+                  `${escapeTelegramHtml(describeLine(item))} — ${money(item.price * item.quantity)}`
+              ),
+              copy.orderDelivery(
+                order.deliveryFee ? money(order.deliveryFee) : null
+              ),
+              copy.orderTotal(money(order.total)),
+            ].join("\n"),
+            [order.customerName, order.phone, order.address, order.note]
+              .filter((value): value is string => Boolean(value))
+              .map(escapeTelegramHtml)
+              .join("\n"),
+            copy.replyHint,
+          ].join("\n\n"),
+          buttons: [
+            [
+              { text: copy.ordersButton, url: `${getDashboardUrl()}/orders` },
+              {
+                text: copy.openButton,
+                url: `${getDashboardUrl()}/conversations/${order.conversationId}`,
+              },
+            ],
+          ],
+        }
+      },
     })
   },
 })

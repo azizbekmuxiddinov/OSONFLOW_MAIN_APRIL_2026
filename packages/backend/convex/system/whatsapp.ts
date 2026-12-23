@@ -20,6 +20,7 @@ import {
   downloadWhatsAppAudio,
   saveCustomerVoiceNote,
 } from "../lib/voiceNotes"
+import { splitReplyPhotos } from "../lib/shop"
 
 type WhatsAppIntegration = {
   _id: any
@@ -194,6 +195,42 @@ const sendWhatsAppMessage = async ({
   }
 
   return body
+}
+
+/** A product photo in a reply. Losing one must not lose the answer with it. */
+const sendWhatsAppPhoto = async ({
+  accessToken,
+  phoneNumberId,
+  recipientPhone,
+  photo,
+}: {
+  accessToken: string
+  phoneNumberId: string
+  recipientPhone: string
+  photo: string
+}) => {
+  try {
+    const response = await fetch(whatsappMessagesApiUrl(phoneNumberId), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: recipientPhone,
+        type: "image",
+        image: { link: photo },
+      }),
+    })
+
+    if (!response.ok) {
+      console.error("WhatsApp product photo failed", response.status)
+    }
+  } catch (error) {
+    console.error("WhatsApp product photo failed", error)
+  }
 }
 
 export const upsertIntegration = internalMutation({
@@ -730,13 +767,26 @@ const handleIncomingMessage = async ({
   )
 
   if (replyText) {
-    try {
-      await sendWhatsAppMessage({
+    const reply = splitReplyPhotos(replyText)
+
+    for (const photo of reply.photos) {
+      await sendWhatsAppPhoto({
         accessToken: integration.accessToken,
         phoneNumberId: integration.phoneNumberId,
         recipientPhone: waId,
-        text: replyText,
+        photo,
       })
+    }
+
+    try {
+      if (reply.text) {
+        await sendWhatsAppMessage({
+          accessToken: integration.accessToken,
+          phoneNumberId: integration.phoneNumberId,
+          recipientPhone: waId,
+          text: reply.text,
+        })
+      }
     } catch (error) {
       console.error("WhatsApp automatic reply failed", error)
     }

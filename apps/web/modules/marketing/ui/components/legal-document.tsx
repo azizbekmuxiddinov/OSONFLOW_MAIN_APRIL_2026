@@ -46,7 +46,7 @@ export const LegalDocument = ({
     </section>
 
     <section className="section legal">
-      <div className="container legal__grid">
+      <div className="legal__grid container">
         <nav aria-label="On this page" className="legal__toc">
           <h2 className="legal__toc-title">On this page</h2>
           <ol className="legal__toc-list">

@@ -84,7 +84,7 @@ export const AuthSocialButtons = ({
           key={provider.strategy}
           onClick={() => handleOAuth(provider.strategy)}
           type="button"
-          variant="outline"
+          variant="ghost"
         >
           {loadingStrategy === provider.strategy ? (
             <Spinner className="size-4" />

@@ -19,11 +19,14 @@ export type TeamAlertType =
   | "waiting"
   | "upset"
   | "lead"
+  | "order"
   | "digest"
   | "question"
   | "test"
 
 export type TeamAlertPreferences = {
+  /** Unset on links made before orders existed, which means on. */
+  order?: boolean
   handoff: boolean
   waiting: boolean
   upset: boolean
@@ -36,6 +39,7 @@ export const DEFAULT_TEAM_ALERTS: TeamAlertPreferences = {
   waiting: true,
   upset: true,
   lead: true,
+  order: true,
   digest: true,
 }
 
@@ -221,6 +225,15 @@ export const teamCopy = (language: TeamLanguage) => {
         `⚠️ <b>${name}</b> seems unhappy · ${channel(via)}`,
       lead: (name: string, via: CustomerChannel) =>
         `✨ <b>New lead:</b> ${name} · ${channel(via)}`,
+      order: (number: number, via: CustomerChannel) =>
+        `🛍 <b>New order №${number}</b> · ${channel(via)}`,
+      orderCancelled: (number: number, via: CustomerChannel) =>
+        `✖️ <b>Customer cancelled order №${number}</b> · ${channel(via)}`,
+      orderDelivery: (amount: string | null) =>
+        `Delivery: ${amount ?? "free"}`,
+      orderTotal: (amount: string) =>
+        `<b>Total: ${amount}</b> · cash on delivery`,
+      ordersButton: "See orders",
       replyHint: "↩️ Reply to this message to answer.",
       openButton: "Open in Osonflow",
       leadsButton: "See leads",
@@ -271,6 +284,15 @@ export const teamCopy = (language: TeamLanguage) => {
         `⚠️ <b>${name}</b> norozi ko'rinadi · ${channel(via)}`,
       lead: (name: string, via: CustomerChannel) =>
         `✨ <b>Yangi mijoz:</b> ${name} · ${channel(via)}`,
+      order: (number: number, via: CustomerChannel) =>
+        `🛍 <b>Yangi buyurtma №${number}</b> · ${channel(via)}`,
+      orderCancelled: (number: number, via: CustomerChannel) =>
+        `✖️ <b>Mijoz №${number} buyurtmani bekor qildi</b> · ${channel(via)}`,
+      orderDelivery: (amount: string | null) =>
+        `Yetkazib berish: ${amount ?? "bepul"}`,
+      orderTotal: (amount: string) =>
+        `<b>Jami: ${amount}</b> · yetkazilganda naqd`,
+      ordersButton: "Buyurtmalarni ko'rish",
       replyHint: "↩️ Javob berish uchun shu xabarga javob yozing.",
       openButton: "Osonflow'da ochish",
       leadsButton: "Mijozlarni ko'rish",
@@ -324,6 +346,15 @@ export const teamCopy = (language: TeamLanguage) => {
         `⚠️ <b>${name}</b>, похоже, недоволен(на) · ${channel(via)}`,
       lead: (name: string, via: CustomerChannel) =>
         `✨ <b>Новый лид:</b> ${name} · ${channel(via)}`,
+      order: (number: number, via: CustomerChannel) =>
+        `🛍 <b>Новый заказ №${number}</b> · ${channel(via)}`,
+      orderCancelled: (number: number, via: CustomerChannel) =>
+        `✖️ <b>Клиент отменил заказ №${number}</b> · ${channel(via)}`,
+      orderDelivery: (amount: string | null) =>
+        `Доставка: ${amount ?? "бесплатно"}`,
+      orderTotal: (amount: string) =>
+        `<b>Итого: ${amount}</b> · наличными при получении`,
+      ordersButton: "Все заказы",
       replyHint: "↩️ Ответьте на это сообщение, чтобы написать клиенту.",
       openButton: "Открыть в Osonflow",
       leadsButton: "Все лиды",

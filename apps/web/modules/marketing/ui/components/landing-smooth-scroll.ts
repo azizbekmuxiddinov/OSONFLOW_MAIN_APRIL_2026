@@ -1,53 +1,29 @@
 /**
- * Smooth scrolling for the homepage.
- *
- * The wheel no longer moves the page in steps: Lenis eases the real scroll
- * position toward where the wheel asked it to go, so the pinned film and every
- * scrubbed effect glide instead of ticking. The page still scrolls natively
- * (scrollbar, keyboard, find-in-page and anchors all work), and touch is left
+ * Smooth scrolling for the homepage: the wheel eases the real scroll position
+ * instead of stepping it, so the film glides. The page still scrolls natively
+ * (scrollbar, keyboard, find-in-page and anchors work), and touch is left
  * exactly as the device does it.
- *
- * cine.js and motion.js look for `window.__osonflowLenis`: with it present
- * cine.js stops easing its own copy of the scroll position (the real one is
- * already eased) and anchor links travel through Lenis.
  */
-import type Lenis from "lenis"
-
-declare global {
-  interface Window {
-    __osonflowLenis?: Lenis | null
-  }
-}
-
 export function wantsSmoothScroll() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return false
   // A wheel or trackpad: touch screens already scroll with their own inertia.
   return window.matchMedia("(hover: hover) and (pointer: fine)").matches
 }
 
 /** Starts smooth scrolling; resolves to the function that stops it. */
 export async function startLandingSmoothScroll() {
-  const { default: LenisScroll } = await import("lenis")
+  const { default: Lenis } = await import("lenis")
 
-  const lenis = new LenisScroll({
+  const lenis = new Lenis({
     autoRaf: true,
     lerp: 0.11,
-    // The live demo's chat log, menus and the embed dialog scroll on their
-    // own: leave the wheel to them while the pointer is over them.
+    // The demo's chat log scrolls on its own: leave it the wheel.
     allowNestedScroll: true,
     // Dialogs lock the page with `overflow: hidden`; pause while they do.
     autoToggle: true,
-    // motion.js owns anchor links (it knows the nav's height).
-    anchors: false,
+    anchors: { offset: -72 },
   })
 
-  window.__osonflowLenis = lenis
-  // let cine.js notice and re-measure
-  window.dispatchEvent(new Event("resize"))
-
-  return () => {
-    lenis.destroy()
-    window.__osonflowLenis = null
-    window.dispatchEvent(new Event("resize"))
-  }
+  return () => lenis.destroy()
 }

@@ -69,6 +69,18 @@ const rateLimits = {
     rate: 40,
     period: HOUR,
   },
+  productImageUploadByUser: {
+    kind: "fixed window",
+    rate: 300,
+    period: HOUR,
+  },
+  // A real customer orders once or twice; this only stops somebody emptying
+  // the shelves with made-up orders.
+  shopOrderByContact: {
+    kind: "fixed window",
+    rate: 8,
+    period: HOUR,
+  },
   workflowImageUploadByUser: {
     kind: "fixed window",
     rate: 60,

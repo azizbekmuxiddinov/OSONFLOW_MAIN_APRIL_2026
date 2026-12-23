@@ -23,7 +23,6 @@ import {
   AIMessage,
   AIMessageContent,
 } from "@workspace/ui/components/ai/message"
-import { DicebearAvatar } from "@workspace/ui/components/dicebear-avatar"
 import { cn } from "@workspace/ui/lib/utils"
 import { useSetAtom } from "jotai"
 import { openAiConversationIdAtom } from "@/modules/dashboard/atoms"
@@ -31,6 +30,7 @@ import {
   AI_CONVERSATION_PROVIDER_BADGE_CLASSNAMES,
   AI_CONVERSATION_PROVIDER_LABELS,
 } from "../../constants"
+import { CustomerAvatar } from "../components/customer-avatar"
 
 const toValidDate = (timestamp: number | undefined) => {
   if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
@@ -216,8 +216,8 @@ export const AIConversationIdView = ({
               </Button>
             ) : null}
 
-            <DicebearAvatar
-              seed={conversation.contactSession?._id ?? conversation._id}
+            <CustomerAvatar
+              name={getVisitorLabel(conversation)}
               size={isMobile ? 40 : 46}
               className="shrink-0"
             />
@@ -355,10 +355,10 @@ export const AIConversationIdView = ({
                       <AIMessageContent
                         translate="no"
                         className={cn(
-                          "rounded-[14px] border px-3.5 py-2.5 text-[0.78rem] leading-relaxed sm:px-4 sm:text-[0.82rem]",
+                          "rounded-2xl border-0 px-3.5 py-2.5 text-[0.78rem] leading-relaxed sm:px-4 sm:text-[0.82rem]",
                           message.role === "assistant"
-                            ? "border-[var(--console-hairline)] bg-card text-foreground"
-                            : "border-transparent bg-primary text-primary-foreground"
+                            ? "bg-[var(--bubble-operator)] text-foreground"
+                            : "bg-[var(--bubble-customer)] text-foreground"
                         )}
                       >
                         <p className="whitespace-pre-wrap break-words">

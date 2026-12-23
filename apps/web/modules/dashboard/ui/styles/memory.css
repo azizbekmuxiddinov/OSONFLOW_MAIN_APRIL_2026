@@ -45,9 +45,8 @@
   border-radius: 999px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent);
+  color: #15122b;
+  background: var(--ask);
 }
 
 /* The last few outcomes, oldest to newest, in the report's status encoding. */
@@ -71,11 +70,7 @@
 }
 
 .memory-trail > [data-outcome="open"] {
-  box-shadow: inset 0 0 0 1.5px var(--outcome-open);
-}
-
-.memory-dossier {
-  animation: memory-dossier-in 320ms var(--motion-snappy) backwards;
+  background: var(--outcome-open);
 }
 
 .memory-name {
@@ -106,15 +101,4 @@
 
 .memory-fact:last-child {
   border-bottom: 0;
-}
-
-@keyframes memory-dossier-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

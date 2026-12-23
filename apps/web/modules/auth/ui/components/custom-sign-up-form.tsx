@@ -14,14 +14,12 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@workspace/ui/components/input-otp"
-import { ArrowRightIcon, MailCheckIcon, UserRoundCheckIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 import { marketingPath } from "@/lib/urls"
 import { finalizeAuthSession } from "@/modules/auth/lib/finalize-auth"
-import { AuthDivider } from "./auth-divider"
 import {
   AuthErrors,
   AuthModeSwitch,
@@ -32,6 +30,7 @@ import {
 } from "./auth-fields"
 import { AuthFormHeader } from "./auth-form-header"
 import { AuthSocialButtons } from "./auth-social-buttons"
+import { useAuthProgress } from "./auth-stage"
 
 type SignUpStep = "details" | "verify"
 
@@ -51,6 +50,21 @@ export const CustomSignUpForm = () => {
   const [verificationCode, setVerificationCode] = useState("")
 
   const isLoading = fetchStatus === "fetching"
+
+  const done =
+    step === "verify"
+      ? 0.88 + verificationCode.length * 0.01
+      : (firstName ? 0.12 : 0) +
+        (lastName ? 0.1 : 0) +
+        (/.@.+\../.test(email) ? 0.35 : 0) +
+        Math.min(8, password.length) * 0.044
+  const refused =
+    !!errors?.global?.length ||
+    Object.values(errors?.fields ?? {}).some(Boolean)
+  useAuthProgress(
+    isLoading ? Math.min(1, done + 0.08) : done,
+    refused && !isLoading
+  )
 
   const completeSignUp = async () => {
     if (!signUp) return
@@ -102,17 +116,10 @@ export const CustomSignUpForm = () => {
   if (signUp?.isTransferable) {
     return (
       <div className="auth-step" key="transferable">
-        <AuthFormHeader
-          description="This email already has an Osonflow account. Sign in to pick up where you left off."
-          icon={UserRoundCheckIcon}
-          title="You already have an account"
-        />
+        <AuthFormHeader title="You already have an account" />
 
         <Button asChild className="auth-primary-btn w-full">
-          <Link href="/sign-in">
-            Go to sign in
-            <ArrowRightIcon aria-hidden className="auth-arrow size-4" />
-          </Link>
+          <Link href="/sign-in">Go to sign in</Link>
         </Button>
       </div>
     )
@@ -123,8 +130,7 @@ export const CustomSignUpForm = () => {
       <div className="auth-step" key="verify">
         <AuthFormHeader
           backLabel="Back"
-          description="Enter the 6-digit code we just sent. It can take a minute to arrive. Check your spam folder too."
-          icon={MailCheckIcon}
+          description="No code yet? Look in spam."
           onBack={() => setStep("details")}
           title="Check your email"
         />
@@ -203,16 +209,16 @@ export const CustomSignUpForm = () => {
       <AuthModeSwitch mode="sign-up" />
 
       <AuthFormHeader
-        description="Set up an AI assistant that answers your customers in minutes. No credit card needed."
+        description="Free. No card needed."
         title="Create your account"
       />
 
       <AuthSocialButtons mode="sign-up" redirectUrl={redirectUrl} />
-      <AuthDivider />
+      <p className="auth-or">or use your email</p>
 
       <form className="space-y-6" onSubmit={handleDetails}>
         <FieldGroup>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3">
             <Field data-invalid={!!errors?.fields?.firstName}>
               <FieldLabel htmlFor="first-name">First name</FieldLabel>
               <Input
@@ -306,10 +312,7 @@ export const CustomSignUpForm = () => {
           {isLoading ? (
             <Busy label="Creating your account…" />
           ) : (
-            <>
-              Create account
-              <ArrowRightIcon aria-hidden className="auth-arrow size-4" />
-            </>
+            "Create account"
           )}
         </Button>
 
