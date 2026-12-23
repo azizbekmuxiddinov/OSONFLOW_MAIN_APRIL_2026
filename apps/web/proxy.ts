@@ -18,6 +18,8 @@ const isMarketingRoute = createRouteMatcher([
 
 const isPublicRoute = createRouteMatcher([
   "/",
+  // Landing page options for review. app/designs/layout.tsx 404s in production.
+  "/designs(.*)",
   "/docs(.*)",
   "/privacy(.*)",
   "/terms(.*)",
