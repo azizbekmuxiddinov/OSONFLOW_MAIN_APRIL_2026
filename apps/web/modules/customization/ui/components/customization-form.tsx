@@ -33,6 +33,7 @@ import {
   SaveIcon,
   SendIcon,
   SettingsIcon,
+  SmileIcon,
   Trash2Icon,
   TypeIcon,
   WrenchIcon,
@@ -1621,6 +1622,36 @@ export const CustomizationForm = ({
                             }
                             description="Adds a download button to the chat header so visitors can save the transcript."
                             label="Allow transcript download"
+                          />
+                          <FormMessage className="mt-1.5" />
+                        </FormItem>
+                      )}
+                    />
+                  </SettingsGroup>
+
+                  <SettingsDivider />
+
+                  <SettingsGroup
+                    description="One question when a chat ends, with three faces to tap. The answers are in Analytics."
+                    icon={SmileIcon}
+                    title="Customer ratings"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="appearance.ratingsEnabled"
+                      render={({ field }) => (
+                        <FormItem className="min-w-0 space-y-0">
+                          <SettingRow
+                            control={
+                              <FormControl>
+                                <Switch
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                            }
+                            description="On your website and in Telegram, once per chat, in the customer's language."
+                            label="Ask customers how it went"
                           />
                           <FormMessage className="mt-1.5" />
                         </FormItem>

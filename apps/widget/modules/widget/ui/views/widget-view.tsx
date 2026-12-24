@@ -1,6 +1,7 @@
 "use client"
 import { useAtomValue, useSetAtom } from "jotai"
 import {
+  requestedLanguageAtom,
   screenAtom,
   widgetModeAtom,
   widgetSettingsAtom,
@@ -15,6 +16,8 @@ import { WidgetVoiceScreen } from "../screens/widget-voice-screen"
 import { WidgetHelpScreen } from "../screens/widget-help-screen"
 import { WidgetArticleScreen } from "../screens/widget-article-screen"
 import { WidgetTopicScreen } from "../screens/widget-topic-screen"
+import { WidgetProductsScreen } from "../screens/widget-products-screen"
+import { WidgetShopLink } from "../components/widget-shop-link"
 import { WidgetNotificationSound } from "../components/widget-notification-sound"
 import { WidgetHostCommands } from "../components/widget-host-commands"
 import {
@@ -22,6 +25,7 @@ import {
   mergeWidgetTheme,
   WIDGET_FONT_STACKS,
 } from "@workspace/ui/lib/widget-customization"
+import { isShopLanguage } from "@workspace/ui/lib/shop-window"
 import { CSSProperties, useEffect } from "react"
 import type { WidgetMode } from "../../atoms/widget-atoms"
 
@@ -30,6 +34,8 @@ interface Props {
   agentId?: string | null
   mode?: WidgetMode
   parentPageUrl?: string
+  /** What a shop page's "Order in chat" link asks for. */
+  shopLink?: { productId?: string; option?: string; language?: string }
 }
 
 export const WidgetView = ({
@@ -37,6 +43,7 @@ export const WidgetView = ({
   organizationId,
   agentId,
   parentPageUrl,
+  shopLink,
 }: Props) => {
   const screen = useAtomValue(screenAtom)
   const widgetMode = useAtomValue(widgetModeAtom)
@@ -68,6 +75,15 @@ export const WidgetView = ({
     setWidgetMode(mode)
   }, [mode, setWidgetMode])
 
+  const setRequestedLanguage = useSetAtom(requestedLanguageAtom)
+  const requestedLanguage = shopLink?.language
+
+  useEffect(() => {
+    if (isShopLanguage(requestedLanguage)) {
+      setRequestedLanguage(requestedLanguage)
+    }
+  }, [requestedLanguage, setRequestedLanguage])
+
   const screenComponents = {
     loading: (
       <WidgetLoadingScreen
@@ -82,6 +98,7 @@ export const WidgetView = ({
     help: <WidgetHelpScreen />,
     topic: <WidgetTopicScreen />,
     article: <WidgetArticleScreen />,
+    products: <WidgetProductsScreen />,
     error: <WidgetErrorScreen />,
     chat: <WidgetChatScreen />,
     voice: <WidgetVoiceScreen mode={widgetMode} />,
@@ -102,6 +119,13 @@ export const WidgetView = ({
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <WidgetNotificationSound />
         <WidgetHostCommands />
+        {shopLink?.productId ? (
+          <WidgetShopLink
+            isVoice={mode === "voice"}
+            option={shopLink.option}
+            productId={shopLink.productId}
+          />
+        ) : null}
         {screenComponents[screen]}
       </div>
     </main>

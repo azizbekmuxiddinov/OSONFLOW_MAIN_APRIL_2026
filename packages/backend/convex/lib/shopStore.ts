@@ -1,6 +1,8 @@
 import { ConvexError } from "convex/values"
 import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
+import { returnPromoUse } from "./promoStore"
+import { syncOrderCustomer } from "./customerStore"
 import { MAX_PRODUCTS, type DeliveryRules } from "./shop"
 
 /** Reading and moving stock, shared by the assistant and the dashboard. */
@@ -95,11 +97,13 @@ export const cancelOrder = async (
   cancelledBy: "customer" | "team"
 ) => {
   await moveStock(ctx, order.items, 1)
+  await returnPromoUse(ctx, order)
   await ctx.db.patch(order._id, {
     status: "cancelled",
     cancelledBy,
     updatedAt: Date.now(),
   })
+  await syncOrderCustomer(ctx, order._id)
 }
 
 export const listContactOrders = async (

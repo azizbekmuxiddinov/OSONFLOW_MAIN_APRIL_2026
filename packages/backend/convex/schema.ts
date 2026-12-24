@@ -200,6 +200,8 @@ const appearanceValidator = v.object({
   imageUploadMaxSizeMb: v.optional(v.number()),
   imageUploadMaxPerMessage: v.optional(v.number()),
   imageUploadAiVisionEnabled: v.optional(v.boolean()),
+  // Asks the customer how it went once a chat ends. Unset means on.
+  ratingsEnabled: v.optional(v.boolean()),
 })
 
 // Visitor-facing strings an organization can rewrite without a code change.
@@ -453,10 +455,38 @@ const followUpChannelValidator = v.union(
   v.literal("whatsapp")
 )
 
+/** Bought something, only wrote, or left details without writing. */
+const customerStageValidator = v.union(
+  v.literal("bought"),
+  v.literal("wrote"),
+  v.literal("silent")
+)
+
 const orderStatusValidator = v.union(
   v.literal("new"),
   v.literal("sent"),
   v.literal("delivered"),
+  v.literal("cancelled")
+)
+
+const orderUpdateKindValidator = v.union(
+  v.literal("sent"),
+  v.literal("delivered"),
+  v.literal("cancelled")
+)
+const orderUpdateSettingValidator = v.object({
+  enabled: v.boolean(),
+  /** Only the owner's own words; a missing language uses Osonflow's text. */
+  texts: v.object({
+    uz: v.optional(v.string()),
+    ru: v.optional(v.string()),
+    en: v.optional(v.string()),
+  }),
+})
+const bookingStatusValidator = v.union(
+  v.literal("booked"),
+  v.literal("done"),
+  v.literal("no_show"),
   v.literal("cancelled")
 )
 
@@ -565,7 +595,35 @@ export default defineSchema({
     isActive: v.boolean(),
     createdAt: v.number(),
     updatedAt: v.number(),
+  })
+    .index("by_organization_id", ["organizationId"])
+    .index("by_organization_id_and_active", [
+      "organizationId",
+      "isActive",
+      "createdAt",
+    ]),
+  // The public page at /shop/<slug>. No row, or `isPublished` false, is a 404.
+  shopPages: defineTable({
+    organizationId: v.string(),
+    slug: v.string(),
+    name: v.string(),
+    /** For visitors and link previews whose own language is not known. */
+    language: teamLanguageValidator,
+    isPublished: v.boolean(),
+    /** When it first went live. Until then its address can be given back. */
+    publishedAt: v.optional(v.number()),
+    updatedAt: v.number(),
   }).index("by_organization_id", ["organizationId"]),
+  // Every address a business has had, the current one included. An old one
+  // stays theirs and leads to the new page, because it may be on a printed
+  // QR code.
+  shopAddresses: defineTable({
+    slug: v.string(),
+    organizationId: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_organization_id", ["organizationId"]),
   shopSettings: defineTable({
     organizationId: v.string(),
     /** Whether the assistant may sell. Unset row: yes, once there are products. */
@@ -576,6 +634,30 @@ export default defineSchema({
     deliveryNote: v.optional(v.string()),
     updatedAt: v.number(),
   }).index("by_organization_id", ["organizationId"]),
+  // Codes a customer types in the chat to pay less. `key` is the code folded to
+  // one spelling (see lib/promos.ts) and is what makes it unique. The two
+  // counters move in the same transaction as the order they count.
+  promoCodes: defineTable({
+    organizationId: v.string(),
+    code: v.string(),
+    key: v.string(),
+    kind: v.union(v.literal("percent"), v.literal("fixed")),
+    /** 1 to 100 for a percent, whole so'm for a fixed amount. */
+    value: v.number(),
+    /** Judged on the goods before the discount. */
+    minOrder: v.optional(v.number()),
+    /** The first moment it no longer works. */
+    endsAt: v.optional(v.number()),
+    maxUses: v.optional(v.number()),
+    oncePerCustomer: v.boolean(),
+    isActive: v.boolean(),
+    usedCount: v.number(),
+    soldTotal: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_organization_id_and_key", ["organizationId", "key"])
+    .index("by_organization_id_and_is_active", ["organizationId", "isActive"]),
   // Paid in cash on delivery, so "delivered" also means paid. Lines keep the
   // name and price they were sold at; later edits to a product leave them be.
   orders: defineTable({
@@ -592,6 +674,10 @@ export default defineSchema({
       })
     ),
     subtotal: v.number(),
+    /** Set together when the customer used a promo code. */
+    promoCodeId: v.optional(v.id("promoCodes")),
+    promoCode: v.optional(v.string()),
+    discount: v.optional(v.number()),
     deliveryFee: v.number(),
     total: v.number(),
     customerName: v.string(),
@@ -602,14 +688,219 @@ export default defineSchema({
     conversationId: v.id("conversations"),
     contactSessionId: v.id("contactSessions"),
     cancelledBy: v.optional(v.union(v.literal("customer"), v.literal("team"))),
+    /** Whose order it is, and what it currently adds to their total spent. */
+    customerId: v.optional(v.id("customers")),
+    customerCounted: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
+    .index("by_customer_id", ["customerId", "createdAt"])
     .index("by_organization_id_and_number", ["organizationId", "number"])
     .index("by_organization_id_and_status", ["organizationId", "status"])
     .index("by_organization_id_and_created_at", ["organizationId", "createdAt"])
     .index("by_contact_session_id", ["contactSessionId"])
+    .index("by_promo_code_id_and_phone", ["promoCodeId", "phone"])
+    .index("by_promo_code_id_and_contact_session_id", [
+      "promoCodeId",
+      "contactSessionId",
+    ])
     .index("by_conversation_id", ["conversationId"]),
+  // What a customer is told, in their chat, when the team moves their order.
+  orderUpdateSettings: defineTable({
+    organizationId: v.string(),
+    sent: orderUpdateSettingValidator,
+    delivered: orderUpdateSettingValidator,
+    cancelled: orderUpdateSettingValidator,
+    updatedAt: v.number(),
+    updatedBy: v.optional(v.string()),
+  }).index("by_organization_id", ["organizationId"]),
+  // One row per order and kind of update, which is what keeps a customer from
+  // hearing the same news twice.
+  orderUpdates: defineTable({
+    organizationId: v.string(),
+    orderId: v.id("orders"),
+    kind: orderUpdateKindValidator,
+    status: v.union(
+      v.literal("waiting"),
+      v.literal("sending"),
+      v.literal("sent"),
+      /** Tried once; it did not arrive, or nobody can say that it did. */
+      v.literal("failed"),
+      /** Not tried: the channel would not have allowed it. */
+      v.literal("skipped"),
+      /** A person called the customer instead. */
+      v.literal("told")
+    ),
+    reason: v.optional(
+      v.union(
+        v.literal("window_closed"),
+        v.literal("not_connected"),
+        v.literal("left"),
+        v.literal("blocked"),
+        v.literal("refused"),
+        v.literal("unsure")
+      )
+    ),
+    error: v.optional(v.string()),
+    text: v.optional(v.string()),
+    channel: followUpChannelValidator,
+    /** Counts the taps, so only the run of the last one goes through. */
+    attempt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_order_id_and_kind", ["orderId", "kind"])
+    .index("by_organization_id_and_status_and_updated_at", [
+      "organizationId",
+      "status",
+      "updatedAt",
+    ]),
+  /**
+   * One row per person a business deals with, so the Customers page never has
+   * to add up chats and orders to draw a list. People are told apart by phone
+   * number; someone who never gave one stands on their own contact. Kept by
+   * `lib/customerStore.ts` and by nothing else.
+   */
+  customers: defineTable({
+    organizationId: v.string(),
+    /** "phone:+998901234567", or "contact:<id>" without a phone. */
+    key: v.string(),
+    phone: v.optional(v.string()),
+    /** As they introduced themselves, newest order first. */
+    name: v.string(),
+    nameFromOrderAt: v.optional(v.number()),
+    /** What the team calls them; wins over `name`. */
+    teamName: v.optional(v.string()),
+    email: v.optional(v.string()),
+    handle: v.optional(v.string()),
+    channel: followUpChannelValidator,
+    tags: v.array(v.string()),
+    /** For the team only. Never shown to the assistant or the customer. */
+    note: v.optional(v.string()),
+    /** Orders that were not cancelled, and their sum. */
+    orderCount: v.number(),
+    totalSpent: v.number(),
+    lastWroteAt: v.optional(v.number()),
+    firstSeenAt: v.number(),
+    lastActiveAt: v.number(),
+    stage: customerStageValidator,
+    searchText: v.string(),
+    updatedAt: v.number(),
+  })
+    .index("by_organization_id_and_key", ["organizationId", "key"])
+    .index("by_organization_id_and_last_active_at", [
+      "organizationId",
+      "lastActiveAt",
+    ])
+    .index("by_organization_id_and_stage_and_last_active_at", [
+      "organizationId",
+      "stage",
+      "lastActiveAt",
+    ])
+    .searchIndex("search_text", {
+      searchField: "searchText",
+      filterFields: ["organizationId"],
+    }),
+  /** Which chats belong to a customer. A contact is only ever one person's. */
+  customerContacts: defineTable({
+    organizationId: v.string(),
+    customerId: v.id("customers"),
+    contactSessionId: v.id("contactSessions"),
+  })
+    .index("by_customer_id", ["customerId"])
+    .index("by_contact_session_id", ["contactSessionId"]),
+  /** A customer's tag, with what the list sorts and filters by copied in. */
+  customerTags: defineTable({
+    organizationId: v.string(),
+    customerId: v.id("customers"),
+    key: v.string(),
+    label: v.string(),
+    lastActiveAt: v.number(),
+    stage: customerStageValidator,
+  })
+    .index("by_customer_id", ["customerId"])
+    .index("by_organization_id_and_key_and_last_active_at", [
+      "organizationId",
+      "key",
+      "lastActiveAt",
+    ])
+    .index("by_organization_id_and_key_and_stage_and_last_active_at", [
+      "organizationId",
+      "key",
+      "stage",
+      "lastActiveAt",
+    ]),
+  /**
+   * Written the first time a business opens Customers. Until then nothing
+   * keeps customer rows for it; from then on it also tracks how far reading
+   * its existing orders and contacts has come.
+   */
+  customerSync: defineTable({
+    organizationId: v.string(),
+    phase: v.union(
+      v.literal("orders"),
+      v.literal("contacts"),
+      v.literal("done")
+    ),
+    cursor: v.union(v.string(), v.null()),
+    /** Which batch is next, so a batch that runs twice counts once. */
+    step: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_id", ["organizationId"]),
+  // What customers can book a time for. Unset price means it is not stated.
+  services: defineTable({
+    organizationId: v.string(),
+    name: v.string(),
+    minutes: v.number(),
+    price: v.optional(v.number()),
+    description: v.optional(v.string()),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_id", ["organizationId"]),
+  // Times are Tashkent time; see lib/bookingTimes.ts for what the fields mean.
+  bookingSettings: defineTable({
+    organizationId: v.string(),
+    /** Whether the assistant may book. Off until the owner switches it on. */
+    takesBookings: v.boolean(),
+    hours: v.array(
+      v.object({ day: v.number(), open: v.number(), close: v.number() })
+    ),
+    closedDates: v.array(v.string()),
+    capacity: v.number(),
+    noticeMinutes: v.number(),
+    daysAhead: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_id", ["organizationId"]),
+  // The service is copied in, so later edits to it leave a booking as agreed.
+  bookings: defineTable({
+    organizationId: v.string(),
+    number: v.number(),
+    status: bookingStatusValidator,
+    serviceId: v.id("services"),
+    serviceName: v.string(),
+    price: v.optional(v.number()),
+    minutes: v.number(),
+    start: v.number(),
+    end: v.number(),
+    customerName: v.string(),
+    phone: v.string(),
+    note: v.optional(v.string()),
+    /** `team` is one a team member wrote down, after a phone call say. */
+    channel: v.union(followUpChannelValidator, v.literal("team")),
+    conversationId: v.optional(v.id("conversations")),
+    contactSessionId: v.optional(v.id("contactSessions")),
+    cancelledBy: v.optional(v.union(v.literal("customer"), v.literal("team"))),
+    /** Where it was before the customer moved it. */
+    movedFrom: v.optional(v.number()),
+    /** Set when a customer did something nobody on the team has seen yet. */
+    isUnseen: v.optional(v.boolean()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_organization_id_and_number", ["organizationId", "number"])
+    .index("by_organization_id_and_start", ["organizationId", "start"])
+    .index("by_organization_id_and_is_unseen", ["organizationId", "isUnseen"])
+    .index("by_contact_session_id", ["contactSessionId"]),
   // An image sent inside a conversation, by a visitor or by an operator.
   //
   // Attachments live beside the thread rather than inside the agent message
@@ -693,6 +984,8 @@ export default defineSchema({
     botFirstName: v.optional(v.string()),
     webhookSecret: v.string(),
     webhookUrl: v.optional(v.string()),
+    /** The webhook is known to deliver button taps, not only messages. */
+    acceptsTaps: v.optional(v.boolean()),
     isEnabled: v.boolean(),
     status: v.union(
       v.literal("connected"),
@@ -867,6 +1160,19 @@ export default defineSchema({
     workflowId: v.optional(v.id("workflows")),
     /** Set by an operator to triage the inbox; unset means not yet triaged. */
     priority: v.optional(v.union(conversationPriorityValidator, v.null())),
+    /** When a Telegram customer was asked how it went; they are asked once. */
+    ratingAskedAt: v.optional(v.number()),
+    /**
+     * The last order total handed to the assistant in a chat where a promo code
+     * came up. The customer has to agree to this one, not an earlier total.
+     */
+    promoQuote: v.optional(
+      v.object({
+        total: v.number(),
+        turn: v.number(),
+        promoCode: v.optional(v.string()),
+      })
+    ),
   })
     .index("by_organization_id", ["organizationId"])
     .index("by_organization_id_and_source", ["organizationId", "source"])
@@ -881,6 +1187,31 @@ export default defineSchema({
       "status",
       "organizationId",
       "assignedToId",
+    ]),
+
+  // How a customer said a finished conversation went, one row per conversation.
+  conversationRatings: defineTable({
+    organizationId: v.string(),
+    conversationId: v.id("conversations"),
+    contactSessionId: v.id("contactSessions"),
+    score: v.union(v.literal("bad"), v.literal("okay"), v.literal("good")),
+    comment: v.optional(v.string()),
+    /** "team" once a person has replied in the conversation. */
+    answeredBy: v.union(v.literal("assistant"), v.literal("team")),
+    channel: v.union(
+      v.literal("widget"),
+      v.literal("telegram"),
+      v.literal("instagram"),
+      v.literal("whatsapp")
+    ),
+    createdAt: v.number(),
+  })
+    .index("by_conversation_id", ["conversationId"])
+    .index("by_organization_id_and_created_at", ["organizationId", "createdAt"])
+    .index("by_organization_id_and_score_and_created_at", [
+      "organizationId",
+      "score",
+      "createdAt",
     ]),
 
   aiReplyCache: defineTable({

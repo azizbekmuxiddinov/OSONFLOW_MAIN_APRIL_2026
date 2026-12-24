@@ -67,6 +67,7 @@ const DEFAULT_APPEARANCE = {
   imageUploadMaxSizeMb: DEFAULT_IMAGE_UPLOAD_POLICY.maxSizeMb,
   imageUploadMaxPerMessage: DEFAULT_IMAGE_UPLOAD_POLICY.maxPerMessage,
   imageUploadAiVisionEnabled: DEFAULT_IMAGE_UPLOAD_POLICY.aiVisionEnabled,
+  ratingsEnabled: true,
 }
 
 const DEFAULT_WIDGET_COPY = {
@@ -231,6 +232,7 @@ const appearanceValidator = v.object({
   imageUploadMaxSizeMb: v.optional(v.number()),
   imageUploadMaxPerMessage: v.optional(v.number()),
   imageUploadAiVisionEnabled: v.optional(v.boolean()),
+  ratingsEnabled: v.optional(v.boolean()),
 })
 
 const widgetCopyValidator = v.object({
@@ -316,6 +318,7 @@ type WidgetAppearance = {
   imageUploadMaxSizeMb?: number
   imageUploadMaxPerMessage?: number
   imageUploadAiVisionEnabled?: boolean
+  ratingsEnabled?: boolean
 }
 
 type WidgetCopy = {
@@ -744,6 +747,10 @@ const mergeAppearance = (
     incoming?.imageUploadAiVisionEnabled ??
     base?.imageUploadAiVisionEnabled ??
     DEFAULT_APPEARANCE.imageUploadAiVisionEnabled,
+  ratingsEnabled:
+    incoming?.ratingsEnabled ??
+    base?.ratingsEnabled ??
+    DEFAULT_APPEARANCE.ratingsEnabled,
 })
 
 const mergeWidgetCopy = (

@@ -8,7 +8,15 @@ import { escalateConversation } from "../system/ai/tools/escalateConversation"
 import { resolveConversation } from "../system/ai/tools/resolveConversation"
 import { search } from "../system/ai/tools/search"
 import {
+  BOOKING_TOOL_NAMES,
+  bookingFingerprint,
+  buildBookingGuidance,
+  buildBookingTools,
+  loadBookingChatContext,
+} from "../system/ai/tools/bookingTools"
+import {
   SHOP_TOOL_NAMES,
+  isPersonalToShopper,
   buildShopGuidance,
   buildShopTools,
   loadShopChatContext,
@@ -194,18 +202,29 @@ export const generateChannelReply = async (
     threadId: args.threadId,
     enabledToolIds: args.enabledToolIds,
   })
+  const booking = await loadBookingChatContext(ctx, {
+    organizationId: args.organizationId,
+    threadId: args.threadId,
+    enabledToolIds: args.enabledToolIds,
+  })
   const toolsFingerprint =
-    buildChatToolsFingerprint(activeTools) + shopFingerprint(shop)
+    buildChatToolsFingerprint(activeTools) +
+    shopFingerprint(shop) +
+    bookingFingerprint(booking)
   const liveToolNames = [
     ...getLiveChatToolNames(activeTools),
     ...SHOP_TOOL_NAMES,
+    ...BOOKING_TOOL_NAMES,
   ]
 
   // A message that only means something next to the one before it is always
   // answered live, since the cache is keyed on the words alone. So is anything
-  // from a customer with an order: "where is my order" has their own answer.
+  // from a customer with an order or a booking: "where is my order" and "when
+  // is my appointment" have their own answer.
   const canUseReplyCache =
-    isSelfContainedQuestion(args.text) && !shop?.orders.length
+    isSelfContainedQuestion(args.text) &&
+    !isPersonalToShopper(shop, args.text) &&
+    !booking?.hasBookings
 
   if (canUseReplyCache) {
     const cachedReply = await ctx.runQuery(
@@ -272,6 +291,7 @@ export const generateChannelReply = async (
   const toolAwareSystemPrompt = [
     buildToolAwareSystemPrompt(args.systemPrompt, activeTools),
     shop ? buildShopGuidance(shop, Date.now()) : null,
+    booking ? buildBookingGuidance(booking) : null,
   ]
     .filter(Boolean)
     .join("\n\n")
@@ -288,9 +308,11 @@ export const generateChannelReply = async (
             ...(args.modelPrompt ? { prompt: args.modelPrompt } : {}),
           }
         : { prompt: args.modelPrompt ?? args.text }),
-      tools: shop
-        ? { ...chatTools, ...buildShopTools(args.organizationId, shop) }
-        : chatTools,
+      tools: {
+        ...chatTools,
+        ...(shop ? buildShopTools(args.organizationId, shop) : {}),
+        ...(booking ? buildBookingTools(args.organizationId, booking) : {}),
+      },
     },
     {
       contextOptions: {

@@ -46,6 +46,7 @@ const VERDICT_ORDER: Verdict[] = ["worse", "different", "better", "same"]
 const ACTION_LABELS: Record<string, string> = {
   handoff: "Hands over to a person",
   order: "Takes an order",
+  booking: "Books a time",
   resolve: "Closes the conversation",
   google_sheets: "Uses Google Sheets",
   google_calendar: "Uses Google Calendar",

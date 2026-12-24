@@ -55,6 +55,7 @@ import {
   StripFigure,
 } from "../components/report"
 import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
+import { RatingsReport } from "@/modules/ratings/ui/components/ratings-report"
 import "../styles/report.css"
 
 const ANALYTICS_EXPORT_LIMIT = 5000
@@ -417,7 +418,7 @@ const MoodStrip = ({ overview }: { overview: Overview }) => {
 
   return (
     <div className="mt-5">
-      <p className="console-label">How customers felt</p>
+      <p className="console-label">Mood of their messages</p>
       <div
         aria-label={order
           .map((key) => `${label[key]}: ${counts[key] ?? 0}`)
@@ -772,7 +773,7 @@ export const AnalyticsView = () => {
 
         {total > 0 ? (
           <>
-            <FigureStrip className="md:grid-cols-3 xl:grid-cols-6">
+            <FigureStrip className="md:grid-cols-3">
               <StripFigure
                 delta={
                   <Delta
@@ -933,6 +934,8 @@ export const AnalyticsView = () => {
               <ActivityChart daily={daily} view={activityView} />
             </ReportSection>
 
+            <RatingsReport windowDays={windowDays} />
+
             <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
               <ReportSection
                 lede="How every conversation in this window ended."
@@ -974,12 +977,15 @@ export const AnalyticsView = () => {
             </div>
           </>
         ) : (
-          <ReportIntro
-            className={cn("transition-opacity", isChangingRange && "opacity-60")}
-            items={WHAT_ANALYTICS_SHOWS}
-            lede="Nothing came in during this period. Once customers start writing, every conversation is read and summed up here. Try a longer period if you expected to see some."
-            title="No conversations to report on yet"
-          />
+          <>
+            <ReportIntro
+              className={cn("transition-opacity", isChangingRange && "opacity-60")}
+              items={WHAT_ANALYTICS_SHOWS}
+              lede="Nothing came in during this period. Once customers start writing, every conversation is read and summed up here. Try a longer period if you expected to see some."
+              title="No conversations to report on yet"
+            />
+            <RatingsReport hideWhenEmpty windowDays={windowDays} />
+          </>
         )}
       </div>
     </ConsolePage>

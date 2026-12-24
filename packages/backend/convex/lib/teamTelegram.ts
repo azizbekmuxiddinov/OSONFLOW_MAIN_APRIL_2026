@@ -229,6 +229,8 @@ export const teamCopy = (language: TeamLanguage) => {
         `🛍 <b>New order №${number}</b> · ${channel(via)}`,
       orderCancelled: (number: number, via: CustomerChannel) =>
         `✖️ <b>Customer cancelled order №${number}</b> · ${channel(via)}`,
+      orderDiscount: (code: string, amount: string) =>
+        `Promo code ${code}: −${amount}`,
       orderDelivery: (amount: string | null) =>
         `Delivery: ${amount ?? "free"}`,
       orderTotal: (amount: string) =>
@@ -288,6 +290,8 @@ export const teamCopy = (language: TeamLanguage) => {
         `🛍 <b>Yangi buyurtma №${number}</b> · ${channel(via)}`,
       orderCancelled: (number: number, via: CustomerChannel) =>
         `✖️ <b>Mijoz №${number} buyurtmani bekor qildi</b> · ${channel(via)}`,
+      orderDiscount: (code: string, amount: string) =>
+        `Promokod ${code}: −${amount}`,
       orderDelivery: (amount: string | null) =>
         `Yetkazib berish: ${amount ?? "bepul"}`,
       orderTotal: (amount: string) =>
@@ -350,6 +354,8 @@ export const teamCopy = (language: TeamLanguage) => {
         `🛍 <b>Новый заказ №${number}</b> · ${channel(via)}`,
       orderCancelled: (number: number, via: CustomerChannel) =>
         `✖️ <b>Клиент отменил заказ №${number}</b> · ${channel(via)}`,
+      orderDiscount: (code: string, amount: string) =>
+        `Промокод ${code}: −${amount}`,
       orderDelivery: (amount: string | null) =>
         `Доставка: ${amount ?? "бесплатно"}`,
       orderTotal: (amount: string) =>

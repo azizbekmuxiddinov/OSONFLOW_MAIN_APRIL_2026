@@ -27,7 +27,7 @@ export const ContactOrders = ({
             <OrderStatusPill status={order.status} />
           </div>
           <p
-            className="mt-1 leading-relaxed text-muted-foreground"
+            className="mt-1 mb-0! leading-relaxed text-muted-foreground"
             translate="no"
           >
             {order.items
@@ -37,7 +37,15 @@ export const ContactOrders = ({
               )
               .join(", ")}
           </p>
-          <p className="mt-0.5 tabular-nums">{money(order.total)}</p>
+          <p className="mt-0.5 mb-0! tabular-nums">{money(order.total)}</p>
+          {order.promoCode && order.discount !== undefined ? (
+            <p
+              className="mt-0.5 mb-0! break-words text-muted-foreground tabular-nums"
+              translate="no"
+            >
+              {`${order.promoCode} −${money(order.discount)}`}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>

@@ -81,6 +81,31 @@ const rateLimits = {
     rate: 8,
     period: HOUR,
   },
+  // Room to change your mind and write a comment, not to hammer it.
+  conversationRatingBySession: {
+    kind: "token bucket",
+    rate: 10,
+    period: MINUTE,
+    capacity: 10,
+  },
+  // Only codes that do not exist are counted, so nobody can find a working one
+  // by trying many.
+  promoWrongCodeByContact: {
+    kind: "fixed window",
+    rate: 8,
+    period: HOUR,
+  },
+  // Booking and moving, so one chat cannot fill somebody's whole calendar.
+  bookingByContact: {
+    kind: "fixed window",
+    rate: 8,
+    period: HOUR,
+  },
+  promoWrongCodeByOrg: {
+    kind: "fixed window",
+    rate: 200,
+    period: HOUR,
+  },
   workflowImageUploadByUser: {
     kind: "fixed window",
     rate: 60,

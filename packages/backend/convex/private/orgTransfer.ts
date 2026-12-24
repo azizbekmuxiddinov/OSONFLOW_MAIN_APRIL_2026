@@ -246,6 +246,7 @@ const pickAppearance = (value: unknown) => {
         ? value.autoOpenFrequency
         : undefined,
     notificationSoundEnabled: pickBoolean(value.notificationSoundEnabled),
+    ratingsEnabled: pickBoolean(value.ratingsEnabled),
   })
 }
 

@@ -414,6 +414,17 @@ export const receiveWebhook = internalMutation({
       updatedAt: Date.now(),
     })
 
+    // A tapped button, not a message: only the rating question has any.
+    if (args.update?.callback_query) {
+      await ctx.scheduler.runAfter(
+        0,
+        (internal as any).system.ratings.handleTelegramTap,
+        { integrationId: integration._id, tap: args.update.callback_query }
+      )
+
+      return { queued: true }
+    }
+
     await ctx.scheduler.runAfter(
       0,
       (internal as any).system.telegram.handleIncomingUpdate,

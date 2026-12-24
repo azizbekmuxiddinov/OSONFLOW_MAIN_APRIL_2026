@@ -269,7 +269,7 @@ const conversationButtons = (
  * dashboard language, and remembers which message stood for what so a reply
  * finds its way back.
  */
-const deliver = async (
+export const deliver = async (
   ctx: any,
   {
     organizationId,
@@ -547,6 +547,14 @@ export const alertOrder = internalAction({
                 (item) =>
                   `${escapeTelegramHtml(describeLine(item))} — ${money(item.price * item.quantity)}`
               ),
+              ...(order.promoCode && order.discount !== undefined
+                ? [
+                    copy.orderDiscount(
+                      escapeTelegramHtml(order.promoCode),
+                      money(order.discount)
+                    ),
+                  ]
+                : []),
               copy.orderDelivery(
                 order.deliveryFee ? money(order.deliveryFee) : null
               ),

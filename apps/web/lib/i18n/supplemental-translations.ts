@@ -1,9 +1,21 @@
+import { translations as orderUpdates } from "./features/order-updates"
+import { translations as ratingTranslations } from "./features/ratings"
+import { translations as promoTranslations } from "./features/promos"
+import { translations as customers } from "./features/customers"
+import { translations as bookings } from "./features/bookings"
+import { translations as catalogue } from "./features/catalogue"
+
 type TranslationValue = {
   uz: string
   ru: string
 }
 
 export const supplementalTranslations: Record<string, TranslationValue> = {
+  ...orderUpdates,
+  ...ratingTranslations,
+  ...promoTranslations,
+  ...bookings,
+  ...catalogue,
   "(optional)": {
     uz: "(ixtiyoriy)",
     ru: "(необязательно)",
@@ -6078,4 +6090,5 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     uz: "Yetkazish manzilini kiriting.",
     ru: "Укажите адрес доставки.",
   },
+  ...customers,
 }

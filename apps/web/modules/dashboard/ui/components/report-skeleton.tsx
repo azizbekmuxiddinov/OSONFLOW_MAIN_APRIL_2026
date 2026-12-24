@@ -64,7 +64,7 @@ export const SkeletonFigures = ({ count = 4 }: { count?: number }) => (
       count === 3 && "md:grid-cols-3",
       count === 4 && "md:grid-cols-4",
       count === 5 && "md:grid-cols-3 xl:grid-cols-5",
-      count === 6 && "md:grid-cols-3 xl:grid-cols-6"
+      count === 6 && "md:grid-cols-3"
     )}
   >
     {/* One joined strip, the shape the loaded figures take, so nothing moves

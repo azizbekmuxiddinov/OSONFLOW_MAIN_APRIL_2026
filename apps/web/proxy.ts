@@ -13,6 +13,7 @@ const isMarketingRoute = createRouteMatcher([
   "/",
   "/docs(.*)",
   "/privacy(.*)",
+  "/shop/(.*)",
   "/terms(.*)",
 ])
 
@@ -20,6 +21,7 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/docs(.*)",
   "/privacy(.*)",
+  "/shop/(.*)",
   "/terms(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
@@ -29,6 +31,7 @@ const isPublicRoute = createRouteMatcher([
 ])
 
 const isOrgFreeRoute = createRouteMatcher([
+  "/shop/(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/sso-callback(.*)",
@@ -53,9 +56,12 @@ const isAppRoute = createRouteMatcher([
   "/analytics(.*)",
   "/assistant-tools(.*)",
   "/billing(.*)",
+  "/booking-setup(.*)",
+  "/bookings(.*)",
   "/conversations(.*)",
   "/create-organization(.*)",
   "/customer-memory(.*)",
+  "/customers(.*)",
   "/customization(.*)",
   "/home(.*)",
   "/developers(.*)",
@@ -64,6 +70,7 @@ const isAppRoute = createRouteMatcher([
   "/leads(.*)",
   "/orders(.*)",
   "/products(.*)",
+  "/promo-codes(.*)",
   "/org-selection(.*)",
   "/org-transfer(.*)",
   "/organization-created(.*)",

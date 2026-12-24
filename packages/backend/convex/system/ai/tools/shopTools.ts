@@ -4,6 +4,13 @@ import { internal } from "../../../_generated/api"
 import type { ActionCtx } from "../../../_generated/server"
 import { extractAgentMessageText } from "../../../lib/agentMessageText"
 import {
+  answeredAfterQuote,
+  chatSinceQuote,
+  customerTypedCode,
+  lastCustomerTurn,
+  mentionsPromoCode,
+} from "../../../lib/promos"
+import {
   customerGaveAddress,
   customerGavePhone,
   customerSawTotal,
@@ -16,6 +23,7 @@ import {
   type Quote,
   type RequestedLine,
 } from "../../../lib/shop"
+import type { PromoQuoteResult } from "../../promos"
 import { supportAgent } from "../agents/supportAgent"
 
 /**
@@ -55,6 +63,8 @@ export type ShopChatContext = {
   }
   productCount: number
   orders: ShopOrder[]
+  /** Never shown to the model: only whether there are any, and the cache. */
+  promoKeys: string[]
 }
 
 export const loadShopChatContext = async (
@@ -79,7 +89,17 @@ export const loadShopChatContext = async (
  * while products and prices only ever reach an answer through one.
  */
 export const shopFingerprint = (shop: ShopChatContext | null) =>
-  shop ? `|shop@${shop.settings.updatedAt}` : ""
+  shop
+    ? `|shop@${shop.settings.updatedAt}${shop.promoKeys.length ? "+codes" : ""}`
+    : ""
+
+/** A message whose answer belongs to this customer alone, so it is never reused. */
+export const isPersonalToShopper = (
+  shop: ShopChatContext | null,
+  text: string
+) =>
+  shop !== null &&
+  (shop.orders.length > 0 || mentionsPromoCode(text, shop.promoKeys))
 
 export const productQuerySchema = z.object({
   query: z
@@ -116,7 +136,18 @@ export const placeOrderSchema = z.object({
     ),
 })
 
-const loadChat = async (ctx: any, threadId: string): Promise<ChatLine[]> => {
+/** Only a shop that has promo codes pays for the extra field. */
+const placeOrderWithCodeSchema = placeOrderSchema.extend({
+  promo_code: z
+    .string()
+    .optional()
+    .describe("A promo code the customer typed, exactly as they typed it"),
+})
+
+export const loadChat = async (
+  ctx: any,
+  threadId: string
+): Promise<ChatLine[]> => {
   const messages = await supportAgent.listMessages(ctx, {
     threadId,
     excludeToolMessages: true,
@@ -133,13 +164,13 @@ const loadChat = async (ctx: any, threadId: string): Promise<ChatLine[]> => {
       const text = extractAgentMessageText(item)
 
       return (role === "user" || role === "assistant") && text
-        ? [{ role, text } as ChatLine]
+        ? [{ role, text, turn: item.order } as ChatLine]
         : []
     })
 }
 
 const showQuote = (quote: Quote, lead: string) =>
-  `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, delivery and the total written in full digits (${formatSom(quote.total)}), with their address and phone, and ask them to confirm. Payment is in cash on delivery.`
+  `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, ${quote.discount === undefined ? "" : "the discount, "}delivery and the total written in full digits (${formatSom(quote.total)}), with their address and phone, and ask them to confirm. Payment is in cash on delivery.`
 
 export const buildShopTools = (
   organizationId: string,
@@ -161,8 +192,13 @@ export const buildShopTools = (
     [PLACE_ORDER_TOOL]: createTool({
       description:
         "Get the exact total for an order (confirmed: false), or place it once the customer has agreed (confirmed: true).",
-      inputSchema: placeOrderSchema,
-      execute: async (ctx, args): Promise<string> => {
+      inputSchema: shop.promoKeys.length
+        ? placeOrderWithCodeSchema
+        : placeOrderSchema,
+      execute: async (
+        ctx,
+        args: z.infer<typeof placeOrderWithCodeSchema>
+      ): Promise<string> => {
         if (!ctx.threadId) {
           return "Missing thread ID"
         }
@@ -172,13 +208,56 @@ export const buildShopTools = (
           quantity: item.quantity,
           ...(item.option?.trim() ? { option: item.option.trim() } : {}),
         }))
-        const priced: { quote: Quote } | { problems: string[] } =
-          await ctx.runQuery((internal as any).system.shop.quote, {
-            organizationId,
-            items,
-          })
         const chat = await loadChat(ctx, ctx.threadId)
+        const promoCode = args.promo_code?.trim().slice(0, 60) || undefined
+
+        if (promoCode && !customerTypedCode(promoCode, chat)) {
+          return "The customer has not typed that promo code. Never suggest, complete or guess a code. Call again without promo_code, or with exactly what they typed."
+        }
+
+        const typedPhone = normalizePhone(args.phone ?? "")
+        const priced: PromoQuoteResult = promoCode
+          ? await ctx.runMutation((internal as any).system.promos.quote, {
+              organizationId,
+              items,
+              threadId: ctx.threadId,
+              promoCode,
+              ...(typedPhone ? { phone: typedPhone } : {}),
+            })
+          : await ctx.runQuery((internal as any).system.shop.quote, {
+              organizationId,
+              items,
+              threadId: ctx.threadId,
+            })
+
+        if ("alreadyPlaced" in priced) {
+          const { number, total, withThisCode } = priced.alreadyPlaced
+          return withThisCode
+            ? `This order was already placed as number ${number}, total ${formatSom(total)}, with the promo code. Nothing new was created. Tell the customer their order is accepted.`
+            : `These products are already ordered as number ${number}, total ${formatSom(total)}, without this promo code. Nothing was changed, and the code was not checked. If the customer wants to try the code, offer to cancel that order and place it again with the code.`
+        }
+
         const quote = "quote" in priced ? priced.quote : null
+        const codeProblem = "quote" in priced ? priced.codeProblem : undefined
+        const shown = ("quote" in priced && priced.shown) || null
+        const usesCodes = Boolean(promoCode || shown)
+        const remember = async (next: Quote) => {
+          if (usesCodes) {
+            await ctx.runMutation(
+              (internal as any).system.promos.rememberQuote,
+              {
+                organizationId,
+                threadId: ctx.threadId,
+                total: next.total,
+                turn: lastCustomerTurn(chat),
+                ...(next.promoCode ? { promoCode: next.promoCode } : {}),
+              }
+            )
+          }
+        }
+        const problemLead = codeProblem
+          ? `${codeProblem} Tell the customer that. `
+          : ""
 
         // The last one may be gone because this very customer just bought it;
         // only the transaction below can tell that apart from sold out.
@@ -192,7 +271,7 @@ export const buildShopTools = (
         }
 
         const previous = shop.orders.find((order) => order.phone)
-        const phone = normalizePhone(args.phone ?? "")
+        const phone = typedPhone
         const address = args.address?.trim() ?? ""
         const missing: string[] = []
 
@@ -211,19 +290,41 @@ export const buildShopTools = (
         }
 
         if (missing.length > 0) {
-          return `${quote ? `Prices so far:\n${describeQuote(quote)}\n\n` : ""}The order is NOT placed yet. Still needed from the customer: ${missing.join(" and ")}. Ask for it; never fill it in yourself.`
+          if (quote) {
+            await remember(quote)
+          }
+
+          return `${quote ? `${problemLead}Prices so far:\n${describeQuote(quote)}\n\n` : ""}The order is NOT placed yet. Still needed from the customer: ${missing.join(" and ")}. Ask for it; never fill it in yourself.`
         }
 
         const agreedTotal = quote?.total ?? repeatedTotal!
 
-        if (!args.confirmed) {
-          return showQuote(quote!, "The exact price:")
-        }
-
-        if (!customerSawTotal(agreedTotal, chat)) {
+        if (!args.confirmed || codeProblem) {
+          await remember(quote!)
           return showQuote(
             quote!,
-            "The customer has not been shown this total yet, so they cannot have agreed to it."
+            codeProblem
+              ? `${problemLead}The exact price without it:`
+              : "The exact price:"
+          )
+        }
+
+        // Once a code has come up the chat holds two totals, and only the last
+        // one handed over, answered since, is what the customer agreed to.
+        const hasAgreed =
+          usesCodes && quote
+            ? shown !== null &&
+              answeredAfterQuote(shown, agreedTotal, chat) &&
+              customerSawTotal(agreedTotal, chatSinceQuote(shown, chat))
+            : customerSawTotal(agreedTotal, chat)
+
+        if (quote && !hasAgreed) {
+          await remember(quote)
+          return showQuote(
+            quote,
+            shown?.promoCode && !promoCode && shown.total !== quote.total
+              ? `The customer was last shown ${formatSom(shown.total)} with the promo code ${shown.promoCode}. ${shop.promoKeys.length ? "This is the price without it. If they still want the code, call again with promo_code." : "That code no longer works. Tell the customer that. The price without it:"}`
+              : "The customer has not been shown this total yet, so they cannot have agreed to it."
           )
         }
 
@@ -238,6 +339,7 @@ export const buildShopTools = (
             phone: phone!,
             address: address.slice(0, 300),
             note: args.note?.trim().slice(0, 500) || undefined,
+            ...(promoCode ? { promoCode } : {}),
           }
         )
 
@@ -247,7 +349,13 @@ export const buildShopTools = (
           case "duplicate":
             return `This order was already placed as number ${result.number}. Nothing new was created. Tell the customer their order is accepted.`
           case "changed":
-            return showQuote(result.quote, "The price has just changed.")
+            await remember(result.quote)
+            return showQuote(
+              result.quote,
+              result.codeProblem
+                ? `${result.codeProblem} Tell the customer that. The price without it:`
+                : "The price has just changed."
+            )
           default:
             return `The order cannot be placed:\n- ${result.problems.join("\n- ")}`
         }
@@ -336,6 +444,10 @@ You can sell this shop's products in this chat (${shop.productCount} on the list
 - If a result has a photo, put its ![...](...) in your answer exactly as given, for at most three products.
 - To take an order, ask in one short message for what is missing: which product and size, how many, delivery address, phone number. Then call **${PLACE_ORDER_TOOL}** with confirmed: false, show the customer what it returns, and ask them to confirm.
 - When they agree, call **${PLACE_ORDER_TOOL}** again with the same details and confirmed: true. An order exists only after that call says it is placed: never tell a customer it is accepted before.${
+    shop.promoKeys.length
+      ? `\n- If the customer types a promo code, pass it in promo_code on every **${PLACE_ORDER_TOOL}** call and tell them what comes back. It can only be checked together with an order. Never bring up, suggest or guess a code, and if they ask for one, say they can type it here if they have it.`
+      : ""
+  }${
     orders.length
       ? `\n\nThis customer's orders, newest first (already placed, do not place them again):\n${orders.join("\n")}`
       : ""

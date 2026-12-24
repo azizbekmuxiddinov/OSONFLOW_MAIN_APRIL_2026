@@ -14,6 +14,7 @@ import {
   HistoryIcon,
   ImagePlusIcon,
   PhoneIcon,
+  ShoppingBagIcon,
   UserRoundIcon,
   XIcon,
 } from "lucide-react"
@@ -29,8 +30,10 @@ import {
   conversationIdAtom,
   isWidgetVisibleAtom,
   organizationIdAtom,
+  pendingDraftMessageAtom,
   pendingInitialMessageAtom,
   screenAtom,
+  selectedProductAtom,
   widgetSettingsAtom,
 } from "../../atoms/widget-atoms"
 import { useAction, useMutation, useQuery } from "convex/react"
@@ -90,8 +93,10 @@ import {
 } from "@workspace/ui/lib/widget-customization"
 import { cn } from "@workspace/ui/lib/utils"
 import { WidgetEmailCapture } from "../components/widget-email-capture"
+import { WidgetRating } from "../components/widget-rating"
 import { getWidgetMetadata } from "../../lib/widget-metadata"
 import { useHelpTopics } from "../../hooks/use-help-articles"
+import { useShopCopy, useWidgetShop } from "../../hooks/use-shop"
 import { useMessageReveal } from "../../hooks/use-message-reveal"
 import { useEnsureVoiceContactSession } from "../../hooks/use-ensure-voice-contact-session"
 
@@ -380,6 +385,11 @@ export const WidgetChatScreen = () => {
     (homeScreen === "selection" || chatReturnScreen !== "selection")
   const helpTopics = useHelpTopics()
   const canOpenHelp = !workflowOnly && helpTopics.length > 0
+  const canOpenProducts = useWidgetShop() !== null
+  const { copy: shopCopy } = useShopCopy()
+  const setSelectedProduct = useSetAtom(selectedProductAtom)
+  const pendingDraftMessage = useAtomValue(pendingDraftMessageAtom)
+  const setPendingDraftMessage = useSetAtom(pendingDraftMessageAtom)
   const hasAnyVoice = useAtomValue(hasAnyVoiceAtom)
   const hasOpenAIRealtimeVoice = useAtomValue(hasOpenAIRealtimeVoiceAtom)
   const setActiveVoiceProvider = useSetAtom(activeVoiceProviderAtom)
@@ -399,6 +409,11 @@ export const WidgetChatScreen = () => {
 
   const openHelp = () => {
     setScreen("help")
+  }
+
+  const openProducts = () => {
+    setSelectedProduct(null)
+    setScreen("products")
   }
 
   const startCall = () => {
@@ -1127,6 +1142,12 @@ export const WidgetChatScreen = () => {
       return
     }
 
+    // An open chat has to show what was said in it first: an order from the
+    // Products screen is only recognised as sent when it follows that.
+    if (conversationId && messages.status === "LoadingFirstPage") {
+      return
+    }
+
     if (submittedInitialMessageRef.current === prompt) {
       return
     }
@@ -1137,6 +1158,8 @@ export const WidgetChatScreen = () => {
     if (needsEmail !== false) {
       if (!isInputLockedForEmail) {
         holdMessage({ text: prompt, attachmentIds: [], attachments: [] })
+      } else {
+        form.setValue("message", prompt)
       }
       return
     }
@@ -1178,14 +1201,29 @@ export const WidgetChatScreen = () => {
     canResolveConversation,
     latestUserOrder,
     contactSessionId,
+    conversationId,
     createMessage,
     form,
     isInputLockedForEmail,
+    messages.status,
     needsEmail,
     pendingInitialMessage,
     resolveConversation,
     setPendingInitialMessage,
   ])
+
+  // Written for the visitor by a shop page's order link; sending is theirs.
+  useEffect(() => {
+    if (!pendingDraftMessage) {
+      return
+    }
+
+    setPendingDraftMessage(null)
+
+    if (!form.getValues("message").trim()) {
+      form.setValue("message", pendingDraftMessage, { shouldDirty: true })
+    }
+  }, [form, pendingDraftMessage, setPendingDraftMessage])
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!canResolveConversation || !contactSessionId) {
@@ -1473,6 +1511,18 @@ export const WidgetChatScreen = () => {
               <HistoryIcon className="size-4" />
             </Button>
           )}
+          {canOpenProducts ? (
+            <Button
+              aria-label={shopCopy.products}
+              className="owc-header-action size-8"
+              onClick={openProducts}
+              size="icon"
+              title={shopCopy.products}
+              variant="transparent"
+            >
+              <ShoppingBagIcon className="size-4" />
+            </Button>
+          ) : null}
           {canOpenHelp ? (
             <Button
               aria-label="Help articles"
@@ -1737,6 +1787,20 @@ export const WidgetChatScreen = () => {
             {copy.talkToHumanLabel}
           </AISuggestion>
         </AISuggestions>
+      ) : null}
+
+      {/* After the goodbye has been written out, not on top of it. */}
+      {isConversationResolved &&
+      appearance.ratingsEnabled &&
+      !workflowOnly &&
+      latestAssistantMessage?.status !== "streaming" &&
+      conversationId &&
+      contactSessionId ? (
+        <WidgetRating
+          contactSessionId={contactSessionId}
+          conversationId={conversationId}
+          key={conversationId}
+        />
       ) : null}
 
       <Form {...form}>

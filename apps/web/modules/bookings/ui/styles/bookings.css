@@ -1,0 +1,197 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Bookings: a day at a time.
+
+   Yellow is a booking nobody on the team has seen yet, ultramarine is the day
+   being looked at. Rows, pills and sheets come from the shop's styles.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* ── not seen yet ──────────────────────────────────────────────────────── */
+
+.booking-new {
+  border-radius: 24px;
+  padding: 1.25rem 1.25rem 0.75rem;
+  background: var(--wait);
+  color: #15122b;
+}
+
+@media (min-width: 40rem) {
+  .booking-new {
+    padding: 1.5rem 1.75rem 1rem;
+  }
+}
+
+.booking-new-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.125rem 1rem;
+  border-top: 1px solid rgb(21 18 43 / 0.14);
+  padding-block: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+  outline: none;
+}
+
+.booking-new-row:hover .booking-new-when,
+.booking-new-row:focus-visible .booking-new-when {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 48rem) {
+  .booking-new-row {
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1fr) 7.5rem;
+  }
+
+  .booking-new-row > :last-child {
+    text-align: right;
+  }
+}
+
+.booking-new-button {
+  border-radius: 999px;
+  padding: 0.375rem 0.875rem;
+  background: #15122b;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  outline: none;
+  white-space: nowrap;
+}
+
+.booking-new-button:hover {
+  background: #2c2850;
+}
+
+.booking-new-button:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--wait),
+    0 0 0 4px #15122b;
+}
+
+/* ── the week ──────────────────────────────────────────────────────────── */
+
+.booking-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.booking-week-day {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  border-radius: 14px;
+  padding: 0.5rem 0.125rem 0.5625rem;
+  color: var(--foreground);
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.booking-week-day:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.booking-week-day:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.booking-week-day > span:first-child {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.booking-week-date {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.booking-week-day[data-closed] .booking-week-date {
+  color: color-mix(in srgb, var(--foreground) 38%, transparent);
+}
+
+.booking-week-day[data-today] .booking-week-date {
+  color: var(--brand-ink);
+}
+
+.booking-week-count {
+  min-width: 1.125rem;
+  border-radius: 999px;
+  padding-inline: 0.3125rem;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-week-count[data-empty] {
+  visibility: hidden;
+}
+
+.booking-week-day[aria-pressed="true"] {
+  background: var(--brand);
+  color: #fff;
+}
+
+.booking-week-day[aria-pressed="true"] > span:first-child,
+.booking-week-day[aria-pressed="true"] .booking-week-date {
+  color: #fff;
+}
+
+.booking-week-day[aria-pressed="true"] .booking-week-count {
+  background: rgb(255 255 255 / 0.22);
+}
+
+/* ── choosing a time or a length ───────────────────────────────────────── */
+
+.booking-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.375rem;
+}
+
+.booking-chip {
+  border-radius: 10px;
+  padding: 0.375rem 0.625rem;
+  background: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.booking-chip:hover {
+  background: color-mix(in srgb, var(--brand) 12%, var(--muted));
+}
+
+.booking-chip:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.booking-chip[aria-pressed="true"] {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── opening hours ─────────────────────────────────────────────────────── */
+
+.booking-hours-row {
+  display: grid;
+  min-height: 2.75rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.375rem;
+}

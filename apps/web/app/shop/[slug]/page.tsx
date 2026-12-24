@@ -1,0 +1,103 @@
+import type { Metadata } from "next"
+import { notFound, redirect } from "next/navigation"
+
+import { SHOP_COPY } from "@workspace/ui/lib/shop-window"
+
+import { DEFAULT_WIDGET_SCRIPT_URL } from "@/modules/integrations/constants"
+import {
+  loadShopPage,
+  loadShopProduct,
+  loadShopProducts,
+  shopPageLanguage,
+  shopPhotoPath,
+} from "@/modules/shop-page/data"
+import { ShopPageView } from "@/modules/shop-page/shop-page-view"
+
+type Props = {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+const one = (value: string | string[] | undefined) =>
+  typeof value === "string" ? value : undefined
+
+const load = async ({ params, searchParams }: Props) => {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const page = await loadShopPage(slug)
+
+  if (!page) {
+    notFound()
+  }
+
+  if (page.slug !== slug) {
+    // An earlier address. Not a permanent redirect: browsers keep those, and
+    // the owner may go back to the old one.
+    const kept = new URLSearchParams()
+    for (const key of ["p", "lang"]) {
+      const value = one(query[key])
+      if (value) kept.set(key, value)
+    }
+    redirect(`/shop/${page.slug}${kept.size ? `?${kept}` : ""}`)
+  }
+
+  const productId = one(query.p)
+  const [language, list, opened] = await Promise.all([
+    shopPageLanguage(one(query.lang), page.language),
+    loadShopProducts(slug),
+    productId ? loadShopProduct(slug, productId) : null,
+  ])
+
+  return { page, language, list, opened }
+}
+
+export const generateMetadata = async (props: Props): Promise<Metadata> => {
+  const { page, language, list, opened } = await load(props)
+  const title = opened ? `${opened.name} | ${page.name}` : page.name
+  const description =
+    opened?.description?.replace(/\s+/g, " ").slice(0, 200) ||
+    SHOP_COPY[language].previewText(page.name)
+  const image =
+    opened?.imageUrl ??
+    list.products.find((product) => product.imageUrl)?.imageUrl ??
+    shopPhotoPath(page.logoUrl)
+  const images = image ? [{ url: image, alt: opened?.name ?? page.name }] : []
+  const url = `/shop/${page.slug}${opened ? `?p=${opened.id}` : ""}`
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    // Both are set in full, or the preview would show Osonflow's own picture.
+    openGraph: {
+      type: "website",
+      siteName: page.name,
+      title,
+      description,
+      url,
+      images,
+    },
+    twitter: {
+      card: images.length ? "summary_large_image" : "summary",
+      title,
+      description,
+      images,
+    },
+  }
+}
+
+const Page = async (props: Props) => {
+  const { page, language, list, opened } = await load(props)
+
+  return (
+    <ShopPageView
+      first={list}
+      key={page.slug}
+      language={language}
+      opened={opened}
+      page={{ ...page, logoUrl: shopPhotoPath(page.logoUrl) }}
+      widgetOrigin={new URL(DEFAULT_WIDGET_SCRIPT_URL).origin}
+    />
+  )
+}
+
+export default Page

@@ -402,6 +402,7 @@ export const APPEARANCE_SHAPE: Shape = {
   imageUploadMaxSizeMb: "number",
   imageUploadMaxPerMessage: "number",
   imageUploadAiVisionEnabled: "boolean",
+  ratingsEnabled: "boolean",
 }
 
 export const COPY_SHAPE: Shape = {

@@ -43,6 +43,62 @@ const PATTERNS: PatternSpec[] = [
   ["{n} min", "{0} daqiqa", "{0} мин"],
   ["Last {n} days", "So'nggi {0} kun", "Последние {0} {0:день|дня|дней}"],
 
+  // Ratings.
+  ["{n} answers", "{0} ta javob", "{0} {0:ответ|ответа|ответов}"],
+  [
+    "Good answers out of {n}",
+    "Jami {0} ta javobdan yaxshilari",
+    "Хороших ответов из {0}",
+  ],
+  ["{n}% good", "{0}% yaxshi", "{0}% хороших"],
+  ["{n} good of {n}", "{1} tadan {0} tasi yaxshi", "{0} из {1} хорошо"],
+  [
+    "{n} chats were rated bad in the last 7 days",
+    "So'nggi 7 kunda {0} ta suhbat yomon baholandi",
+    "За последние 7 дней {0} {0:чат|чата|чатов} оценили плохо",
+  ],
+  [
+    "Good: {n}, Okay: {n}, Bad: {n}",
+    "Yaxshi: {0}, o'rtacha: {1}, yomon: {2}",
+    "Хорошо: {0}, нормально: {1}, плохо: {2}",
+  ],
+  ["Good: {n}", "Yaxshi: {0}", "Хорошо: {0}"],
+  ["Okay: {n}", "O'rtacha: {0}", "Нормально: {0}"],
+  ["Bad: {n}", "Yomon: {0}", "Плохо: {0}"],
+  // Promo codes.
+  ["{n} promo codes", "{0} ta promokod", "{0} {0:промокод|промокода|промокодов}"],
+  ["On orders from {x}", "{0}dan boshlab", "В заказах от {0}"],
+  ["Until {x}", "{0}gacha", "До {0}"],
+  ["Used {n} times", "{0} marta ishlatilgan", "Использован {0} {0:раз|раза|раз}"],
+  ["Used {n} of {n}", "{1} tadan {0} tasi ishlatilgan", "Использован {0} из {1}"],
+  ["Sold for {x}", "{0} savdo", "Продано на {0}"],
+  // Bookings.
+  [
+    "{n} updates from customers",
+    "Mijozlardan {0} ta yangilik",
+    "{0} {0:новость|новости|новостей} от клиентов",
+  ],
+  [
+    "{n} booking update",
+    "Yozilishlarda {0} ta yangilik",
+    "{0} {0:новость|новости|новостей} в записях",
+  ],
+  [
+    "{n} booking updates",
+    "Yozilishlarda {0} ta yangilik",
+    "{0} {0:новость|новости|новостей} в записях",
+  ],
+  [
+    "You can list up to {n} services.",
+    "Ko'pi bilan {0} ta xizmat qo'shish mumkin.",
+    "Можно добавить не больше {0} услуг.",
+  ],
+  [
+    "You can add up to {n} days off.",
+    "Ko'pi bilan {0} ta dam olish kuni qo'shish mumkin.",
+    "Можно добавить не больше {0} выходных.",
+  ],
+
   // Shop.
   ["{n} left", "{0} ta qoldi", "Осталось {0}"],
   ["{n} products", "{0} ta mahsulot", "{0} {0:товар|товара|товаров}"],
@@ -80,6 +136,58 @@ const PATTERNS: PatternSpec[] = [
     "Доставка {0}. Оплата наличными при получении.",
   ],
   ["Option {n}", "{0}-variant", "Вариант {0}"],
+  [
+    "{n} orders chosen",
+    "{0} ta buyurtma tanlandi",
+    "Выбрано {0} {0:заказ|заказа|заказов}",
+  ],
+  [
+    "{n} orders marked as sent",
+    "{0} ta buyurtma yuborildi deb belgilandi",
+    "Отмечено отправленными: {0}",
+  ],
+  ["Choose order №{n}", "№{0} buyurtmani tanlash", "Выбрать заказ №{0}"],
+  [
+    "Choose up to {n} orders at a time.",
+    "Bir martada ko'pi bilan {0} ta buyurtma tanlang.",
+    "Выбирайте не больше {0} заказов за раз.",
+  ],
+  [
+    "Keep the message under {n} characters.",
+    "Xabar {0} belgidan oshmasin.",
+    "Сообщение должно быть короче {0} символов.",
+  ],
+  [
+    "We can't fill in “{x}”. Use the buttons below the message.",
+    "“{0}” o'rniga nima yozishni bilmaymiz. Xabar ostidagi tugmalardan foydalaning.",
+    "Мы не знаем, что подставить вместо «{0}». Используйте кнопки под сообщением.",
+  ],
+  [
+    "{x} only allows messages within 24 hours of the customer's last one.",
+    "{0} mijozning oxirgi xabaridan keyin faqat 24 soat ichida yozishga ruxsat beradi.",
+    "{0} разрешает писать только в течение 24 часов после последнего сообщения клиента.",
+  ],
+  [
+    "{x} isn't connected right now.",
+    "{0} hozir ulanmagan.",
+    "{0} сейчас не подключён.",
+  ],
+  [
+    "{x} didn't confirm that the message arrived.",
+    "{0} xabar yetib borganini tasdiqlamadi.",
+    "{0} не подтвердил доставку сообщения.",
+  ],
+  [
+    "{x} didn't accept the message.",
+    "{0} xabarni qabul qilmadi.",
+    "{0} не принял сообщение.",
+  ],
+  ["Last wrote {d} ago", "{0} oldin yozgan", "Последнее сообщение {0} назад"],
+  [
+    "Spent on {n} orders",
+    "{0} ta buyurtma uchun sarflagan",
+    "Потрачено на {0} {0:заказ|заказа|заказов}",
+  ],
   ["Not enough {x} left.", "{0} yetarli emas.", "Недостаточно товара: {0}."],
 
   // Counts.

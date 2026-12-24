@@ -7,6 +7,7 @@ export const WIDGET_SCREENS = [
   "help",
   "topic",
   "article",
+  "products",
   "inbox",
   "chat",
 ] as const

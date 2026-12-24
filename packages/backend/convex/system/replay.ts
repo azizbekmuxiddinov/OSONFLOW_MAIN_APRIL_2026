@@ -21,6 +21,11 @@ import {
 import { supportAgent } from "./ai/agents/supportAgent"
 import { CHAT_MAX_OUTPUT_TOKENS, SUPPORT_AGENT_PROMPT } from "./ai/constants"
 import { isSelfContainedQuestion } from "./ai/replyCache"
+import { buildSandboxBookingTools } from "./ai/tools/bookingSandbox"
+import {
+  buildBookingGuidance,
+  loadBookingChatContext,
+} from "./ai/tools/bookingTools"
 import {
   FIND_PRODUCTS_TOOL,
   PLACE_ORDER_TOOL,
@@ -554,9 +559,14 @@ export const run = internalAction({
         organizationId: runDoc.organizationId,
         enabledToolIds: settings.enabledToolIds,
       })
+      const booking = await loadBookingChatContext(ctx, {
+        organizationId: runDoc.organizationId,
+        enabledToolIds: settings.enabledToolIds,
+      })
       const system = [
         buildToolAwareSystemPrompt(settings.systemPrompt, activeTools),
         shop ? buildShopGuidance(shop, Date.now()) : null,
+        booking ? buildBookingGuidance(booking) : null,
       ]
         .filter(Boolean)
         .join("\n\n")
@@ -589,6 +599,13 @@ export const run = internalAction({
                   }),
                   ...(shop
                     ? buildSandboxShopTools(ctx, runDoc.organizationId, actions)
+                    : {}),
+                  ...(booking
+                    ? buildSandboxBookingTools(
+                        ctx,
+                        runDoc.organizationId,
+                        actions
+                      )
                     : {}),
                 },
                 stopWhen: stepCountIs(6),

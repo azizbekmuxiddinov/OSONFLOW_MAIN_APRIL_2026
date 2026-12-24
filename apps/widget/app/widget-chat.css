@@ -390,6 +390,127 @@
   color: var(--foreground);
 }
 
+/* ── how it went ─────────────────────────────────────────────────────────── */
+
+/* Sits between the thread and the composer, no box and no motion, so it reads
+   as part of the goodbye rather than a pop-up. */
+.owc-rating {
+  flex-shrink: 0;
+  padding: 10px var(--owc-gutter) 12px;
+  background: var(--background);
+  text-align: center;
+}
+
+.owc-rating-line {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.owc-rating-faces {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.owc-rating-face {
+  display: flex;
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 8px 6px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.owc-rating-face:hover {
+  background: color-mix(in srgb, var(--primary) 8%, var(--background));
+  color: var(--foreground);
+}
+
+.owc-rating-face[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.owc-rating-face:focus-visible,
+.owc-rating-comment button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.owc-rating-comment {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--owc-hairline);
+  border-radius: 999px;
+}
+
+.owc-rating-comment:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+}
+
+/* 16px on a phone, or iOS zooms the page in when the field is tapped. */
+.owc-rating-comment input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  font-size: 0.8rem;
+  line-height: 1.75rem;
+  color: var(--foreground);
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .owc-rating-comment input {
+    font-size: 1rem;
+  }
+}
+
+.owc-rating-comment input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.owc-rating-comment button {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.owc-rating-comment button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 8%, var(--background));
+}
+
+.owc-rating-comment button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.owc-rating-failed {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--destructive);
+}
+
 /* ── composer ────────────────────────────────────────────────────────────── */
 
 .owc-composer {

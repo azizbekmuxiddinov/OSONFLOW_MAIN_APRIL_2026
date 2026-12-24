@@ -31,6 +31,8 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { errorText, formatPhone, useMoney } from "../../lib/money"
+import { CHANNEL_LABELS } from "./order-parts"
+import { CancelOrderText, OrderUpdateNote } from "./order-update-note"
 import {
   FormField,
   OrderStatusPill,
@@ -41,13 +43,6 @@ import {
 export type Order = FunctionReturnType<
   typeof api.private.orders.getMany
 >["page"][number]
-
-const CHANNEL_LABELS: Record<Order["channel"], string> = {
-  widget: "Website chat",
-  telegram: "Telegram",
-  instagram: "Instagram",
-  whatsapp: "WhatsApp",
-}
 
 /** The one thing to do next with an order, if there is one. */
 export const NEXT_STEP: Partial<
@@ -209,6 +204,7 @@ export const OrderSheet = ({
                 : "Your team cancelled this order."}
             </p>
           ) : null}
+          <OrderUpdateNote order={order} />
 
           <ul>
             {order.items.map((item) => (
@@ -233,6 +229,19 @@ export const OrderSheet = ({
             ))}
           </ul>
           <dl className="space-y-1.5 border-t border-[var(--console-hairline-soft)] pt-3 text-sm">
+            {order.promoCode && order.discount !== undefined ? (
+              <div className="flex justify-between gap-4 text-muted-foreground">
+                <dt className="min-w-0 break-words">
+                  <span>Promo code</span>{" "}
+                  <span className="font-semibold text-foreground" translate="no">
+                    {order.promoCode}
+                  </span>
+                </dt>
+                <dd className="shrink-0 tabular-nums">
+                  {`−${money(order.discount)}`}
+                </dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-4 text-muted-foreground">
               <dt>Delivery</dt>
               <dd className="tabular-nums">
@@ -296,7 +305,7 @@ export const OrderSheet = ({
         </div>
 
         {isEditing ? null : (
-          <div className="flex items-center gap-2 border-t border-[var(--console-hairline-soft)] px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--console-hairline-soft)] px-5 py-4">
             {next ? (
               <Button
                 onClick={() => void setStatus(order, next.status, next.done)}
@@ -331,8 +340,7 @@ export const OrderSheet = ({
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
               <AlertDialogDescription>
-                The products go back on sale. The customer isn&apos;t told, so
-                write to them in the chat.
+                <CancelOrderText orderId={order._id} />
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

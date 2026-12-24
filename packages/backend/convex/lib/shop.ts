@@ -46,7 +46,7 @@ export type OrderLine = {
 
 /* ── words ──────────────────────────────────────────────────────────────── */
 
-const CYRILLIC: Record<string, string> = {
+export const CYRILLIC: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z",
   и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
   с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "s", ч: "ch", ш: "sh", щ: "sh",
@@ -69,7 +69,7 @@ export const normalizeWords = (value: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
 
-const tokensOf = (value: string) =>
+export const tokensOf = (value: string) =>
   normalizeWords(value).split(" ").filter(Boolean)
 
 const commonPrefix = (left: string, right: string) => {
@@ -92,7 +92,7 @@ const wordMatch = (wanted: string, word: string) => {
     : 0
 }
 
-const bestMatch = (wanted: string, words: string[]) =>
+export const bestMatch = (wanted: string, words: string[]) =>
   words.reduce((best, word) => Math.max(best, wordMatch(wanted, word)), 0)
 
 export const scoreProduct = (product: ShopProduct, query: string) => {
@@ -199,11 +199,57 @@ export const deliveryFeeFor = (subtotal: number, rules: DeliveryRules) => {
     : fee
 }
 
+/** What a promo code takes off: a share of the goods, or a fixed amount. */
+export type Discount = {
+  code: string
+  kind: "percent" | "fixed"
+  value: number
+}
+
+/**
+ * The so'm a discount takes off these goods. It is taken off the goods only
+ * and never exceeds them, so the customer always pays at least the delivery.
+ */
+export const discountFor = (
+  subtotal: number,
+  { kind, value }: Pick<Discount, "kind" | "value">
+) =>
+  Math.max(
+    0,
+    Math.min(
+      subtotal,
+      kind === "fixed"
+        ? Math.round(value)
+        : // Split so that the largest orders stay exact.
+          Math.floor(subtotal / 100) * value +
+            Math.round(((subtotal % 100) * value) / 100)
+    )
+  )
+
 export type Quote = {
   lines: OrderLine[]
   subtotal: number
   deliveryFee: number
   total: number
+  /** Set together, only when a promo code was applied. */
+  discount?: number
+  promoCode?: string
+}
+
+/**
+ * Takes a promo code off a priced order. Free delivery was judged on the full
+ * price of the goods and stays that way: using a code must never make an order
+ * more expensive.
+ */
+export const applyDiscount = (quote: Quote, rule: Discount): Quote => {
+  const discount = discountFor(quote.subtotal, rule)
+
+  return {
+    ...quote,
+    discount,
+    promoCode: rule.code,
+    total: quote.subtotal - discount + quote.deliveryFee,
+  }
 }
 
 /**
@@ -214,7 +260,8 @@ export type Quote = {
 export const quoteOrder = <T extends ShopProduct>(
   products: T[],
   requested: RequestedLine[],
-  rules: DeliveryRules
+  rules: DeliveryRules,
+  discount?: Discount
 ): { quote: Quote } | { problems: string[] } => {
   const problems: string[] = []
   const lines = new Map<string, OrderLine & { available?: number }>()
@@ -319,15 +366,14 @@ export const quoteOrder = <T extends ShopProduct>(
     0
   )
   const deliveryFee = deliveryFeeFor(subtotal, rules)
-
-  return {
-    quote: {
-      lines: orderLines,
-      subtotal,
-      deliveryFee,
-      total: subtotal + deliveryFee,
-    },
+  const quote = {
+    lines: orderLines,
+    subtotal,
+    deliveryFee,
+    total: subtotal + deliveryFee,
   }
+
+  return { quote: discount ? applyDiscount(quote, discount) : quote }
 }
 
 export const describeLine = (line: {
@@ -342,13 +388,23 @@ export const describeQuote = (quote: Quote) =>
       (line) =>
         `${describeLine(line)} = ${formatSom(line.price * line.quantity)}`
     ),
+    ...(quote.discount === undefined
+      ? []
+      : [
+          `Discount with code ${quote.promoCode}: -${formatSom(quote.discount)}`,
+        ]),
     `Delivery: ${quote.deliveryFee ? formatSom(quote.deliveryFee) : "free"}`,
     `Total: ${formatSom(quote.total)}`,
   ].join("\n")
 
 /* ── what the customer really said ──────────────────────────────────────── */
 
-export type ChatLine = { role: "user" | "assistant"; text: string }
+export type ChatLine = {
+  role: "user" | "assistant"
+  text: string
+  /** Which exchange it belongs to: a question and its answers share one. */
+  turn?: number
+}
 
 const digitsOf = (value: string) => value.replace(/\D/g, "")
 
@@ -406,6 +462,11 @@ export const customerSawTotal = (total: number, chat: ChatLine[]) => {
     .slice(-4)
     .some((line) => {
       const text = line.text.replace(/(\d)[\s.,'’_](?=\d{3}(?!\d))/gu, "$1")
+
+      // A code can bring the total to nothing, and a bare 0 is in many numbers.
+      if (total === 0) {
+        return /(?<![\d.,])0\W{0,4}(?:so|сум|сўм|sum)/iu.test(text)
+      }
 
       return (
         new RegExp(`(?<!\\d)${plain}(?!\\d)`).test(text) ||

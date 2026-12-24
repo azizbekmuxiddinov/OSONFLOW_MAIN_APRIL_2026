@@ -1,11 +1,13 @@
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useAtomValue, useSetAtom } from "jotai"
+import { ShoppingBagIcon } from "lucide-react"
 import type { SVGProps } from "react"
 import {
   contactSessionIdAtomFamily,
   organizationIdAtom,
   screenAtom,
+  selectedProductAtom,
   widgetSettingsAtom,
 } from "@/modules/widget/atoms/widget-atoms"
 import { mergeWidgetAppearance } from "@workspace/ui/lib/widget-customization"
@@ -13,6 +15,7 @@ import { useQuery } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import { useHelpTopics } from "../../hooks/use-help-articles"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useShopCopy, useWidgetShop } from "../../hooks/use-shop"
 
 const WidgetHomeIcon = ({
   active,
@@ -139,6 +142,10 @@ export const WidgetFooter = () => {
   const appearance = mergeWidgetAppearance(widgetSettings?.appearance)
   const helpTopics = useHelpTopics()
   const hasHelpContent = helpTopics.length > 0
+  const hasProducts = useWidgetShop() !== null
+  const { copy: shopCopy } = useShopCopy()
+  const setSelectedProduct = useSetAtom(selectedProductAtom)
+  const isProductsActive = screen === "products"
   const isHomeActive = screen === "selection"
   const isMessagesActive = screen === "inbox"
   const isHelpActive =
@@ -152,7 +159,13 @@ export const WidgetFooter = () => {
   return (
     <footer className="relative shrink-0 bg-background/98 backdrop-blur">
       <div className="absolute inset-x-0 -top-[3px] h-px bg-border" />
-      <div className="flex items-stretch justify-between">
+      <div
+        className={cn(
+          "flex items-stretch justify-between",
+          // A fourth tab only fits a small panel when each can be narrower.
+          hasProducts && "[&_button]:min-w-0 [&_button>span]:min-w-0 [&_button>span]:px-1"
+        )}
+      >
         <Button
           className={footerTabButtonClassName}
           onClick={() => openHome()}
@@ -174,6 +187,33 @@ export const WidgetFooter = () => {
             </span>
           </span>
         </Button>
+
+        {hasProducts ? (
+          <Button
+            className={footerTabButtonClassName}
+            onClick={() => {
+              setSelectedProduct(null)
+              setScreen("products")
+            }}
+            size="icon"
+            variant="ghost"
+          >
+            <span className={footerTabContentClassName}>
+              <ShoppingBagIcon
+                className={cn("size-6", isProductsActive && "text-primary")}
+                strokeWidth={isProductsActive ? 2.4 : 1.7}
+              />
+              <span
+                className={cn(
+                  "text-[13px] font-medium",
+                  isProductsActive && "font-bold text-foreground"
+                )}
+              >
+                {shopCopy.products}
+              </span>
+            </span>
+          </Button>
+        ) : null}
 
         {hasHelpContent ? (
           <Button

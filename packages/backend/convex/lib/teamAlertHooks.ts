@@ -16,6 +16,7 @@ type TeamAlert =
   | { kind: "upset"; conversationId: Id<"conversations"> }
   | { kind: "lead"; contactSessionId: Id<"contactSessions"> }
   | { kind: "order"; orderId: Id<"orders"> }
+  | { kind: "booking"; bookingId: Id<"bookings"> }
 
 /**
  * Schedules a Telegram team alert, but only for an organization that has
@@ -74,6 +75,13 @@ export const scheduleTeamAlert = async (
       await ctx.scheduler.runAfter(0, alerts.alertOrder, {
         orderId: alert.orderId,
       })
+      return
+    case "booking":
+      await ctx.scheduler.runAfter(
+        0,
+        (internal as any).system.bookingAlerts.alertBooking,
+        { bookingId: alert.bookingId }
+      )
       return
   }
 }

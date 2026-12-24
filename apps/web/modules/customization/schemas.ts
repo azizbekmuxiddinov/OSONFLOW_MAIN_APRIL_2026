@@ -154,6 +154,7 @@ export const widgetSettingsSchema = z.object({
     imageUploadMaxSizeMb: z.coerce.number().min(1).max(20),
     imageUploadMaxPerMessage: z.coerce.number().min(1).max(6),
     imageUploadAiVisionEnabled: z.boolean(),
+    ratingsEnabled: z.boolean(),
   }),
   widgetCopy: z.object({
     homeGreeting: z

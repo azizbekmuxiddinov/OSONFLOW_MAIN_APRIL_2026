@@ -67,8 +67,8 @@ const ALERTS: { key: AlertKey; title: string; description: string }[] = [
   },
   {
     key: "order",
-    title: "A customer places an order",
-    description: "What they bought, the total, their address and phone.",
+    title: "A customer orders or books a time",
+    description: "What they want, when, and how to reach them.",
   },
   {
     key: "digest",

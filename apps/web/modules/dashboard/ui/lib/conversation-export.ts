@@ -69,5 +69,5 @@ const escapeCsvCell = (value: CsvValue) => {
   return `"${safe.replaceAll('"', '""')}"`
 }
 
-export const stringifyCsvRows = (rows: CsvValue[][]) =>
-  rows.map((row) => row.map(escapeCsvCell).join(",")).join("\n")
+export const stringifyCsvRows = (rows: CsvValue[][], separator = ",") =>
+  rows.map((row) => row.map(escapeCsvCell).join(separator)).join("\n")

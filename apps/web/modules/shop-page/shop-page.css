@@ -1,0 +1,572 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   A business's public shop page.
+
+   It belongs to the business, not to Osonflow: plain ground, the shop's name,
+   its photos, and one colour, the one it chose for its chat. Laid out for a
+   phone first.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.shop-page {
+  --sp-ground: #ffffff;
+  --sp-ink: #15122b;
+  --sp-quiet: #625e74;
+  --sp-well: #f3f2f6;
+  --sp-accent: var(--shop-accent, #15122b);
+  --sp-accent-text: var(--shop-accent-text, #ffffff);
+
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  background: var(--sp-ground);
+  color: var(--sp-ink);
+  font-family: "Google Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+.dark .shop-page {
+  --sp-ground: #121019;
+  --sp-ink: #f5f3fb;
+  --sp-quiet: #aaa5bd;
+  --sp-well: #232030;
+  --sp-accent: var(--shop-accent-on-dark, #ffffff);
+  --sp-accent-text: var(--shop-accent-on-dark-text, #111111);
+}
+
+.shop-page > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.shop-page :is(a, button, input):focus-visible {
+  outline: 2px solid var(--sp-ink);
+  outline-offset: 2px;
+}
+
+/* ── who it is ─────────────────────────────────────────────────────────── */
+
+.shop-page-header {
+  padding-block: 0.875rem 1.5rem;
+}
+
+.shop-page-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.25rem;
+  margin-right: -0.5rem;
+  font-size: 0.8125rem;
+}
+
+.shop-page-languages a {
+  padding: 0.5rem;
+  border-radius: 8px;
+  color: var(--sp-quiet);
+}
+
+.shop-page-languages a[aria-current] {
+  color: var(--sp-ink);
+  font-weight: 600;
+}
+
+.shop-page-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-top: 1rem;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.shop-page-header h1 {
+  max-width: 22ch;
+  margin-top: 1rem;
+  font-size: clamp(1.875rem, 7vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.shop-page-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.125rem;
+}
+
+.shop-page-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 0.5rem 1.125rem;
+  background: var(--sp-well);
+  color: var(--sp-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.shop-page-button[data-main] {
+  background: var(--sp-accent);
+  color: var(--sp-accent-text);
+}
+
+.shop-page-button:disabled {
+  color: var(--sp-quiet);
+  cursor: default;
+}
+
+/* ── the products ──────────────────────────────────────────────────────── */
+
+.shop-page main {
+  flex: 1;
+}
+
+.shop-page-search {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: 28rem;
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  padding-inline: 0.875rem;
+  background: var(--sp-well);
+  color: var(--sp-quiet);
+}
+
+.shop-page-search:focus-within {
+  box-shadow: 0 0 0 2px var(--sp-ink);
+}
+
+/* 16px, or an iPhone zooms the whole page when it is tapped. */
+.shop-page-search input {
+  min-width: 0;
+  flex: 1;
+  height: 2.875rem;
+  background: none;
+  color: var(--sp-ink);
+  font-size: 1rem;
+  outline: none;
+}
+
+.shop-page-search input::placeholder {
+  color: var(--sp-quiet);
+  opacity: 1;
+}
+
+.shop-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .shop-page > * {
+    padding-inline: 2rem;
+  }
+
+  .shop-page-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.25rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .shop-page-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.shop-page-grid[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.shop-page-grid li {
+  position: relative;
+  min-width: 0;
+}
+
+.shop-page-photo {
+  display: flex;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--sp-well);
+  color: color-mix(in srgb, var(--sp-quiet) 60%, transparent);
+}
+
+.shop-page-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-muted] .shop-page-photo img {
+  opacity: 0.45;
+}
+
+.shop-page-grid button {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.625rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The whole card opens it, while the name stays the one thing read aloud. */
+.shop-page-grid button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.shop-page-grid button:focus-visible {
+  outline: none;
+}
+
+.shop-page-grid button:focus-visible::after {
+  outline: 2px solid var(--sp-ink);
+  outline-offset: 3px;
+}
+
+.shop-page-grid li:hover button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shop-page-price {
+  margin-top: 0.1875rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-page-note {
+  margin-top: 0.125rem;
+  color: var(--sp-quiet);
+  font-size: 0.8125rem;
+}
+
+/* No photos: names and prices as a price list. */
+
+.shop-page-grid[data-plain] {
+  max-width: 44rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.shop-page-grid[data-plain] li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1.25rem;
+  border-top: 1px solid var(--sp-well);
+  padding-block: 0.875rem;
+}
+
+.shop-page-grid[data-plain] button {
+  margin-top: 0;
+}
+
+.shop-page-grid[data-plain] button::after {
+  border-radius: 8px;
+}
+
+.shop-page-grid[data-plain] .shop-page-price {
+  margin-top: 0;
+}
+
+.shop-page-grid[data-plain] .shop-page-note {
+  grid-column: 1 / -1;
+}
+
+.shop-page-more,
+.shop-page-empty {
+  padding-block: 2rem;
+  text-align: center;
+}
+
+.shop-page-more > p {
+  margin-bottom: 0.75rem;
+}
+
+.shop-page-empty {
+  padding-block: 4rem;
+}
+
+.shop-page-empty h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.shop-page-empty p {
+  margin-top: 0.375rem;
+  color: var(--sp-quiet);
+}
+
+.shop-page-footer {
+  padding-block: 2.5rem 1.5rem;
+  color: var(--sp-quiet);
+  font-size: 0.8125rem;
+}
+
+.shop-page-footer a {
+  display: inline-block;
+  padding-block: 0.5rem;
+}
+
+/* ── one product ───────────────────────────────────────────────────────── */
+
+.shop-page > .shop-page-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--sp-ink);
+}
+
+.shop-page-dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.shop-page-dialog::backdrop {
+  background: rgb(10 8 20 / 0.5);
+}
+
+html:has(.shop-page-dialog[open]) {
+  overflow: hidden;
+}
+
+.shop-page-sheet {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-height: 92dvh;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+  background: var(--sp-ground);
+}
+
+.shop-page-close {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--sp-ground);
+  color: var(--sp-ink);
+  cursor: pointer;
+}
+
+.shop-page-sheet-photo {
+  min-height: 7rem;
+  flex: 0 1 min(24rem, 44dvh);
+  background: var(--sp-well);
+}
+
+.shop-page-sheet-photo .shop-page-photo {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.shop-page-sheet-photo img {
+  object-fit: contain;
+}
+
+.shop-page-sheet-body {
+  min-height: 9rem;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.shop-page-sheet h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.shop-page-sheet-price {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-page-sheet fieldset {
+  margin-top: 1rem;
+}
+
+.shop-page-sheet legend {
+  color: var(--sp-quiet);
+  font-size: 0.875rem;
+}
+
+.shop-page-sheet legend[data-alert] {
+  color: #c81e4b;
+  font-weight: 600;
+}
+
+.dark .shop-page-sheet legend[data-alert] {
+  color: #ff8fab;
+}
+
+.shop-page-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.shop-page-options label {
+  position: relative;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.shop-page-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.shop-page-options label > span {
+  display: flex;
+  min-width: 2.875rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 0.25rem 0.875rem;
+  background: var(--sp-well);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.shop-page-options input:checked + span {
+  background: var(--sp-accent);
+  color: var(--sp-accent-text);
+}
+
+.shop-page-options input:disabled + span {
+  color: var(--sp-quiet);
+  text-decoration: line-through;
+}
+
+.shop-page-options input:focus-visible + span {
+  outline: 2px solid var(--sp-ink);
+  outline-offset: 2px;
+}
+
+.shop-page-description {
+  margin-top: 1rem;
+  color: var(--sp-quiet);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.shop-page-actions {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.shop-page-actions .shop-page-button {
+  min-height: 3.125rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .shop-page-dialog[open] {
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .shop-page-sheet {
+    display: grid;
+    max-width: 56rem;
+    max-height: min(40rem, 100%);
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr);
+    border-radius: 24px;
+  }
+
+  .shop-page-sheet-photo {
+    grid-row: 1 / -1;
+    min-height: 30rem;
+  }
+
+  .shop-page-sheet-body {
+    padding: 2rem 4rem 0.5rem 2rem;
+  }
+
+  .shop-page-actions {
+    padding: 1rem 2rem 2rem;
+  }
+}
+
+.shop-page-sheet[data-plain] {
+  display: flex;
+  max-width: 34rem;
+}
+
+.shop-page-sheet[data-plain] .shop-page-sheet-body {
+  padding-right: 4rem;
+}
+
+/* ── a page that is off, or never was ──────────────────────────────────── */
+
+.shop-page-lost {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.shop-page-lost h1 {
+  max-width: 20ch;
+  font-size: clamp(1.625rem, 6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.shop-page-lost p {
+  max-width: 34ch;
+  margin-top: 0.75rem;
+  color: var(--sp-quiet);
+}

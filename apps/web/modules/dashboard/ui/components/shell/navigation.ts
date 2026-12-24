@@ -11,8 +11,11 @@ import {
   BracesIcon,
   BrainIcon,
   Building2Icon,
+  CalendarDaysIcon,
   ChartColumnBigIcon,
   CircleUserIcon,
+  ContactRoundIcon,
+  ClockIcon,
   CreditCardIcon,
   GitBranchIcon,
   GraduationCapIcon,
@@ -27,6 +30,7 @@ import {
   SettingsIcon,
   ShoppingBagIcon,
   SparklesIcon,
+  TicketPercentIcon,
   UserPlusIcon,
   UsersIcon,
   WandSparklesIcon,
@@ -139,12 +143,28 @@ export const NAV_AREAS: NavArea[] = [
     label: "Shop",
     icon: ShoppingBagIcon,
     href: "/orders",
-    match: ["/orders", "/products"],
+    match: ["/orders", "/products", "/promo-codes"],
     sections: [
       {
         items: [
           { title: "Orders", url: "/orders", icon: ShoppingBagIcon },
           { title: "Products", url: "/products", icon: PackageIcon },
+          { title: "Promo codes", url: "/promo-codes", icon: TicketPercentIcon },
+        ],
+      },
+    ],
+  },
+  {
+    id: "bookings",
+    label: "Bookings",
+    icon: CalendarDaysIcon,
+    href: "/bookings",
+    match: ["/bookings", "/booking-setup"],
+    sections: [
+      {
+        items: [
+          { title: "Bookings", url: "/bookings", icon: CalendarDaysIcon },
+          { title: "Services and hours", url: "/booking-setup", icon: ClockIcon },
         ],
       },
     ],
@@ -153,12 +173,13 @@ export const NAV_AREAS: NavArea[] = [
     id: "contacts",
     label: "Contacts",
     icon: UsersIcon,
-    href: "/leads",
-    match: ["/leads", "/customer-memory"],
+    href: "/customers",
+    match: ["/customers", "/leads", "/customer-memory"],
     sections: [
       {
         label: "People",
         items: [
+          { title: "Customers", url: "/customers", icon: ContactRoundIcon },
           { title: "Leads", url: "/leads", icon: UserPlusIcon },
           { title: "Customer memory", url: "/customer-memory", icon: BrainIcon },
         ],
@@ -261,6 +282,8 @@ export const GO_TO_SHORTCUTS: {
   { key: "f", title: "Workflows", url: "/workflows" },
   { key: "o", title: "Orders", url: "/orders" },
   { key: "p", title: "Products", url: "/products" },
+  { key: "c", title: "Customers", url: "/customers" },
+  { key: "b", title: "Bookings", url: "/bookings" },
   { key: "l", title: "Leads", url: "/leads" },
   { key: "r", title: "Analytics", url: "/analytics" },
   { key: "w", title: "Widget", url: "/customization" },

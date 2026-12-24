@@ -183,7 +183,7 @@ export const StripFigure = ({
     data-icon={Icon ? "" : undefined}
     data-tone={tone}
   >
-    <div className="flex min-w-0 items-end gap-2.5">
+    <div className="flex min-w-0 flex-wrap items-end gap-x-2.5">
       <p
         className="report-stat-value"
         data-empty={isEmptyFigure(value) ? "" : undefined}

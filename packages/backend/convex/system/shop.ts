@@ -7,6 +7,12 @@ import {
   type QueryCtx,
 } from "../_generated/server"
 import { getContactChannel } from "../lib/conversationChannel"
+import {
+  applyPromo,
+  listLivePromoKeys,
+  takePromoUse,
+} from "../lib/promoStore"
+import { syncOrderCustomer } from "../lib/customerStore"
 import { checkRateLimit } from "../lib/rateLimits"
 import {
   describeProduct,
@@ -43,7 +49,7 @@ const lineValidator = v.object({
   quantity: v.number(),
 })
 
-const conversationOf = async (
+export const conversationOf = async (
   ctx: QueryCtx | MutationCtx,
   threadId: string
 ) =>
@@ -52,7 +58,7 @@ const conversationOf = async (
     .withIndex("by_thread_id", (q) => q.eq("threadId", threadId))
     .unique()
 
-const activeProducts = async (
+export const activeProducts = async (
   ctx: QueryCtx | MutationCtx,
   organizationId: string
 ) =>
@@ -88,6 +94,9 @@ export const getChatContext = internalQuery({
     return {
       settings,
       productCount: products.length,
+      promoKeys: args.threadId
+        ? await listLivePromoKeys(ctx, args.organizationId)
+        : [],
       orders: orders.map((order) => ({
         number: order.number,
         status: order.status,
@@ -147,23 +156,43 @@ export const findProducts = internalQuery({
   },
 })
 
-const orderFields = {
+export const orderFields = {
   organizationId: v.string(),
   items: v.array(lineValidator),
 }
 
 /** Prices an order without placing it. */
 export const quote = internalQuery({
-  args: orderFields,
+  args: { ...orderFields, threadId: v.optional(v.string()) },
   handler: async (
     ctx,
     args
-  ): Promise<{ quote: Quote } | { problems: string[] }> =>
-    quoteOrder(
+  ): Promise<
+    | { quote: Quote; shown: Doc<"conversations">["promoQuote"] | null }
+    | { problems: string[] }
+  > => {
+    const priced = quoteOrder(
       await activeProducts(ctx, args.organizationId),
       args.items,
       await getShopSettings(ctx, args.organizationId)
-    ),
+    )
+
+    if ("problems" in priced) {
+      return priced
+    }
+
+    const conversation = args.threadId
+      ? await conversationOf(ctx, args.threadId)
+      : null
+
+    return {
+      quote: priced.quote,
+      shown:
+        conversation?.organizationId === args.organizationId
+          ? (conversation.promoQuote ?? null)
+          : null,
+    }
+  },
 })
 
 const sameItems = (
@@ -177,6 +206,22 @@ const sameItems = (
       .join("|")
 
   return keyOf(left) === keyOf(right)
+}
+
+/** The order this customer has just placed for exactly the same things. */
+export const findRepeat = async (
+  ctx: QueryCtx | MutationCtx,
+  contactSessionId: Doc<"contactSessions">["_id"],
+  lines: Quote["lines"]
+) => {
+  const now = Date.now()
+
+  return (await listContactOrders(ctx, contactSessionId, 5)).find(
+    (order) =>
+      order.status === "new" &&
+      now - order.createdAt < DUPLICATE_WINDOW_MS &&
+      sameItems(order.items, lines as Doc<"orders">["items"])
+  )
 }
 
 /**
@@ -193,13 +238,14 @@ export const placeOrder = internalMutation({
     phone: v.string(),
     address: v.string(),
     note: v.optional(v.string()),
+    promoCode: v.optional(v.string()),
   },
   handler: async (
     ctx,
     args
   ): Promise<
     | { status: "placed" | "duplicate"; number: number; total: number }
-    | { status: "changed"; quote: Quote }
+    | { status: "changed"; quote: Quote; codeProblem?: string }
     | { status: "refused"; problems: string[] }
   > => {
     const conversation = await conversationOf(ctx, args.threadId)
@@ -257,8 +303,30 @@ export const placeOrder = internalMutation({
       return { status: "refused", problems: priced.problems }
     }
 
-    if (priced.quote.total !== args.agreedTotal) {
-      return { status: "changed", quote: priced.quote }
+    // The code is judged again here, in the transaction that counts its use:
+    // it may have ended or run out since the customer was shown the total.
+    const applied = args.promoCode
+      ? await applyPromo(ctx, {
+          organizationId: args.organizationId,
+          typed: args.promoCode,
+          quote: priced.quote,
+          contactSessionId: conversation.contactSessionId,
+          phone: args.phone,
+        })
+      : null
+
+    if (applied && "problem" in applied) {
+      return {
+        status: "changed",
+        quote: priced.quote,
+        codeProblem: applied.problem,
+      }
+    }
+
+    const agreed = applied?.quote ?? priced.quote
+
+    if (agreed.total !== args.agreedTotal) {
+      return { status: "changed", quote: agreed }
     }
 
     const limit = await checkRateLimit(ctx, "shopOrderByContact", {
@@ -293,8 +361,15 @@ export const placeOrder = internalMutation({
       status: "new",
       items,
       subtotal: priced.quote.subtotal,
-      deliveryFee: priced.quote.deliveryFee,
-      total: priced.quote.total,
+      ...(applied
+        ? {
+            promoCodeId: applied.promo._id,
+            promoCode: agreed.promoCode,
+            discount: agreed.discount,
+          }
+        : {}),
+      deliveryFee: agreed.deliveryFee,
+      total: agreed.total,
       customerName: args.customerName,
       phone: args.phone,
       address: args.address,
@@ -306,12 +381,21 @@ export const placeOrder = internalMutation({
       updatedAt: now,
     })
 
+    if (applied) {
+      await takePromoUse(ctx, applied.promo, agreed.total)
+    }
+
+    if (conversation.promoQuote) {
+      await ctx.db.patch(conversation._id, { promoQuote: undefined })
+    }
+
+    await syncOrderCustomer(ctx, orderId)
     await scheduleTeamAlert(ctx, args.organizationId, {
       kind: "order",
       orderId,
     })
 
-    return { status: "placed", number, total: priced.quote.total }
+    return { status: "placed", number, total: agreed.total }
   },
 })
 

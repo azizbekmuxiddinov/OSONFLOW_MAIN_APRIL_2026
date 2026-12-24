@@ -6,6 +6,7 @@ import { internal } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import { enforceRateLimit } from "../lib/rateLimits"
 import { ANONYMOUS_EMAIL_DOMAIN } from "../lib/contactSessionIdentity"
+import { syncContactCustomer } from "../lib/customerStore"
 import { scheduleTeamAlert } from "../lib/teamAlertHooks"
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -255,6 +256,7 @@ export const createRecord = internalMutation({
       }
     )
 
+    await syncContactCustomer(ctx, contactSessionId)
     await scheduleTeamAlert(ctx, args.organizationId, {
       kind: "lead",
       contactSessionId,
@@ -413,6 +415,7 @@ export const identifyRecord = internalMutation({
       email,
       isAnonymous: false,
     })
+    await syncContactCustomer(ctx, args.contactSessionId)
 
     await ctx.runMutation(
       (internal as any).system.integrationWebhooks.dispatchEvent,

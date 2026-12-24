@@ -1,7 +1,9 @@
 import { v, ConvexError } from "convex/values"
 import { internalQuery, internalMutation } from "../_generated/server"
 import { internal } from "../_generated/api"
+import { noteCustomerWrote } from "../lib/customerStore"
 import { scheduleFollowUpCheck } from "../lib/followUpHooks"
+import { scheduleRatingRequest } from "../lib/ratings"
 import { scheduleTeamAlert } from "../lib/teamAlertHooks"
 import { supportAgent } from "./ai/agents/supportAgent"
 
@@ -96,6 +98,8 @@ export const resolve = internalMutation({
           },
         }
       )
+
+      await scheduleRatingRequest(ctx, conversation)
     }
   },
 })
@@ -177,6 +181,7 @@ export const touchCustomerMessage = internalMutation({
     })
 
     await scheduleFollowUpCheck(ctx, conversation, timestamp)
+    await noteCustomerWrote(ctx, conversation, timestamp)
 
     // With the team: someone should see this without opening the dashboard.
     if (conversation.status === "escalated") {

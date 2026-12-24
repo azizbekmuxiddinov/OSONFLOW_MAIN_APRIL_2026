@@ -23,6 +23,7 @@ import { DeliverySheet, type ShopSettings } from "../components/delivery-sheet"
 import { PasteSheet } from "../components/paste-sheet"
 import { ProductSheet, type ShopProduct } from "../components/product-sheet"
 import { ProductPhoto } from "../components/shop-parts"
+import { ShopPageRow } from "../components/shop-page-row"
 import "../styles/shop.css"
 
 const SEARCH_FROM = 8
@@ -267,6 +268,7 @@ export const ProductsView = () => {
               onEditDelivery={() => setIsEditingDelivery(true)}
               settings={shop.settings}
             />
+            <ShopPageRow />
             <section className="report-panel overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                 <h2 className="report-section-title">

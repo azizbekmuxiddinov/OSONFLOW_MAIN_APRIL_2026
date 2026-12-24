@@ -257,6 +257,11 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
       api.private.orders.getNewCount,
       hasOrganization ? {} : "skip"
     ) ?? 0
+  const newBookings =
+    useQuery(
+      api.private.bookings.getUnseenCount,
+      hasOrganization ? {} : "skip"
+    ) ?? 0
   const markConversationsRead = useMutation(
     api.private.conversations.markAllAsRead
   )
@@ -331,6 +336,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
       : voiceUnreadCount,
     "/teach": answersWaiting,
     "/orders": newOrders,
+    "/bookings": newBookings,
   }
 
   const setup =
@@ -352,7 +358,9 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
         ? answersWaiting > 0
         : id === "shop"
           ? newOrders > 0
-          : false
+          : id === "bookings"
+            ? newBookings > 0
+            : false
 
   return (
     <>
@@ -371,6 +379,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                       unreadCalls: voiceUnreadCount,
                       answersWaiting,
                       newOrders,
+                      newBookings,
                       setup,
                     }}
                     expanded
@@ -436,6 +445,7 @@ export const DashboardShell = ({ children }: { children: React.ReactNode }) => {
                     unreadCalls: voiceUnreadCount,
                     answersWaiting,
                     newOrders,
+                    newBookings,
                     setup,
                   }}
                 />

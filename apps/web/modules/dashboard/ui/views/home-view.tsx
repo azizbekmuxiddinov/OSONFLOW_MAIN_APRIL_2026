@@ -30,6 +30,7 @@ import "../styles/report.css"
 import "../styles/home.css"
 import { CustomerAvatar } from "../components/customer-avatar"
 import { SoldThisWeek } from "@/modules/shop/ui/components/sold-this-week"
+import { BadRatingsLine } from "@/modules/ratings/ui/components/bad-ratings-line"
 
 /**
  * Where an owner starts the day.
@@ -354,6 +355,8 @@ export const HomeView = () => {
           </HomeWaiting>
         </HomeWeek>
       ) : null}
+
+      <BadRatingsLine />
 
       <SoldThisWeek />
 

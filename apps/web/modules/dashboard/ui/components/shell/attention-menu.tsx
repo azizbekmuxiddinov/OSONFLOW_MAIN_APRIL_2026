@@ -7,6 +7,7 @@ import { formatDistanceToNowStrict } from "date-fns"
 import { api } from "@workspace/backend/_generated/api"
 import {
   BellIcon,
+  CalendarDaysIcon,
   CheckIcon,
   ChevronRightIcon,
   CompassIcon,
@@ -44,6 +45,7 @@ export type AttentionCounts = {
   unreadCalls: number
   answersWaiting: number
   newOrders: number
+  newBookings: number
   setup: { done: number; total: number } | null
 }
 
@@ -76,7 +78,8 @@ export const AttentionMenu = ({
     counts.unreadConversations +
     counts.unreadCalls +
     counts.answersWaiting +
-    counts.newOrders
+    counts.newOrders +
+    counts.newBookings
 
   const summary: {
     id: string
@@ -94,6 +97,21 @@ export const AttentionMenu = ({
             title: plural(counts.newOrders, "order to send", "orders to send"),
             body: "See the address and mark it as sent",
             href: "/orders",
+          },
+        ]
+      : []),
+    ...(counts.newBookings > 0
+      ? [
+          {
+            id: "bookings",
+            icon: CalendarDaysIcon,
+            title: plural(
+              counts.newBookings,
+              "booking update",
+              "booking updates"
+            ),
+            body: "See who booked, moved or cancelled",
+            href: "/bookings",
           },
         ]
       : []),

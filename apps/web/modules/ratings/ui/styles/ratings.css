@@ -1,0 +1,40 @@
+/* Same two poles and grey middle as the report's mood colours, which only
+   exist inside .report; the side panel and Home need them too. */
+.rating-face[data-score="good"] {
+  color: #3a04ff;
+}
+
+.rating-face[data-score="okay"] {
+  color: var(--muted-foreground);
+}
+
+.rating-face[data-score="bad"] {
+  color: #ea5aa3;
+}
+
+.dark .rating-face[data-score="good"] {
+  color: #7466ff;
+}
+
+.dark .rating-face[data-score="bad"] {
+  color: #dd5c9f;
+}
+
+.rating-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-inline: -0.75rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  outline: none;
+  transition: background-color 140ms ease;
+}
+
+.rating-row:hover {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.rating-row:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}

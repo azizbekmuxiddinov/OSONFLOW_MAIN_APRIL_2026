@@ -30,7 +30,10 @@ import { Badge } from "@workspace/ui/components/badge"
 import { cn } from "@workspace/ui/lib/utils"
 import { toast } from "sonner"
 import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
+import { ContactCustomer } from "@/modules/customers/ui/components/contact-customer"
+import { ContactBookings } from "@/modules/bookings/ui/components/contact-bookings"
 import { ContactOrders } from "@/modules/shop/ui/components/contact-orders"
+import { ContactRating } from "@/modules/ratings/ui/components/contact-rating"
 import { CustomerAvatar } from "./customer-avatar"
 
 type InfoItem = {
@@ -78,6 +81,10 @@ export const ContactPanel = () => {
   )
   const orders = useQuery(
     api.private.orders.getForConversation,
+    conversationId ? { conversationId } : "skip"
+  )
+  const bookings = useQuery(
+    api.private.bookings.getForConversation,
     conversationId ? { conversationId } : "skip"
   )
   const [isRefreshingInstagramProfile, setIsRefreshingInstagramProfile] =
@@ -444,16 +451,21 @@ export const ContactPanel = () => {
           </div>
         </div>
 
+        <ContactCustomer conversationId={conversationId} />
         {/* Sections, all open, Intercom-style */}
         <Accordion
           className="w-full"
           defaultValue={[
+            "rating",
             "orders",
+            "bookings",
             ...sections.map((section) => section.id),
             "memory",
           ]}
           type="multiple"
         >
+          <ContactRating conversationId={conversationId} />
+
           {orders?.length ? (
             <AccordionItem
               className="border-b border-[var(--console-hairline-soft)]"
@@ -464,6 +476,20 @@ export const ContactPanel = () => {
               </AccordionTrigger>
               <AccordionContent className="px-4 pt-0 pb-3.5">
                 <ContactOrders orders={orders} />
+              </AccordionContent>
+            </AccordionItem>
+          ) : null}
+
+          {bookings?.length ? (
+            <AccordionItem
+              className="border-b border-[var(--console-hairline-soft)]"
+              value="bookings"
+            >
+              <AccordionTrigger className="px-4 py-3 text-xs font-medium text-muted-foreground hover:bg-muted/30 hover:no-underline">
+                Bookings
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pt-0 pb-3.5">
+                <ContactBookings bookings={bookings} />
               </AccordionContent>
             </AccordionItem>
           ) : null}

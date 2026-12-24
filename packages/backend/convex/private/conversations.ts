@@ -21,6 +21,7 @@ import {
 import { paginateArray } from "../lib/paginateArray"
 import { conversationPriorityValidator } from "../lib/conversationPriority"
 import { scheduleLearningOnResolve } from "../lib/learningHooks"
+import { findRating, scheduleRatingRequest } from "../lib/ratings"
 
 const assignmentFilterValidator = v.union(
   v.literal("all"),
@@ -148,6 +149,7 @@ export const updateConversationStatusForOrganization = async (
 
   if (previousStatus !== status && status === "resolved") {
     await scheduleLearningOnResolve(ctx, conversation)
+    await scheduleRatingRequest(ctx, conversation)
   }
 
   if (previousStatus !== status) {
@@ -413,6 +415,12 @@ export const removeConversationForOrganization = async (
       })
     ),
   ])
+
+  const rating = await findRating(ctx, conversation)
+
+  if (rating) {
+    await ctx.db.delete(rating._id)
+  }
 
   await ctx.db.delete(conversationId)
   return true

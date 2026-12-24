@@ -4,10 +4,12 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePaginatedQuery, useQuery } from "convex/react"
 import { formatDistanceToNow } from "date-fns"
+import { toast } from "sonner"
 
 import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import { InfiniteScrollTrigger } from "@workspace/ui/components/infinite-scroll-trigger"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useInfiniteScroll } from "@workspace/ui/hooks/use-infinite-scroll"
@@ -25,6 +27,8 @@ import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
 
 import { formatPhone, groupDigits, useMoney } from "../../lib/money"
+import { OrderActions } from "../components/order-actions"
+import { MAX_CHOSEN_ORDERS, OrderBulkBar } from "../components/order-bulk-bar"
 import {
   NEXT_STEP,
   OrderSheet,
@@ -54,27 +58,55 @@ const EMPTY_TEXT: Record<OrderStatus, string> = {
   cancelled: "No order has been cancelled.",
 }
 
-const OrderRow = ({ order, onOpen }: { order: Order; onOpen: () => void }) => {
+const OrderRow = ({
+  order,
+  onOpen,
+  isUntold,
+  isChosen,
+  onChoose,
+}: {
+  order: Order
+  onOpen: () => void
+  /** Its customer has to be called: the message could not be sent. */
+  isUntold: boolean
+  isChosen: boolean
+  /** Unset when nothing in the list can be ticked, so no room is kept for it. */
+  onChoose?: (isChosen: boolean) => void
+}) => {
   const money = useMoney()
   const setStatus = useSetOrderStatus()
   const next = NEXT_STEP[order.status]
 
   return (
     <li
-      className="shop-row grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 px-5 py-4 sm:px-6 xl:grid-cols-[8.5rem_minmax(0,1.5fr)_minmax(0,1.2fr)_8.5rem_10.5rem] xl:items-center"
+      className="shop-row grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 px-5 py-4 sm:px-6 xl:grid-cols-[10rem_minmax(0,1.5fr)_minmax(0,1.2fr)_8.5rem_10.5rem] xl:items-center"
       data-muted={order.status === "cancelled" ? "" : undefined}
     >
-      <div className="shop-row-fade min-w-0">
-        <button
-          className="shop-row-open text-[0.9375rem] font-semibold tabular-nums"
-          onClick={onOpen}
-          type="button"
-        >
-          {`№${order.number}`}
-        </button>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {formatDistanceToNow(order.createdAt, { addSuffix: true })}
-        </p>
+      <div className="shop-row-fade flex min-w-0 gap-3">
+        {onChoose ? (
+          <span className="w-4 shrink-0 pt-1">
+            {order.status === "new" ? (
+              <Checkbox
+                aria-label={`Choose order №${order.number}`}
+                checked={isChosen}
+                className="z-10"
+                onCheckedChange={(checked) => onChoose(checked === true)}
+              />
+            ) : null}
+          </span>
+        ) : null}
+        <div className="min-w-0">
+          <button
+            className="shop-row-open text-[0.9375rem] font-semibold tabular-nums"
+            onClick={onOpen}
+            type="button"
+          >
+            {`№${order.number}`}
+          </button>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {formatDistanceToNow(order.createdAt, { addSuffix: true })}
+          </p>
+        </div>
       </div>
 
       <p
@@ -95,14 +127,18 @@ const OrderRow = ({ order, onOpen }: { order: Order; onOpen: () => void }) => {
 
       <div
         className="shop-row-fade col-span-2 min-w-0 text-[0.8125rem] leading-snug text-muted-foreground xl:col-span-1"
-        translate="no"
       >
-        <p className="break-words text-foreground">
+        <p className="break-words text-foreground" translate="no">
           {[order.customerName, formatPhone(order.phone)]
             .filter(Boolean)
             .join(", ")}
         </p>
-        <p className="truncate">{order.address}</p>
+        <p className="truncate" translate="no">
+          {order.address}
+        </p>
+        {isUntold ? (
+          <p className="order-untold">Not told yet, please call</p>
+        ) : null}
       </div>
 
       <p className="shop-row-fade col-start-2 row-start-1 text-right text-[0.9375rem] font-semibold tabular-nums xl:col-start-auto xl:row-start-auto">
@@ -195,10 +231,40 @@ export const OrdersView = () => {
   }
   const newCount = summary?.newCount ?? 0
 
+  const untold = useQuery(api.private.orderUpdates.getUntold, {})
+  const [chosenIds, setChosenIds] = useState<ReadonlySet<Id<"orders">>>(
+    new Set()
+  )
+  const waiting = orders.results.filter((order) => order.status === "new")
+  // Read from the list, so one a teammate has just sent drops out by itself.
+  const chosen = waiting.filter((order) => chosenIds.has(order._id))
+  const choose = (order: Order, isChosen: boolean) => {
+    if (isChosen && chosen.length >= MAX_CHOSEN_ORDERS) {
+      toast.info(`Choose up to ${MAX_CHOSEN_ORDERS} orders at a time.`)
+      return
+    }
+
+    setChosenIds(
+      new Set([
+        ...chosen.map((item) => item._id).filter((id) => id !== order._id),
+        ...(isChosen ? [order._id] : []),
+      ])
+    )
+  }
+
   return (
     <ConsolePage>
       <div className="report flex flex-col gap-4">
         <PageBar
+          actions={
+            summary?.hasOrders || summary?.hasProducts ? (
+              <OrderActions
+                canDownload={summary.hasOrders}
+                search={wanted || undefined}
+                status={filter === "all" ? undefined : filter}
+              />
+            ) : null
+          }
           hint="What your assistant sold in the chat. Customers pay in cash when it arrives."
           title="Orders"
         />
@@ -298,7 +364,19 @@ export const OrdersView = () => {
                 <ul>
                   {orders.results.map((order) => (
                     <OrderRow
+                      isChosen={chosenIds.has(order._id)}
+                      isUntold={
+                        untold?.some(
+                          ({ orderId, kind }) =>
+                            orderId === order._id && kind === order.status
+                        ) ?? false
+                      }
                       key={order._id}
+                      onChoose={
+                        waiting.length
+                          ? (isChosen) => choose(order, isChosen)
+                          : undefined
+                      }
                       onOpen={() => {
                         setOpened(order)
                         setOpenId(order._id)
@@ -327,6 +405,11 @@ export const OrdersView = () => {
                 />
               ) : null}
             </section>
+            <OrderBulkBar
+              chosen={chosen}
+              onChoose={(orderIds) => setChosenIds(new Set(orderIds))}
+              waiting={waiting}
+            />
           </>
         )}
       </div>

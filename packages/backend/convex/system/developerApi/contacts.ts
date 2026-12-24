@@ -23,6 +23,7 @@ import {
   NAME_MAX_LENGTH,
   normalizeContactDetails,
 } from "../../public/contactSessions"
+import { syncContactCustomer } from "../../lib/customerStore"
 import { paginateArray } from "../../lib/paginateArray"
 import {
   serializeContact,
@@ -210,6 +211,7 @@ export const update = internalMutation({
 
     if (Object.keys(patch).length > 0) {
       await ctx.db.patch(session._id, patch)
+      await syncContactCustomer(ctx, session._id)
     }
 
     return await loadContact(ctx, (await ctx.db.get(session._id))!)

@@ -11,14 +11,17 @@ import {
   belongsToOrganization,
   requireOrganizationIdentity,
 } from "../lib/organizationIdentity"
+import { scheduleOrderUpdate } from "../lib/orderUpdateStore"
 import { paginateArray } from "../lib/paginateArray"
+import { takePromoUseAgain } from "../lib/promoStore"
+import { syncOrderCustomer } from "../lib/customerStore"
 import { normalizePhone, normalizeWords } from "../lib/shop"
 import { cancelOrder, moveStock } from "../lib/shopStore"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const SEARCH_LIMIT = 2000
 
-const statusValidator = v.union(
+export const statusValidator = v.union(
   v.literal("new"),
   v.literal("sent"),
   v.literal("delivered"),
@@ -52,7 +55,7 @@ const withPhotos = async (ctx: QueryCtx, order: Doc<"orders">) => ({
   ),
 })
 
-const matches = (order: Doc<"orders">, search: string) => {
+export const matches = (order: Doc<"orders">, search: string) => {
   const digits = search.replace(/\D/g, "")
 
   return (
@@ -210,13 +213,15 @@ export const getForConversation = query({
       .order("desc")
       .take(10)
 
-    return orders.map(({ _id, number, status, total, items, createdAt }) => ({
-      _id,
-      number,
-      status,
-      total,
-      items,
-      createdAt,
+    return orders.map((order) => ({
+      _id: order._id,
+      number: order.number,
+      status: order.status,
+      total: order.total,
+      items: order.items,
+      createdAt: order.createdAt,
+      promoCode: order.promoCode,
+      discount: order.discount,
     }))
   },
 })
@@ -232,12 +237,14 @@ export const setStatus = mutation({
 
     if (args.status === "cancelled") {
       await cancelOrder(ctx, order, "team")
+      await scheduleOrderUpdate(ctx, order, "cancelled")
       return
     }
 
     // Bringing a cancelled order back needs its products off the shelf again.
     if (order.status === "cancelled") {
       await moveStock(ctx, order.items, -1)
+      await takePromoUseAgain(ctx, order)
     }
 
     await ctx.db.patch(order._id, {
@@ -245,6 +252,8 @@ export const setStatus = mutation({
       cancelledBy: undefined,
       updatedAt: Date.now(),
     })
+    await scheduleOrderUpdate(ctx, order, args.status)
+    await syncOrderCustomer(ctx, order._id)
   },
 })
 
@@ -283,5 +292,6 @@ export const updateDelivery = mutation({
       note: args.note?.trim().slice(0, 500) || undefined,
       updatedAt: Date.now(),
     })
+    await syncOrderCustomer(ctx, order._id)
   },
 })

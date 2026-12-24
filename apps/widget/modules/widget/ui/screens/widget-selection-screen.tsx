@@ -6,6 +6,7 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { ChevronRightIcon, SparklesIcon, XIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { formatShopPrice } from "@workspace/ui/lib/shop-window"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import {
   mergeWidgetCopy,
@@ -26,6 +27,7 @@ import {
   hasOpenAIRealtimeVoiceAtom,
   organizationIdAtom,
   screenAtom,
+  selectedProductAtom,
   selectedHelpArticleAtom,
   selectedHelpTopicAtom,
   type WidgetHelpArticle,
@@ -36,6 +38,12 @@ import { WidgetFooter } from "../components/widget-footer"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useEnsureVoiceContactSession } from "../../hooks/use-ensure-voice-contact-session"
 import { useHelpTopics, useHomeHelpCards } from "../../hooks/use-help-articles"
+import {
+  useShopCopy,
+  useWidgetShop,
+  type WidgetProduct,
+} from "../../hooks/use-shop"
+import { ProductPhoto } from "../components/product-parts"
 
 const toCssImageUrl = (url: string) => url.replaceAll('"', "%22")
 
@@ -249,6 +257,56 @@ const HomeHelpPanel = ({
   </div>
 )
 
+/** The newest products, one tap from the first screen. */
+const HomeProductsPanel = ({
+  products,
+  onAllClick,
+  onProductClick,
+}: {
+  products: WidgetProduct[]
+  onAllClick: () => void
+  onProductClick: (product: WidgetProduct) => void
+}) => {
+  const { copy, language } = useShopCopy()
+
+  return (
+    <div className="rounded-[16px] border border-white/70 bg-zinc-100/95 p-2.5 shadow-[0_12px_28px_-24px_rgba(15,23,42,0.42)]">
+      <button
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[11px] bg-white/70 px-3.5 text-left text-[15px] font-bold text-zinc-950 transition-colors hover:bg-white/90"
+        onClick={onAllClick}
+        type="button"
+      >
+        <span className="truncate">{copy.products}</span>
+        <ChevronRightIcon className="size-[18px] shrink-0" />
+      </button>
+      <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+        {products.map((product) => (
+          <button
+            className="min-w-0 rounded-[14px] text-left text-zinc-950 hover:opacity-85"
+            key={product.id}
+            onClick={() => onProductClick(product)}
+            type="button"
+          >
+            <ProductPhoto
+              className="aspect-square w-full bg-white/70"
+              faded={!product.available}
+              url={product.imageUrl}
+            />
+            <span className="mt-1.5 block truncate text-xs font-medium">
+              {product.name}
+            </span>
+            <span className="block truncate text-xs text-zinc-600 tabular-nums">
+              {product.available
+                ? formatShopPrice(product.price, language)
+                : copy.soldOut}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export const WidgetSelectionScreen = () => {
   const setScreen = useSetAtom(screenAtom)
   const widgetSettings = useAtomValue(widgetSettingsAtom)
@@ -268,6 +326,8 @@ export const WidgetSelectionScreen = () => {
   const setChatReturnScreen = useSetAtom(chatReturnScreenAtom)
   const { isPending, startConversation } = useStartWidgetConversation()
   const { ensureSession } = useEnsureVoiceContactSession()
+  const shop = useWidgetShop()
+  const setSelectedProduct = useSetAtom(selectedProductAtom)
   const helpTopics = useHelpTopics()
   const homeHelpCards = useHomeHelpCards()
   const hasHelpContent = helpTopics.length > 0
@@ -300,6 +360,11 @@ export const WidgetSelectionScreen = () => {
     : undefined
   const closeWidget = () => {
     window.parent?.postMessage({ type: "close" }, "*")
+  }
+
+  const openProducts = (product: WidgetProduct | null) => {
+    setSelectedProduct(product)
+    setScreen("products")
   }
 
   const openHelpSearch = () => {
@@ -431,6 +496,14 @@ export const WidgetSelectionScreen = () => {
               recentConversation ? "pt-3" : hasHomeHelpCards ? "pt-3" : "pt-4"
             )}
           >
+            {shop ? (
+              <HomeProductsPanel
+                onAllClick={() => openProducts(null)}
+                onProductClick={openProducts}
+                products={shop.newest}
+              />
+            ) : null}
+
             {hasHelpContent ? (
               <HomeHelpPanel
                 cards={homeHelpCards}

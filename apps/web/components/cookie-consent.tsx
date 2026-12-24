@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
 import { readConsent, writeConsent } from "@/lib/consent"
@@ -9,6 +10,7 @@ export const CookieConsent = () => {
   // Undecided visitors see the notice, but only after mount: rendering it on the
   // server would flash it at people who already answered.
   const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     if (readConsent() === null) {
@@ -21,7 +23,9 @@ export const CookieConsent = () => {
     setIsOpen(false)
   }
 
-  if (!isOpen) {
+  // A business's shop page is for its customers, who have nothing optional to
+  // accept there.
+  if (!isOpen || pathname.startsWith("/shop/")) {
     return null
   }
 

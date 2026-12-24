@@ -4,6 +4,7 @@ import { components, internal } from "../_generated/api"
 import { Doc, Id } from "../_generated/dataModel"
 import { saveMessage } from "@convex-dev/agent"
 import { supportAgent } from "../system/ai/agents/supportAgent"
+import { noteCustomerWrote } from "../lib/customerStore"
 import { enforceRateLimit } from "../lib/rateLimits"
 
 const providerValidator = v.union(
@@ -309,6 +310,10 @@ export const appendMessage = mutation({
           ? (conversation.unreadForOperatorCount ?? 0) + 1
           : (conversation.unreadForOperatorCount ?? 0),
     })
+
+    if (args.role === "user") {
+      await noteCustomerWrote(ctx, conversation, now)
+    }
 
     await ctx.scheduler.runAfter(
       0,

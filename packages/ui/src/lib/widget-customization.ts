@@ -80,6 +80,8 @@ export type WidgetAppearanceSettings = {
   imageUploadMaxPerMessage: number
   /** Whether the assistant is shown the images a visitor attaches. */
   imageUploadAiVisionEnabled: boolean
+  /** Whether a customer is asked how it went once their chat ends. */
+  ratingsEnabled: boolean
 }
 
 /** Visitor-facing strings an organization can rewrite without a code change. */
@@ -145,6 +147,7 @@ export const DEFAULT_WIDGET_APPEARANCE: WidgetAppearanceSettings = {
   imageUploadMaxSizeMb: 8,
   imageUploadMaxPerMessage: 3,
   imageUploadAiVisionEnabled: true,
+  ratingsEnabled: true,
 }
 
 export const DEFAULT_WIDGET_COPY: WidgetCopySettings = {
@@ -531,6 +534,7 @@ export const mergeWidgetAppearance = (
       merged.imageUploadMaxPerMessage
     ),
     imageUploadAiVisionEnabled: merged.imageUploadAiVisionEnabled !== false,
+    ratingsEnabled: merged.ratingsEnabled !== false,
   }
 }
 

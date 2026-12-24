@@ -7,9 +7,10 @@ import { api } from "@workspace/backend/_generated/api"
 import type { FunctionReturnType } from "convex/server"
 import { atom } from "jotai"
 import { mergeWidgetAppearance } from "@workspace/ui/lib/widget-customization"
+import type { ShopLanguage } from "@workspace/ui/lib/shop-window"
 
 export type VoiceProvider = "gemini" | "openai"
-export type ChatReturnScreen = "selection" | "help" | "inbox"
+export type ChatReturnScreen = "selection" | "help" | "inbox" | "products"
 export type WidgetMode = "standard" | "voice"
 export type WidgetHelpArticle = {
   title: string
@@ -71,6 +72,15 @@ export const pendingStartChatAtom = atom<{
 export const selectedHelpArticleAtom = atom<WidgetHelpArticle | null>(null)
 export const selectedHelpTopicAtom = atom<WidgetHelpTopic | null>(null)
 export const helpSearchQueryAtom = atom("")
+
+/** The product open on the Products screen; null shows the list. */
+export const selectedProductAtom = atom<NonNullable<
+  FunctionReturnType<typeof api.public.shop.getProduct>
+> | null>(null)
+/** Text put in the composer for the visitor to send themselves. */
+export const pendingDraftMessageAtom = atom<string | null>(null)
+/** The language a shop page was being read in when it opened the widget. */
+export const requestedLanguageAtom = atom<ShopLanguage | null>(null)
 
 export type PublicWidgetSettings = NonNullable<
   FunctionReturnType<typeof api.public.widgetSettings.getByOrganizationId>

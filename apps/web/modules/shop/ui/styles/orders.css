@@ -1,0 +1,170 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Orders: telling the customer, and packing.
+
+   Yellow is still a person's turn: a customer nobody has told yet. The chat in
+   the preview wears the same pink and ultramarine as every other chat.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.order-notice {
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  padding: 0.875rem 1rem;
+  background: var(--wait-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.order-untold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.order-untold::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--wait);
+}
+
+/* ── the chat in the message preview ───────────────────────────────────── */
+
+.order-chat {
+  display: grid;
+  gap: 0.375rem;
+  border-radius: 16px;
+  padding: 0.875rem;
+  background: var(--muted);
+}
+
+.order-chat > p {
+  max-width: 88%;
+  border-radius: 16px;
+  padding: 0.5rem 0.8125rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.order-chat > p[data-from="customer"] {
+  justify-self: end;
+  border-bottom-right-radius: 5px;
+  background: var(--ask);
+  color: #15122b;
+}
+
+.order-chat > p[data-from="shop"] {
+  justify-self: start;
+  border-bottom-left-radius: 5px;
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── choosing several ──────────────────────────────────────────────────── */
+
+.order-bulk {
+  position: sticky;
+  z-index: 20;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 20px;
+  padding: 0.75rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 9%, transparent),
+    0 12px 32px -12px rgb(0 0 0 / 0.28);
+}
+
+/* ── the packing list, on paper only ───────────────────────────────────── */
+
+.order-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html:has(.order-print),
+  body:has(> .order-print) {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body:has(> .order-print) > :not(.order-print) {
+    display: none !important;
+  }
+
+  .order-print {
+    display: block;
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  .order-print header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8mm;
+    border-bottom: 1.5pt solid #000;
+    padding-bottom: 3mm;
+  }
+
+  .order-print h1 {
+    font-size: 18pt;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .order-print article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 2mm 8mm;
+    border-bottom: 0.5pt solid #999;
+    padding: 4.5mm 0;
+    break-inside: avoid;
+  }
+
+  .order-print h2 {
+    font-size: 14pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .order-print li {
+    display: flex;
+    gap: 2.5mm;
+    padding: 0.6mm 0;
+  }
+
+  /* A box to tick while packing. */
+  .order-print li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 3.6mm;
+    height: 3.6mm;
+    margin-top: 0.7mm;
+    border: 0.75pt solid #000;
+    border-radius: 0.6mm;
+  }
+
+  .order-print-cash {
+    font-size: 13pt;
+    font-weight: 700;
+  }
+}

@@ -20,7 +20,15 @@ import {
 } from "@convex-dev/agent"
 import { search } from "../system/ai/tools/search"
 import {
+  BOOKING_TOOL_NAMES,
+  bookingFingerprint,
+  buildBookingGuidance,
+  buildBookingTools,
+  loadBookingChatContext,
+} from "../system/ai/tools/bookingTools"
+import {
   SHOP_TOOL_NAMES,
+  isPersonalToShopper,
   buildShopGuidance,
   buildShopTools,
   loadShopChatContext,
@@ -586,17 +594,29 @@ const runVisitorMessageTurn = async (
         enabledToolIds,
       })
     : null
+  // So is one with a booking, for the same reason.
+  const booking = shouldTriggerAgent
+    ? await loadBookingChatContext(ctx, {
+        organizationId: conversation.organizationId,
+        threadId: args.threadId,
+        enabledToolIds,
+      })
+    : null
   const bypassReplyCache =
     attachments.length > 0 ||
     !isSelfContainedQuestion(args.prompt) ||
-    Boolean(shop?.orders.length)
+    isPersonalToShopper(shop, args.prompt) ||
+    Boolean(booking?.hasBookings)
 
   const liveToolNames = [
     ...getLiveChatToolNames(activeTools),
     ...SHOP_TOOL_NAMES,
+    ...BOOKING_TOOL_NAMES,
   ]
   const toolsFingerprint =
-    buildChatToolsFingerprint(activeTools) + shopFingerprint(shop)
+    buildChatToolsFingerprint(activeTools) +
+    shopFingerprint(shop) +
+    bookingFingerprint(booking)
 
   // With attachments the visitor's message is written here rather than by the
   // generate call below, so the uploads can be bound to a real message id
@@ -704,6 +724,7 @@ const runVisitorMessageTurn = async (
       const toolAwareSystemPrompt = [
         buildToolAwareSystemPrompt(systemPrompt, activeTools),
         shop ? buildShopGuidance(shop, Date.now()) : null,
+        booking ? buildBookingGuidance(booking) : null,
       ]
         .filter(Boolean)
         .join("\n\n")
@@ -745,12 +766,13 @@ const runVisitorMessageTurn = async (
           // Anchors the reply to the message saved above so the prompt
           // override is used for this call only and never written back.
           promptMessageId,
-          tools: shop
-            ? {
-                ...chatTools,
-                ...buildShopTools(conversation.organizationId, shop),
-              }
-            : chatTools,
+          tools: {
+            ...chatTools,
+            ...(shop ? buildShopTools(conversation.organizationId, shop) : {}),
+            ...(booking
+              ? buildBookingTools(conversation.organizationId, booking)
+              : {}),
+          },
         },
         {
           contextOptions: {
