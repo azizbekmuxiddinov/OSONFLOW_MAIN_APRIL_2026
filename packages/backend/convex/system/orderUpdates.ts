@@ -5,6 +5,7 @@ import type { Doc, Id } from "../_generated/dataModel"
 import {
   internalAction,
   internalMutation,
+  type ActionCtx,
   type MutationCtx,
 } from "../_generated/server"
 import { extractAgentMessageText } from "../lib/agentMessageText"
@@ -30,14 +31,14 @@ import { supportAgent } from "./ai/agents/supportAgent"
  */
 
 /** After this a send that never reported back is written off. */
-const LOST_AFTER_MS = 2 * 60 * 1000
+export const LOST_AFTER_MS = 2 * 60 * 1000
 
 /**
  * The customer's own words decide the language, then the assistant's, which
  * answered in the same one; then their phone's or browser's, then the
  * business's greeting. Uzbek when none of them says anything.
  */
-const customerLanguage = async (
+export const customerLanguage = async (
   ctx: MutationCtx,
   conversation: Doc<"conversations">,
   session: Doc<"contactSessions">
@@ -71,7 +72,7 @@ const customerLanguage = async (
   return detectOrderUpdateLanguage([widget?.greetMessage ?? ""]) ?? "uz"
 }
 
-const writeInChat = async (
+export const writeInChat = async (
   ctx: MutationCtx,
   conversationId: Id<"conversations">,
   text: string
@@ -156,6 +157,49 @@ export const begin = internalMutation({
   },
 })
 
+export type SendOutcome = {
+  sent: boolean
+  reason?: "blocked" | "refused"
+  error?: string
+}
+
+/** One request to a messaging app, and in our words how it went. */
+export const sendOnChannel = async (
+  ctx: ActionCtx,
+  args: {
+    channel: "telegram" | "instagram" | "whatsapp"
+    channelContactId: string
+    text: string
+  }
+): Promise<SendOutcome> => {
+  const contactField = {
+    telegram: "telegramContactId",
+    instagram: "instagramContactId",
+    whatsapp: "whatsappContactId",
+  }[args.channel]
+  const result: { sent: boolean; error?: string } = await ctx
+    .runAction((internal as any).system[args.channel].sendToContact, {
+      [contactField]: args.channelContactId,
+      text: args.text,
+    })
+    .catch((error: unknown) => ({
+      sent: false,
+      error: error instanceof Error ? error.message : "Send failed",
+    }))
+
+  return result.sent
+    ? { sent: true }
+    : {
+        sent: false,
+        reason: /blocked by the user|user is deactivated/i.test(
+          result.error ?? ""
+        )
+          ? "blocked"
+          : "refused",
+        error: result.error?.slice(0, 300),
+      }
+}
+
 export const send = internalAction({
   args: {
     updateId: v.id("orderUpdates"),
@@ -169,35 +213,12 @@ export const send = internalAction({
     text: v.string(),
   },
   handler: async (ctx, args) => {
-    const contactField = {
-      telegram: "telegramContactId",
-      instagram: "instagramContactId",
-      whatsapp: "whatsappContactId",
-    }[args.channel]
-    const result: { sent: boolean; error?: string } = await ctx
-      .runAction((internal as any).system[args.channel].sendToContact, {
-        [contactField]: args.channelContactId,
-        text: args.text,
-      })
-      .catch((error: unknown) => ({
-        sent: false,
-        error: error instanceof Error ? error.message : "Send failed",
-      }))
+    const outcome = await sendOnChannel(ctx, args)
 
     await ctx.runMutation((internal as any).system.orderUpdates.settle, {
       updateId: args.updateId,
       conversationId: args.conversationId,
-      sent: result.sent,
-      ...(result.sent
-        ? {}
-        : {
-            reason: /blocked by the user|user is deactivated/i.test(
-              result.error ?? ""
-            )
-              ? "blocked"
-              : "refused",
-            error: result.error?.slice(0, 300),
-          }),
+      ...outcome,
     })
   },
 })

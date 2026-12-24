@@ -70,8 +70,8 @@ export const CustomizationView = () => {
               }
               value={
                 customizationState.isDraftDifferentFromPublished
-                  ? "Pending"
-                  : "Synced"
+                  ? "Not published yet"
+                  : "No changes"
               }
             />
             <ConsoleMeta

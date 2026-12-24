@@ -29,6 +29,7 @@ import { intentLabel } from "@/modules/dashboard/ui/lib/intent-labels"
 import "../styles/report.css"
 import "../styles/home.css"
 import { CustomerAvatar } from "../components/customer-avatar"
+import { BookedToday } from "@/modules/bookings/ui/components/booked-today"
 import { SoldThisWeek } from "@/modules/shop/ui/components/sold-this-week"
 import { BadRatingsLine } from "@/modules/ratings/ui/components/bad-ratings-line"
 
@@ -144,7 +145,9 @@ const arrivalsByDay = (times: number[], now: Date) => {
   const midnight = new Date(now).setHours(0, 0, 0, 0)
 
   for (const time of times) {
-    const age = Math.round((midnight - new Date(time).setHours(0, 0, 0, 0)) / 86_400_000)
+    const age = Math.round(
+      (midnight - new Date(time).setHours(0, 0, 0, 0)) / 86_400_000
+    )
     if (age >= 0 && age < ARRIVAL_DAYS) {
       days[ARRIVAL_DAYS - 1 - age]! += 1
     }
@@ -194,8 +197,7 @@ export const HomeView = () => {
   // and nothing waiting, so Home is only the setup steps and the shortcuts.
   const hasHadConversation =
     status === undefined ||
-    (status.steps.find((step) => step.id === "conversation")?.done ??
-      true) ||
+    (status.steps.find((step) => step.id === "conversation")?.done ?? true) ||
     (overview?.totalConversations ?? 0) > 0 ||
     (leads?.totalLeads ?? 0) > 0 ||
     waitingConversations.length > 0
@@ -337,7 +339,7 @@ export const HomeView = () => {
                           <span className="truncate text-sm leading-tight font-semibold">
                             {conversation.contactSession.name}
                           </span>
-                          <span className="ml-auto shrink-0 text-xs opacity-75 tabular-nums">
+                          <span className="ml-auto shrink-0 text-xs tabular-nums opacity-75">
                             {formatDistanceToNowStrict(new Date(activityAt))}
                           </span>
                         </span>
@@ -359,6 +361,8 @@ export const HomeView = () => {
       <BadRatingsLine />
 
       <SoldThisWeek />
+
+      <BookedToday />
 
       {/* ── what to look at next ─────────────────────────────────────────── */}
       {hasHadConversation ? (

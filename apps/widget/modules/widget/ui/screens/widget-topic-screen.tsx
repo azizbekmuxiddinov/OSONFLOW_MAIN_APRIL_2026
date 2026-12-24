@@ -19,9 +19,11 @@ import {
 } from "../../atoms/widget-atoms"
 import { WidgetFooter } from "../components/widget-footer"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 
 export const WidgetTopicScreen = () => {
   const setScreen = useSetAtom(screenAtom)
+  const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
   const topic = useAtomValue(selectedHelpTopicAtom)
   const setSelectedHelpArticle = useSetAtom(selectedHelpArticleAtom)
@@ -72,7 +74,7 @@ export const WidgetTopicScreen = () => {
         <header className="shrink-0 px-4 pt-4 pb-3.5">
           <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
             <Button
-              aria-label="Back to help"
+              aria-label={words.back}
               className="size-9 rounded-full text-zinc-600 hover:bg-zinc-100"
               onClick={() => setScreen("help")}
               size="icon"
@@ -82,10 +84,10 @@ export const WidgetTopicScreen = () => {
               <ArrowLeftIcon className="size-4" />
             </Button>
             <h1 className="text-center text-xl font-bold tracking-tight">
-              Help
+              {words.help}
             </h1>
             <Button
-              aria-label="Close topic"
+              aria-label={words.close}
               className="size-9 rounded-full text-zinc-500 hover:bg-zinc-100"
               onClick={() => openHome()}
               size="icon"
@@ -100,15 +102,15 @@ export const WidgetTopicScreen = () => {
             onSubmit={handleSubmit}
           >
             <Input
-              aria-label={`Search ${topic.title}`}
+              aria-label={`${words.search}: ${topic.title}`}
               className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus:placeholder:text-transparent focus-visible:ring-0"
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search for help"
+              placeholder={words.searchHelp}
               ref={searchInputRef}
               value={searchQuery}
             />
             <Button
-              aria-label="Search this topic"
+              aria-label={words.search}
               className="size-8 shrink-0 rounded-full"
               size="icon"
               type="submit"
@@ -128,7 +130,7 @@ export const WidgetTopicScreen = () => {
               {topic.excerpt}
             </p>
             <p className="mt-3 text-sm text-zinc-500">
-              {topic.articles.length} articles
+              {words.articles(topic.articles.length)}
             </p>
           </section>
 
@@ -155,10 +157,10 @@ export const WidgetTopicScreen = () => {
             ) : (
               <div className="px-5 py-10 text-center">
                 <p className="text-sm font-semibold text-zinc-950">
-                  No articles found
+                  {words.noArticles}
                 </p>
                 <p className="mt-2 text-sm text-zinc-500">
-                  Try another search in this topic.
+                  {words.tryAnotherSearch}
                 </p>
               </div>
             )}

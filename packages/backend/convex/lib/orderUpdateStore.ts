@@ -137,9 +137,15 @@ const CONTACT_TABLE = {
   whatsapp: "whatsappContacts",
 } as const
 
+/** The parts of an order or a booking that say whose it is. */
+export type CustomerOf = Pick<
+  Doc<"orders">,
+  "organizationId" | "contactSessionId" | "channel"
+> & { conversationId?: Id<"conversations"> }
+
 const usableConversation = async (
   ctx: Ctx,
-  order: Doc<"orders">,
+  order: CustomerOf,
   conversationId: Id<"conversations"> | undefined
 ) => {
   const conversation = conversationId ? await ctx.db.get(conversationId) : null
@@ -164,12 +170,12 @@ export type OrderReach =
     }
 
 /**
- * Whether the customer of an order can be written to right now, under their
- * channel's own rules, and where.
+ * Whether the customer of an order or a booking can be written to right now,
+ * under their channel's own rules, and where.
  */
 export const reachOrderCustomer = async (
   ctx: Ctx,
-  order: Doc<"orders">,
+  order: CustomerOf,
   now: number
 ): Promise<OrderReach> => {
   const session = await ctx.db.get(order.contactSessionId)

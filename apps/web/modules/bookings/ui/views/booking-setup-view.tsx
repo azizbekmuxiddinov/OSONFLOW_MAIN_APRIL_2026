@@ -16,6 +16,7 @@ import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
 import { errorText, useMoney } from "@/modules/shop/lib/money"
 import "@/modules/shop/ui/styles/shop.css"
+import { BookingMessages } from "../components/booking-messages"
 import { HoursForm } from "../components/hours-form"
 import { ServiceSheet, type Service } from "../components/service-sheet"
 
@@ -125,39 +126,45 @@ export const BookingSetupView = () => {
             </section>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className="report-panel min-w-0 self-start overflow-hidden">
-                <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-4 pb-3 sm:px-6">
-                  <h2 className="report-section-title">Services</h2>
-                  {setup.services.length ? (
-                    <Button onClick={() => setEditing("new")} size="sm">
-                      <PlusIcon data-icon="inline-start" />
-                      Add service
-                    </Button>
-                  ) : null}
-                </div>
-                {setup.services.length ? (
-                  <ul>
-                    {setup.services.map((service) => (
-                      <ServiceRow
-                        key={service._id}
-                        onOpen={() => setEditing(service)}
-                        service={service}
-                      />
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="px-5 pb-6 sm:px-6">
-                    <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
-                      A haircut, a check-up, a lesson, a car wash: whatever
-                      people make an appointment for.
-                    </p>
-                    <Button className="mt-5" onClick={() => setEditing("new")}>
-                      <PlusIcon data-icon="inline-start" />
-                      Add your first service
-                    </Button>
+              <div className="grid min-w-0 gap-4 self-start">
+                <section className="report-panel min-w-0 overflow-hidden">
+                  <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-4 pb-3 sm:px-6">
+                    <h2 className="report-section-title">Services</h2>
+                    {setup.services.length ? (
+                      <Button onClick={() => setEditing("new")} size="sm">
+                        <PlusIcon data-icon="inline-start" />
+                        Add service
+                      </Button>
+                    ) : null}
                   </div>
-                )}
-              </section>
+                  {setup.services.length ? (
+                    <ul>
+                      {setup.services.map((service) => (
+                        <ServiceRow
+                          key={service._id}
+                          onOpen={() => setEditing(service)}
+                          service={service}
+                        />
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="px-5 pb-6 sm:px-6">
+                      <p className="max-w-[44ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
+                        A haircut, a check-up, a lesson, a car wash: whatever
+                        people make an appointment for.
+                      </p>
+                      <Button
+                        className="mt-5"
+                        onClick={() => setEditing("new")}
+                      >
+                        <PlusIcon data-icon="inline-start" />
+                        Add your first service
+                      </Button>
+                    </div>
+                  )}
+                </section>
+                <BookingMessages messages={setup.messages} />
+              </div>
               <HoursForm settings={setup.settings} />
             </div>
           </>

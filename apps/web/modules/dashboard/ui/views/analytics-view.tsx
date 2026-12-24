@@ -347,7 +347,7 @@ const ChannelSplit = ({ overview }: { overview: Overview }) => (
               <span className="console-numeral text-foreground">
                 {metric.resolutionRate}%
               </span>{" "}
-              resolved · {metric.total} total
+              {`resolved · ${metric.total} total`}
             </p>
           </div>
 

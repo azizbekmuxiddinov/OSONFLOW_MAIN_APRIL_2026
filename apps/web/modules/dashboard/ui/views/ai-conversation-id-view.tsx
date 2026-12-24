@@ -1,9 +1,10 @@
 "use client"
 
+import { calendarDate, clock } from "@/lib/i18n/english-date"
 import { api } from "@workspace/backend/_generated/api"
 import { Id } from "@workspace/backend/_generated/dataModel"
 import { useMutation, usePaginatedQuery, useQuery } from "convex/react"
-import { format, isSameDay, isValid } from "date-fns"
+import { isSameDay, isValid } from "date-fns"
 import {
   ArrowLeftIcon,
   BotIcon,
@@ -43,12 +44,12 @@ const toValidDate = (timestamp: number | undefined) => {
 
 const formatTimestamp = (timestamp: number | undefined) => {
   const date = toValidDate(timestamp)
-  return date ? format(date, "MMM d, yyyy 'at' h:mm a") : "—"
+  return date ? calendarDate(date, { year: true, time: true }) : "—"
 }
 
 const formatTranscriptTime = (timestamp: number | undefined) => {
   const date = toValidDate(timestamp)
-  return date ? format(date, "h:mm a") : ""
+  return date ? clock(date) : ""
 }
 
 const formatCurrentPage = (value: string | undefined) => {
@@ -172,7 +173,7 @@ export const AIConversationIdView = ({
         const dayLabel =
           messageDate &&
           (!previousDate || !isSameDay(previousDate, messageDate))
-            ? format(messageDate, "EEEE, MMM d")
+            ? calendarDate(messageDate, { weekday: "long" })
             : null
 
         return {
@@ -267,7 +268,11 @@ export const AIConversationIdView = ({
         <div className="mt-3.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {(
             [
-              [Clock3Icon, "Started", formatTimestamp(conversation._creationTime)],
+              [
+                Clock3Icon,
+                "Started",
+                formatTimestamp(conversation._creationTime),
+              ],
               [
                 Clock3Icon,
                 "Last activity",
@@ -361,7 +366,7 @@ export const AIConversationIdView = ({
                             : "bg-[var(--bubble-customer)] text-foreground"
                         )}
                       >
-                        <p className="whitespace-pre-wrap break-words">
+                        <p className="break-words whitespace-pre-wrap">
                           {message.text}
                         </p>
                       </AIMessageContent>

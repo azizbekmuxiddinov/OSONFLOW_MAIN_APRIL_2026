@@ -472,4 +472,100 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Summani so'mda kiriting.",
     ru: "Укажите сумму в сумах.",
   },
+  Break: {
+    uz: "Tanaffus",
+    ru: "Перерыв",
+  },
+  "Daily break": {
+    uz: "Kunlik tanaffus",
+    ru: "Ежедневный перерыв",
+  },
+  "No break": {
+    uz: "Tanaffussiz",
+    ru: "Без перерыва",
+  },
+  "Break starts at": {
+    uz: "Tanaffus boshlanishi",
+    ru: "Начало перерыва",
+  },
+  "Break ends at": {
+    uz: "Tanaffus tugashi",
+    ru: "Конец перерыва",
+  },
+  "The break must end after it starts.": {
+    uz: "Tanaffus boshlanganidan keyin tugashi kerak.",
+    ru: "Перерыв должен заканчиваться позже, чем начинается.",
+  },
+  "That is during your break.": {
+    uz: "Bu vaqt tanaffusga to'g'ri keladi.",
+    ru: "Это время попадает на перерыв.",
+  },
+  "Don't remind": {
+    uz: "Eslatmaslik",
+    ru: "Не напоминать",
+  },
+  "Tell them when you move or cancel": {
+    uz: "Vaqtni o'zgartirsangiz yoki bekor qilsangiz, xabar berish",
+    ru: "Сообщать, если вы перенесли или отменили запись",
+  },
+  "A message in the same chat, in the customer's language.": {
+    uz: "Xabar o'sha chatga, mijozning tilida boradi.",
+    ru: "Сообщение придёт в тот же чат на языке клиента.",
+  },
+  "Remind them before the visit": {
+    uz: "Tashrifdan oldin eslatish",
+    ru: "Напомнить перед визитом",
+  },
+  "The customer gets a message with the new time.": {
+    uz: "Mijozga yangi vaqt yozilgan xabar boradi.",
+    ru: "Клиент получит сообщение с новым временем.",
+  },
+  "The time opens up for other customers, and this customer gets a message.": {
+    uz: "Vaqt boshqa mijozlar uchun bo'shaydi, bu mijozga esa xabar boradi.",
+    ru: "Время освободится для других, а этот клиент получит сообщение.",
+  },
+  "Edit details": {
+    uz: "Ma'lumotlarni tahrirlash",
+    ru: "Изменить данные",
+  },
+  "The customer was told the new time.": {
+    uz: "Mijozga yangi vaqt aytildi.",
+    ru: "Клиенту сообщили новое время.",
+  },
+  "The customer was told it's back on.": {
+    uz: "Mijozga yozilish yana kuchda ekani aytildi.",
+    ru: "Клиенту сообщили, что запись снова в силе.",
+  },
+  "The customer was reminded.": {
+    uz: "Mijozga eslatildi.",
+    ru: "Клиенту напомнили о визите.",
+  },
+  "The customer doesn't know the new time.": {
+    uz: "Mijoz yangi vaqtni bilmaydi.",
+    ru: "Клиент не знает о новом времени.",
+  },
+  "The customer doesn't know it's back on.": {
+    uz: "Mijoz yozilish yana kuchda ekanini bilmaydi.",
+    ru: "Клиент не знает, что запись снова в силе.",
+  },
+  "The reminder didn't reach the customer.": {
+    uz: "Eslatma mijozga yetib bormadi.",
+    ru: "Напоминание не дошло до клиента.",
+  },
+  "Booked today": {
+    uz: "Bugungi yozilishlar",
+    ru: "Записи на сегодня",
+  },
+  "Everyone has been for today": {
+    uz: "Bugungi mijozlar tugadi",
+    ru: "На сегодня всё",
+  },
+  "Nobody is booked for today": {
+    uz: "Bugunga hech kim yozilmagan",
+    ru: "На сегодня никто не записан",
+  },
+  "Next visit:": {
+    uz: "Keyingi tashrif:",
+    ru: "Следующий визит:",
+  },
 }

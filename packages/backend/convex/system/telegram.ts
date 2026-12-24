@@ -9,10 +9,9 @@ import {
 import { SESSION_DURATION_MS } from "../constants"
 import { supportAgent } from "./ai/agents/supportAgent"
 import { SUPPORT_AGENT_PROMPT } from "./ai/constants"
-import {
-  generateChannelReply,
-  replyToChannelVoiceNote,
-} from "../lib/chatReply"
+import { generateChannelReply, replyToChannelVoiceNote } from "../lib/chatReply"
+import { languageOfCode } from "../lib/orderUpdates"
+import { widgetGreeting } from "../lib/widgetGreeting"
 import { checkRateLimit } from "../lib/rateLimits"
 import { carryBroadcastIntoThread } from "../lib/broadcastContext"
 import {
@@ -663,9 +662,10 @@ export const handleIncomingUpdate: any = internalAction({
           organizationId: integrationForUpdate.organizationId,
         }
       )
-      const greetMessage =
-        widgetSettings?.greetMessage?.trim() ||
-        "Hi! Send me a message and I'll help you out."
+      const greetMessage = widgetGreeting(
+        widgetSettings?.greetMessage,
+        languageOfCode(message?.from?.language_code) ?? undefined
+      )
 
       await sendTelegramMessage({
         botToken: integrationForUpdate.botToken,

@@ -20,6 +20,7 @@ import {
   type ChatReturnScreen,
 } from "@/modules/widget/atoms/widget-atoms"
 import { getWidgetMetadata } from "../lib/widget-metadata"
+import { useWidgetLanguage } from "./use-widget-words"
 
 export const useStartWidgetConversation = () => {
   const setScreen = useSetAtom(screenAtom)
@@ -42,6 +43,7 @@ export const useStartWidgetConversation = () => {
   const createAnonymousSession = useAction(
     api.public.contactSessions.createAnonymous
   )
+  const language = useWidgetLanguage()
   const [isPending, setIsPending] = useState(false)
   const shouldCaptureDetailsInChat = widgetMode !== "voice" && !hasAnyVoice
 
@@ -108,6 +110,7 @@ export const useStartWidgetConversation = () => {
           organizationId,
           agentId: agentId ?? undefined,
           metadata: getWidgetMetadata("chat_widget"),
+          language,
         })
         conversationId = result.conversationId
         setContactSessionId(result.contactSessionId)
@@ -124,7 +127,7 @@ export const useStartWidgetConversation = () => {
 
       if (captureDetailsInChat) {
         setScreen("error")
-        setErrorMessage("Unable to start chat")
+        setErrorMessage(null)
         return
       }
 

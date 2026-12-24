@@ -27,7 +27,23 @@ const MAX_IMAGE_DIMENSION = 1600
 const WEBP_QUALITY = 0.82
 const JPEG_QUALITY = 0.85
 
-export class ChatAttachmentError extends Error {}
+export type AttachmentProblem =
+  | "not_image"
+  | "too_large"
+  | "too_many"
+  | "unreadable"
+  | "upload_failed"
+
+/** Carries the kind of problem too, for a composer that words it itself. */
+export class ChatAttachmentError extends Error {
+  constructor(
+    message: string,
+    readonly problem: AttachmentProblem,
+    readonly limit?: string
+  ) {
+    super(message)
+  }
+}
 
 export type PreparedChatImage = {
   blob: Blob
@@ -95,7 +111,7 @@ const decode = async (file: File) => {
     return await new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image()
       image.onload = () => resolve(image)
-      image.onerror = () => reject(new ChatAttachmentError("decode failed"))
+      image.onerror = () => reject(new Error("decode failed"))
       image.src = url
     })
   } finally {
@@ -103,7 +119,11 @@ const decode = async (file: File) => {
   }
 }
 
-const toBlob = (canvas: HTMLCanvasElement, mediaType: string, quality: number) =>
+const toBlob = (
+  canvas: HTMLCanvasElement,
+  mediaType: string,
+  quality: number
+) =>
   new Promise<Blob | null>((resolve) => {
     canvas.toBlob((blob) => resolve(blob), mediaType, quality)
   })
@@ -119,18 +139,20 @@ export const prepareImageForUpload = async (
   { maxSizeBytes }: { maxSizeBytes: number }
 ): Promise<PreparedChatImage> => {
   if (!file.type.startsWith("image/")) {
-    throw new ChatAttachmentError("Only images can be attached.")
+    throw new ChatAttachmentError("Only images can be attached.", "not_image")
   }
 
   if (file.type === "image/svg+xml") {
-    throw new ChatAttachmentError("SVG files cannot be attached.")
+    throw new ChatAttachmentError("SVG files cannot be attached.", "not_image")
   }
 
   // A hard ceiling on what is even decoded, so a huge file is rejected before
   // it is pulled into a canvas.
   if (file.size > Math.max(maxSizeBytes, 1) * 4) {
     throw new ChatAttachmentError(
-      `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`
+      `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`,
+      "too_large",
+      formatFileSize(maxSizeBytes)
     )
   }
 
@@ -139,22 +161,22 @@ export const prepareImageForUpload = async (
   try {
     source = await decode(file)
   } catch {
-    throw new ChatAttachmentError("That image could not be read.")
+    throw new ChatAttachmentError("That image could not be read.", "unreadable")
   }
 
-  const sourceWidth =
-    "width" in source ? (source.width as number) : 0
-  const sourceHeight =
-    "height" in source ? (source.height as number) : 0
+  const sourceWidth = "width" in source ? (source.width as number) : 0
+  const sourceHeight = "height" in source ? (source.height as number) : 0
 
   if (!sourceWidth || !sourceHeight) {
-    throw new ChatAttachmentError("That image could not be read.")
+    throw new ChatAttachmentError("That image could not be read.", "unreadable")
   }
 
   const passThrough = (): PreparedChatImage => {
     if (file.size > maxSizeBytes) {
       throw new ChatAttachmentError(
-        `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`
+        `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`,
+        "too_large",
+        formatFileSize(maxSizeBytes)
       )
     }
 
@@ -209,16 +231,15 @@ export const prepareImageForUpload = async (
 
   if (blob.size > maxSizeBytes) {
     throw new ChatAttachmentError(
-      `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`
+      `That image is too large. The limit is ${formatFileSize(maxSizeBytes)}.`,
+      "too_large",
+      formatFileSize(maxSizeBytes)
     )
   }
 
   return {
     blob,
-    filename: replaceExtension(
-      file.name || "image",
-      useWebp ? "webp" : "jpg"
-    ),
+    filename: replaceExtension(file.name || "image", useWebp ? "webp" : "jpg"),
     mediaType,
     width,
     height,
@@ -238,13 +259,19 @@ export const uploadPreparedImage = async (
   })
 
   if (!response.ok) {
-    throw new ChatAttachmentError("The upload did not complete. Try again.")
+    throw new ChatAttachmentError(
+      "The upload did not complete. Try again.",
+      "upload_failed"
+    )
   }
 
   const { storageId } = (await response.json()) as { storageId?: string }
 
   if (!storageId) {
-    throw new ChatAttachmentError("The upload did not complete. Try again.")
+    throw new ChatAttachmentError(
+      "The upload did not complete. Try again.",
+      "upload_failed"
+    )
   }
 
   return storageId

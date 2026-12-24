@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate, clock } from "@/lib/i18n/english-date"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -30,7 +31,7 @@ import { getCountryFlagUrl, getCountryFromTimezone } from "@/lib/country-utils"
 import { cn } from "@workspace/ui/lib/utils"
 import { usePathname, useRouter } from "next/navigation"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { format, isToday, isYesterday } from "date-fns"
+import { isToday, isYesterday } from "date-fns"
 import {
   PhoneIcon,
   CircleIcon,
@@ -95,9 +96,9 @@ const highlightMatch = (value: string | undefined, query: string) => {
 
 const formatConversationTime = (timestamp: number): string => {
   const date = new Date(timestamp)
-  if (isToday(date)) return format(date, "h:mm a")
+  if (isToday(date)) return clock(date)
   if (isYesterday(date)) return "Yesterday"
-  return format(date, "MMM d")
+  return calendarDate(date)
 }
 
 const formatConversationDayLabel = (timestamp: number) => {
@@ -106,7 +107,7 @@ const formatConversationDayLabel = (timestamp: number) => {
   if (isToday(date)) return "Today"
   if (isYesterday(date)) return "Yesterday"
 
-  return format(date, "MMMM d")
+  return calendarDate(date)
 }
 
 const getProviderLabel = (provider: string) => {
@@ -376,9 +377,7 @@ export const AIConversationsPanel = () => {
                 <span className="sr-only">Clear search</span>
               </Button>
             ) : (
-              <Kbd className="hidden text-[10px] md:inline-flex">
-                /
-              </Kbd>
+              <Kbd className="hidden text-[10px] md:inline-flex">/</Kbd>
             )}
           </div>
         </div>
@@ -484,13 +483,10 @@ export const AIConversationsPanel = () => {
                               <Link
                                 className={cn(
                                   "group relative block rounded-xl px-2.5 py-2.5 transition-colors duration-150",
-                                  isActive
-                                    ? "dash-pill"
-                                    : "hover:bg-muted/60"
+                                  isActive ? "dash-pill" : "hover:bg-muted/60"
                                 )}
                                 href={`/ai-conversations/${conversation._id}`}
                               >
-
                                 <div className="flex items-start gap-3">
                                   <CustomerAvatar
                                     name={visitorLabel}
@@ -557,7 +553,7 @@ export const AIConversationsPanel = () => {
                                         </span>
                                       </span>
                                       {unreadCount > 0 ? (
-                                        <span className="console-numeral flex h-5 items-center rounded-full bg-[var(--ask)] px-2 text-[#15122b]! text-[0.66rem]">
+                                        <span className="console-numeral flex h-5 items-center rounded-full bg-[var(--ask)] px-2 text-[0.66rem] text-[#15122b]!">
                                           {unreadCount > 99
                                             ? "99+"
                                             : unreadCount}{" "}
@@ -635,9 +631,8 @@ export const AIConversationsPanel = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this call?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes "{conversationToDelete?.label ?? "this call"}"
-              and its transcript from the database. This action cannot be
-              undone.
+              This removes "{conversationToDelete?.label ?? "this call"}" and
+              its transcript from the database. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

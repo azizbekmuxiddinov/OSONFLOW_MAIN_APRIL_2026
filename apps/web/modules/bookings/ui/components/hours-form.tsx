@@ -70,7 +70,7 @@ const steps = (from: number, to: number, also: number) =>
 const closingText = (minutes: number) =>
   minutes === DAY_MINUTES ? "24:00" : formatClock(minutes)
 
-const Choice = ({
+export const Choice = ({
   id,
   label,
   value,
@@ -265,6 +265,67 @@ export const HoursForm = ({ settings }: { settings: Settings }) => {
             </div>
           )
         })}
+        <div className="booking-hours-row booking-break-row">
+          <Switch
+            aria-label="Daily break"
+            checked={draft.breakTime !== undefined}
+            onCheckedChange={(isOn) =>
+              change({ breakTime: isOn ? { start: 780, end: 840 } : undefined })
+            }
+          />
+          <span
+            className={
+              draft.breakTime
+                ? "truncate text-[0.9375rem] font-medium"
+                : "truncate text-[0.9375rem] text-muted-foreground"
+            }
+          >
+            Break
+          </span>
+          {draft.breakTime ? (
+            <div
+              className="grid grid-cols-[5.25rem_auto_5.25rem] items-center gap-1.5 tabular-nums"
+              translate="no"
+            >
+              <Choice
+                label="Break starts at"
+                onChange={(start) =>
+                  change({
+                    breakTime: {
+                      start,
+                      end: Math.max(draft.breakTime?.end ?? 0, start + STEP),
+                    },
+                  })
+                }
+                options={steps(
+                  0,
+                  DAY_MINUTES - STEP,
+                  draft.breakTime.start
+                ).map((item) => [item, formatClock(item)])}
+                value={draft.breakTime.start}
+              />
+              <span aria-hidden className="text-muted-foreground">
+                –
+              </span>
+              <Choice
+                label="Break ends at"
+                onChange={(end) =>
+                  change({
+                    breakTime: { start: draft.breakTime?.start ?? 0, end },
+                  })
+                }
+                options={steps(
+                  draft.breakTime.start + STEP,
+                  DAY_MINUTES,
+                  draft.breakTime.end
+                ).map((item) => [item, closingText(item)])}
+                value={draft.breakTime.end}
+              />
+            </div>
+          ) : (
+            <span className="pr-1 text-sm text-muted-foreground">No break</span>
+          )}
+        </div>
       </div>
 
       <div className="grid gap-5 border-t border-[var(--console-hairline-soft)] px-5 py-5 sm:px-6">

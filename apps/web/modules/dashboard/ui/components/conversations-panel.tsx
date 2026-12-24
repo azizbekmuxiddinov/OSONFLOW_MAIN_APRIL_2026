@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate, clock } from "@/lib/i18n/english-date"
 import { useAuth } from "@clerk/nextjs"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Button } from "@workspace/ui/components/button"
@@ -38,7 +39,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { usePathname, useRouter } from "next/navigation"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { format, isToday, isYesterday } from "date-fns"
+import { isToday, isYesterday } from "date-fns"
 import { ConversationOwnerMark } from "./conversation-owner-mark"
 import {
   ListIcon,
@@ -131,9 +132,7 @@ const INBOX_VIEW_TITLES: Record<string, string> = {
 
 const highlightMatch = (value: string | undefined, query: string) => {
   if (!value) {
-    return (
-      <span className="text-muted-foreground italic">No messages yet</span>
-    )
+    return <span className="text-muted-foreground italic">No messages yet</span>
   }
 
   if (!query) {
@@ -162,9 +161,9 @@ const highlightMatch = (value: string | undefined, query: string) => {
 
 const formatConversationTime = (timestamp: number): string => {
   const date = new Date(timestamp)
-  if (isToday(date)) return format(date, "h:mm a")
+  if (isToday(date)) return clock(date)
   if (isYesterday(date)) return "Yesterday"
-  return format(date, "MMM d")
+  return calendarDate(date)
 }
 
 export const ConversationsPanel = () => {
@@ -493,7 +492,8 @@ export const ConversationsPanel = () => {
                 icon={InboxIcon}
                 title="No conversations yet"
               />
-            ) : !hasSearchResults && (normalizedSearchQuery || hasActiveFilters) ? (
+            ) : !hasSearchResults &&
+              (normalizedSearchQuery || hasActiveFilters) ? (
               <InboxListEmpty
                 action={
                   <Button
@@ -509,7 +509,9 @@ export const ConversationsPanel = () => {
                     type="button"
                     variant="outline"
                   >
-                    {normalizedSearchQuery ? "Clear search" : "Show all conversations"}
+                    {normalizedSearchQuery
+                      ? "Clear search"
+                      : "Show all conversations"}
                   </Button>
                 }
                 description={
@@ -566,7 +568,6 @@ export const ConversationsPanel = () => {
                         )}
                         href={`/conversations/${conversation._id}`}
                       >
-
                         <CustomerAvatar
                           name={conversation.contactSession.name}
                           size={32}

@@ -50,6 +50,7 @@ type ContactBooking = {
 export type BookingChatContext = {
   version: number
   hours: OpeningHours[]
+  breakTime?: { start: number; end: number }
   services: Array<{
     _id: string
     name: string
@@ -433,7 +434,7 @@ export const buildBookingGuidance = (booking: BookingChatContext) => {
   return `## Bookings
 Customers can book a time in this chat, only with the tools named here. Services:
 ${services.join("\n")}${more > 0 ? `\n- and ${more} more: call ${FIND_TIMES_TOOL} with the name` : ""}
-Usual hours: ${describeHours(booking.hours)}.
+Usual hours: ${describeHours(booking.hours, booking.breakTime)}.
 
 - For anything about a day or a free time, call **${FIND_TIMES_TOOL}** first, on every such message, and offer at most three of its times. You do not know today's date or what is free without it.
 - To book, call **${BOOK_TIME_TOOL}** with confirmed: false once you know the service, day and time. Show the customer the service by its name as listed, the day as date and month, and the time as HH:MM. Ask for their phone number if it is missing, and ask them to confirm.

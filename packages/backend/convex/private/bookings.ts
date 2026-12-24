@@ -34,6 +34,7 @@ import {
   belongsToOrganization,
   requireOrganizationIdentity,
 } from "../lib/organizationIdentity"
+import { planReminder, scheduleBookingNotice } from "../lib/bookingNotices"
 import { normalizePhone } from "../lib/shop"
 
 const MAX_IN_WEEK = 2000
@@ -56,6 +57,7 @@ const SLOT_MESSAGES: Record<SlotProblem, string> = {
   too_far: "Choose a day within the next year.",
   closed: "You are closed that day.",
   outside_hours: "That is outside your opening hours.",
+  break: "That is during your break.",
   taken: "That time is already taken.",
 }
 
@@ -71,6 +73,29 @@ const getOwned = async (
   }
 
   return booking
+}
+
+const cleanCustomer = (input: {
+  customerName: string
+  phone: string
+  note?: string
+}) => {
+  const customerName = input.customerName.replace(/\s+/g, " ").trim()
+  const phone = input.phone.trim() ? normalizePhone(input.phone) : ""
+
+  if (phone === null) {
+    throw invalid("Check the phone number.")
+  }
+
+  if (!customerName && !phone) {
+    throw invalid("Enter the customer's name or phone.")
+  }
+
+  return {
+    customerName: customerName.slice(0, 80),
+    phone,
+    note: input.note?.trim().slice(0, 500) || undefined,
+  }
 }
 
 const assertDay = (day: string) => {
@@ -152,6 +177,47 @@ export const getOverview = query({
         })),
       hasBookings: any !== null,
     }
+  },
+})
+
+/** Who is still to come today, for Home. Null before the first booking. */
+export const getToday = query({
+  args: {},
+  handler: async (ctx) => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    const now = Date.now()
+    const today = dayOf(now)
+    const [rows, settings] = await Promise.all([
+      ctx.db
+        .query("bookings")
+        .withIndex("by_organization_id_and_start", (q) =>
+          q
+            .eq("organizationId", orgId)
+            .gte("start", startOfDay(today))
+            .lt("start", startOfDay(addDays(today, 1)))
+        )
+        .take(MAX_IN_WEEK),
+      findBookingSettings(ctx, orgId),
+    ])
+    const active = rows.filter((row) => row.status !== "cancelled")
+    const next = active.find(
+      (row) => row.status === "booked" && row.start > now
+    )
+
+    return settings?.takesBookings || rows.length
+      ? {
+          count: active.length,
+          left: active.filter((row) => row.status === "booked" && row.end > now)
+            .length,
+          next: next
+            ? {
+                start: next.start,
+                serviceName: next.serviceName,
+                customerName: next.customerName,
+              }
+            : null,
+        }
+      : null
   },
 })
 
@@ -286,17 +352,7 @@ export const create = mutation({
       throw new ConvexError({ code: "NOT_FOUND", message: "Service not found" })
     }
 
-    const customerName = args.customerName.replace(/\s+/g, " ").trim()
-    const phone = args.phone.trim() ? normalizePhone(args.phone) : ""
-
-    if (phone === null) {
-      throw invalid("Check the phone number.")
-    }
-
-    if (!customerName && !phone) {
-      throw invalid("Enter the customer's name or phone.")
-    }
-
+    const customer = cleanCustomer(args)
     const now = Date.now()
     const problem = await checkSlot(ctx, {
       organizationId: orgId,
@@ -316,9 +372,7 @@ export const create = mutation({
         service,
         start: args.start,
         now,
-        customerName: customerName.slice(0, 80),
-        phone,
-        note: args.note?.trim().slice(0, 500) || undefined,
+        ...customer,
         channel: "team",
       })
     ).bookingId
@@ -358,6 +412,58 @@ export const setStatus = mutation({
     }
 
     await ctx.db.patch(booking._id, change)
+
+    if (args.status === "cancelled") {
+      await scheduleBookingNotice(ctx, booking._id, "cancelled")
+    } else if (booking.status === "cancelled" && args.status === "booked") {
+      const { notice } = booking
+
+      // Only someone who heard that it was off needs to hear it is back on.
+      if (
+        notice?.kind === "cancelled" &&
+        ["sending", "sent", "told"].includes(notice.status)
+      ) {
+        await scheduleBookingNotice(ctx, booking._id, "restored")
+      }
+
+      await planReminder(ctx, booking._id)
+    }
+  },
+})
+
+/** What the assistant or a colleague wrote down wrong. */
+export const edit = mutation({
+  args: {
+    bookingId: v.id("bookings"),
+    customerName: v.string(),
+    phone: v.string(),
+    note: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const booking = await getOwned(ctx, args.bookingId)
+
+    await ctx.db.patch(booking._id, {
+      ...cleanCustomer(args),
+      updatedAt: Date.now(),
+    })
+  },
+})
+
+/** Someone called the customer, so the reminder to do it can go. */
+export const markTold = mutation({
+  args: { bookingId: v.id("bookings") },
+  handler: async (ctx, args) => {
+    const booking = await getOwned(ctx, args.bookingId)
+
+    if (
+      booking.notice?.status === "failed" ||
+      booking.notice?.status === "skipped"
+    ) {
+      await ctx.db.patch(booking._id, {
+        notice: { ...booking.notice, status: "told", at: Date.now() },
+        customerKnows: booking.start,
+      })
+    }
   },
 })
 
@@ -393,7 +499,10 @@ export const move = mutation({
       end: endOf(args.start, booking.minutes),
       movedFrom: undefined,
       isUnseen: undefined,
+      customerKnows: booking.customerKnows ?? booking.start,
       updatedAt: now,
     })
+    await scheduleBookingNotice(ctx, booking._id, "moved")
+    await planReminder(ctx, booking._id)
   },
 })

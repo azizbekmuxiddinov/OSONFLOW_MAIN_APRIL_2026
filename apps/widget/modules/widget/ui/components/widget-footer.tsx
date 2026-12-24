@@ -15,6 +15,7 @@ import { useQuery } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import { useHelpTopics } from "../../hooks/use-help-articles"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 import { useShopCopy, useWidgetShop } from "../../hooks/use-shop"
 
 const WidgetHomeIcon = ({
@@ -132,6 +133,7 @@ const footerTabContentClassName =
 
 export const WidgetFooter = () => {
   const screen = useAtomValue(screenAtom)
+  const { words } = useWidgetWords()
   const organizationId = useAtomValue(organizationIdAtom)
   const contactSessionId = useAtomValue(
     contactSessionIdAtomFamily(organizationId || "")
@@ -163,7 +165,8 @@ export const WidgetFooter = () => {
         className={cn(
           "flex items-stretch justify-between",
           // A fourth tab only fits a small panel when each can be narrower.
-          hasProducts && "[&_button]:min-w-0 [&_button>span]:min-w-0 [&_button>span]:px-1"
+          hasProducts &&
+            "[&_button]:min-w-0 [&_button>span]:min-w-0 [&_button>span]:px-1"
         )}
       >
         <Button
@@ -183,7 +186,7 @@ export const WidgetFooter = () => {
                 isHomeActive && "font-bold text-foreground"
               )}
             >
-              {homeScreen === "chat" ? "Chat" : "Home"}
+              {homeScreen === "chat" ? words.chat : words.home}
             </span>
           </span>
         </Button>
@@ -233,7 +236,7 @@ export const WidgetFooter = () => {
                   isHelpActive && "font-bold text-foreground"
                 )}
               >
-                Help
+                {words.help}
               </span>
             </span>
           </Button>
@@ -256,7 +259,7 @@ export const WidgetFooter = () => {
                 isMessagesActive && "font-bold text-foreground"
               )}
             >
-              Messages
+              {words.messages}
             </span>
           </span>
           {unreadConversationCount > 0 ? (
@@ -269,7 +272,7 @@ export const WidgetFooter = () => {
 
       {appearance.showPoweredBy && (
         <p className="pb-3 text-center text-[11px] text-muted-foreground">
-          Powered by {appearance.poweredByText}
+          {words.poweredBy(appearance.poweredByText)}
         </p>
       )}
     </footer>

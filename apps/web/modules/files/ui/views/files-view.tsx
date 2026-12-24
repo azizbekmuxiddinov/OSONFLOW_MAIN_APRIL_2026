@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog"
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useInfiniteScroll } from "@workspace/ui/hooks/use-infinite-scroll"
 import { InfiniteScrollTrigger } from "@workspace/ui/components/infinite-scroll-trigger"
 import {
@@ -136,10 +137,7 @@ const SUPPORT_COPY: Record<KnowledgeTestResult["supportLevel"], string> = {
 }
 
 const formatDateTime = (timestamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(timestamp))
+  calendarDate(timestamp, { year: true, time: true })
 
 // ─── ask ──────────────────────────────────────────────────────────────────────
 

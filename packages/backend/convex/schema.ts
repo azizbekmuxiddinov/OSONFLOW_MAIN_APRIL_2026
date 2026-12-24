@@ -483,6 +483,15 @@ const orderUpdateSettingValidator = v.object({
     en: v.optional(v.string()),
   }),
 })
+/** Why a customer could not be written to. */
+const orderUpdateReasonValidator = v.union(
+  v.literal("window_closed"),
+  v.literal("not_connected"),
+  v.literal("left"),
+  v.literal("blocked"),
+  v.literal("refused"),
+  v.literal("unsure")
+)
 const bookingStatusValidator = v.union(
   v.literal("booked"),
   v.literal("done"),
@@ -731,16 +740,7 @@ export default defineSchema({
       /** A person called the customer instead. */
       v.literal("told")
     ),
-    reason: v.optional(
-      v.union(
-        v.literal("window_closed"),
-        v.literal("not_connected"),
-        v.literal("left"),
-        v.literal("blocked"),
-        v.literal("refused"),
-        v.literal("unsure")
-      )
-    ),
+    reason: v.optional(orderUpdateReasonValidator),
     error: v.optional(v.string()),
     text: v.optional(v.string()),
     channel: followUpChannelValidator,
@@ -869,6 +869,12 @@ export default defineSchema({
     capacity: v.number(),
     noticeMinutes: v.number(),
     daysAhead: v.number(),
+    /** A pause every open day, in minutes after midnight. */
+    breakTime: v.optional(v.object({ start: v.number(), end: v.number() })),
+    /** Tell customers when the team moves or cancels. Unset: yes. */
+    tellsChanges: v.optional(v.boolean()),
+    /** Minutes before a visit to remind the customer. 0: never. Unset: 120. */
+    remindMinutes: v.optional(v.number()),
     updatedAt: v.number(),
   }).index("by_organization_id", ["organizationId"]),
   // The service is copied in, so later edits to it leave a booking as agreed.
@@ -894,6 +900,35 @@ export default defineSchema({
     movedFrom: v.optional(v.number()),
     /** Set when a customer did something nobody on the team has seen yet. */
     isUnseen: v.optional(v.boolean()),
+    /** The last thing the customer was to be told, and how that went. */
+    notice: v.optional(
+      v.object({
+        kind: v.union(
+          v.literal("moved"),
+          v.literal("cancelled"),
+          v.literal("restored"),
+          v.literal("reminder")
+        ),
+        status: v.union(
+          v.literal("waiting"),
+          v.literal("sending"),
+          v.literal("sent"),
+          v.literal("failed"),
+          v.literal("skipped"),
+          v.literal("told")
+        ),
+        reason: v.optional(orderUpdateReasonValidator),
+        error: v.optional(v.string()),
+        text: v.optional(v.string()),
+        /** Counts the taps, so only the run of the last one goes through. */
+        attempt: v.number(),
+        at: v.number(),
+      })
+    ),
+    /** The start the customer last heard of, once the team has changed it. */
+    customerKnows: v.optional(v.number()),
+    /** The start a reminder already went out for. */
+    remindedFor: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

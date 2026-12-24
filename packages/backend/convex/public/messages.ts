@@ -1130,8 +1130,9 @@ export const getConversationExport = query({
       }))
       .filter((message) => message.text.length > 0)
       .sort((a, b) => {
+        // A question and its answer share one order, and come newest first.
         if (a.order !== null && b.order !== null) {
-          return a.order - b.order
+          return a.order - b.order || b.fetchedIndex - a.fetchedIndex
         }
 
         if (a.createdAt !== null && b.createdAt !== null) {

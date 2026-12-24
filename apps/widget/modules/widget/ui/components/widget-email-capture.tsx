@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ChevronDownIcon, MailIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const NAME_MAX_LENGTH = 40
@@ -16,13 +17,12 @@ export const WidgetEmailCapture = ({
   onSubmitDetails: (details: { name: string; email: string }) => Promise<void>
   receivedDetails: { name: string; email: string } | null
 }) => {
+  const { words } = useWidgetWords()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isCollapsed, setIsCollapsed] = useState(
-    () => receivedDetails !== null
-  )
+  const [isCollapsed, setIsCollapsed] = useState(() => receivedDetails !== null)
 
   const isReceived = receivedDetails !== null
 
@@ -31,22 +31,22 @@ export const WidgetEmailCapture = ({
     const trimmedEmail = email.trim().toLowerCase()
 
     if (!trimmedName) {
-      setError("Enter your name")
+      setError(words.enterName)
       return
     }
 
     if (trimmedName.length > NAME_MAX_LENGTH) {
-      setError(`Name must be ${NAME_MAX_LENGTH} characters or less`)
+      setError(words.nameTooLong(NAME_MAX_LENGTH))
       return
     }
 
     if (!EMAIL_PATTERN.test(trimmedEmail)) {
-      setError("Enter a valid email address")
+      setError(words.badEmail)
       return
     }
 
     if (trimmedEmail.length > EMAIL_MAX_LENGTH) {
-      setError(`Email must be ${EMAIL_MAX_LENGTH} characters or less`)
+      setError(words.emailTooLong(EMAIL_MAX_LENGTH))
       return
     }
 
@@ -57,7 +57,7 @@ export const WidgetEmailCapture = ({
       await onSubmitDetails({ name: trimmedName, email: trimmedEmail })
       setIsCollapsed(true)
     } catch {
-      setError("Enter a real email address that can receive mail")
+      setError(words.realEmail)
     } finally {
       setIsSubmitting(false)
     }
@@ -70,12 +70,12 @@ export const WidgetEmailCapture = ({
       <div className="flex items-center gap-x-2 px-1 text-foreground">
         <MailIcon aria-hidden="true" className="size-3.5 shrink-0 opacity-70" />
         <p className="text-[0.8rem] font-medium">
-          {isReceived ? "Details received" : "Enter your details to continue"}
+          {isReceived ? words.detailsReceived : words.enterDetails}
         </p>
         {isReceived ? (
           <button
             aria-expanded={!isCollapsed}
-            aria-label={isCollapsed ? "Show details" : "Hide details"}
+            aria-label={isCollapsed ? words.showDetails : words.hideDetails}
             className="ml-auto flex size-6 items-center justify-center rounded-full bg-muted transition-colors hover:bg-muted/70"
             onClick={() => setIsCollapsed((previous) => !previous)}
             type="button"
@@ -92,7 +92,9 @@ export const WidgetEmailCapture = ({
 
       {isReceived && isCollapsed ? null : (
         <div className="owc-capture mt-2.5 px-4 py-3">
-          <p className="text-[0.78rem] font-semibold text-foreground">Name</p>
+          <p className="text-[0.78rem] font-semibold text-foreground">
+            {words.name}
+          </p>
           {isReceived ? (
             <p className="mt-1 pb-1 text-[0.9rem] text-foreground">
               {receivedDetails.name}
@@ -112,7 +114,8 @@ export const WidgetEmailCapture = ({
                   void handleSubmit()
                 }
               }}
-              placeholder="Your name"
+              aria-label={words.yourName}
+              placeholder={words.yourName}
               type="text"
               value={name}
             />
@@ -120,7 +123,9 @@ export const WidgetEmailCapture = ({
 
           <div className="my-2.5 h-px bg-[var(--owc-hairline,var(--border))]" />
 
-          <p className="text-[0.78rem] font-semibold text-foreground">Email</p>
+          <p className="text-[0.78rem] font-semibold text-foreground">
+            {words.email}
+          </p>
           {isReceived ? (
             <p className="mt-1 pb-1 text-[0.9rem] text-foreground">
               {receivedDetails.email}
@@ -143,6 +148,7 @@ export const WidgetEmailCapture = ({
                   void handleSubmit()
                 }
               }}
+              aria-label={words.email}
               placeholder="email@example.com"
               spellCheck={false}
               type="email"
@@ -163,7 +169,7 @@ export const WidgetEmailCapture = ({
             onClick={() => void handleSubmit()}
             type="button"
           >
-            {isSubmitting ? "Sending..." : "Continue"}
+            {isSubmitting ? words.sending : words.continue}
           </Button>
         </>
       ) : null}

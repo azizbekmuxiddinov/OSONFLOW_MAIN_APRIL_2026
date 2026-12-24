@@ -1,15 +1,16 @@
-import { Button } from "@workspace/ui/components/button";
-import { cn } from "@workspace/ui/lib/utils";
+import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 interface InfiniteScrollTriggerProps {
-  canLoadMore: boolean;
-  isLoadingMore: boolean;
-  onLoadMore: () => void;
-  loadMoreText?: string;
-  noMoreText?: string;
-  className?: string;
-  ref?: React.Ref<HTMLDivElement>;
-};
+  canLoadMore: boolean
+  isLoadingMore: boolean
+  onLoadMore: () => void
+  loadMoreText?: string
+  noMoreText?: string
+  loadingText?: string
+  className?: string
+  ref?: React.Ref<HTMLDivElement>
+}
 
 export const InfiniteScrollTrigger = ({
   canLoadMore,
@@ -17,15 +18,20 @@ export const InfiniteScrollTrigger = ({
   onLoadMore,
   loadMoreText = "Load more",
   noMoreText = "No more items",
+  loadingText = "Loading...",
   className,
   ref,
 }: InfiniteScrollTriggerProps) => {
-  let text = loadMoreText;
+  let text = loadMoreText
 
   if (isLoadingMore) {
-    text = "Loading...";
+    text = loadingText
   } else if (!canLoadMore) {
-    text = noMoreText;
+    text = noMoreText
+  }
+
+  if (!text) {
+    return <div ref={ref} />
   }
 
   return (
@@ -34,10 +40,10 @@ export const InfiniteScrollTrigger = ({
         onClick={onLoadMore}
         size="sm"
         variant="ghost"
-        disabled={!canLoadMore|| isLoadingMore}
+        disabled={!canLoadMore || isLoadingMore}
       >
         {text}
       </Button>
     </div>
-  );
-};
+  )
+}

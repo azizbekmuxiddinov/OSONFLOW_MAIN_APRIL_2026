@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { getCountryFlagUrl, getCountryFromTimezone } from "@/lib/country-utils"
 import { api } from "@workspace/backend/_generated/api"
 import { Id } from "@workspace/backend/_generated/dataModel"
@@ -238,7 +239,10 @@ export const ContactPanel = () => {
         items: [
           {
             label: "First Seen",
-            value: new Date(contactSession._creationTime).toLocaleString(),
+            value: calendarDate(contactSession._creationTime, {
+              year: true,
+              time: true,
+            }),
           },
           {
             label: "Resolution",
@@ -354,7 +358,10 @@ export const ContactPanel = () => {
           },
           {
             label: "Started",
-            value: new Date(conversation._creationTime).toLocaleString(),
+            value: calendarDate(conversation._creationTime, {
+              year: true,
+              time: true,
+            }),
           },
         ],
       }

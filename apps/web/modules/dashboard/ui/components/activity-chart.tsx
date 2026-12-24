@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useMemo, useState } from "react"
 import { ChartColumnBigIcon } from "lucide-react"
 
@@ -38,17 +39,10 @@ const WEEKLY_FROM_DAYS = 45
 const totalOf = (bucket: ActivityDay) =>
   bucket.resolved + bucket.handed + bucket.open
 
-const shortDate = (timestamp: number) =>
-  new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(
-    timestamp
-  )
+const shortDate = (timestamp: number) => calendarDate(timestamp)
 
 const longDate = (timestamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  }).format(timestamp)
+  calendarDate(timestamp, { weekday: "short" })
 
 /**
  * The smallest "clean" axis top at or above the tallest column. It is always
@@ -66,7 +60,9 @@ const niceMax = (value: number) => {
 
 type Bucket = ActivityDay & { label: string; isCurrent: boolean }
 
-const toBuckets = (daily: ActivityDay[]): { buckets: Bucket[]; isWeekly: boolean } => {
+const toBuckets = (
+  daily: ActivityDay[]
+): { buckets: Bucket[]; isWeekly: boolean } => {
   if (daily.length <= WEEKLY_FROM_DAYS) {
     return {
       isWeekly: false,
@@ -118,8 +114,8 @@ export const ActivityChart = ({
   if (!buckets.length || grandTotal === 0) {
     return (
       <ReportQuiet className={className} icon={ChartColumnBigIcon}>
-        No conversations in this period yet. Each day gets a column here as
-        soon as customers start writing in.
+        No conversations in this period yet. Each day gets a column here as soon
+        as customers start writing in.
       </ReportQuiet>
     )
   }
@@ -310,11 +306,16 @@ export const ActivityChart = ({
                     className="flex items-center gap-2 text-xs"
                     key={series.key}
                   >
-                    <span className="report-activity-key" data-outcome={series.key} />
+                    <span
+                      className="report-activity-key"
+                      data-outcome={series.key}
+                    />
                     <span className="w-6 font-semibold text-foreground tabular-nums">
                       {activeBucket[series.key]}
                     </span>
-                    <span className="text-muted-foreground">{series.label}</span>
+                    <span className="text-muted-foreground">
+                      {series.label}
+                    </span>
                   </li>
                 ))}
               </ul>

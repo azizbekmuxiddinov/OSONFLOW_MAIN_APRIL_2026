@@ -106,6 +106,13 @@ import { WidgetLivePreview } from "./widget-live-preview"
 import { ReplaySheet } from "./replay-sheet"
 import { getConvexErrorMessage } from "@/lib/convex-error"
 import { useLanguage } from "@/lib/i18n/language-provider"
+import { widgetGreeting } from "@workspace/backend/lib/widgetGreeting"
+import { guessShopLanguage } from "@workspace/ui/lib/shop-window"
+import {
+  localizeWidgetCopy,
+  localizeWidgetLauncher,
+  localizeWidgetTheme,
+} from "@workspace/ui/lib/widget-words"
 import { WidgetToolsPicker } from "./widget-tools-picker"
 import {
   ReleaseDrawer,
@@ -918,13 +925,7 @@ const HelpTopicEditor = ({
  * the stored document. Each entry drives the nav rail, the panel header and
  * which surface the preview is most useful for.
  */
-type SectionId =
-  | "behaviour"
-  | "copy"
-  | "brand"
-  | "launcher"
-  | "help"
-  | "voice"
+type SectionId = "behaviour" | "copy" | "brand" | "launcher" | "help" | "voice"
 
 const SECTIONS: Array<{
   id: SectionId
@@ -941,9 +942,9 @@ const SECTIONS: Array<{
   },
   {
     id: "copy",
-    label: "Copy",
+    label: "Texts",
     description:
-      "Every visitor-facing string, from the home headline to the composer placeholder.",
+      "Everything customers read, from the first headline to the message box.",
     icon: TypeIcon,
   },
   {
@@ -1025,9 +1026,28 @@ export const CustomizationForm = ({
   })
 
   const watchedValues = form.watch()
-  const previewTheme = mergeWidgetTheme(watchedValues.theme)
-  const previewAppearance = mergeWidgetAppearance(watchedValues.appearance)
-  const previewCopy = mergeWidgetCopy(watchedValues.widgetCopy)
+  // A default nobody has touched reaches customers in their own language, so
+  // the preview says it the way this owner's customers most likely read it.
+  const previewLanguage =
+    guessShopLanguage(
+      [
+        watchedValues.greetMessage,
+        watchedValues.widgetCopy?.homeHeadline,
+        watchedValues.widgetCopy?.startChatLabel,
+      ].join(" ")
+    ) ?? language
+  const previewCopy = localizeWidgetCopy(
+    mergeWidgetCopy(watchedValues.widgetCopy),
+    previewLanguage
+  )
+  const previewTheme = localizeWidgetTheme(
+    mergeWidgetTheme(watchedValues.theme),
+    previewLanguage
+  )
+  const previewAppearance = localizeWidgetLauncher(
+    mergeWidgetAppearance(watchedValues.appearance),
+    previewLanguage
+  )
   const previewSuggestions = [
     watchedValues.defaultSuggestions?.suggestion1,
     watchedValues.defaultSuggestions?.suggestion2,
@@ -1051,11 +1071,12 @@ export const CustomizationForm = ({
   const sectionSummaries: Record<SectionId, string> = {
     behaviour: `${watchedValues.chatSettings?.model ?? defaultChatModel} · ${enabledToolCount} tool${enabledToolCount === 1 ? "" : "s"}`,
     copy: `${suggestionCount} suggestion${suggestionCount === 1 ? "" : "s"}`,
-    brand: previewTheme.headerBrandMode === "none"
-      ? "No brand mark"
-      : previewTheme.headerBrandMode === "text"
-        ? "Wordmark"
-        : "Logo",
+    brand:
+      previewTheme.headerBrandMode === "none"
+        ? "No brand mark"
+        : previewTheme.headerBrandMode === "text"
+          ? "Wordmark"
+          : "Logo",
     launcher: `${previewAppearance.launcherPosition === "bottom-right" ? "Right" : "Left"} · ${previewAppearance.launcherSize}px`,
     help: previewAppearance.showHelpCenter
       ? `${helpTopicCount} topic${helpTopicCount === 1 ? "" : "s"}`
@@ -1430,7 +1451,7 @@ export const CustomizationForm = ({
                   variant="ghost"
                 >
                   <HistoryIcon className="size-3.5" />
-                  Releases &amp; transfer
+                  Versions and transfer
                 </Button>
               </div>
             </div>
@@ -1533,7 +1554,7 @@ export const CustomizationForm = ({
                             </span>
                             <span className="flex items-center gap-3">
                               <span className="console-numeral text-[10px] text-muted-foreground/70">
-                                {systemPromptLen} chars
+                                {`${systemPromptLen} characters`}
                               </span>
                               <span
                                 className={cn(
@@ -1545,7 +1566,7 @@ export const CustomizationForm = ({
                                       : "text-muted-foreground/70"
                                 )}
                               >
-                                ~{tokenEstimate} tokens
+                                {`about ${tokenEstimate} tokens`}
                               </span>
                             </span>
                           </div>
@@ -1696,7 +1717,9 @@ export const CustomizationForm = ({
                           <FormControl>
                             <NumberScrubber
                               description="Checked on the server after the upload lands. Images are resized in the browser first, so most photos arrive well under any limit."
-                              disabled={!watchedValues.appearance?.imageUploadsEnabled}
+                              disabled={
+                                !watchedValues.appearance?.imageUploadsEnabled
+                              }
                               label="Largest image accepted"
                               marks={[2, 5, 8, 12, 20]}
                               max={20}
@@ -1719,7 +1742,9 @@ export const CustomizationForm = ({
                           <FormControl>
                             <NumberScrubber
                               description="How many images a visitor can send in one message."
-                              disabled={!watchedValues.appearance?.imageUploadsEnabled}
+                              disabled={
+                                !watchedValues.appearance?.imageUploadsEnabled
+                              }
                               label="Images per message"
                               max={6}
                               min={1}
@@ -1984,38 +2009,40 @@ export const CustomizationForm = ({
                     icon={LibraryIcon}
                     title="Topics and articles"
                   >
-                  {hasHelpTopics ? (
-                    <div className="grid gap-5">
-                      {helpTopicsArray.fields.map((topicField, topicIndex) => (
-                        <HelpTopicEditor
-                          canRemoveTopic
-                          form={form}
-                          key={topicField.id}
-                          onRemoveTopic={() => removeHelpTopic(topicIndex)}
-                          topicIndex={topicIndex}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="console-inset border-dashed px-5 py-8 text-center">
-                      <p className="text-sm font-semibold">
-                        No help topics or articles
-                      </p>
-                      <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-                        The widget Help button stays disabled until a topic has
-                        at least one article.
-                      </p>
-                      <Button
-                        className="mt-4 h-8 gap-1.5 text-xs"
-                        onClick={addHelpTopic}
-                        type="button"
-                        variant="outline"
-                      >
-                        <PlusIcon className="size-3.5" />
-                        Add topic
-                      </Button>
-                    </div>
-                  )}
+                    {hasHelpTopics ? (
+                      <div className="grid gap-5">
+                        {helpTopicsArray.fields.map(
+                          (topicField, topicIndex) => (
+                            <HelpTopicEditor
+                              canRemoveTopic
+                              form={form}
+                              key={topicField.id}
+                              onRemoveTopic={() => removeHelpTopic(topicIndex)}
+                              topicIndex={topicIndex}
+                            />
+                          )
+                        )}
+                      </div>
+                    ) : (
+                      <div className="console-inset border-dashed px-5 py-8 text-center">
+                        <p className="text-sm font-semibold">
+                          No help topics or articles
+                        </p>
+                        <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
+                          The widget Help button stays disabled until a topic
+                          has at least one article.
+                        </p>
+                        <Button
+                          className="mt-4 h-8 gap-1.5 text-xs"
+                          onClick={addHelpTopic}
+                          type="button"
+                          variant="outline"
+                        >
+                          <PlusIcon className="size-3.5" />
+                          Add topic
+                        </Button>
+                      </div>
+                    )}
                   </SettingsGroup>
                 </TabsContent>
 
@@ -2092,7 +2119,10 @@ export const CustomizationForm = ({
               <WidgetLivePreview
                 appearance={previewAppearance}
                 copy={previewCopy}
-                greetMessage={watchedValues.greetMessage}
+                greetMessage={widgetGreeting(
+                  watchedValues.greetMessage,
+                  previewLanguage
+                )}
                 suggestions={previewSuggestions}
                 theme={previewTheme}
                 voiceOnly={previewVoiceOnly}
@@ -2149,9 +2179,7 @@ export const CustomizationForm = ({
                     variant="ghost"
                   >
                     <LinkIcon className="size-3.5" />
-                    <span className="hidden @[44rem]:inline">
-                      Preview link
-                    </span>
+                    <span className="hidden @[44rem]:inline">Preview link</span>
                   </Button>
                   <Button
                     aria-label="Save draft"
@@ -2206,7 +2234,10 @@ export const CustomizationForm = ({
               <WidgetLivePreview
                 appearance={previewAppearance}
                 copy={previewCopy}
-                greetMessage={watchedValues.greetMessage}
+                greetMessage={widgetGreeting(
+                  watchedValues.greetMessage,
+                  previewLanguage
+                )}
                 suggestions={previewSuggestions}
                 theme={previewTheme}
                 voiceOnly={previewVoiceOnly}
@@ -2252,7 +2283,7 @@ export const CustomizationForm = ({
             </DialogDescription>
           </DialogHeader>
           <Textarea
-            className="h-[min(42vh,360px)] field-sizing-fixed resize-none overflow-y-auto font-mono text-xs"
+            className="field-sizing-fixed h-[min(42vh,360px)] resize-none overflow-y-auto font-mono text-xs"
             onChange={(event) => setImportPayload(event.target.value)}
             placeholder='Paste exported JSON here, e.g. {"type":"osonflow-widget-settings",...}'
             value={importPayload}

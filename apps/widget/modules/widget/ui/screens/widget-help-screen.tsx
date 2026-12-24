@@ -16,9 +16,11 @@ import {
 import { WidgetFooter } from "../components/widget-footer"
 import { useHelpTopics } from "../../hooks/use-help-articles"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 
 export const WidgetHelpScreen = () => {
   const setScreen = useSetAtom(screenAtom)
+  const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
   const setSelectedHelpArticle = useSetAtom(selectedHelpArticleAtom)
   const setSelectedHelpTopic = useSetAtom(selectedHelpTopicAtom)
@@ -85,10 +87,10 @@ export const WidgetHelpScreen = () => {
           <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
             <span />
             <h1 className="text-center text-xl font-bold tracking-tight">
-              Help
+              {words.help}
             </h1>
             <Button
-              aria-label="Close help"
+              aria-label={words.close}
               className="size-9 rounded-full text-zinc-500 hover:bg-zinc-100"
               onClick={() => openHome()}
               size="icon"
@@ -103,15 +105,15 @@ export const WidgetHelpScreen = () => {
             onSubmit={handleSubmit}
           >
             <Input
-              aria-label="Search for help"
+              aria-label={words.searchHelp}
               className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus:placeholder:text-transparent focus-visible:ring-0"
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search for help"
+              placeholder={words.searchHelp}
               ref={searchInputRef}
               value={searchQuery}
             />
             <Button
-              aria-label="Search"
+              aria-label={words.search}
               className="size-8 shrink-0 rounded-full"
               size="icon"
               type="submit"
@@ -139,7 +141,7 @@ export const WidgetHelpScreen = () => {
                     {topic.excerpt}
                   </span>
                   <span className="mt-2.5 block text-[13px] text-zinc-500">
-                    {topic.articles.length} articles
+                    {words.articles(topic.articles.length)}
                   </span>
                 </span>
                 <ChevronRightIcon className="size-5 shrink-0 text-zinc-950" />
@@ -161,7 +163,7 @@ export const WidgetHelpScreen = () => {
                     {article.excerpt}
                   </span>
                   <span className="mt-2.5 block text-[13px] text-zinc-500">
-                    Article
+                    {words.article}
                   </span>
                 </span>
                 <ChevronRightIcon className="size-5 shrink-0 text-zinc-950" />
@@ -170,10 +172,10 @@ export const WidgetHelpScreen = () => {
           ) : (
             <div className="py-10 text-center">
               <p className="text-sm font-semibold text-zinc-950">
-                No articles found
+                {words.noArticles}
               </p>
               <p className="mt-2 text-sm text-zinc-500">
-                Try another search or start an AI chat from Home.
+                {words.tryAnotherSearch}
               </p>
             </div>
           )}

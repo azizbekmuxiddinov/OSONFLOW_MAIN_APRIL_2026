@@ -2,8 +2,13 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useMutation } from "convex/react"
-import { CalendarClockIcon, MessageCircleIcon, PhoneIcon } from "lucide-react"
+import { useMutation, useQuery } from "convex/react"
+import {
+  CalendarClockIcon,
+  MessageCircleIcon,
+  PencilIcon,
+  PhoneIcon,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { api } from "@workspace/backend/_generated/api"
@@ -19,6 +24,8 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+import { Textarea } from "@workspace/ui/components/textarea"
 import {
   Sheet,
   SheetContent,
@@ -28,7 +35,9 @@ import {
 } from "@workspace/ui/components/sheet"
 
 import { errorText, formatPhone, useMoney } from "@/modules/shop/lib/money"
+import { FormField } from "@/modules/shop/ui/components/shop-parts"
 import { useDates } from "../../lib/dates"
+import { BookingNotice } from "./booking-notice"
 import {
   BookingStatusPill,
   TimePicker,
@@ -46,10 +55,12 @@ const CHANNEL_LABELS: Record<Booking["channel"], string> = {
 
 const MoveForm = ({
   booking,
+  tellsChanges,
   onCancel,
   onMoved,
 }: {
   booking: Booking
+  tellsChanges: boolean
   onCancel: () => void
   onMoved: (day: string) => void
 }) => {
@@ -87,7 +98,9 @@ const MoveForm = ({
       />
       {booking.channel === "team" ? null : (
         <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">
-          The customer isn&apos;t told, so write to them in the chat.
+          {tellsChanges
+            ? "The customer gets a message with the new time."
+            : "The customer isn't told, so write to them in the chat."}
         </p>
       )}
       <div className="flex gap-2">
@@ -95,6 +108,77 @@ const MoveForm = ({
           {isSaving ? "Saving…" : "Move here"}
         </Button>
         <Button onClick={onCancel} type="button" variant="ghost">
+          Cancel
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+const EditForm = ({
+  booking,
+  onClose,
+}: {
+  booking: Booking
+  onClose: () => void
+}) => {
+  const edit = useMutation(api.private.bookings.edit)
+  const [customerName, setCustomerName] = useState(booking.customerName)
+  const [phone, setPhone] = useState(formatPhone(booking.phone))
+  const [note, setNote] = useState(booking.note ?? "")
+  const [isSaving, setIsSaving] = useState(false)
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setIsSaving(true)
+
+    try {
+      await edit({ bookingId: booking._id, customerName, phone, note })
+      onClose()
+    } catch (error) {
+      toast.error(errorText(error, "Couldn't save. Try again."))
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <form className="mt-6 mb-5 space-y-5" onSubmit={save}>
+      <FormField id="edit-name" label="Customer's name">
+        <Input
+          autoComplete="off"
+          id="edit-name"
+          maxLength={80}
+          onChange={(event) => setCustomerName(event.target.value)}
+          value={customerName}
+        />
+      </FormField>
+      <FormField id="edit-phone" label="Phone">
+        <Input
+          autoComplete="off"
+          id="edit-phone"
+          inputMode="tel"
+          maxLength={30}
+          onChange={(event) => setPhone(event.target.value)}
+          value={phone}
+        />
+      </FormField>
+      <FormField id="edit-note" label="Note">
+        <Textarea
+          id="edit-note"
+          maxLength={500}
+          onChange={(event) => setNote(event.target.value)}
+          rows={2}
+          value={note}
+        />
+      </FormField>
+      <div className="flex gap-2">
+        <Button
+          disabled={isSaving || !(customerName.trim() || phone.trim())}
+          type="submit"
+        >
+          {isSaving ? "Saving…" : "Save"}
+        </Button>
+        <Button onClick={onClose} type="button" variant="ghost">
           Cancel
         </Button>
       </div>
@@ -115,7 +199,10 @@ export const BookingSheet = ({
   const dates = useDates()
   const setStatus = useSetBookingStatus()
   const [isMoving, setIsMoving] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false)
+  const tellsChanges =
+    useQuery(api.private.services.getSetup, {})?.messages.tellsChanges ?? true
   const isBooked = booking.status === "booked"
   const hasDayCome = dayOf(booking.start) <= dayOf(Date.now())
 
@@ -138,6 +225,7 @@ export const BookingSheet = ({
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+          <BookingNotice booking={booking} />
           {booking.status === "cancelled" ? (
             <p className="mb-4 rounded-xl bg-muted px-3.5 py-2.5 text-sm">
               {booking.cancelledBy === "customer"
@@ -167,24 +255,28 @@ export const BookingSheet = ({
             <span>{`${booking.minutes} min`}</span>
           </p>
 
-          <div
-            className="mt-6 space-y-1 text-[0.9375rem] leading-relaxed"
-            translate="no"
-          >
-            {booking.customerName ? (
-              <p className="font-semibold break-words">
-                {booking.customerName}
-              </p>
-            ) : null}
-            {booking.phone ? (
-              <p className="tabular-nums">{formatPhone(booking.phone)}</p>
-            ) : null}
-            {booking.note ? (
-              <p className="break-words text-muted-foreground">
-                {booking.note}
-              </p>
-            ) : null}
-          </div>
+          {isEditing ? (
+            <EditForm booking={booking} onClose={() => setIsEditing(false)} />
+          ) : (
+            <div
+              className="mt-6 space-y-1 text-[0.9375rem] leading-relaxed"
+              translate="no"
+            >
+              {booking.customerName ? (
+                <p className="font-semibold break-words">
+                  {booking.customerName}
+                </p>
+              ) : null}
+              {booking.phone ? (
+                <p className="tabular-nums">{formatPhone(booking.phone)}</p>
+              ) : null}
+              {booking.note ? (
+                <p className="break-words text-muted-foreground">
+                  {booking.note}
+                </p>
+              ) : null}
+            </div>
+          )}
           <p className="mt-2 text-xs text-muted-foreground">
             <span translate="no">{`№${booking.number}`}</span>
             {" · "}
@@ -194,10 +286,11 @@ export const BookingSheet = ({
           {isMoving ? (
             <MoveForm
               booking={booking}
+              tellsChanges={tellsChanges}
               onCancel={() => setIsMoving(false)}
               onMoved={onMoved}
             />
-          ) : (
+          ) : isEditing ? null : (
             <div className="mt-5 flex flex-wrap gap-2">
               {booking.phone ? (
                 <Button asChild size="sm" variant="secondary">
@@ -225,11 +318,19 @@ export const BookingSheet = ({
                   Change time
                 </Button>
               ) : null}
+              <Button
+                onClick={() => setIsEditing(true)}
+                size="sm"
+                variant="secondary"
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit details
+              </Button>
             </div>
           )}
         </div>
 
-        {isMoving ? null : (
+        {isMoving || isEditing ? null : (
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--console-hairline-soft)] px-5 py-4">
             {isBooked ? (
               <>
@@ -273,8 +374,9 @@ export const BookingSheet = ({
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
               <AlertDialogDescription>
-                The time opens up for other customers. This customer isn&apos;t
-                told, so call or write to them.
+                {tellsChanges && booking.channel !== "team"
+                  ? "The time opens up for other customers, and this customer gets a message."
+                  : "The time opens up for other customers. This customer isn't told, so call or write to them."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
+  type AttachmentProblem,
   ChatAttachmentError,
   type PreparedChatImage,
   prepareImageForUpload,
@@ -45,6 +46,11 @@ export type UseChatImageAttachmentsOptions = {
   /** Releases an upload the sender removed before sending. */
   discardUpload?: (attachmentId: string) => Promise<void>
   onError?: (message: string) => void
+  /** Words a problem in the sender's language. English without it. */
+  describeProblem?: (
+    problem: AttachmentProblem,
+    limit?: string | number
+  ) => string
 }
 
 /** Pulls the human-readable half out of a ConvexError without leaking internals. */
@@ -86,6 +92,7 @@ export const useChatImageAttachments = ({
   attachUpload,
   discardUpload,
   onError,
+  describeProblem,
 }: UseChatImageAttachmentsOptions) => {
   const [drafts, setDrafts] = useState<ChatAttachmentDraft[]>([])
   const previewUrlsRef = useRef(new Set<string>())
@@ -119,6 +126,16 @@ export const useChatImageAttachments = ({
     [onError]
   )
 
+  const describe = useCallback(
+    (error: unknown, fallback: string) =>
+      describeProblem
+        ? error instanceof ChatAttachmentError
+          ? describeProblem(error.problem, error.limit)
+          : describeProblem("upload_failed")
+        : messageFromError(error, fallback),
+    [describeProblem]
+  )
+
   const uploadOne = useCallback(
     async (key: string, prepared: PreparedChatImage) => {
       try {
@@ -139,10 +156,7 @@ export const useChatImageAttachments = ({
           )
         )
       } catch (error) {
-        const message = messageFromError(
-          error,
-          "That image could not be uploaded."
-        )
+        const message = describe(error, "That image could not be uploaded.")
 
         setDrafts((current) =>
           current.map((draft) =>
@@ -154,7 +168,7 @@ export const useChatImageAttachments = ({
         reportError(message)
       }
     },
-    [attachUpload, reportError, requestUploadUrl]
+    [attachUpload, describe, reportError, requestUploadUrl]
   )
 
   const addFiles = useCallback(
@@ -173,7 +187,8 @@ export const useChatImageAttachments = ({
 
         if (files.length > remaining) {
           reportError(
-            `You can attach up to ${maxPerMessage} image${maxPerMessage === 1 ? "" : "s"} per message.`
+            describeProblem?.("too_many", maxPerMessage) ??
+              `You can attach up to ${maxPerMessage} image${maxPerMessage === 1 ? "" : "s"} per message.`
           )
         }
 
@@ -189,9 +204,7 @@ export const useChatImageAttachments = ({
           try {
             prepared = await prepareImageForUpload(file, { maxSizeBytes })
           } catch (error) {
-            reportError(
-              messageFromError(error, "That image could not be prepared.")
-            )
+            reportError(describe(error, "That image could not be prepared."))
             return
           }
 
@@ -215,6 +228,8 @@ export const useChatImageAttachments = ({
       )
     },
     [
+      describe,
+      describeProblem,
       enabled,
       maxPerMessage,
       maxSizeBytes,

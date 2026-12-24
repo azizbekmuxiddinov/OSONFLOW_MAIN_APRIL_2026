@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useAction, useMutation, useQuery } from "convex/react"
@@ -348,11 +349,8 @@ const KEY_ACTION_COPY: Record<
 /* ── usage ───────────────────────────────────────────────────────────────── */
 
 const formatUtcDay = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  })
+  // Midday, so the day stays the same wherever the reader is.
+  calendarDate(new Date(`${day}T12:00:00`))
 
 /**
  * Thirty daily columns of calls. Hover, or focus and use the arrow keys, to
@@ -681,7 +679,7 @@ const CallLog = ({
           {calls.map((call: Call) => (
             <li className="devapi-call" key={call.id} title={call.requestId}>
               <span className="text-muted-foreground tabular-nums">
-                {new Date(call.createdAt).toLocaleTimeString(undefined, {
+                {new Date(call.createdAt).toLocaleTimeString("en-GB", {
                   hour: "2-digit",
                   minute: "2-digit",
                   second: "2-digit",
@@ -803,7 +801,11 @@ export const DevelopersView = () => {
                   <ArrowUpRightIcon data-icon="inline-end" />
                 </Link>
               </Button>
-              <Button disabled={!overview.enabled} onClick={openCreate} size="sm">
+              <Button
+                disabled={!overview.enabled}
+                onClick={openCreate}
+                size="sm"
+              >
                 <PlusIcon data-icon="inline-start" />
                 Create key
               </Button>
@@ -906,7 +908,10 @@ export const DevelopersView = () => {
               ) : null}
               <div className="setup-field flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0">
-                  <Label className="text-sm font-medium" htmlFor="devapi-enabled">
+                  <Label
+                    className="text-sm font-medium"
+                    htmlFor="devapi-enabled"
+                  >
                     API access
                   </Label>
                   <p className="mt-0.5 text-xs text-muted-foreground">

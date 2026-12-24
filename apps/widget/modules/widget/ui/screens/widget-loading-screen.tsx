@@ -1,5 +1,10 @@
 "use client"
-import { useAction, useMutation, usePaginatedQuery, useQuery } from "convex/react"
+import {
+  useAction,
+  useMutation,
+  usePaginatedQuery,
+  useQuery,
+} from "convex/react"
 import { useAtomValue, useSetAtom } from "jotai"
 import {
   activeVoiceProviderAtom,
@@ -25,6 +30,11 @@ import {
 } from "@workspace/ui/lib/widget-customization"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { useEnsureVoiceContactSession } from "../../hooks/use-ensure-voice-contact-session"
+import {
+  localizeWidgetLauncher,
+  localizeWidgetTheme,
+} from "@workspace/ui/lib/widget-words"
+import { useWidgetLanguage } from "../../hooks/use-widget-words"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 
 type InitStep = "org" | "session" | "settings" | "voice" | "done"
@@ -39,6 +49,7 @@ export const WidgetLoadingScreen = ({
   agentId?: string | null
   parentPageUrl?: string
 }) => {
+  const language = useWidgetLanguage()
   const [step, setStep] = useState<InitStep>("org")
   const ensuringSessionRef = useRef(false)
   const startingVoiceSessionRef = useRef(false)
@@ -187,7 +198,12 @@ export const WidgetLoadingScreen = ({
     if (widgetSettings === undefined) return
     if (typeof window === "undefined" || window.parent === window) return
 
-    const appearance = mergeWidgetAppearance(widgetSettings?.appearance)
+    // The host page shows the launcher and its invitation, but only the widget
+    // knows the settings, so it is translated here.
+    const appearance = localizeWidgetLauncher(
+      mergeWidgetAppearance(widgetSettings?.appearance),
+      language
+    )
     const liveVoiceEnabled = Boolean(
       mode === "voice" ||
       widgetSettings?.openaiRealtimeSettings?.enabled ||
@@ -197,7 +213,10 @@ export const WidgetLoadingScreen = ({
     // Who the invitation bubble on the host page speaks as. The logo is made
     // absolute because the host page would resolve a relative path against
     // its own origin, not the widget's.
-    const theme = mergeWidgetTheme(widgetSettings?.theme)
+    const theme = localizeWidgetTheme(
+      mergeWidgetTheme(widgetSettings?.theme),
+      language
+    )
     const teaser = {
       name: theme.assistantName,
       avatarUrl: theme.logoUrl
@@ -212,7 +231,7 @@ export const WidgetLoadingScreen = ({
       },
       "*"
     )
-  }, [mode, widgetSettings])
+  }, [language, mode, widgetSettings])
 
   // Step 4: finish voice config
   useEffect(() => {

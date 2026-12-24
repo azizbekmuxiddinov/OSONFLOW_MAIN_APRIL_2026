@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { CheckIcon, CreditCardIcon, ExternalLinkIcon, MinusIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
@@ -35,11 +36,7 @@ const formatDate = (timestamp: number | null) => {
     return null
   }
 
-  return new Intl.DateTimeFormat(undefined, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(timestamp))
+  return calendarDate(timestamp, { year: true })
 }
 
 const formatStatusLabel = (status: string | null) => {

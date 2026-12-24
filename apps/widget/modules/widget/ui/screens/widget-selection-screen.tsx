@@ -1,7 +1,7 @@
 "use client"
 
 import { type CSSProperties, type ReactNode, useState } from "react"
-import { formatDistanceToNow } from "date-fns"
+import { timeAgo } from "@workspace/ui/lib/widget-words"
 import { useAtomValue, useSetAtom } from "jotai"
 import { ChevronRightIcon, SparklesIcon, XIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -9,8 +9,6 @@ import { cn } from "@workspace/ui/lib/utils"
 import { formatShopPrice } from "@workspace/ui/lib/shop-window"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import {
-  mergeWidgetCopy,
-  mergeWidgetTheme,
   WIDGET_BRAND_FONT_STACKS,
   type WidgetThemeSettings,
 } from "@workspace/ui/lib/widget-customization"
@@ -32,11 +30,11 @@ import {
   selectedHelpTopicAtom,
   type WidgetHelpArticle,
   type WidgetHelpTopic,
-  widgetSettingsAtom,
 } from "../../atoms/widget-atoms"
 import { WidgetFooter } from "../components/widget-footer"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useEnsureVoiceContactSession } from "../../hooks/use-ensure-voice-contact-session"
+import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
 import { useHelpTopics, useHomeHelpCards } from "../../hooks/use-help-articles"
 import {
   useShopCopy,
@@ -161,12 +159,14 @@ const RecentConversationButton = ({
   disabled: boolean
   onClick: () => void
 }) => {
+  const { words } = useWidgetWords()
   const activityAt =
     conversation.lastOperatorMessageAt ??
     conversation.lastCustomerMessageAt ??
     conversation._creationTime
   const preview =
-    richMessagePreview(conversation.lastMessage?.text ?? "") || "Chat started"
+    richMessagePreview(conversation.lastMessage?.text ?? "", words) ||
+    words.chatStarted
   const unreadCount = conversation.unreadForContactCount ?? 0
 
   return (
@@ -183,7 +183,7 @@ const RecentConversationButton = ({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <p className="text-[11px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
-              Recent chat
+              {words.recentChat}
             </p>
             {unreadCount > 0 ? (
               <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
@@ -195,7 +195,7 @@ const RecentConversationButton = ({
             {preview}
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            {formatDistanceToNow(new Date(activityAt), { addSuffix: true })}
+            {timeAgo(activityAt, words)}
           </p>
         </div>
         <ChevronRightIcon className="size-5 shrink-0 text-zinc-500" />
@@ -207,11 +207,13 @@ const RecentConversationButton = ({
 const HomeHelpPanel = ({
   cards,
   disabled,
+  searchLabel,
   onArticleClick,
   onSearchClick,
   onTopicClick,
 }: {
   cards: HomeHelpCard[]
+  searchLabel: string
   disabled: boolean
   onArticleClick: (topic: WidgetHelpTopic, article: WidgetHelpArticle) => void
   onSearchClick: () => void
@@ -227,7 +229,7 @@ const HomeHelpPanel = ({
       onClick={onSearchClick}
       type="button"
     >
-      <span className="truncate">Search for help</span>
+      <span className="truncate">{searchLabel}</span>
       <PinIcon className="size-[18px] shrink-0 text-zinc-950" />
     </button>
 
@@ -309,9 +311,8 @@ const HomeProductsPanel = ({
 
 export const WidgetSelectionScreen = () => {
   const setScreen = useSetAtom(screenAtom)
-  const widgetSettings = useAtomValue(widgetSettingsAtom)
-  const theme = mergeWidgetTheme(widgetSettings?.theme)
-  const copy = mergeWidgetCopy(widgetSettings?.widgetCopy)
+  const theme = useWidgetTheme()
+  const { words, copy } = useWidgetWords()
   const hasOpenAIRealtimeVoice = useAtomValue(hasOpenAIRealtimeVoiceAtom)
   const hasGeminiLiveVoice = useAtomValue(hasGeminiLiveVoiceAtom)
   const organizationId = useAtomValue(organizationIdAtom)
@@ -413,7 +414,7 @@ export const WidgetSelectionScreen = () => {
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent via-background/70 to-background" />
         </div>
         <Button
-          aria-label="Close widget"
+          aria-label={words.close}
           className="absolute top-6 right-6 z-30 size-9 rounded-full text-white hover:bg-white/12 hover:text-white"
           onClick={closeWidget}
           size="icon"
@@ -507,6 +508,7 @@ export const WidgetSelectionScreen = () => {
             {hasHelpContent ? (
               <HomeHelpPanel
                 cards={homeHelpCards}
+                searchLabel={words.searchHelp}
                 disabled={isPending}
                 onArticleClick={openArticle}
                 onSearchClick={openHelpSearch}
@@ -519,7 +521,7 @@ export const WidgetSelectionScreen = () => {
                 <ActionCard
                   disabled={isPending}
                   icon={<SparklesIcon className="size-5" />}
-                  label="Talk with AI"
+                  label={words.talk}
                   onClick={() => handleVoiceClick("openai")}
                 />
               )}
@@ -527,7 +529,7 @@ export const WidgetSelectionScreen = () => {
                 <ActionCard
                   disabled={isPending}
                   icon={<SparklesIcon className="size-5" />}
-                  label="Talk with Gemini"
+                  label={words.talk}
                   onClick={() => handleVoiceClick("gemini")}
                 />
               )}

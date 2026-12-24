@@ -135,7 +135,7 @@ export const AgentSwitcher = ({
           rename and add. */}
       <div className="flex items-center gap-1.5">
         <span className="hidden text-xs text-muted-foreground tabular-nums lg:inline">
-          {agents.length}/{limit} agents
+          {`${agents.length} of ${limit} agents`}
           {!canCreateAgent && limit === 1 ? " · Upgrade to Pro for up to 5" : null}
         </span>
         <Select value={agentId} onValueChange={onAgentIdChange}>
@@ -153,7 +153,9 @@ export const AgentSwitcher = ({
             {agents.map((agent) => (
               <SelectItem key={agent.agentId} value={agent.agentId}>
                 {agent.name}
-                {agent.isDefault ? " (default)" : ""}
+                {agent.isDefault && agent.name !== "Default agent" ? (
+                  <span> (default)</span>
+                ) : null}
               </SelectItem>
             ))}
           </SelectContent>

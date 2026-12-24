@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useAction } from "convex/react"
 import { ConvexError } from "convex/values"
 import { api } from "@workspace/backend/_generated/api"
@@ -197,10 +198,7 @@ const formatDate = (iso?: string) => {
   const date = new Date(iso)
   return Number.isNaN(date.getTime())
     ? null
-    : new Intl.DateTimeFormat(undefined, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(date)
+    : calendarDate(date, { year: true, time: true })
 }
 
 /** A ruled list of what a file holds. Empty lines stay, muted, so nothing

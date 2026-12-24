@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useMemo, useState } from "react"
 import { useConvex, useQuery } from "convex/react"
 import { formatDistanceToNow } from "date-fns"
@@ -24,10 +25,7 @@ import {
   formatCsvTimestamp,
   stringifyCsvRows,
 } from "../lib/conversation-export"
-import {
-  ConsolePage,
-  ConsoleSearch,
-} from "../components/console"
+import { ConsolePage, ConsoleSearch } from "../components/console"
 import { MemorySkeleton } from "../components/report-skeleton"
 import {
   FigureStrip,
@@ -49,12 +47,7 @@ type MemoryFilter = "all" | "attention" | "recent" | "resolved"
 const formatIntent = intentLabel
 
 const formatDate = (timestamp: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(timestamp)
+  calendarDate(timestamp, { time: true })
 
 const isRecentlySeen = (timestamp: number) =>
   Date.now() - timestamp <= 30 * 24 * 60 * 60 * 1000
@@ -165,9 +158,7 @@ const seenLabel = (timestamp: number) =>
 /* ── directory ──────────────────────────────────────────────────────────── */
 
 const OutcomeTrail = ({ memory }: { memory: CustomerMemory }) => {
-  const recent = [...memory.issueHistory]
-    .sort((a, b) => a.at - b.at)
-    .slice(-8)
+  const recent = [...memory.issueHistory].sort((a, b) => a.at - b.at).slice(-8)
 
   if (!recent.length) {
     return null
@@ -283,7 +274,7 @@ const Dossier = ({
                 {memory.preferredLanguage}
               </span>
             ) : null}
-            <span>Last seen {formatDate(memory.lastSeenAt)}</span>
+            <span>{`Last seen ${formatDate(memory.lastSeenAt)}`}</span>
           </p>
         </div>
       </header>
@@ -317,7 +308,7 @@ const Dossier = ({
                   className="memory-fact grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2 py-2"
                   key={fact}
                 >
-                  <span className="pt-0.5 text-[0.7rem] font-semibold tabular-nums text-primary">
+                  <span className="pt-0.5 text-[0.7rem] font-semibold text-primary tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="text-sm leading-snug break-words text-foreground">

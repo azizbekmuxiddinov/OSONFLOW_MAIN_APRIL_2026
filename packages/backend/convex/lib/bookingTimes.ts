@@ -30,6 +30,8 @@ export type BookingRules = {
   capacity: number
   noticeMinutes: number
   daysAhead: number
+  /** A pause every open day, as minutes after midnight. */
+  breakTime?: { start: number; end: number }
 }
 
 export type Busy = { start: number; end: number }
@@ -135,6 +137,27 @@ const openStretchAt = (rules: BookingRules, at: number): Busy | null => {
   )
 }
 
+export const isValidBreak = ({ start, end }: { start: number; end: number }) =>
+  [start, end].every(
+    (at) => Number.isInteger(at) && at % START_STEP_MINUTES === 0
+  ) &&
+  start >= 0 &&
+  end > start &&
+  end <= DAY_MINUTES
+
+/** A visit may end when the break starts and start when it ends. */
+const isDuringBreak = (rules: BookingRules, start: number, end: number) => {
+  const pause = rules.breakTime
+
+  return (
+    pause !== undefined &&
+    [dayOf(start), dayOf(end)].some(
+      (day) =>
+        start < atMinutes(day, pause.end) && end > atMinutes(day, pause.start)
+    )
+  )
+}
+
 /* ── free times ─────────────────────────────────────────────────────────── */
 
 /**
@@ -166,6 +189,7 @@ export type SlotProblem =
   | "too_far"
   | "closed"
   | "outside_hours"
+  | "break"
   | "taken"
 
 /** The one answer to "can this be booked", for lists, chats and the team. */
@@ -204,6 +228,10 @@ export const slotProblem = ({
 
   if (!stretch || end > stretch.end) {
     return stretch || shiftOn(rules, dayOf(start)) ? "outside_hours" : "closed"
+  }
+
+  if (isDuringBreak(rules, start, end)) {
+    return "break"
   }
 
   return peakLoad(busy, start, end) >= rules.capacity ? "taken" : null

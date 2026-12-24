@@ -78,7 +78,10 @@ export const describeService = (service: {
   `${service.name}: ${service.minutes} min${service.price === undefined ? "" : `, ${formatSom(service.price)}`}`
 
 /** "Mon-Fri 09:00-18:00, Sat 10:00-15:00" */
-export const describeHours = (hours: OpeningHours[]) => {
+export const describeHours = (
+  hours: OpeningHours[],
+  breakTime?: { start: number; end: number }
+) => {
   const runs: Array<{ from: number; to: number; text: string }> = []
 
   for (const { day, open, close } of [...hours].sort(
@@ -100,6 +103,13 @@ export const describeHours = (hours: OpeningHours[]) => {
     .map(
       ({ from, to, text }) =>
         `${short(from)}${to > from ? `-${short(to)}` : ""} ${text}`
+    )
+    .concat(
+      breakTime
+        ? [
+            `break ${formatClock(breakTime.start)}-${breakTime.end === 1440 ? "24:00" : formatClock(breakTime.end)}`,
+          ]
+        : []
     )
     .join(", ")
 }

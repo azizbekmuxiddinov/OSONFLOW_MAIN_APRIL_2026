@@ -3,6 +3,7 @@ import { translations as ratingTranslations } from "./features/ratings"
 import { translations as promoTranslations } from "./features/promos"
 import { translations as customers } from "./features/customers"
 import { translations as bookings } from "./features/bookings"
+import { translations as widgetSettings } from "./features/widget-settings"
 import { translations as catalogue } from "./features/catalogue"
 
 type TranslationValue = {
@@ -15,6 +16,7 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   ...ratingTranslations,
   ...promoTranslations,
   ...bookings,
+  ...widgetSettings,
   ...catalogue,
   "(optional)": {
     uz: "(ixtiyoriy)",

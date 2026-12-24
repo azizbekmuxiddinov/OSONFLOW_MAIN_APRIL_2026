@@ -10,6 +10,8 @@
 // Translations refer to the captures in order as {0}, {1}, …  Russian can
 // pick a plural form with {0:one|few|many}, keyed on capture 0's number.
 
+import { EN_MONTHS, EN_WEEKDAYS } from "./english-date"
+
 type Lang = "uz" | "ru"
 type LookupFn = (value: string) => string | undefined
 
@@ -66,11 +68,23 @@ const PATTERNS: PatternSpec[] = [
   ["Okay: {n}", "O'rtacha: {0}", "Нормально: {0}"],
   ["Bad: {n}", "Yomon: {0}", "Плохо: {0}"],
   // Promo codes.
-  ["{n} promo codes", "{0} ta promokod", "{0} {0:промокод|промокода|промокодов}"],
+  [
+    "{n} promo codes",
+    "{0} ta promokod",
+    "{0} {0:промокод|промокода|промокодов}",
+  ],
   ["On orders from {x}", "{0}dan boshlab", "В заказах от {0}"],
   ["Until {x}", "{0}gacha", "До {0}"],
-  ["Used {n} times", "{0} marta ishlatilgan", "Использован {0} {0:раз|раза|раз}"],
-  ["Used {n} of {n}", "{1} tadan {0} tasi ishlatilgan", "Использован {0} из {1}"],
+  [
+    "Used {n} times",
+    "{0} marta ishlatilgan",
+    "Использован {0} {0:раз|раза|раз}",
+  ],
+  [
+    "Used {n} of {n}",
+    "{1} tadan {0} tasi ishlatilgan",
+    "Использован {0} из {1}",
+  ],
   ["Sold for {x}", "{0} savdo", "Продано на {0}"],
   // Bookings.
   [
@@ -192,6 +206,24 @@ const PATTERNS: PatternSpec[] = [
 
   // Counts.
   ["{n} tool", "{0} ta vosita", "{0} {0:инструмент|инструмента|инструментов}"],
+  [
+    "{x} · {n} tool",
+    "{0} · {1} ta vosita",
+    "{0} · {1} {1:инструмент|инструмента|инструментов}",
+  ],
+  [
+    "{x} · {n} tools",
+    "{0} · {1} ta vosita",
+    "{0} · {1} {1:инструмент|инструмента|инструментов}",
+  ],
+  ["{x} · {n}px", "{0} · {1}px", "{0} · {1}px"],
+  ["{n} characters", "{0} ta belgi", "{0} {0:символ|символа|символов}"],
+  [
+    "about {n} tokens",
+    "taxminan {0} ta token",
+    "примерно {0} {0:токен|токена|токенов}",
+  ],
+  ["{n} of {n} agents", "{1} tadan {0} ta yordamchi", "{0} из {1} ассистентов"],
   ["{n} tools", "{0} ta vosita", "{0} {0:инструмент|инструмента|инструментов}"],
   ["{n} suggestion", "{0} ta taklif", "{0} {0:подсказка|подсказки|подсказок}"],
   ["{n} suggestions", "{0} ta taklif", "{0} {0:подсказка|подсказки|подсказок}"],
@@ -619,6 +651,8 @@ const PATTERNS: PatternSpec[] = [
     "Bu rasm juda katta. Cheklov — {0}.",
     "Изображение слишком большое. Лимит — {0}.",
   ],
+  ["Last seen {x}", "Oxirgi marta: {0}", "Последний раз: {0}"],
+  ["resolved · {n} total", "hal qilingan · jami {0}", "решено · всего {0}"],
   // Last, because {x} would also take the longer lines that end this way.
   ["{x} the week before", "undan oldingi haftada {0}", "{0} неделей ранее"],
 ]
@@ -717,6 +751,78 @@ function translateDistance(
 }
 
 // ---------------------------------------------------------------------------
+// Dates ("Thu, 24 Dec 2026, 15:04", see english-date.ts) and short durations
+// ("2h 9m")
+
+const MONTHS: Record<Lang, string[]> = {
+  uz: "yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr".split(
+    " "
+  ),
+  ru: "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(
+    " "
+  ),
+}
+const WEEKDAYS: Record<Lang, string[]> = {
+  uz: "yakshanba dushanba seshanba chorshanba payshanba juma shanba".split(" "),
+  ru: "воскресенье понедельник вторник среда четверг пятница суббота".split(
+    " "
+  ),
+}
+const SHORT_WEEKDAYS: Record<Lang, string[]> = {
+  uz: "yak du se cho pay ju sha".split(" "),
+  ru: "вс пн вт ср чт пт сб".split(" "),
+}
+
+const DATE = new RegExp(
+  `^(?:(${EN_WEEKDAYS.join("|")}|${EN_WEEKDAYS.map((day) => day.slice(0, 3)).join("|")}), )?(\\d{1,2}) (${EN_MONTHS.join("|")})(?: (\\d{4}))?(?:, (\\d\\d:\\d\\d))?$`
+)
+const DURATION = /^(?:(\d+)h)?\s?(?:(\d+)m)?$/
+
+/** Translates one date, span of dates or duration, or returns null. */
+function translateMoment(value: string, language: Lang): string | null {
+  const text = value.trim()
+  const ends = text.split(" – ")
+
+  if (ends.length === 2) {
+    const [from, to] = ends.map((end) => translateMoment(end, language))
+    return from && to ? `${from} – ${to}` : null
+  }
+
+  const date = DATE.exec(text)
+
+  if (date) {
+    const [, weekday, day, month, year, time] = date
+    const monthName = MONTHS[language][EN_MONTHS.indexOf(month!)]
+    const index = EN_WEEKDAYS.findIndex((name) => name.startsWith(weekday!))
+    const names =
+      weekday && weekday.length > 3
+        ? WEEKDAYS[language]
+        : SHORT_WEEKDAYS[language]
+
+    return [
+      ...(weekday ? [names[index]!] : []),
+      language === "uz"
+        ? `${year ? `${year}-yil ` : ""}${day}-${monthName}`
+        : `${day} ${monthName}${year ? ` ${year}` : ""}`,
+      ...(time ? [time] : []),
+    ].join(", ")
+  }
+
+  const duration = text ? DURATION.exec(text) : null
+
+  if (duration) {
+    const [hour, minute] = language === "uz" ? ["soat", "daq"] : ["ч", "мин"]
+
+    return [
+      ...(duration[1] ? [`${duration[1]} ${hour}`] : []),
+      ...(duration[2] ? [`${duration[2]} ${minute}`] : []),
+    ].join(" ")
+  }
+
+  return null
+}
+
+// ---------------------------------------------------------------------------
 
 type Token = "n" | "d" | "x"
 
@@ -781,6 +887,11 @@ export function translateDashboardPattern(
   const bare = translateDistance(text, language, false)
   if (bare) return bare
 
+  const moment = translateMoment(text, language)
+  // A weekday that starts the text is a title: "Payshanba, 24-dekabr".
+  if (moment)
+    return moment.charAt(0).toLocaleUpperCase(language) + moment.slice(1)
+
   for (const pattern of COMPILED) {
     if (pattern.anchor && !text.includes(pattern.anchor)) continue
 
@@ -798,7 +909,9 @@ export function translateDashboardPattern(
         if (distance === null) valid = false
         captures.push(distance ?? raw)
       } else if (token === "x") {
-        captures.push(lookup(raw.trim()) ?? raw)
+        captures.push(
+          lookup(raw.trim()) ?? translateMoment(raw, language) ?? raw
+        )
       } else {
         captures.push(raw.trim())
       }

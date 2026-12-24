@@ -1,4 +1,4 @@
-import { type CSSProperties } from "react"
+import { type CSSProperties, useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -25,39 +25,42 @@ import {
   widgetSettingsAtom,
 } from "../../atoms/widget-atoms"
 import { useSetAtom, useAtomValue } from "jotai"
-import { mergeWidgetTheme } from "@workspace/ui/lib/widget-customization"
+import type { WidgetWords } from "@workspace/ui/lib/widget-words"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-const formSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Name is required")
-    .max(40, "Name must be 40 characters or less"),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1, "Email is required")
-    .max(50, "Email must be 50 characters or less")
-    .refine(
-      (email) => EMAIL_PATTERN.test(email),
-      "Enter a valid email address"
-    ),
-})
+const createFormSchema = (words: WidgetWords) =>
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, words.enterName)
+      .max(40, words.nameTooLong(40)),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1, words.enterEmail)
+      .max(50, words.emailTooLong(50))
+      .refine((email) => EMAIL_PATTERN.test(email), words.badEmail),
+  })
+
+type AuthValues = z.infer<ReturnType<typeof createFormSchema>>
 
 const toCssImageUrl = (url: string) => url.replaceAll('"', "%22")
 
 export const WidgetAuthScreen = () => {
   const setScreen = useSetAtom(screenAtom)
+  const { words, copy } = useWidgetWords()
+  const formSchema = useMemo(() => createFormSchema(words), [words])
   const { openHome } = useOpenHome()
   const organizationId = useAtomValue(organizationIdAtom)
   const widgetMode = useAtomValue(widgetModeAtom)
   const widgetSettings = useAtomValue(widgetSettingsAtom)
-  const theme = mergeWidgetTheme(widgetSettings?.theme)
+  const theme = useWidgetTheme()
   const setActiveVoiceProvider = useSetAtom(activeVoiceProviderAtom)
   const setContactSessionsId = useSetAtom(
     contactSessionIdAtomFamily(organizationId || "")
@@ -76,7 +79,7 @@ export const WidgetAuthScreen = () => {
     backgroundSize: "cover",
   }
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<AuthValues>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
     reValidateMode: "onChange",
@@ -90,7 +93,7 @@ export const WidgetAuthScreen = () => {
     window.parent?.postMessage({ type: "close" }, "*")
   }
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: AuthValues) => {
     if (!organizationId) {
       return
     }
@@ -145,7 +148,7 @@ export const WidgetAuthScreen = () => {
     } catch {
       form.setError("email", {
         type: "server",
-        message: "Enter a real email address that can receive mail",
+        message: words.realEmail,
       })
     }
   }
@@ -178,7 +181,7 @@ export const WidgetAuthScreen = () => {
               )}
             </div>
             <Button
-              aria-label="Close widget"
+              aria-label={words.close}
               className="size-9 shrink-0 rounded-full text-white hover:bg-white/12 hover:text-white"
               onClick={closeWidget}
               size="icon"
@@ -191,10 +194,10 @@ export const WidgetAuthScreen = () => {
 
           <div className="relative mt-12 max-w-[16rem]">
             <p className="text-2xl font-bold tracking-tight text-white/68">
-              Hi there <span className="text-xl">👋</span>
+              {copy.homeGreeting}
             </p>
             <h1 className="mt-1 text-3xl leading-[1.08] font-extrabold tracking-tight">
-              Let me know how we can help!
+              {copy.homeHeadline}
             </h1>
           </div>
         </section>
@@ -215,7 +218,8 @@ export const WidgetAuthScreen = () => {
                       autoComplete="name"
                       className="h-10 rounded-full bg-background text-sm"
                       maxLength={40}
-                      placeholder="zyzz mukh"
+                      aria-label={words.yourName}
+                      placeholder={words.yourName}
                       type="text"
                       {...field}
                     />
@@ -237,7 +241,8 @@ export const WidgetAuthScreen = () => {
                       className="h-10 rounded-full bg-background text-sm"
                       inputMode="email"
                       maxLength={50}
-                      placeholder="your@email.com"
+                      aria-label={words.email}
+                      placeholder="email@example.com"
                       spellCheck={false}
                       type="email"
                       {...field}
@@ -252,7 +257,7 @@ export const WidgetAuthScreen = () => {
               disabled={form.formState.isSubmitting}
               type="submit"
             >
-              Get Started
+              {words.continue}
             </Button>
           </form>
         </Form>

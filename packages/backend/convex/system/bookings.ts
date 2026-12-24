@@ -34,6 +34,7 @@ import {
 } from "../lib/bookingTimes"
 import { getContactChannel } from "../lib/conversationChannel"
 import { checkRateLimit } from "../lib/rateLimits"
+import { planReminder } from "../lib/bookingNotices"
 import { scheduleTeamAlert } from "../lib/teamAlertHooks"
 
 /**
@@ -104,6 +105,7 @@ export const getChatContext = internalQuery({
         ...services.map((service) => service.updatedAt)
       ),
       hours: settings.hours,
+      breakTime: settings.breakTime,
       services: services.map(({ _id, name, minutes, price }) => ({
         _id,
         name,
@@ -134,6 +136,7 @@ const PROBLEMS: Record<SlotProblem, string> = {
   too_far: "That day is too far ahead to book yet.",
   closed: "The business is closed that day.",
   outside_hours: "That does not fit into the opening hours.",
+  break: "That runs into the business's daily break.",
   taken: "That time is already taken.",
 }
 
@@ -529,6 +532,7 @@ export const book = internalMutation({
       isUnseen: true,
     })
 
+    await planReminder(ctx, bookingId)
     await scheduleTeamAlert(ctx, args.organizationId, {
       kind: "booking",
       bookingId,
@@ -620,8 +624,10 @@ export const moveByCustomer = internalMutation({
       end: endOf(args.start, booking.minutes),
       movedFrom: booking.start,
       isUnseen: true,
+      customerKnows: undefined,
       updatedAt: now,
     })
+    await planReminder(ctx, booking._id)
     await scheduleTeamAlert(ctx, args.organizationId, {
       kind: "booking",
       bookingId: booking._id,

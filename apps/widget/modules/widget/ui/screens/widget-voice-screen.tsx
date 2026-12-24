@@ -7,12 +7,11 @@ import { useAtomValue } from "jotai"
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 import {
   activeVoiceProviderAtom,
-  widgetSettingsAtom,
   type WidgetMode,
 } from "../../atoms/widget-atoms"
 import { cn } from "@workspace/ui/lib/utils"
-import { mergeWidgetTheme } from "@workspace/ui/lib/widget-customization"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
 
 type TranscriptMessage =
   | {
@@ -190,6 +189,7 @@ const VoiceOrb = ({
   isSpeaking: boolean
   onClick: () => void
 }) => {
+  const { words } = useWidgetWords()
   const activityScale = 1 + audioLevel * 0.12
   const orbStyle = {
     "--voice-orb-activity": activityScale.toFixed(3),
@@ -197,7 +197,7 @@ const VoiceOrb = ({
 
   return (
     <button
-      aria-label={isActive ? "Voice call active" : "Start voice chat"}
+      aria-label={isActive ? words.callActive : words.startCall}
       className={cn(
         "group relative flex size-[min(52vw,204px)] shrink-0 items-center justify-center overflow-visible rounded-full transition-transform duration-300 outline-none focus-visible:ring-4 focus-visible:ring-sky-500/25",
         !isActive && "hover:scale-[1.02] active:scale-[0.98]",
@@ -254,6 +254,7 @@ const VoiceOrb = ({
 }
 
 const TranscriptBackControl = ({ onClick }: { onClick: () => void }) => {
+  const { words } = useWidgetWords()
   const [isPressed, setIsPressed] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 
@@ -291,7 +292,7 @@ const TranscriptBackControl = ({ onClick }: { onClick: () => void }) => {
         <span className="absolute inset-0 [animation:voice-orb-spin_5s_linear_infinite] bg-[conic-gradient(from_120deg,rgba(255,255,255,0.16),rgba(255,255,255,0),rgba(255,255,255,0.22),rgba(255,255,255,0))] opacity-80 mix-blend-overlay" />
       </span>
       <Button
-        aria-label="Back to voice"
+        aria-label={words.hideTranscript}
         className="relative z-10 size-8 rounded-full bg-transparent p-0 text-zinc-950 shadow-none transition-colors duration-200 hover:translate-y-0 hover:bg-transparent hover:text-zinc-950 active:translate-y-0"
         disabled={isPressed}
         onClick={handleClick}
@@ -320,6 +321,7 @@ const TranscriptBackControl = ({ onClick }: { onClick: () => void }) => {
 }
 
 const TranscriptOpenControl = ({ onClick }: { onClick: () => void }) => {
+  const { words } = useWidgetWords()
   const [isPressed, setIsPressed] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 
@@ -344,7 +346,7 @@ const TranscriptOpenControl = ({ onClick }: { onClick: () => void }) => {
 
   return (
     <Button
-      aria-label="Show transcript"
+      aria-label={words.showTranscript}
       className={cn(
         "size-11 rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-950",
         isPressed &&
@@ -372,6 +374,7 @@ const TranscriptView = ({
 }: {
   transcript: TranscriptMessage[]
 }) => {
+  const { words } = useWidgetWords()
   const scrollRootRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -425,7 +428,7 @@ const TranscriptView = ({
             )
           ) : (
             <div className="flex flex-1 items-center justify-center text-center text-sm text-zinc-500">
-              Transcript appears here after the voice agent returns final lines.
+              {words.transcriptEmpty}
             </div>
           )}
         </div>
@@ -445,23 +448,24 @@ const VoiceCallUI = ({
   startCall,
   endCall,
 }: VoiceCallUIProps) => {
+  const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
   const [view, setView] = useState<"talk" | "transcript">("talk")
   const isActive = isConnected || isConnecting
   const microphoneLevel = useMicrophoneActivity(isConnected)
   const canShowTranscript = isActive || transcript.length > 0
   const statusLabel = isConnecting
-    ? "Connecting..."
+    ? words.connecting
     : isSpeaking
-      ? "Speaking..."
+      ? words.speaking
       : isConnected
-        ? "Listening..."
+        ? words.listening
         : null
   const description = useMemo(() => {
     if (isConnected) return null
     if (isConnecting) return null
-    return `Talk with ${assistantName}.`
-  }, [assistantName, isConnected, isConnecting])
+    return words.talkTo(assistantName)
+  }, [assistantName, isConnected, isConnecting, words])
 
   const closeVoice = () => {
     if (isActive) {
@@ -491,11 +495,11 @@ const VoiceCallUI = ({
           </div>
 
           <div className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-500 shadow-sm">
-            Voice only
+            {words.voiceOnly}
           </div>
 
           <Button
-            aria-label={mode === "voice" ? "Close voice widget" : "Back"}
+            aria-label={mode === "voice" ? words.close : words.back}
             className="size-11 rounded-full bg-zinc-100 text-zinc-700 transition-colors duration-200 hover:translate-y-0 hover:bg-zinc-200 hover:text-zinc-950 active:translate-y-0"
             onClick={closeVoice}
             size="icon"
@@ -547,7 +551,7 @@ const VoiceCallUI = ({
         <div className="flex shrink-0 items-center justify-end px-6 pt-2 pb-6">
           {isActive ? (
             <Button
-              aria-label="End voice chat"
+              aria-label={words.endCall}
               className="size-14 -translate-x-1.5 translate-y-1 rounded-full bg-zinc-950 text-white shadow-[0_18px_32px_-20px_rgba(15,23,42,0.75)] hover:bg-zinc-800 hover:text-white"
               onClick={endCall}
               size="icon"
@@ -631,9 +635,8 @@ export const WidgetVoiceScreen = ({
 }: {
   mode?: WidgetMode
 }) => {
-  const widgetSettings = useAtomValue(widgetSettingsAtom)
   const activeVoiceProvider = useAtomValue(activeVoiceProviderAtom)
-  const theme = mergeWidgetTheme(widgetSettings?.theme)
+  const theme = useWidgetTheme()
   const provider = activeVoiceProvider ?? "openai"
 
   if (provider === "gemini") {

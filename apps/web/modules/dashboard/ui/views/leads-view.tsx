@@ -1,5 +1,6 @@
 "use client"
 
+import { calendarDate } from "@/lib/i18n/english-date"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useConvex, usePaginatedQuery, useQuery } from "convex/react"
@@ -167,10 +168,7 @@ const sourceName = (host: string) => {
 
 const pageName = (path: string) => (path === "/" ? "Home page" : path)
 
-const formatDay = (timestamp: number) =>
-  new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
-    timestamp
-  )
+const formatDay = (timestamp: number) => calendarDate(timestamp)
 
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? one : many

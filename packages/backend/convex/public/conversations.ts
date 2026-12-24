@@ -6,6 +6,10 @@ import { MessageDoc, saveMessage } from "@convex-dev/agent"
 import { components, internal } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import { paginationOptsValidator } from "convex/server"
+import {
+  widgetGreeting,
+  type WidgetGreetingLanguage,
+} from "../lib/widgetGreeting"
 import { enforceRateLimit } from "../lib/rateLimits"
 import { getLatestTextAgentMessage } from "../lib/agentMessageText"
 import { requireContactSessionConversation } from "../lib/widgetAuth"
@@ -311,6 +315,7 @@ export const createConversationForContact = async (
     organizationId: string
     agentId?: string
     contactSessionId: Id<"contactSessions">
+    language?: WidgetGreetingLanguage
   },
   {
     enforceWidgetRateLimit,
@@ -353,7 +358,9 @@ export const createConversationForContact = async (
     const open = await findReusableConversation(ctx, {
       contactSessionId,
       agentId,
-      activeWorkflowId: hasActiveWorkflow ? (activeWorkflow?._id ?? null) : null,
+      activeWorkflowId: hasActiveWorkflow
+        ? (activeWorkflow?._id ?? null)
+        : null,
     })
 
     if (open) {
@@ -417,8 +424,7 @@ export const createConversationForContact = async (
       threadId,
       message: {
         role: "assistant",
-        content:
-          widgetSettings?.greetMessage || "Hello, how can I help you today?",
+        content: widgetGreeting(widgetSettings?.greetMessage, args.language),
       },
     })
   }
@@ -485,6 +491,10 @@ export const create = mutation({
     agentId: v.optional(v.string()),
     contactSessionId: v.id("contactSessions"),
     metadata: contactSessionMetadataValidator,
+    /** What the widget is speaking, for a greeting nobody has rewritten. */
+    language: v.optional(
+      v.union(v.literal("en"), v.literal("uz"), v.literal("ru"))
+    ),
   },
   handler: async (ctx, args): Promise<CreatedConversation> =>
     await createConversationForContact(ctx, args, {

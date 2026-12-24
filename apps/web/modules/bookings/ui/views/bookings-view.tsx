@@ -23,7 +23,9 @@ import { PageBar, ReportQuiet } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
 import { errorText, formatPhone } from "@/modules/shop/lib/money"
+import "@/modules/shop/ui/styles/orders.css"
 import { useDates } from "../../lib/dates"
+import { needsCall } from "../components/booking-notice"
 import { AddBookingSheet } from "../components/add-booking-sheet"
 import {
   BookingStatusPill,
@@ -78,12 +80,14 @@ const BookingRow = ({
           </p>
         ) : null}
       </div>
-      <p
-        className="shop-row-fade col-start-2 min-w-0 text-[0.875rem] leading-snug break-words tabular-nums lg:col-start-auto"
-        translate="no"
-      >
-        {who.join(", ")}
-      </p>
+      <div className="col-start-2 min-w-0 text-[0.875rem] leading-snug lg:col-start-auto">
+        <p className="shop-row-fade break-words tabular-nums" translate="no">
+          {who.join(", ")}
+        </p>
+        {needsCall(booking) ? (
+          <p className="order-untold">Not told yet, please call</p>
+        ) : null}
+      </div>
       <div className="col-start-2 flex flex-wrap items-center gap-2 empty:hidden lg:col-start-auto lg:min-w-[11rem] lg:justify-end lg:empty:flex">
         {booking.status !== "booked" ? (
           <BookingStatusPill status={booking.status} />

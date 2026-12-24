@@ -15,9 +15,12 @@ import {
   dayOf,
   DEFAULT_BOOKING_RULES,
   isDay,
+  isValidBreak,
   isValidHours,
   MAX_SERVICE_MINUTES,
 } from "../lib/bookingTimes"
+import { REMIND_CHOICES } from "../lib/bookingMessages"
+import { noticeSettings } from "../lib/bookingNotices"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
 import { MAX_PRICE, normalizeWords } from "../lib/shop"
 
@@ -111,12 +114,26 @@ export const getSetup = query({
       listServices(ctx, orgId),
       findBookingSettings(ctx, orgId),
     ])
-    const { hours, closedDates, capacity, noticeMinutes, daysAhead } =
-      settings ?? DEFAULT_BOOKING_RULES
+    const {
+      hours,
+      closedDates,
+      capacity,
+      noticeMinutes,
+      daysAhead,
+      breakTime,
+    } = settings ?? DEFAULT_BOOKING_RULES
 
     return {
       takesBookings: settings?.takesBookings ?? false,
-      settings: { hours, closedDates, capacity, noticeMinutes, daysAhead },
+      settings: {
+        hours,
+        closedDates,
+        capacity,
+        noticeMinutes,
+        daysAhead,
+        breakTime,
+      },
+      messages: noticeSettings(settings),
       services: services.map(
         ({ _id, name, minutes, price, description, isActive }) => ({
           _id,
@@ -246,6 +263,7 @@ export const saveSettings = mutation({
     capacity: v.number(),
     noticeMinutes: v.number(),
     daysAhead: v.number(),
+    breakTime: v.optional(v.object({ start: v.number(), end: v.number() })),
   },
   handler: async (ctx, args) => {
     const { orgId } = await requireOrganizationIdentity(ctx)
@@ -258,6 +276,10 @@ export const saveSettings = mutation({
 
     if (!isValidHours(args.hours)) {
       throw invalid("Closing time must be after opening time.")
+    }
+
+    if (args.breakTime && !isValidBreak(args.breakTime)) {
+      throw invalid("The break must end after it starts.")
     }
 
     if (!args.closedDates.every(isDay)) {
@@ -287,6 +309,20 @@ export const saveSettings = mutation({
       capacity: args.capacity,
       noticeMinutes: args.noticeMinutes,
       daysAhead: args.daysAhead,
+      breakTime: args.breakTime,
     })
+  },
+})
+
+export const saveMessages = mutation({
+  args: { tellsChanges: v.boolean(), remindMinutes: v.number() },
+  handler: async (ctx, args) => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+
+    if (!(REMIND_CHOICES as readonly number[]).includes(args.remindMinutes)) {
+      throw invalid("Check the booking rules.")
+    }
+
+    await writeSettings(ctx, orgId, args)
   },
 })

@@ -153,17 +153,24 @@ export const parseRichMessages = (text: string): RichMessagePayload[] => {
  * payloads and markdown images have to collapse into something readable rather
  * than leaking their source.
  */
-export const richMessagePreview = (text: string) => {
+export const richMessagePreview = (
+  text: string,
+  words: { photo: string; card: string; cards: (count: number) => string } = {
+    photo: "Photo",
+    card: "Card",
+    cards: (count) => `Carousel · ${count} options`,
+  }
+) => {
   const withRich = text.replace(FENCE, (_match, kind: string, body: string) => {
     const payload = parseRichMessage(`language-osonflow-${kind}`, body)
 
     if (!payload) {
-      return kind === "carousel" ? "Carousel" : "Card"
+      return words.card
     }
 
     if (payload.kind === "card") {
       const { title, description } = payload.card
-      return title || description || "Card"
+      return title || description || words.card
     }
 
     const titles = payload.cards
@@ -172,12 +179,12 @@ export const richMessagePreview = (text: string) => {
 
     return (
       [payload.intro, titles.join(", ")].filter(Boolean).join(" ") ||
-      `Carousel · ${payload.cards.length} options`
+      words.cards(payload.cards.length)
     )
   })
 
   return withRich
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, (_match, alt: string) => alt || "Photo")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, (_match, alt: string) => alt || words.photo)
     .replace(/\s+/g, " ")
     .trim()
 }

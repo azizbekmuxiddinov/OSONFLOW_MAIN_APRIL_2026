@@ -14,10 +14,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { FormSchema } from "../../types"
-import {
-  SettingsDivider,
-  SettingsGroup,
-} from "./settings-primitives"
+import { SettingsDivider, SettingsGroup } from "./settings-primitives"
 
 interface CopyFormFieldsProps {
   form: UseFormReturn<FormSchema>
@@ -129,6 +126,11 @@ export const CopyFormFields = ({ form }: CopyFormFieldsProps) => {
           </span>
         </div>
 
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Until you change them, these texts appear in each customer&apos;s
+          language.
+        </p>
+
         <div className="grid gap-3 sm:grid-cols-2">
           <CopyField
             description="The small line above the headline."
@@ -144,7 +146,7 @@ export const CopyFormFields = ({ form }: CopyFormFieldsProps) => {
             label="Headline"
             limit={90}
             name="widgetCopy.homeHeadline"
-          placeholder="Let me know how we can help!"
+            placeholder="Let me know how we can help!"
           />
           <CopyField
             description="Label on the button that starts a new conversation."

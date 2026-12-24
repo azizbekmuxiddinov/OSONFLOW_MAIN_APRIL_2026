@@ -13,9 +13,11 @@ import {
 import { WidgetFooter } from "../components/widget-footer"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 
 export const WidgetArticleScreen = () => {
   const setScreen = useSetAtom(screenAtom)
+  const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
   const article = useAtomValue(selectedHelpArticleAtom)
   const topic = useAtomValue(selectedHelpTopicAtom)
@@ -42,7 +44,7 @@ export const WidgetArticleScreen = () => {
         <header className="shrink-0 border-b border-zinc-100 px-3.5 py-3.5">
           <div className="grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
             <Button
-              aria-label="Back to help"
+              aria-label={words.back}
               className="size-9 rounded-full text-zinc-600 hover:bg-zinc-100"
               onClick={() => setScreen(topic ? "topic" : "help")}
               size="icon"
@@ -51,9 +53,9 @@ export const WidgetArticleScreen = () => {
             >
               <ArrowLeftIcon className="size-4" />
             </Button>
-            <p className="text-center text-sm font-bold">Article</p>
+            <p className="text-center text-sm font-bold">{words.article}</p>
             <Button
-              aria-label="Close article"
+              aria-label={words.close}
               className="size-9 rounded-full text-zinc-500 hover:bg-zinc-100"
               onClick={() => openHome()}
               size="icon"
@@ -80,24 +82,24 @@ export const WidgetArticleScreen = () => {
 
           <div className="mt-7 rounded-[16px] bg-zinc-100 p-3.5">
             <p className="text-sm font-semibold text-zinc-950">
-              Still need help?
+              {words.stillNeedHelp}
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-zinc-600">
-              Start an AI chat and ask a follow-up question about this article.
+              {words.askAboutArticle}
             </p>
             <Button
               className="mt-3 h-9 w-full gap-2 text-sm"
               disabled={isPending}
               onClick={() =>
                 startConversation({
-                  initialMessage: `I need help with this article: ${article.title}`,
+                  initialMessage: words.articleMessage(article.title),
                   returnScreen: "help",
                 })
               }
               type="button"
             >
               <MessageSquareTextIcon className="size-4" />
-              Start AI chat
+              {words.startChat}
             </Button>
           </div>
         </article>

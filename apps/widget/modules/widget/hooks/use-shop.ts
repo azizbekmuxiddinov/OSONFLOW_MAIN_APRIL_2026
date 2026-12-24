@@ -6,11 +6,7 @@ import type { FunctionReturnType } from "convex/server"
 import { useAtomValue, useSetAtom } from "jotai"
 import { api } from "@workspace/backend/_generated/api"
 import { withReachableConvexUrls } from "@workspace/ui/lib/convex-url"
-import {
-  guessShopLanguage,
-  pickShopLanguage,
-  SHOP_COPY,
-} from "@workspace/ui/lib/shop-window"
+import { SHOP_COPY } from "@workspace/ui/lib/shop-window"
 import {
   chatReturnScreenAtom,
   contactSessionIdAtomFamily,
@@ -18,12 +14,11 @@ import {
   homeScreenAtom,
   organizationIdAtom,
   pendingInitialMessageAtom,
-  requestedLanguageAtom,
   screenAtom,
-  widgetSettingsAtom,
   workflowOnlyAtom,
 } from "@/modules/widget/atoms/widget-atoms"
 import { useStartWidgetConversation } from "./use-start-widget-conversation"
+import { useWidgetLanguage } from "./use-widget-words"
 
 export type WidgetProduct = NonNullable<
   FunctionReturnType<typeof api.public.shop.getProduct>
@@ -41,26 +36,9 @@ export const useWidgetShop = () => {
   return useMemo(() => (shop ? withReachableConvexUrls(shop) : null), [shop])
 }
 
-/** The customer's language, or the one the business writes in. */
+/** The words around products, in the customer's language. */
 export const useShopCopy = () => {
-  const requested = useAtomValue(requestedLanguageAtom)
-  const settings = useAtomValue(widgetSettingsAtom)
-  const language = useMemo(() => {
-    if (requested) {
-      return requested
-    }
-
-    const own = [
-      settings?.greetMessage,
-      settings?.widgetCopy?.homeHeadline,
-      settings?.widgetCopy?.startChatLabel,
-    ].join(" ")
-
-    return pickShopLanguage(
-      typeof navigator === "undefined" ? [] : navigator.languages,
-      guessShopLanguage(own)
-    )
-  }, [requested, settings])
+  const language = useWidgetLanguage()
 
   return { language, copy: SHOP_COPY[language] }
 }

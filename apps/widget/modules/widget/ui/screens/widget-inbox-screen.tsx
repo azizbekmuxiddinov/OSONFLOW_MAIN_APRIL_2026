@@ -10,7 +10,7 @@ import {
   organizationIdAtom,
   conversationIdAtom,
 } from "@/modules/widget/atoms/widget-atoms"
-import { formatDistanceToNow } from "date-fns"
+import { timeAgo, type WidgetWords } from "@workspace/ui/lib/widget-words"
 import { WidgetHeader } from "@/modules/widget/ui/components/widget-header"
 import { WidgetFooter } from "../components/widget-footer"
 import { Button } from "@workspace/ui/components/button"
@@ -28,6 +28,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useWidgetWords } from "../../hooks/use-widget-words"
 
 const inboxPreviewMarkdownComponents: NonNullable<
   AIResponseProps["options"]
@@ -55,7 +56,9 @@ const inboxPreviewMarkdownComponents: NonNullable<
 const EmptyInboxState = ({
   isPending,
   onStartChat,
+  words,
 }: {
+  words: WidgetWords
   isPending: boolean
   onStartChat: () => void
 }) => (
@@ -73,10 +76,10 @@ const EmptyInboxState = ({
 
     <div className="max-w-[15rem]">
       <p className="text-lg font-bold tracking-tight text-foreground">
-        No conversations yet
+        {words.noChats}
       </p>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Start a chat and your replies will appear here when you need them.
+        {words.noChatsHint}
       </p>
     </div>
 
@@ -86,13 +89,14 @@ const EmptyInboxState = ({
       onClick={onStartChat}
       type="button"
     >
-      Start a chat
+      {words.startChat}
     </Button>
   </div>
 )
 
 export const WidgetInboxScreen = () => {
   const setScreen = useSetAtom(screenAtom)
+  const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
   const organizationId = useAtomValue(organizationIdAtom)
   const contactSessionId = useAtomValue(
@@ -135,13 +139,14 @@ export const WidgetInboxScreen = () => {
         <WidgetHeader className="widget-error-header">
           <div className="flex items-center gap-x-2">
             <Button
+              aria-label={words.back}
               variant="transparent"
               size="icon"
               onClick={() => openHome()}
             >
               <ArrowLeftIcon />
             </Button>
-            <p>Inbox</p>
+            <p>{words.messages}</p>
           </div>
         </WidgetHeader>
       ) : null}
@@ -151,6 +156,7 @@ export const WidgetInboxScreen = () => {
         ) : isInboxEmpty ? (
           <EmptyInboxState
             isPending={isPending}
+            words={words}
             onStartChat={() => startConversation({ returnScreen: "inbox" })}
           />
         ) : (
@@ -177,15 +183,19 @@ export const WidgetInboxScreen = () => {
                   <div className="flex w-full flex-col gap-4 overflow-hidden text-start">
                     <div className="flex w-full items-center justify-between gap-x-2">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs text-muted-foreground">Chat</p>
+                        <p className="text-xs text-muted-foreground">
+                          {words.chat}
+                        </p>
                         {isUnread ? (
                           <Badge className="h-5 rounded-full bg-rose-500 px-2 text-[10px] text-white hover:bg-rose-500">
-                            {unreadCount > 9 ? "9+" : unreadCount} new
+                            {words.unread(
+                              unreadCount > 9 ? "9+" : String(unreadCount)
+                            )}
                           </Badge>
                         ) : null}
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(activityAt))}
+                        {timeAgo(activityAt, words)}
                       </p>
                     </div>
                     <div className="flex w-full items-center justify-between gap-x-2">
@@ -198,7 +208,10 @@ export const WidgetInboxScreen = () => {
                           components: inboxPreviewMarkdownComponents,
                         }}
                       >
-                        {richMessagePreview(conversation.lastMessage?.text ?? "")}
+                        {richMessagePreview(
+                          conversation.lastMessage?.text ?? "",
+                          words
+                        )}
                       </AIResponse>
                       <ConversationStatusIcon status={conversation.status} />
                     </div>
@@ -208,6 +221,9 @@ export const WidgetInboxScreen = () => {
             })}
             <InfiniteScrollTrigger
               canLoadMore={canLoadMore}
+              loadingText={words.loading}
+              loadMoreText={words.loadMore}
+              noMoreText=""
               isLoadingMore={isLoadingMore}
               onLoadMore={handleLoadMore}
               ref={topElementRef}

@@ -38,6 +38,8 @@ import {
 } from "../../atoms/widget-atoms"
 import { useAction, useMutation, useQuery } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
+import { widgetGreeting } from "@workspace/backend/lib/widgetGreeting"
+import type { WidgetWords } from "@workspace/ui/lib/widget-words"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import {
   AIConversation,
@@ -88,12 +90,11 @@ import {
 } from "react"
 import {
   mergeWidgetAppearance,
-  mergeWidgetCopy,
-  mergeWidgetTheme,
 } from "@workspace/ui/lib/widget-customization"
 import { cn } from "@workspace/ui/lib/utils"
 import { WidgetEmailCapture } from "../components/widget-email-capture"
 import { WidgetRating } from "../components/widget-rating"
+import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
 import { getWidgetMetadata } from "../../lib/widget-metadata"
 import { useHelpTopics } from "../../hooks/use-help-articles"
 import { useShopCopy, useWidgetShop } from "../../hooks/use-shop"
@@ -178,7 +179,9 @@ const MessageText = ({
 }) => {
   const visibleText = useMessageReveal(text, isStreaming || revealOnMount)
   const isRevealing = visibleText.length < text.length
-  const shownText = isRevealing ? withoutUnclosedFence(visibleText) : visibleText
+  const shownText = isRevealing
+    ? withoutUnclosedFence(visibleText)
+    : visibleText
 
   return (
     <AIResponse
@@ -209,52 +212,39 @@ const DownloadToLineIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
+/** 24.12.2026, 15:04, which reads the same in every language here. */
 const formatChatHistoryTimestamp = (timestamp: number | null) => {
   if (!timestamp) {
-    return "Unknown time"
+    return ""
   }
 
-  return new Date(timestamp).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  })
-}
+  const date = new Date(timestamp)
+  const two = (value: number) => String(value).padStart(2, "0")
 
-const getChatHistoryRoleLabel = (role: string, assistantName: string) => {
-  if (role === "user") {
-    return "You"
-  }
-
-  if (role === "assistant") {
-    return assistantName || "Assistant"
-  }
-
-  return role.charAt(0).toUpperCase() + role.slice(1)
+  return `${two(date.getDate())}.${two(date.getMonth() + 1)}.${date.getFullYear()}, ${two(date.getHours())}:${two(date.getMinutes())}`
 }
 
 const buildChatHistoryText = ({
   assistantName,
   exportData,
+  words,
 }: {
   assistantName: string
   exportData: ChatHistoryExport
+  words: WidgetWords
 }) => {
+  const assistant = assistantName || words.assistant
   const headerLines = [
-    "Chat history",
-    `Assistant: ${assistantName || "Assistant"}`,
-    `Conversation ID: ${exportData.conversationId}`,
-    `Exported: ${formatChatHistoryTimestamp(exportData.exportedAt)}`,
-    exportData.truncated
-      ? "Note: This export includes the newest 1,000 messages."
-      : null,
+    `${words.chatHistory}: ${assistant}`,
+    `${words.saved}: ${formatChatHistoryTimestamp(exportData.exportedAt)}`,
+    ...(exportData.truncated ? [words.onlyNewest] : []),
+    `ID: ${exportData.conversationId}`,
     "",
-  ].filter((line): line is string => line !== null)
-
+  ]
   const messageLines = exportData.messages.flatMap((message) => [
-    `[${formatChatHistoryTimestamp(message.createdAt)}] ${getChatHistoryRoleLabel(
-      message.role,
-      assistantName
-    )}:`,
+    `[${formatChatHistoryTimestamp(message.createdAt)}] ${
+      message.role === "user" ? words.you : assistant
+    }:`,
     message.text,
     "",
   ])
@@ -291,17 +281,16 @@ const BUBBLE_CLASS =
   "owc-bubble bg-[var(--widget-bot-bubble)] text-[var(--widget-bot-bubble-foreground)] group-[.is-user]:bg-[var(--widget-user-bubble)] group-[.is-user]:text-[var(--widget-user-bubble-foreground)]"
 
 const AssistantLoadingBubble = ({ logoUrl }: { logoUrl?: string }) => {
+  const { words } = useWidgetWords()
   return (
     <AIMessage className="owc-msg" from="assistant">
-      <AIMessageContent
-        className={cn(BUBBLE_CLASS, "owc-typing")}
-      >
+      <AIMessageContent className={cn(BUBBLE_CLASS, "owc-typing")}>
         <div
-          aria-label="Assistant is preparing a response"
+          aria-label={words.answering}
           className="flex h-3 items-center gap-1.5"
           role="status"
         >
-          <span className="sr-only">Assistant is preparing a response</span>
+          <span className="sr-only">{words.answering}</span>
           {[0, 1, 2].map((dot) => (
             <span
               aria-hidden="true"
@@ -332,9 +321,9 @@ export const WidgetChatScreen = () => {
   const conversationId = useAtomValue(conversationIdAtom)
   const pendingInitialMessage = useAtomValue(pendingInitialMessageAtom)
   const widgetSettings = useAtomValue(widgetSettingsAtom)
-  const theme = mergeWidgetTheme(widgetSettings?.theme)
+  const theme = useWidgetTheme()
   const appearance = mergeWidgetAppearance(widgetSettings?.appearance)
-  const copy = mergeWidgetCopy(widgetSettings?.widgetCopy)
+  const { language, words, copy } = useWidgetWords()
   const canDownloadChatHistory = appearance.showChatHistoryDownload
   const organizationId = useAtomValue(organizationIdAtom)
   const agentId = useAtomValue(agentIdAtom)
@@ -527,7 +516,9 @@ export const WidgetChatScreen = () => {
 
     // Oldest first, so a batch sent together keeps the order it was picked in.
     for (const group of grouped.values()) {
-      group.sort((left, right) => (left.createdAt ?? 0) - (right.createdAt ?? 0))
+      group.sort(
+        (left, right) => (left.createdAt ?? 0) - (right.createdAt ?? 0)
+      )
     }
 
     return grouped
@@ -537,8 +528,10 @@ export const WidgetChatScreen = () => {
   // Set once a draft is turned into a real conversation, so the local greeting
   // stays up until the server's copy of it has loaded instead of blinking out.
   const [createdFromDraft, setCreatedFromDraft] = useState(false)
-  const draftGreetingText =
-    widgetSettings?.greetMessage || "Hello, how can I help you today?"
+  const draftGreetingText = widgetGreeting(
+    widgetSettings?.greetMessage,
+    language
+  )
   const visibleMessages = useMemo(() => {
     const threadMessages = uiMessages.filter(
       (message) =>
@@ -752,21 +745,21 @@ export const WidgetChatScreen = () => {
 
   // Says who is actually on the other end right now, not a fixed slogan.
   const presenceLabel = isConversationResolved
-    ? "Conversation resolved"
+    ? words.resolvedStatus
     : conversation?.status === "escalated"
-      ? "A teammate is on it"
+      ? words.teammate
       : isAwaitingResponse
-        ? "Typing…"
+        ? words.typing
         : copy.onlineLabel
 
   // A resolved conversation is called out in the note above the composer, so the
   // placeholder does not say it a second time inside the disabled input.
   const composerPlaceholder = isInputLockedForEmail
-    ? "Enter your email above to continue…"
+    ? words.enterDetailsAbove
     : workflowChoices?.waitingMode === "capture"
-      ? "Type your reply…"
+      ? words.typeReply
       : workflowChoices?.waitingMode === "choice"
-        ? "Choose an option or type it…"
+        ? words.chooseOrType
         : copy.inputPlaceholder
 
   useEffect(() => {
@@ -893,8 +886,7 @@ export const WidgetChatScreen = () => {
   // Whether a send has somewhere to go: a loaded conversation, a draft that
   // will be created on demand, or one just created that is still loading.
   const canResolveConversation = Boolean(
-    contactSessionId &&
-      (conversation?.threadId || isDraft || createdFromDraft)
+    contactSessionId && (conversation?.threadId || isDraft || createdFromDraft)
   )
 
   /**
@@ -920,6 +912,7 @@ export const WidgetChatScreen = () => {
       organizationId,
       agentId: agentId ?? undefined,
       metadata: getWidgetMetadata("chat_widget"),
+      language,
     }).then((result) => {
       setCreatedFromDraft(true)
       setContactSessionId(result.contactSessionId)
@@ -947,6 +940,7 @@ export const WidgetChatScreen = () => {
     conversationId,
     createConversation,
     isDraft,
+    language,
     organizationId,
     setContactSessionId,
     setConversationId,
@@ -966,6 +960,7 @@ export const WidgetChatScreen = () => {
     maxPerMessage: appearance.imageUploadMaxPerMessage,
     maxSizeBytes: appearance.imageUploadMaxSizeMb * 1024 * 1024,
     onError: setAttachmentNotice,
+    describeProblem: words.attachment,
     // An upload has to belong to a conversation, so picking an image in a
     // draft is what creates it.
     requestUploadUrl: async () => {
@@ -1110,9 +1105,7 @@ export const WidgetChatScreen = () => {
       .catch(() => {
         releaseHeldPreviews(batch)
         setHeldMessages(null)
-        setAttachmentNotice(
-          "Those messages could not be sent. Please try again."
-        )
+        setAttachmentNotice(words.notSentMany)
       })
       .finally(() => {
         finishSend(sendKey)
@@ -1312,11 +1305,7 @@ export const WidgetChatScreen = () => {
         shouldDirty: true,
         shouldTouch: true,
       })
-      setAttachmentNotice(
-        attachmentIds.length > 0
-          ? "That message could not be sent. Please try again."
-          : null
-      )
+      setAttachmentNotice(attachmentIds.length > 0 ? words.notSent : null)
     } finally {
       finishSend(sendKey)
     }
@@ -1375,6 +1364,7 @@ export const WidgetChatScreen = () => {
     }
 
     const fileContent = buildChatHistoryText({
+      words,
       assistantName: theme.assistantName,
       exportData: chatHistoryExport,
     })
@@ -1472,7 +1462,7 @@ export const WidgetChatScreen = () => {
               variant="transparent"
             >
               <ArrowLeftIcon className="size-4" />
-              <span className="sr-only">Back</span>
+              <span className="sr-only">{words.back}</span>
             </Button>
           ) : null}
 
@@ -1501,11 +1491,11 @@ export const WidgetChatScreen = () => {
         <div className="flex shrink-0 items-center">
           {workflowOnly ? null : (
             <Button
-              aria-label="Past conversations"
+              aria-label={words.pastChats}
               className="owc-header-action size-8"
               onClick={openHistory}
               size="icon"
-              title="Past conversations"
+              title={words.pastChats}
               variant="transparent"
             >
               <HistoryIcon className="size-4" />
@@ -1525,11 +1515,11 @@ export const WidgetChatScreen = () => {
           ) : null}
           {canOpenHelp ? (
             <Button
-              aria-label="Help articles"
+              aria-label={words.help}
               className="owc-header-action size-8"
               onClick={openHelp}
               size="icon"
-              title="Help articles"
+              title={words.help}
               variant="transparent"
             >
               <BookOpenIcon className="size-4" />
@@ -1537,21 +1527,21 @@ export const WidgetChatScreen = () => {
           ) : null}
           {canDownloadChatHistory ? (
             <Button
-              aria-label="Download chat history"
+              aria-label={words.downloadChat}
               className="owc-header-action size-8"
               disabled={
                 !chatHistoryExport || chatHistoryExport.messages.length === 0
               }
               onClick={onDownloadChatHistory}
               size="icon"
-              title="Download chat history"
+              title={words.downloadChat}
               variant="transparent"
             >
               <DownloadToLineIcon className="size-4" />
             </Button>
           ) : null}
           <Button
-            aria-label="Close widget"
+            aria-label={words.close}
             className="owc-header-action size-8"
             onClick={closeWidget}
             size="icon"
@@ -1589,7 +1579,9 @@ export const WidgetChatScreen = () => {
               onLoadMore={handleLoadMore}
               canLoadMore={canLoadMore}
               isLoadingMore={isLoadingMore}
-              noMoreText="Beginning of chat"
+              loadingText={words.loading}
+              loadMoreText={words.loadMore}
+              noMoreText={words.beginning}
             />
           )}
           {showIntro ? (
@@ -1637,7 +1629,9 @@ export const WidgetChatScreen = () => {
                 <AIMessageContent
                   className={cn(
                     BUBBLE_CLASS,
-                    messageAttachments && !messageText.trim() && "owc-bubble-media"
+                    messageAttachments &&
+                      !messageText.trim() &&
+                      "owc-bubble-media"
                   )}
                 >
                   {messageText.trim() ? (
@@ -1804,11 +1798,14 @@ export const WidgetChatScreen = () => {
       ) : null}
 
       <Form {...form}>
-        <AIInput className="owc-composer" onSubmit={form.handleSubmit(onSubmit)}>
+        <AIInput
+          className="owc-composer"
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
           {isConversationResolved ? (
             <p className="owc-composer-note">
               <CheckCircle2Icon className="size-3.5" />
-              This conversation has been resolved.
+              {words.resolvedNote}
             </p>
           ) : null}
 
@@ -1862,15 +1859,17 @@ export const WidgetChatScreen = () => {
                   type="file"
                 />
                 <Button
-                  aria-label="Attach an image"
+                  aria-label={words.attachImage}
                   className="owc-composer-attach"
                   disabled={isComposerDisabled || !attachments.canAttachMore}
                   onClick={pickImages}
                   size="icon"
                   title={
                     attachments.canAttachMore
-                      ? "Attach an image"
-                      : `Up to ${appearance.imageUploadMaxPerMessage} image${appearance.imageUploadMaxPerMessage === 1 ? "" : "s"} per message`
+                      ? words.attachImage
+                      : words.imagesPerMessage(
+                          appearance.imageUploadMaxPerMessage
+                        )
                   }
                   type="button"
                   variant="transparent"
@@ -1926,11 +1925,11 @@ export const WidgetChatScreen = () => {
             />
             {canStartCall ? (
               <Button
-                aria-label="Start a voice call"
+                aria-label={words.startCall}
                 className="owc-composer-attach"
                 onClick={startCall}
                 size="icon"
-                title="Start a voice call"
+                title={words.startCall}
                 type="button"
                 variant="transparent"
               >
@@ -1938,7 +1937,7 @@ export const WidgetChatScreen = () => {
               </Button>
             ) : null}
             <AIInputSubmit
-              aria-label="Send message"
+              aria-label={words.send}
               className="owc-composer-send"
               disabled={!canSendMessage}
               status={
