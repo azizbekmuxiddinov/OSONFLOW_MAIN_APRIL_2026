@@ -1,3 +1,4 @@
+import { freeTimesSentence, sendThis } from "../lib/chatSentences"
 import { v } from "convex/values"
 import type { Doc } from "../_generated/dataModel"
 import {
@@ -26,6 +27,7 @@ import {
   clockOf,
   dayOf,
   describeStarts,
+  spansOf,
   endOf,
   freeStarts,
   shiftOn,
@@ -141,6 +143,18 @@ const PROBLEMS: Record<SlotProblem, string> = {
 }
 
 /** The next days with room, from a given day on, a week of bookings at a time. */
+/**
+ * One service that fits is enough here, even loosely: nothing is booked before
+ * the customer has seen its name and said yes.
+ */
+const pickService = (services: Doc<"services">[], name: string) => {
+  const found = resolveService(services, name)
+
+  return "candidates" in found && found.candidates.length === 1
+    ? { service: found.candidates[0]! }
+    : found
+}
+
 const nextFreeDays = async (
   ctx: QueryCtx | MutationCtx,
   {
@@ -161,7 +175,7 @@ const nextFreeDays = async (
     except?: Doc<"bookings">["_id"]
   }
 ) => {
-  const found: string[] = []
+  const found: Array<{ day: string; starts: number[] }> = []
 
   for (let week = 0; week < SEARCH_WEEKS && found.length < count; week += 1) {
     const first = addDays(from, week * 7)
@@ -172,7 +186,7 @@ const nextFreeDays = async (
       const starts = freeStarts({ day, minutes, rules, busy, now })
 
       if (starts.length) {
-        found.push(`${describeDay(day)}: ${describeStarts(starts, minutes)}`)
+        found.push({ day, starts })
       }
     }
   }
@@ -189,6 +203,13 @@ export const findTimes = internalQuery({
     day: v.optional(v.string()),
     /** Look for a new time for this booking, ignoring the one it holds. */
     bookingNumber: v.optional(v.number()),
+    /** The customer's language, for a finished sentence to send them. */
+    speech: v.optional(
+      v.object({
+        language: v.union(v.literal("uz"), v.literal("ru"), v.literal("en")),
+        isCyrillicUzbek: v.boolean(),
+      })
+    ),
   },
   returns: v.string(),
   handler: async (ctx, args): Promise<string> => {
@@ -212,7 +233,7 @@ export const findTimes = internalQuery({
         )
       : undefined
     const found = args.service?.trim()
-      ? resolveService(services, args.service)
+      ? pickService(services, args.service)
       : services.length === 1
         ? { service: services[0]! }
         : { candidates: services }
@@ -238,6 +259,26 @@ export const findTimes = internalQuery({
         ? `Moving booking ${moving.number}, ${moving.serviceName}, from ${describeSlot(moving.start, minutes)}.`
         : `${describeService(service!)}.${service!.description ? ` ${service!.description.replace(/\s+/g, " ")}` : ""}`,
     ]
+    const linesOf = (days: Array<{ day: string; starts: number[] }>) =>
+      days
+        .map(
+          ({ day, starts }) =>
+            `${describeDay(day)}: ${describeStarts(starts, minutes)}`
+        )
+        .join("\n")
+    const sentenceFor = (days: Array<{ day: string; starts: number[] }>) =>
+      args.speech
+        ? sendThis(
+            freeTimesSentence(
+              args.speech,
+              moving ? { name: moving.serviceName } : service!,
+              days.map(({ day, starts }) => ({
+                day,
+                spans: spansOf(starts, minutes),
+              }))
+            )
+          )
+        : ""
     const wanted = args.day?.trim()
 
     if (wanted) {
@@ -263,7 +304,7 @@ export const findTimes = internalQuery({
         lines.push(
           `Free start times on ${describeDay(day)}: ${describeStarts(starts, minutes)}`
         )
-        return lines.join("\n")
+        return lines.join("\n") + sentenceFor([{ day, starts }])
       }
 
       const why =
@@ -287,7 +328,7 @@ export const findTimes = internalQuery({
 
       lines.push(
         later.length
-          ? `Next free times:\n${later.join("\n")}`
+          ? `Next free times:\n${linesOf(later)}`
           : "There are no later free times either. Offer to pass this to a person."
       )
 
@@ -302,11 +343,11 @@ export const findTimes = internalQuery({
 
     lines.push(
       days.length
-        ? `Next free times:\n${days.join("\n")}`
+        ? `Next free times:\n${linesOf(days)}`
         : "There are no free times in the coming weeks. Offer to pass this to a person."
     )
 
-    return lines.join("\n")
+    return lines.join("\n") + (days.length ? sentenceFor(days) : "")
   },
 })
 
@@ -381,7 +422,7 @@ export const inspectSlot = internalQuery({
     const found =
       !args.service?.trim() && services.length === 1
         ? { service: services[0]! }
-        : resolveService(services, args.service ?? "")
+        : pickService(services, args.service ?? "")
 
     if (!("service" in found)) {
       const choices = found.candidates.length ? found.candidates : services

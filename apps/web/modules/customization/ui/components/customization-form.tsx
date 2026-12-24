@@ -107,6 +107,11 @@ import { ReplaySheet } from "./replay-sheet"
 import { getConvexErrorMessage } from "@/lib/convex-error"
 import { useLanguage } from "@/lib/i18n/language-provider"
 import { widgetGreeting } from "@workspace/backend/lib/widgetGreeting"
+import {
+  SAMPLE_HELP_TOPICS,
+  homeHelpCards,
+  isSampleArticle,
+} from "@workspace/ui/lib/help-topics"
 import { guessShopLanguage } from "@workspace/ui/lib/shop-window"
 import {
   localizeWidgetCopy,
@@ -177,74 +182,7 @@ interface CustomizationFormProps {
   versions: WidgetSettingsVersionSummary[]
 }
 
-const defaultHelpTopics: FormSchema["helpTopics"] = [
-  {
-    title: "Getting started",
-    excerpt: "Setup guides and first steps for new users.",
-    articles: [
-      {
-        title: "How do I get started?",
-        excerpt:
-          "Learn the fastest way to begin and get value from the product.",
-        body: "Getting started is simple:\n\n1. Create your account and complete the first setup steps.\n2. Add your key details so the assistant can understand your needs.\n3. Open chat if you need help with a specific question.",
-      },
-      {
-        title: "What should I do first?",
-        excerpt: "A quick checklist for the first useful actions.",
-        body: "Start with the most important setup items first.\n\nConfirm your profile, review the available tools, and ask the assistant any product-specific question you have.",
-      },
-      {
-        title: "Where can I ask questions?",
-        excerpt: "Find the best place to get help in the widget.",
-        body: "Use the Help tab for written articles. Use Messages or Start AI chat when you want a conversational answer.",
-      },
-    ],
-  },
-  {
-    title: "Billing and plans",
-    excerpt: "Plan, billing, and subscription information.",
-    articles: [
-      {
-        title: "What are your pricing plans?",
-        excerpt:
-          "Review where to find plan, billing, and subscription information.",
-        body: "Pricing depends on the plan and features enabled for your organization.\n\nYou can check the current plan from your account or billing page.",
-      },
-      {
-        title: "How do I update billing?",
-        excerpt: "Learn where billing details are managed.",
-        body: "Billing details are usually managed from your account billing page.\n\nIf you cannot find it, start an AI chat and ask for billing help.",
-      },
-      {
-        title: "Can I change my plan?",
-        excerpt: "Understand the next step for upgrades or changes.",
-        body: "Plan changes depend on your organization settings.\n\nContact support or start an AI chat with the plan you want to change to.",
-      },
-    ],
-  },
-  {
-    title: "Account help",
-    excerpt: "Login, access, and profile issue guidance.",
-    articles: [
-      {
-        title: "I need help with my account",
-        excerpt:
-          "Find the best next step for login, access, or profile issues.",
-        body: "For account help, first confirm that your email address and organization are correct.\n\nIf you cannot access something, start an AI chat with the details of the issue.",
-      },
-      {
-        title: "I cannot log in",
-        excerpt: "Troubleshoot login and access problems.",
-        body: "Check that you are using the right email address and organization.\n\nIf login still fails, include the error message when you contact support.",
-      },
-      {
-        title: "How do I update my profile?",
-        excerpt: "Find where your personal account details live.",
-        body: "Profile settings are managed in your account area.\n\nIf you do not see the field you need, ask the assistant for help.",
-      },
-    ],
-  },
-]
+const defaultHelpTopics: FormSchema["helpTopics"] = SAMPLE_HELP_TOPICS
 
 const defaultHomeCards: FormSchema["homeCards"] = [
   { type: "article", topicIndex: 0, articleIndex: 0 },
@@ -1065,6 +1003,12 @@ export const CustomizationForm = ({
   const enabledToolCount = watchedValues.enabledToolIds?.length ?? 0
   const helpTopicCount = watchedValues.helpTopics?.length ?? 0
   const suggestionCount = previewSuggestions.length
+  const previewHelpTitles = previewAppearance.showHelpCenter
+    ? homeHelpCards(
+        watchedValues.homeCards,
+        watchedValues.helpTopics ?? []
+      ).map(({ article }) => article.title)
+    : []
 
   // Each section reports one fact, so the nav answers "what is configured
   // here?" without the operator having to open every tab.
@@ -1796,6 +1740,18 @@ export const CustomizationForm = ({
                   className="mt-0 animate-in duration-200 fade-in-0 slide-in-from-right-2"
                   value="help"
                 >
+                  {watchedValues.helpTopics?.some((topic) =>
+                    topic.articles.some(isSampleArticle)
+                  ) ? (
+                    <div className="mb-8">
+                      <SettingsNotice
+                        icon={LibraryIcon}
+                        title="These articles are examples"
+                      >
+                        Customers do not see an example until you rewrite it.
+                      </SettingsNotice>
+                    </div>
+                  ) : null}
                   <SettingsGroup
                     description="Written answers the widget can show before anyone starts a conversation."
                     icon={FileTextIcon}
@@ -2119,6 +2075,7 @@ export const CustomizationForm = ({
               <WidgetLivePreview
                 appearance={previewAppearance}
                 copy={previewCopy}
+                helpTitles={previewHelpTitles}
                 greetMessage={widgetGreeting(
                   watchedValues.greetMessage,
                   previewLanguage
@@ -2234,6 +2191,7 @@ export const CustomizationForm = ({
               <WidgetLivePreview
                 appearance={previewAppearance}
                 copy={previewCopy}
+                helpTitles={previewHelpTitles}
                 greetMessage={widgetGreeting(
                   watchedValues.greetMessage,
                   previewLanguage

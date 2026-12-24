@@ -49,6 +49,8 @@ type DeviceMode = "desktop" | "mobile"
 
 type WidgetLivePreviewProps = {
   greetMessage: string
+  /** The help articles on the first screen, as customers see them. */
+  helpTitles: string[]
   suggestions: string[]
   theme: WidgetThemeSettings
   appearance: WidgetAppearanceSettings
@@ -123,7 +125,9 @@ const HomeScreenMock = ({
   theme,
   copy,
   darkMode,
+  helpTitles,
 }: {
+  helpTitles: string[]
   theme: WidgetThemeSettings
   copy: WidgetCopySettings
   darkMode: boolean
@@ -171,27 +175,26 @@ const HomeScreenMock = ({
       </div>
 
       <div className="flex-1 space-y-1.5 px-3 py-3">
-        {["Getting started", "Billing and plans", "Account help"].map(
-          (title) => (
-            <div
+        {helpTitles.map((title, index) => (
+          <div
+            className={cn(
+              "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-medium",
+              darkMode
+                ? "border-zinc-700 bg-zinc-800 text-zinc-200"
+                : "border-zinc-200/80 bg-white text-zinc-800 shadow-[0_8px_18px_-16px_rgba(15,23,42,0.5)]"
+            )}
+            key={index}
+            translate="no"
+          >
+            <span className="truncate">{title}</span>
+            <ChevronRightIcon
               className={cn(
-                "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-medium",
-                darkMode
-                  ? "border-zinc-700 bg-zinc-800 text-zinc-200"
-                  : "border-zinc-200/80 bg-white text-zinc-800 shadow-[0_8px_18px_-16px_rgba(15,23,42,0.5)]"
+                "size-3.5 shrink-0",
+                darkMode ? "text-zinc-500" : "text-zinc-400"
               )}
-              key={title}
-            >
-              <span className="truncate">{title}</span>
-              <ChevronRightIcon
-                className={cn(
-                  "size-3.5 shrink-0",
-                  darkMode ? "text-zinc-500" : "text-zinc-400"
-                )}
-              />
-            </div>
-          )
-        )}
+            />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -677,6 +680,7 @@ const segmentButtonClass =
 
 export const WidgetLivePreview = ({
   greetMessage,
+  helpTitles,
   suggestions,
   theme,
   appearance,
@@ -727,7 +731,12 @@ export const WidgetLivePreview = ({
   const surface = voiceOnly ? (
     <VoiceScreenMock appearance={appearance} darkMode={darkMode} />
   ) : effectiveScreen === "home" ? (
-    <HomeScreenMock copy={copy} darkMode={darkMode} theme={theme} />
+    <HomeScreenMock
+      copy={copy}
+      darkMode={darkMode}
+      helpTitles={helpTitles}
+      theme={theme}
+    />
   ) : (
     <ChatScreenMock
       appearance={appearance}

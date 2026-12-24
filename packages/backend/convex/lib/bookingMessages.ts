@@ -31,7 +31,7 @@ const MONTHS: Record<OrderUpdateLanguage, string[]> = {
   ),
 }
 
-const dateIn = (language: OrderUpdateLanguage, day: string) => {
+export const dateIn = (language: OrderUpdateLanguage, day: string) => {
   const date = Number(day.slice(8))
   const month = MONTHS[language][Number(day.slice(5, 7)) - 1]
 

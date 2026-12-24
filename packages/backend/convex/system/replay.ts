@@ -566,7 +566,7 @@ export const run = internalAction({
       const system = [
         buildToolAwareSystemPrompt(settings.systemPrompt, activeTools),
         shop ? buildShopGuidance(shop, Date.now()) : null,
-        booking ? buildBookingGuidance(booking) : null,
+        booking ? buildBookingGuidance(booking, Date.now()) : null,
       ]
         .filter(Boolean)
         .join("\n\n")

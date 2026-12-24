@@ -1,3 +1,4 @@
+import { answerInLanguage } from "./orderUpdates"
 import { saveMessage } from "@convex-dev/agent"
 import { generateText } from "ai"
 import { components, internal } from "../_generated/api"
@@ -291,7 +292,8 @@ export const generateChannelReply = async (
   const toolAwareSystemPrompt = [
     buildToolAwareSystemPrompt(args.systemPrompt, activeTools),
     shop ? buildShopGuidance(shop, Date.now()) : null,
-    booking ? buildBookingGuidance(booking) : null,
+    booking ? buildBookingGuidance(booking, Date.now()) : null,
+    answerInLanguage(args.text),
   ]
     .filter(Boolean)
     .join("\n\n")

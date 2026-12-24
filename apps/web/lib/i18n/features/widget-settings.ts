@@ -24,4 +24,12 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Asosiy yordamchi",
     ru: "Основной ассистент",
   },
+  "These articles are examples": {
+    uz: "Bu maqolalar namuna",
+    ru: "Это примеры статей",
+  },
+  "Customers do not see an example until you rewrite it.": {
+    uz: "Namunani o'zingiz qayta yozmaguningizcha mijozlar uni ko'rmaydi.",
+    ru: "Клиенты не видят пример, пока вы его не перепишете.",
+  },
 }

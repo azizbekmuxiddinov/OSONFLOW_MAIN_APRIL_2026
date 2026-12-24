@@ -15,9 +15,11 @@ import {
 import { syncOrderCustomer } from "../lib/customerStore"
 import { checkRateLimit } from "../lib/rateLimits"
 import {
+  chooseOption,
   describeProduct,
   isAvailable,
   quoteOrder,
+  resolveProduct,
   searchProducts,
   type Quote,
 } from "../lib/shop"
@@ -57,6 +59,38 @@ export const conversationOf = async (
     .query("conversations")
     .withIndex("by_thread_id", (q) => q.eq("threadId", threadId))
     .unique()
+
+/** The same lines with every size or variant spelled as on the list. */
+export const settleOptions = internalQuery({
+  args: {
+    organizationId: v.string(),
+    items: v.array(lineValidator),
+    chat: v.array(
+      v.object({
+        role: v.union(v.literal("user"), v.literal("assistant")),
+        text: v.string(),
+        turn: v.optional(v.number()),
+      })
+    ),
+  },
+  returns: v.array(lineValidator),
+  handler: async (ctx, args) => {
+    const products = await activeProducts(ctx, args.organizationId)
+
+    return args.items.map((item) => {
+      const found = resolveProduct(products, item.product)
+      const options = "product" in found ? found.product.options : undefined
+
+      if (!options?.length) {
+        return item
+      }
+
+      const option = chooseOption(options, item.option, args.chat)
+
+      return option ? { ...item, option } : item
+    })
+  },
+})
 
 export const activeProducts = async (
   ctx: QueryCtx | MutationCtx,

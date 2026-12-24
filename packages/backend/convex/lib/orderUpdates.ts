@@ -188,6 +188,49 @@ const languageOfLine = (
   }
 }
 
+const LANGUAGE_NAMES: Record<OrderUpdateLanguage, string> = {
+  uz: "Uzbek",
+  ru: "Russian",
+  en: "English",
+}
+
+/**
+ * Names the language for the assistant when a message makes it plain, or
+ * nothing. Told in English what to do, it sometimes answers an Uzbek customer
+ * in English. A line that could be Kazakh, Tajik or Ukrainian is left alone.
+ */
+export const answerInLanguage = (message: string) => {
+  if (/[әңөұүһіїєґӣӯҷ]/i.test(message)) {
+    return null
+  }
+
+  const found = languageOfLine(message)
+
+  if (!found || found.weight < 2) {
+    return null
+  }
+
+  const isCyrillic = /[а-яёўқғҳ]/i.test(message)
+  const alphabet =
+    found.language !== "uz"
+      ? ""
+      : isCyrillic
+        ? " in Cyrillic letters"
+        : " in Latin letters"
+
+  // Word for word from English, these come out as "human engineer" and "bilim
+  // bazasi", which no shop would say to a customer.
+  const wording = {
+    uz: isCyrillic
+      ? ` Never write "инсон", "агент", "оператор" or "билим базаси": a person from the team is "ходимимиз", and when you do not know something say "бу ҳақда маълумотим йўқ".`
+      : ` Never write "inson", "agent", "operator" or "bilim bazasi": a person from the team is "xodimimiz", and when you do not know something say "bu haqda ma'lumotim yo'q".`,
+    ru: ` Never write "база знаний" or "агент": a person from the team is "наш сотрудник", and when you do not know something say "у меня нет информации об этом".`,
+    en: ` Never mention a knowledge base or an agent: say "a person from our team".`,
+  }[found.language]
+
+  return `The customer's last message is in ${LANGUAGE_NAMES[found.language]}. Answer in ${LANGUAGE_NAMES[found.language]}${alphabet}, whatever language the notes above are in.${wording}`
+}
+
 /**
  * The language of someone's messages, newest first. Each message has a vote,
  * so one borrowed word does not decide it; a tie goes to the newer one.

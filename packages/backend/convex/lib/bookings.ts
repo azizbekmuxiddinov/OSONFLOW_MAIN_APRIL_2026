@@ -253,9 +253,22 @@ export const timesIn = (text: string): number[] =>
 
 const pad = (value: number) => String(value).padStart(2, "0")
 
+/** The coming days by name, so the assistant never works one out itself. */
+export const describeWeek = (today: string) =>
+  [0, 1, 2, 3, 4, 5, 6]
+    .map((ahead) => {
+      const day = describeDay(addDays(today, ahead))
+      return ahead === 0
+        ? `today ${day}`
+        : ahead === 1
+          ? `tomorrow ${day}`
+          : day
+    })
+    .join(", ")
+
 /**
- * The day a word or date stands for. The assistant is never told today's date
- * and never works one out: it passes on "tomorrow" or "24.12" and this decides.
+ * The day a word or date stands for. The assistant never works one out: it
+ * passes on "tomorrow" or "24.12" and this decides.
  */
 export const parseDay = (value: string, today: string): string | null => {
   const text = value.trim()
@@ -350,6 +363,86 @@ const isNamedIn = (name: string, text: string) => {
   return wanted.length > 0 && wanted.every((word) => bestMatch(word, words) > 0)
 }
 
+/**
+ * The same thing in the three languages, after `normalizeWords`: a list kept
+ * in Uzbek is asked about in Russian every day.
+ */
+const SAME_THING = [
+  /^(soch\w*|strij\w*|p[oa]dstri\w*|postri\w*|volos\w*|hair\w*)$/,
+  /^(sokol\w*|borod\w*|britya?\w*|beard\w*|shave|shaving)$/,
+  /^(tirnok\w*|manikyur\w*|pedikyur\w*|nogt\w*|nails?|manicure|pedicure)$/,
+  /^(kosh|koshlar\w*|brov\w*|brovi|brovey|eyebrovs?|brovs?)$/,
+  /^(kiprik\w*|resnits\w*|resnis\w*|lash\w*|eyelash\w*)$/,
+  /^(massaj\w*|massage\w*)$/,
+]
+
+const isSameThing = (left: string, right: string) =>
+  SAME_THING.some((words) => words.test(left) && words.test(right))
+
+/**
+ * The service the customer named themselves not long ago, by a word no other
+ * service has. The assistant sometimes passes on its neighbour on the list.
+ */
+export const serviceCustomerNamed = (
+  allServices: string[],
+  chat: ChatLine[]
+): string | null => {
+  const own = allServices.map((name) => {
+    const others = allServices
+      .filter((other) => other !== name)
+      .flatMap((other) => tokensOf(other))
+
+    return {
+      name,
+      words: tokensOf(name).filter(
+        (word) => word.length >= 3 && bestMatch(word, others) === 0
+      ),
+    }
+  })
+
+  const lines = chat.filter((line) => line.role === "user").slice(-4)
+
+  for (const line of lines.reverse()) {
+    const said = tokensOf(line.text)
+    const named = own.filter(({ words }) =>
+      words.some(
+        (word) =>
+          bestMatch(word, said) > 0 ||
+          said.some((other) => isSameThing(word, other))
+      )
+    )
+
+    if (named.length > 0) {
+      return named.length === 1 ? named[0]!.name : null
+    }
+  }
+
+  return null
+}
+
+const MOVE_WORDS =
+  /(^| )(ku?o?chir\w*|surib|suring|surish\w*|keyinrok\w*|ertarok\w*|perenes\w*|perenos\w*|perezap\w*|peredvin\w*|move|reschedul\w*|postpone)( |$)/
+
+/** The customer's last message is about changing the time they have. */
+export const customerWantsToMove = (chat: ChatLine[]) => {
+  const last = [...chat].reverse().find((line) => line.role === "user")
+
+  return Boolean(last && MOVE_WORDS.test(normalizeWords(last.text)))
+}
+
+const NEAR_DAYS: Array<[RegExp, number]> = [
+  [/(^| )(tomorrov|ertaga\w*|zavtra)( |$)/, 1],
+  [/(^| )(today|bugun\w*|segodnya)( |$)/, 0],
+]
+
+/** "Tomorrow, 24 December" said on the 24th means nobody knows which day. */
+const contradictsDay = (text: string, day: string, today: string) => {
+  const words = normalizeWords(text.replace(/day after tomorrow/gi, " "))
+  const named = NEAR_DAYS.filter(([pattern]) => pattern.test(words))
+
+  return named.length === 1 && addDays(today, named[0]![1]) !== day
+}
+
 /** Exactly this service, not one whose longer name happens to contain it. */
 const showsService = (
   service: string,
@@ -391,6 +484,7 @@ export const customerAgreedToSlot = ({
   price,
   chat,
   movingFrom,
+  now,
 }: {
   start: number
   minutes: number
@@ -401,6 +495,7 @@ export const customerAgreedToSlot = ({
   chat: ChatLine[]
   /** The time a booking has now, which a message about moving it repeats. */
   movingFrom?: number
+  now: number
 }) => {
   const lastCustomer = chat.map((line) => line.role).lastIndexOf("user")
   const offers = chat
@@ -498,7 +593,38 @@ export const customerAgreedToSlot = ({
     }
   }
 
+  if (
+    movingFrom === undefined &&
+    contradictsDay(text, dayOf(start), dayOf(now))
+  ) {
+    return false
+  }
+
   return showsService(service, allServices, text, said)
+}
+
+/**
+ * The assistant's last message was about this one time, price included, so
+ * sending the phone number it asked for is a yes. Picking from a list is not:
+ * the customer sees the exact booking once before it is made.
+ */
+export const wasShownOnly = (
+  slot: { start: number; minutes: number; price?: number },
+  chat: ChatLine[]
+) => {
+  const shown = [...chat].reverse().find((line) => line.role === "assistant")
+  const allowed = [
+    minutesOf(slot.start),
+    minutesOf(endOf(slot.start, slot.minutes)),
+  ]
+
+  return Boolean(
+    shown &&
+    timesIn(shown.text).includes(allowed[0]!) &&
+    timesIn(shown.text).every((time) => allowed.includes(time)) &&
+    (!slot.price ||
+      customerSawTotal(slot.price, [shown, { role: "user", text: "" }]))
+  )
 }
 
 const CANCEL_WORDS = /(^| )(bekor|otmen|otkaz|cancel)/

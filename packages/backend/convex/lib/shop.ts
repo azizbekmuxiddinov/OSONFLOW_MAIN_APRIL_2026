@@ -421,6 +421,22 @@ export const normalizePhone = (value: string) => {
   return digits.length > 9 ? `+${digits}` : digits
 }
 
+/** The last phone number the customer typed, if there is one. */
+export const phoneGiven = (chat: ChatLine[]) => {
+  for (const line of [...chat].reverse()) {
+    const [number] =
+      line.role === "user"
+        ? (line.text.match(/\+?\d(?:[\s()-]*\d){8,}/g) ?? [])
+        : []
+
+    if (number) {
+      return normalizePhone(number)
+    }
+  }
+
+  return null
+}
+
 /** The customer typed this number themselves; models fill gaps with samples. */
 export const customerGavePhone = (phone: string, chat: ChatLine[]) => {
   const tail = digitsOf(phone).slice(-7)
@@ -431,6 +447,49 @@ export const customerGavePhone = (phone: string, chat: ChatLine[]) => {
       (line) => line.role === "user" && digitsOf(line.text).includes(tail)
     )
   )
+}
+
+const NOT_A_NAME =
+  /^(tel|telefon\w*|telfon\w*|phone|number|nomer\w*|rakam\w*|mobil\w*|mening|menga|moy|my|ha|xa|da|yes|ok|salom|assalomu|alaykum|zdravstvuyte|privet|hello|hi|manzil\w*|adres\w*|address)$/
+
+/**
+ * "Bekzod 90 998 88 77": the name written right next to the phone number, for
+ * when the assistant forgets to pass it on. Empty when it is not clear.
+ */
+export const nameBesidePhone = (
+  phone: string,
+  chat: ChatLine[],
+  address = ""
+) => {
+  const tail = digitsOf(phone).slice(-7)
+  const line = [...chat]
+    .reverse()
+    .find(
+      ({ role, text }) => role === "user" && digitsOf(text).includes(tail)
+    )
+  const written = line?.text.match(/\+?\d(?:[\s()-]*\d){6,}/g) ?? []
+  const number = written.find((item) => digitsOf(item).endsWith(tail))
+
+  if (!line || !number) {
+    return ""
+  }
+
+  const at = line.text.indexOf(number)
+  const word = "\\p{Lu}[\\p{L}'ʻʼ‘’`]+"
+  const name =
+    new RegExp(`(?:^|[,.;!\\n])\\s*(${word}(?: ${word})?)[\\s,:-]*$`, "u").exec(
+      line.text.slice(0, at)
+    )?.[1] ??
+    new RegExp(`^[\\s,;-]*(${word}(?: ${word})?)[\\s.!]*$`, "u").exec(
+      line.text.slice(at + number.length)
+    )?.[1] ??
+    ""
+  const words = tokensOf(name)
+  const place = tokensOf(address)
+
+  return words.some((item) => NOT_A_NAME.test(item) || place.includes(item))
+    ? ""
+    : name
 }
 
 /** At least one real word of the address came from the customer. */
@@ -445,6 +504,112 @@ export const customerGaveAddress = (address: string, chat: ChatLine[]) => {
   )
 
   return words.some((word) => bestMatch(word, Array.from(said)) > 0)
+}
+
+const YES =
+  /^(ha+|xa+|hop|xop|bopti|mayli|albatta|togri|roziman|buladi|boladi|tasdikla\w*|yozing|yozavering|da|aga|ok|okay|okey|davay\w*|konechno|verno|soglas\w*|xorosho|podtverj\w*|oformlyay\w*|zapis[iy]vay\w*|yes|yeah|yep|sure|correct|confirm\w*)( |$)/
+/** Something else follows the yes, so it is not a yes to all of it. */
+const CHANGES =
+  /(^| )(lekin|ammo|fakat|yok|emas|boshka\w*|uzgar\w*|ozgar\w*|kerakmas|kushi\w*|koshi\w*|yana|no|ne|tolko|drug\w*|izmeni\w*|dobav\w*|eshy?[eo]|but|not|only|except|instead|change\w*|add|also)( |$)/
+
+/**
+ * The customer's last message is a plain yes. The assistant is meant to say so
+ * itself, but it often checks again instead, and the customer would be asked
+ * to confirm the same thing over and over.
+ */
+export const customerSaidYes = (chat: ChatLine[]) => {
+  const last = chat[chat.length - 1]
+
+  if (last?.role !== "user" || last.text.trim().endsWith("?")) {
+    return false
+  }
+
+  const words = normalizeWords(last.text)
+
+  return (
+    YES.test(words) &&
+    !CHANGES.test(words) &&
+    !/\d/.test(words) &&
+    words.split(" ").length <= 7
+  )
+}
+
+/** The last thing the assistant wrote, with what the customer said to it. */
+export const lastExchange = (chat: ChatLine[]) => {
+  const at = chat.map((line) => line.role).lastIndexOf("assistant")
+
+  return at < 0 ? [] : chat.slice(at)
+}
+
+const SIZE_WORDS = /^(razmer\w*|ulcham\w*|olcham\w*|size\w*|rang\w*|tsvet\w*|svet\w*)$/
+
+/**
+ * The size or variant meant: what the assistant passed on, written the way the
+ * list has it, or else the one the customer last named. "42 razmer" is 42.
+ * Null when it takes asking.
+ */
+export const chooseOption = (
+  options: ProductOption[],
+  wanted: string | undefined,
+  chat: ChatLine[]
+): string | null => {
+  const only = (found: ProductOption[]) =>
+    found.length === 1 ? found[0]!.name : null
+  const isIn = (option: ProductOption, words: string[]) => {
+    const parts = tokensOf(option.name)
+    return parts.length > 0 && parts.every((part) => words.includes(part))
+  }
+
+  if (wanted?.trim()) {
+    const exact = options.filter(
+      (item) => normalizeWords(item.name) === normalizeWords(wanted)
+    )
+
+    return only(
+      exact.length
+        ? exact
+        : options.filter((item) => isIn(item, tokensOf(wanted)))
+    )
+  }
+
+  for (const line of [...chat].reverse()) {
+    if (line.role !== "user") {
+      continue
+    }
+
+    // A phone number or a house number is not a size.
+    const words = tokensOf(
+      line.text
+        .replace(/\+?\d(?:[\s()-]*\d){6,}/g, " ")
+        // "Ok" is not "oq", though both are spelled the same below.
+        .replace(/(^|[^\p{L}])(ok|ок)(?!\p{L})/giu, "$1 ")
+    )
+    const named = options.filter((item) => {
+      const parts = tokensOf(item.name)
+
+      if (!isIn(item, words)) {
+        return false
+      }
+      if (parts.some((part) => part.length >= 3 && !/\d/.test(part))) {
+        return true
+      }
+
+      const at = words.indexOf(parts[0]!)
+
+      return (
+        words.length === parts.length ||
+        SIZE_WORDS.test(words[at - 1] ?? "") ||
+        SIZE_WORDS.test(words[at + parts.length] ?? "")
+      )
+    })
+
+    if (named.length > 0) {
+      // "41 or 42" is still a question.
+      return only(options.filter((item) => isIn(item, words)))
+    }
+  }
+
+  return null
 }
 
 /**

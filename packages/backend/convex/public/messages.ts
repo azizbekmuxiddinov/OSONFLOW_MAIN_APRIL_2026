@@ -1,3 +1,4 @@
+import { answerInLanguage } from "../lib/orderUpdates"
 import { ConvexError, v } from "convex/values"
 import {
   action,
@@ -724,7 +725,8 @@ const runVisitorMessageTurn = async (
       const toolAwareSystemPrompt = [
         buildToolAwareSystemPrompt(systemPrompt, activeTools),
         shop ? buildShopGuidance(shop, Date.now()) : null,
-        booking ? buildBookingGuidance(booking) : null,
+        booking ? buildBookingGuidance(booking, Date.now()) : null,
+        answerInLanguage(promptText),
       ]
         .filter(Boolean)
         .join("\n\n")

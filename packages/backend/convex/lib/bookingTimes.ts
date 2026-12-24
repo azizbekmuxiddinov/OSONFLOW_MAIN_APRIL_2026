@@ -279,9 +279,8 @@ export const freeStarts = ({
   return [...starts].sort((left, right) => left - right)
 }
 
-/** "09:00 to 12:30 every 30 min, 15:00": a day's free times in few words. */
-export const describeStarts = (starts: number[], minutes: number) => {
-  const step = stepFor(minutes)
+/** Start times that follow each other without a gap, as one run each. */
+const runsOf = (starts: number[], step: number) => {
   const runs: number[][] = []
 
   for (const start of starts) {
@@ -295,6 +294,21 @@ export const describeStarts = (starts: number[], minutes: number) => {
   }
 
   return runs
+}
+
+/** The same free times for a customer's eyes: "09:00-12:30", "15:00". */
+export const spansOf = (starts: number[], minutes: number) =>
+  runsOf(starts, stepFor(minutes)).flatMap((run) =>
+    run.length > 3
+      ? [`${clockOf(run[0]!)}-${clockOf(run[run.length - 1]!)}`]
+      : run.map(clockOf)
+  )
+
+/** "09:00 to 12:30 every 30 min, 15:00": a day's free times in few words. */
+export const describeStarts = (starts: number[], minutes: number) => {
+  const step = stepFor(minutes)
+
+  return runsOf(starts, step)
     .map((run) =>
       run.length > 3
         ? `${clockOf(run[0]!)} to ${clockOf(run[run.length - 1]!)} every ${step} min`

@@ -13,16 +13,25 @@ import {
 import {
   customerGaveAddress,
   customerGavePhone,
+  customerSaidYes,
   customerSawTotal,
   deliveryFeeFor,
   describeLine,
   describeQuote,
   formatSom,
+  lastExchange,
+  nameBesidePhone,
   normalizePhone,
+  phoneGiven,
   type ChatLine,
   type Quote,
   type RequestedLine,
 } from "../../../lib/shop"
+import {
+  orderSentences,
+  sendThis,
+  speechOf,
+} from "../../../lib/chatSentences"
 import type { PromoQuoteResult } from "../../promos"
 import { supportAgent } from "../agents/supportAgent"
 
@@ -169,8 +178,19 @@ export const loadChat = async (
     })
 }
 
-const showQuote = (quote: Quote, lead: string) =>
-  `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, ${quote.discount === undefined ? "" : "the discount, "}delivery and the total written in full digits (${formatSom(quote.total)}), with their address and phone, and ask them to confirm. Payment is in cash on delivery.`
+const showQuote = (
+  quote: Quote,
+  lead: string,
+  customer: { chat: ChatLine[]; phone: string; address: string }
+) => {
+  const speech = speechOf(customer.chat)
+
+  if (speech) {
+    return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Ask the customer to confirm.${sendThis(orderSentences(speech).askYes(quote, customer.phone, customer.address))}`
+  }
+
+  return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, ${quote.discount === undefined ? "" : "the discount, "}delivery and the total written in full digits (${formatSom(quote.total)}), with their address and phone, and ask them to confirm. Payment is in cash on delivery.`
+}
 
 export const buildShopTools = (
   organizationId: string,
@@ -203,19 +223,27 @@ export const buildShopTools = (
           return "Missing thread ID"
         }
 
-        const items: RequestedLine[] = args.items.map((item) => ({
-          product: item.product,
-          quantity: item.quantity,
-          ...(item.option?.trim() ? { option: item.option.trim() } : {}),
-        }))
         const chat = await loadChat(ctx, ctx.threadId)
+        const saidYes = customerSaidYes(chat)
+        const items: RequestedLine[] = await ctx.runQuery(
+          (internal as any).system.shop.settleOptions,
+          {
+            organizationId,
+            chat,
+            items: args.items.map((item) => ({
+              product: item.product,
+              quantity: item.quantity,
+              ...(item.option?.trim() ? { option: item.option.trim() } : {}),
+            })),
+          }
+        )
         const promoCode = args.promo_code?.trim().slice(0, 60) || undefined
 
         if (promoCode && !customerTypedCode(promoCode, chat)) {
           return "The customer has not typed that promo code. Never suggest, complete or guess a code. Call again without promo_code, or with exactly what they typed."
         }
 
-        const typedPhone = normalizePhone(args.phone ?? "")
+        const typedPhone = normalizePhone(args.phone ?? "") ?? phoneGiven(chat)
         const priced: PromoQuoteResult = promoCode
           ? await ctx.runMutation((internal as any).system.promos.quote, {
               organizationId,
@@ -266,7 +294,7 @@ export const buildShopTools = (
             order.status === "new" && order.items.length === items.length
         )?.total
 
-        if (!quote && !(args.confirmed && repeatedTotal)) {
+        if (!quote && !((args.confirmed || saidYes) && repeatedTotal)) {
           return `The order cannot be placed yet:\n- ${(priced as { problems: string[] }).problems.join("\n- ")}`
         }
 
@@ -297,15 +325,23 @@ export const buildShopTools = (
           return `${quote ? `${problemLead}Prices so far:\n${describeQuote(quote)}\n\n` : ""}The order is NOT placed yet. Still needed from the customer: ${missing.join(" and ")}. Ask for it; never fill it in yourself.`
         }
 
+        const customer = { chat, phone: phone!, address }
         const agreedTotal = quote?.total ?? repeatedTotal!
 
-        if (!args.confirmed || codeProblem) {
-          await remember(quote!)
+        // A plain yes to this very total counts even when the assistant forgets
+        // to pass it on.
+        const isConfirmed =
+          args.confirmed ||
+          (saidYes && customerSawTotal(agreedTotal, lastExchange(chat)))
+
+        if (quote && (!isConfirmed || codeProblem)) {
+          await remember(quote)
           return showQuote(
-            quote!,
+            quote,
             codeProblem
               ? `${problemLead}The exact price without it:`
-              : "The exact price:"
+              : "The exact price:",
+            customer
           )
         }
 
@@ -324,7 +360,8 @@ export const buildShopTools = (
             quote,
             shown?.promoCode && !promoCode && shown.total !== quote.total
               ? `The customer was last shown ${formatSom(shown.total)} with the promo code ${shown.promoCode}. ${shop.promoKeys.length ? "This is the price without it. If they still want the code, call again with promo_code." : "That code no longer works. Tell the customer that. The price without it:"}`
-              : "The customer has not been shown this total yet, so they cannot have agreed to it."
+              : "The customer has not been shown this total yet, so they cannot have agreed to it.",
+            customer
           )
         }
 
@@ -335,7 +372,9 @@ export const buildShopTools = (
             threadId: ctx.threadId,
             items,
             agreedTotal,
-            customerName: args.customer_name?.trim().slice(0, 80) ?? "",
+            customerName:
+              args.customer_name?.trim().slice(0, 80) ||
+              nameBesidePhone(phone!, chat, address),
             phone: phone!,
             address: address.slice(0, 300),
             note: args.note?.trim().slice(0, 500) || undefined,
@@ -343,9 +382,11 @@ export const buildShopTools = (
           }
         )
 
+        const speech = speechOf(chat)
+
         switch (result.status) {
           case "placed":
-            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, cash on delivery. Tell the customer it is accepted, with the order number.`
+            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, cash on delivery. Tell the customer it is accepted, with the order number.${sendThis(speech && orderSentences(speech).placed(result.number, result.total))}`
           case "duplicate":
             return `This order was already placed as number ${result.number}. Nothing new was created. Tell the customer their order is accepted.`
           case "changed":
@@ -354,7 +395,8 @@ export const buildShopTools = (
               result.quote,
               result.codeProblem
                 ? `${result.codeProblem} Tell the customer that. The price without it:`
-                : "The price has just changed."
+                : "The price has just changed.",
+              customer
             )
           default:
             return `The order cannot be placed:\n- ${result.problems.join("\n- ")}`
@@ -438,11 +480,11 @@ export const buildShopGuidance = (shop: ShopChatContext, now: number) => {
   )
 
   return `## Selling
-You can sell this shop's products in this chat (${shop.productCount} on the list). ${delivery} Payment is only in cash on delivery: never offer cards, transfers or payment links.
+You can sell this shop's products in this chat (${shop.productCount} on the list). ${delivery} Payment is only in cash on delivery: never offer cards, transfers or payment links. Write prices as so'm in Uzbek and English, сум in Russian, сўм in Uzbek Cyrillic.
 
 - For anything about what is sold, prices, sizes or stock, call **${FIND_PRODUCTS_TOOL}** first, on every such message. Its prices and stock win over anything else you know. Never name a product or price it did not return, and never offer a discount.
 - If a result has a photo, put its ![...](...) in your answer exactly as given, for at most three products.
-- To take an order, ask in one short message for what is missing: which product and size, how many, delivery address, phone number. Then call **${PLACE_ORDER_TOOL}** with confirmed: false, show the customer what it returns, and ask them to confirm.
+- To take an order, ask in one short message for what is missing: which product and size, how many, delivery address, phone number. Then call **${PLACE_ORDER_TOOL}** with confirmed: false, send the customer the text it gives you, word for word.
 - When they agree, call **${PLACE_ORDER_TOOL}** again with the same details and confirmed: true. An order exists only after that call says it is placed: never tell a customer it is accepted before.${
     shop.promoKeys.length
       ? `\n- If the customer types a promo code, pass it in promo_code on every **${PLACE_ORDER_TOOL}** call and tell them what comes back. It can only be checked together with an order. Never bring up, suggest or guess a code, and if they ask for one, say they can type it here if they have it.`

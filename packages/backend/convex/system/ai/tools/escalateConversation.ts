@@ -16,6 +16,6 @@ export const escalateConversation = createTool({
 
         // Returned to the model, not to the visitor: it writes the sentence the
         // visitor actually reads, in their language and the brand's voice.
-        return "The conversation has been escalated to a human operator. Tell the user a teammate will pick this up shortly."
+        return "The conversation has been escalated to a human operator. Tell the user, in the language they write in, that a person from the team will answer here soon (Uzbek: xodimimiz, Russian: наш сотрудник)."
     },
 });

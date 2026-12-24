@@ -22,6 +22,7 @@ import type * as lib_bookings from "../lib/bookings.js";
 import type * as lib_broadcastContext from "../lib/broadcastContext.js";
 import type * as lib_chatAttachments from "../lib/chatAttachments.js";
 import type * as lib_chatReply from "../lib/chatReply.js";
+import type * as lib_chatSentences from "../lib/chatSentences.js";
 import type * as lib_contactSessionIdentity from "../lib/contactSessionIdentity.js";
 import type * as lib_conversationChannel from "../lib/conversationChannel.js";
 import type * as lib_conversationPriority from "../lib/conversationPriority.js";
@@ -220,6 +221,7 @@ declare const fullApi: ApiFromModules<{
   "lib/broadcastContext": typeof lib_broadcastContext;
   "lib/chatAttachments": typeof lib_chatAttachments;
   "lib/chatReply": typeof lib_chatReply;
+  "lib/chatSentences": typeof lib_chatSentences;
   "lib/contactSessionIdentity": typeof lib_contactSessionIdentity;
   "lib/conversationChannel": typeof lib_conversationChannel;
   "lib/conversationPriority": typeof lib_conversationPriority;
