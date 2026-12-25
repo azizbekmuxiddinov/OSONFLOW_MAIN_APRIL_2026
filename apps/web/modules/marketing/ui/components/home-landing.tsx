@@ -6,6 +6,7 @@ import {
   startLandingSmoothScroll,
   wantsSmoothScroll,
 } from "./landing-smooth-scroll"
+import { Compare } from "./site/compare"
 import { Samples } from "./site/developers"
 import { Ending } from "./site/ending"
 import { Hero } from "./site/hero"
@@ -83,6 +84,16 @@ export const HomeLandingPage = () => {
         <section className="gx-sec">
           <div className="gx-rail gx-say">
             <InkIn text="Your customers stop waiting. Your team stops repeating itself. Nobody has to guess." />
+          </div>
+        </section>
+
+        <section className="gx-sec" id="compare">
+          <div className="gx-rail">
+            <Head label="Before and after" title="Same night, same customers">
+              Monday, 9:00. Drag the line to see what is waiting for you. The
+              inbox is real, the shop is a sample.
+            </Head>
+            <Compare />
           </div>
         </section>
 

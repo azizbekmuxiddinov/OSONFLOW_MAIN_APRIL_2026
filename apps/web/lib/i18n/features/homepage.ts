@@ -308,4 +308,30 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Har bir belgi bir soat.",
     ru: "Каждый знак это один час.",
   },
+  "Before and after": { uz: "Oldin va keyin", ru: "До и после" },
+  "Same night, same customers": {
+    uz: "O'sha tun, o'sha mijozlar",
+    ru: "Та же ночь, те же клиенты",
+  },
+  "Monday, 9:00. Drag the line to see what is waiting for you. The inbox is real, the shop is a sample.":
+    {
+      uz: "Dushanba, 9:00. Chiziqni suring va sizni nima kutayotganini ko'ring. Inbox haqiqiy, do'kon namunaviy.",
+      ru: "Понедельник, 9:00. Потяните линию и посмотрите, что вас ждёт. Входящие настоящие, магазин для примера.",
+    },
+  "Without Osonflow": { uz: "Osonflowsiz", ru: "Без Osonflow" },
+  "With Osonflow": { uz: "Osonflow bilan", ru: "С Osonflow" },
+  "Compare the two inboxes": {
+    uz: "Ikki inboxni solishtiring",
+    ru: "Сравните два варианта входящих",
+  },
+  "The inbox without Osonflow: eight customers wrote overnight and nobody has answered.":
+    {
+      uz: "Osonflowsiz inbox: tunda sakkiz mijoz yozgan, hech kim javob bermagan.",
+      ru: "Входящие без Osonflow: за ночь написали восемь клиентов, и никто не ответил.",
+    },
+  "The same inbox with Osonflow: seven are answered and one is waiting for a person.":
+    {
+      uz: "Osonflow bilan o'sha inbox: yettitasiga javob berilgan, bittasi jamoani kutyapti.",
+      ru: "Те же входящие с Osonflow: семерым ответили, один ждёт сотрудника.",
+    },
 }

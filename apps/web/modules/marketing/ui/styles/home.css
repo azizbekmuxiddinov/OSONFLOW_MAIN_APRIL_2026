@@ -1100,6 +1100,105 @@ html:is([lang="ru"], [lang="uz"]) .site .gx-chapter h2 {
   }
 }
 
+/* -------------------------------------------------------------- compare */
+.gx-compare__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.gx-compare__sides button {
+  padding: 16px var(--pad);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink-2);
+  outline-offset: -2px;
+  transition:
+    background-color 400ms var(--ease),
+    color 400ms var(--ease);
+}
+.gx-compare__sides button:last-child {
+  text-align: right;
+}
+.gx-compare__sides button:hover {
+  color: var(--ink);
+}
+.gx-compare__sides button[data-on] {
+  background: var(--ask);
+  color: var(--ink);
+}
+.gx-compare__sides button:last-child[data-on] {
+  background: var(--ultra);
+  color: #fff;
+}
+.gx-compare__view {
+  position: relative;
+  overflow: hidden;
+  background: #f3f0f8;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gx-compare__view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 8;
+}
+.gx-compare__view picture + picture {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 1200ms var(--ease);
+}
+.gx-compare__line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 1200ms var(--ease);
+}
+.gx-compare__view[data-held] > *,
+.gx-compare__view[data-held] .gx-compare__line > span {
+  transition: none;
+}
+.gx-compare__line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  background: var(--ultra);
+}
+.gx-compare__line > span {
+  position: absolute;
+  top: 50%;
+  left: -24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  background: var(--ultra);
+  color: #fff;
+  pointer-events: auto;
+  transition: transform 1200ms var(--ease);
+}
+.gx-compare__line svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 300ms var(--ease);
+}
+.gx-compare__view:hover svg:first-child {
+  transform: translateX(-2px);
+}
+.gx-compare__view:hover svg:last-child {
+  transform: translateX(2px);
+}
+@media (min-width: 700px) {
+  .gx-compare__view img {
+    aspect-ratio: 16 / 10;
+  }
+}
+
 /* ---------------------------------------------------------------- voice */
 /* The sound runs from one edge of the screen to the other. */
 .gx-voice {
