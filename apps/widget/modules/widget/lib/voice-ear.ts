@@ -40,6 +40,10 @@ export class VoiceEar {
   join(node: AudioNode) {
     if (this.analyser?.context !== node.context) {
       this.analyser = node.context.createAnalyser()
+      // About a twentieth of a second, whatever the rate.
+      this.wave = new Float32Array(
+        node.context.sampleRate > 30_000 ? 2048 : 1024
+      )
       this.analyser.fftSize = this.wave.length
     }
     node.connect(this.analyser)

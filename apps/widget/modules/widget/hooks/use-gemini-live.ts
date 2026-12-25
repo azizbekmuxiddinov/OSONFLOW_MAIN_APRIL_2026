@@ -42,6 +42,10 @@ type GeminiTokenResponse = {
 
 const INPUT_SAMPLE_RATE = 16000
 const DEFAULT_OUTPUT_SAMPLE_RATE = 24000
+// The voice arrives in pieces of a twenty fifth of a second. When the last one
+// has already been played, this much is kept in hand so that a slow connection
+// makes one short pause instead of a stutter.
+const PLAYBACK_CUSHION_SECONDS = 0.12
 
 const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
   let binary = ""
@@ -323,7 +327,10 @@ export const useGeminiLive = () => {
     mimeType?: string,
     generation = playbackGenerationRef.current
   ) => {
-    const outputContext = outputContextRef.current ?? new AudioContext()
+    // At the voice's own rate the pieces meet exactly, with no clicks between.
+    const outputContext =
+      outputContextRef.current ??
+      new AudioContext({ sampleRate: parseSampleRate(mimeType) })
     outputContextRef.current = outputContext
 
     if (outputContext.state === "suspended") {
@@ -351,7 +358,14 @@ export const useGeminiLive = () => {
       activeOutputSourcesRef.current.delete(source)
       source.disconnect()
     }
-    const startAt = Math.max(outputContext.currentTime, playbackTimeRef.current)
+    const next =
+      playbackTimeRef.current > outputContext.currentTime
+        ? playbackTimeRef.current
+        : outputContext.currentTime + PLAYBACK_CUSHION_SECONDS
+    const startAt =
+      outputContext.sampleRate === sampleRate
+        ? Math.round(next * sampleRate) / sampleRate
+        : next
 
     if (generation !== playbackGenerationRef.current) {
       activeOutputSourcesRef.current.delete(source)
