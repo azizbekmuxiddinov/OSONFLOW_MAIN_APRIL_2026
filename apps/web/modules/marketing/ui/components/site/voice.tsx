@@ -11,12 +11,12 @@ import { useClipSteps } from "./use-clip-steps"
 /** Word for word what was said in the filmed call, in each language. */
 const LINES = [
   { who: "ask", text: "Hi, do you deliver on Sundays?" },
-  { who: "us", text: "Yes, we deliver every day, including Sundays!" },
-  { who: "ask", text: "Oh, great. And how much is it?" },
   {
     who: "us",
-    text: "Delivery in Tashkent is 25 000 so'm, free for orders over 500 000 so'm.",
+    text: "Yes, our couriers deliver every day, including Sundays.",
   },
+  { who: "ask", text: "Oh, great. And how much is it?" },
+  { who: "us", text: "Delivery in Tashkent costs 25 000 so'm." },
 ] as const
 
 /**

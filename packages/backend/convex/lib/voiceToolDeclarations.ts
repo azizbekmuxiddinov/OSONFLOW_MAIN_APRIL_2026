@@ -1,5 +1,5 @@
 import { Doc } from "../_generated/dataModel"
-import { Type } from "@google/genai"
+import { Behavior, Type } from "@google/genai"
 import {
   buildGoogleSheetsToolGuidance,
   buildOpenAIToolParameters,
@@ -43,6 +43,8 @@ export const buildGeminiVoiceTools = (
       ...tools.map((tool) => ({
       name: tool.name,
       description: tool.description,
+      // Newer models talk on while a tool runs unless told to wait for it.
+      behavior: Behavior.BLOCKING,
       parameters: {
         type: Type.OBJECT,
         properties: Object.fromEntries(
@@ -65,7 +67,7 @@ export const buildGeminiVoiceTools = (
       },
       })),
       ...(resolveVoiceCallSettings(voiceCallSettings).autoEndOnGoodbye
-        ? [buildEndCallGeminiDeclaration()]
+        ? [{ ...buildEndCallGeminiDeclaration(), behavior: Behavior.BLOCKING }]
         : []),
     ],
   },

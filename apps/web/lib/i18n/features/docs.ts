@@ -657,17 +657,17 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Assalomu alaykum. Yakshanba kuni yetkazib berasizlarmi?",
     ru: "Здравствуйте. А вы доставляете по воскресеньям?",
   },
-  "Yes, we deliver every day, including Sundays!": {
-    uz: "Ha, albatta! Biz har kuni, shu jumladan, yakshanba kuni ham yetkazib beramiz.",
-    ru: "Да, конечно, мы доставляем заказы каждый день.",
+  "Yes, our couriers deliver every day, including Sundays.": {
+    uz: "Vaalaykum assalom, biz yakshanba kunlari ham yetkazib berish xizmatini ko'rsatamiz.",
+    ru: "Да, наши курьеры доставляют заказы каждый день, включая воскресенье.",
   },
   "Oh, great. And how much is it?": {
     uz: "Zo'r, narxi qancha bo'ladi?",
     ru: "Отлично. А сколько стоит доставка?",
   },
-  "Delivery in Tashkent is 25 000 so'm, free for orders over 500 000 so'm.": {
-    uz: "Toshkent ichida yetkazib berish 25 000 so'm, 500 000 so'mdan yuqori buyurtmalar uchun esa bepul.",
-    ru: "Доставка по Ташкенту 25 000 сум, а от 500 000 бесплатно.",
+  "Delivery in Tashkent costs 25 000 so'm.": {
+    uz: "Toshkent bo'ylab yetkazib berish xizmati 25 000 so'm turadi.",
+    ru: "Доставка по Ташкенту стоит 25 000 сумов.",
   },
   "A real call with a sample shop, pauses shortened": {
     uz: "Namuna do'kon bilan haqiqiy qo'ng'iroq, pauzalar qisqartirilgan",

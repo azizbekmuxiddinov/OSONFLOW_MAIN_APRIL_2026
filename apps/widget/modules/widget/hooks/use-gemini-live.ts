@@ -15,6 +15,7 @@ import {
   widgetSettingsAtom,
 } from "../atoms/widget-atoms"
 import { usePersistedVoiceConversation } from "./use-persisted-voice-conversation"
+import { useWidgetWords } from "./use-widget-words"
 import { useVoiceCallAutoEnd } from "./use-voice-call-auto-end"
 import { VoiceEar } from "../lib/voice-ear"
 
@@ -118,10 +119,12 @@ export const useGeminiLive = () => {
   const contactSessionId = useAtomValue(
     contactSessionIdAtomFamily(organizationId || "")
   )
+  const { language, words } = useWidgetWords()
   const executeAssistantTool = useAction(api.public.assistantTools.execute)
   const { finishConversation, persistedTranscript, persistTranscriptMessage } =
     usePersistedVoiceConversation("gemini_live")
   const sessionRef = useRef<Session | null>(null)
+  const attemptRef = useRef(0)
   const localStreamRef = useRef<MediaStream | null>(null)
   const inputContextRef = useRef<AudioContext | null>(null)
   const outputContextRef = useRef<AudioContext | null>(null)
@@ -558,6 +561,7 @@ export const useGeminiLive = () => {
   }
 
   const endCall = () => {
+    attemptRef.current++
     try {
       sessionRef.current?.sendRealtimeInput({ audioStreamEnd: true })
       sessionRef.current?.close()
@@ -584,6 +588,85 @@ export const useGeminiLive = () => {
 
   endCallRef.current = endCall
 
+  const requestToken = async (backup: boolean) => {
+    const response = await fetch("/api/gemini-live-token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        organizationId,
+        contactSessionId,
+        agentId: agentId ?? undefined,
+        language,
+        backup,
+      }),
+    })
+    const { token, model, error } =
+      await parseJsonResponse<GeminiTokenResponse>(response)
+
+    if (!response.ok || !token || !model) {
+      throw new Error(error || "Unable to start Gemini Live.")
+    }
+
+    return { token, model }
+  }
+
+  /** Opens the call, or fails if Google turns it away before it begins. */
+  const openSession = async ({
+    token,
+    model,
+  }: {
+    token: string
+    model: string
+  }) => {
+    let begin = () => {}
+    let refuse = (_reason: Error) => {}
+    let begun = false
+    const accepted = new Promise<void>((resolve, reject) => {
+      begin = resolve
+      refuse = reject
+    })
+    // Also fails while the connection itself is being made.
+    accepted.catch(() => {})
+
+    const ai = new GoogleGenAI({
+      apiKey: token,
+      httpOptions: { apiVersion: "v1alpha" },
+    })
+    const session = await ai.live.connect({
+      model,
+      config: {
+        responseModalities: [Modality.AUDIO],
+      },
+      callbacks: {
+        onmessage: (message) => {
+          if (message.setupComplete) {
+            begun = true
+            begin()
+          }
+          handleServerMessage(message)
+        },
+        onerror: (event) => {
+          refuse(new Error(words.wentWrong))
+          if (begun) {
+            setError(event.message || "Gemini Live session error.")
+            setIsConnecting(false)
+          }
+        },
+        onclose: () => {
+          refuse(new Error(words.wentWrong))
+          if (begun) {
+            setIsConnected(false)
+            setIsConnecting(false)
+            setIsSpeaking(false)
+          }
+        },
+      },
+    })
+
+    await accepted
+    return session
+  }
+
   const startCall = async () => {
     if (!organizationId) {
       setError("Missing organization ID.")
@@ -595,59 +678,32 @@ export const useGeminiLive = () => {
       return
     }
 
+    const attempt = ++attemptRef.current
+
     setIsConnecting(true)
     setError(null)
     resetTranscriptState()
     addCallSeparator()
 
     try {
-      const tokenResponse = await fetch("/api/gemini-live-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          organizationId,
-          contactSessionId,
-          agentId: agentId ?? undefined,
-        }),
+      const token = await requestToken(false)
+      const session = await openSession(token).catch(async (reason) => {
+        if (attempt !== attemptRef.current) throw reason
+        return openSession(await requestToken(true))
       })
-      const tokenData =
-        await parseJsonResponse<GeminiTokenResponse>(tokenResponse)
 
-      if (!tokenResponse.ok || !tokenData.token || !tokenData.model) {
-        throw new Error(tokenData.error || "Unable to start Gemini Live.")
+      // Hung up while it was still connecting.
+      if (attempt !== attemptRef.current) {
+        session.close()
+        return
       }
 
-      const ai = new GoogleGenAI({
-        apiKey: tokenData.token,
-        httpOptions: { apiVersion: "v1alpha" },
-      })
-
-      const session = await ai.live.connect({
-        model: tokenData.model,
-        config: {
-          responseModalities: [Modality.AUDIO],
-        },
-        callbacks: {
-          onopen: () => {
-            setIsConnected(true)
-            setIsConnecting(false)
-          },
-          onmessage: handleServerMessage,
-          onerror: (event) => {
-            setError(event.message || "Gemini Live session error.")
-            setIsConnecting(false)
-          },
-          onclose: () => {
-            setIsConnected(false)
-            setIsConnecting(false)
-            setIsSpeaking(false)
-          },
-        },
-      })
-
       sessionRef.current = session
+      setIsConnected(true)
+      setIsConnecting(false)
       await startInputCapture(session)
     } catch (err) {
+      if (attempt !== attemptRef.current) return
       endCall()
       setError(
         err instanceof Error ? err.message : "Unable to start Gemini Live."

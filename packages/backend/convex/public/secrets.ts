@@ -12,6 +12,12 @@ import {
 } from "../lib/voiceToolDeclarations"
 import { filterAssistantToolsByIds } from "../system/assistantTools/getChatTools"
 import type { VoiceCallSettings } from "../lib/voiceCallSettings"
+import {
+  GEMINI_ACCENT_INSTRUCTION,
+  backupGeminiLiveModel,
+  geminiSpeechLanguage,
+  resolveGeminiLiveModel,
+} from "../lib/geminiLive"
 
 type RealtimeSettings = {
   enabled?: boolean
@@ -38,7 +44,13 @@ const geminiLiveInstructions = (
   prompt: string | undefined,
   tools: Doc<"assistantTools">[],
   voiceCallSettings?: VoiceCallSettings
-) => buildVoiceToolInstructions(prompt, tools, voiceCallSettings)
+) =>
+  [
+    buildVoiceToolInstructions(prompt, tools, voiceCallSettings),
+    GEMINI_ACCENT_INSTRUCTION,
+  ]
+    .filter(Boolean)
+    .join("\n\n")
 
 const defaultVoiceTools = (): Doc<"assistantTools">[] => [
   {
@@ -246,6 +258,10 @@ export const createGeminiLiveToken = action({
     organizationId: v.string(),
     contactSessionId: v.id("contactSessions"),
     agentId: v.optional(v.string()),
+    // The widget's language: "uz", "ru" or "en".
+    language: v.optional(v.string()),
+    // Google refused the call on the first model, so use the other one.
+    backup: v.optional(v.boolean()),
   },
   handler: async (
     ctx: any,
@@ -253,6 +269,8 @@ export const createGeminiLiveToken = action({
       organizationId: string
       contactSessionId: string
       agentId?: string
+      language?: string
+      backup?: boolean
     }
   ): Promise<TokenActionResponse> => {
     try {
@@ -329,8 +347,10 @@ export const createGeminiLiveToken = action({
         }
       }
 
-      const model =
-        liveSettings.model || "gemini-2.5-flash-native-audio-preview-12-2025"
+      const chosenModel = resolveGeminiLiveModel(liveSettings.model)
+      const model = args.backup
+        ? backupGeminiLiveModel(chosenModel)
+        : chosenModel
       const voice = liveSettings.voice || "Kore"
       const configuredVoiceTools: Doc<"assistantTools">[] = await ctx.runQuery(
         internal.system.assistantTools.listEnabledForOrganization,
@@ -370,6 +390,7 @@ export const createGeminiLiveToken = action({
                 voiceConfig: {
                   prebuiltVoiceConfig: { voiceName: voice },
                 },
+                languageCode: geminiSpeechLanguage(args.language),
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},

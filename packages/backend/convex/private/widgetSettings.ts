@@ -14,6 +14,7 @@ import {
   DEFAULT_IMAGE_UPLOAD_POLICY,
   IMAGE_UPLOAD_POLICY_BOUNDS,
 } from "../lib/chatAttachments"
+import { DEFAULT_GEMINI_LIVE_MODEL } from "../lib/geminiLive"
 
 const DEFAULT_THEME = {
   primaryColor: "#000000",
@@ -497,7 +498,7 @@ const createDefaultWidgetSettings = (): WidgetSettingsSnapshot => ({
   },
   geminiLiveSettings: {
     enabled: false,
-    model: "gemini-2.5-flash-native-audio-preview-12-2025",
+    model: DEFAULT_GEMINI_LIVE_MODEL,
     voice: "Kore",
   },
   voiceCallSettings: {
@@ -928,7 +929,7 @@ const normalizeSnapshot = (
       model:
         snapshot.geminiLiveSettings?.model ??
         fallback.geminiLiveSettings?.model ??
-        "gemini-2.5-flash-native-audio-preview-12-2025",
+        DEFAULT_GEMINI_LIVE_MODEL,
       voice:
         snapshot.geminiLiveSettings?.voice ??
         fallback.geminiLiveSettings?.voice ??
