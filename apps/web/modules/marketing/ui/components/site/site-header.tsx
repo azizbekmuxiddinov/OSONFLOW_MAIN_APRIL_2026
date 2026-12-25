@@ -11,6 +11,8 @@ import { Mark } from "./mark"
 
 const LINKS = [
   { href: "/#experience", label: "Live demo" },
+  { href: "/#tour", label: "Product" },
+  { href: "/#developers", label: "Developers" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },
 ]
@@ -23,14 +25,14 @@ function Account({ onNavigate }: { onNavigate?: () => void }) {
     return (
       <>
         <Link
-          className="head__signin"
+          className="gx-bar__signin"
           href={appPath("/sign-in")}
           onClick={onNavigate}
         >
           Sign in
         </Link>
         <Link
-          className="btn2 btn2--ultra"
+          className="gx-bar__cta"
           href={appPath("/sign-up")}
           onClick={onNavigate}
         >
@@ -43,13 +45,15 @@ function Account({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <Link
-        className="btn2 btn2--ultra"
+        className="gx-bar__cta"
         href={appPath(orgLoaded && !organization ? "/org-selection" : "/home")}
         onClick={onNavigate}
       >
         Open dashboard
       </Link>
-      <UserButton />
+      <span className="gx-bar__user">
+        <UserButton />
+      </span>
     </>
   )
 }
@@ -71,7 +75,7 @@ export function SiteHeader() {
       setOpen(false)
       toggle.current?.focus()
     }
-    const wide = matchMedia("(min-width: 960px)")
+    const wide = matchMedia("(min-width: 1000px)")
     const onWide = () => wide.matches && setOpen(false)
     addEventListener("keydown", onKey)
     wide.addEventListener("change", onWide)
@@ -83,18 +87,18 @@ export function SiteHeader() {
   }, [open])
 
   return (
-    <header className="head" data-open={open || undefined}>
-      <div className="head__bar">
+    <header className="gx-bar" data-open={open || undefined}>
+      <div className="gx-rail gx-bar__row">
         <Link
           aria-label="Osonflow home"
-          className="head__brand"
+          className="gx-brand"
           href="/"
           onClick={close}
         >
           <Mark />
           <span translate="no">Osonflow</span>
         </Link>
-        <nav aria-label="Primary" className="head__links">
+        <nav aria-label="Primary" className="gx-bar__links">
           {LINKS.map(({ href, label }) => (
             <Link
               aria-current={href === pathname ? "page" : undefined}
@@ -105,16 +109,16 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="head__end">
-          <LanguageSwitcher className="head__lang" compact display="code" />
-          <div className="head__account">
+        <div className="gx-bar__end">
+          <LanguageSwitcher className="gx-bar__lang" compact display="code" />
+          <div className="gx-bar__account">
             <Account />
           </div>
           <button
             aria-controls="site-menu"
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="head__toggle"
+            className="gx-bar__toggle"
             onClick={() => setOpen((value) => !value)}
             ref={toggle}
             type="button"
@@ -124,7 +128,7 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      <div className="head__panel" id="site-menu" inert={!open}>
+      <div className="gx-menu" id="site-menu" inert={!open}>
         <nav aria-label="Mobile">
           {LINKS.map(({ href, label }, i) => (
             <Link
@@ -137,7 +141,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="head__panel-end">
+        <div className="gx-menu__end">
           <Account onNavigate={close} />
         </div>
       </div>

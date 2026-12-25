@@ -1,9 +1,9 @@
 /* ============================================================
    The two pieces of the mark (components/site/lock.tsx).
 
-   Used by the public site and by sign in. The page around them sets
-   --ask, --ultra, --wait, --linen and --ease. On the site, wide
-   screens draw the long version; everywhere else the taller one.
+   Used by sign in and the dashboard's home. The page around them sets
+   --ask, --ultra, --wait, --linen and --ease. The taller version is
+   drawn unless the page asks for the wide one.
    ============================================================ */
 
 /* --u is one of the mark's own units: it is 40 of them tall. */
@@ -74,34 +74,4 @@
   font-weight: 600;
   letter-spacing: -0.035em;
   text-wrap: balance;
-}
-@media (min-width: 720px) {
-  :where(.site) .lock {
-    aspect-ratio: var(--wide) / 40;
-  }
-  :where(.site) .half {
-    --u: calc(100cqw / var(--wide));
-  }
-  :where(.site) .half > svg[data-fit="wide"] {
-    display: block;
-  }
-  :where(.site) .half > svg[data-fit="phone"] {
-    display: none;
-  }
-  :where(.site) .half[data-side="top"] .half__in {
-    left: calc(var(--u) * 37);
-    right: calc(var(--u) * 6);
-  }
-  :where(.site) .half[data-side="bottom"] .half__in {
-    left: calc(var(--u) * 7);
-    right: calc(var(--u) * 37);
-  }
-  :where(.site) .half__say {
-    font-size: 5.1cqw;
-    line-height: 1.06;
-    letter-spacing: -0.045em;
-  }
-  html:is([lang="ru"], [lang="uz"]) .half__say {
-    font-size: 4.3cqw;
-  }
 }

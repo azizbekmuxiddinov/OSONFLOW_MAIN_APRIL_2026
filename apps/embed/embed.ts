@@ -1,3 +1,8 @@
+import {
+  mountVoiceOrb,
+  orbBackground,
+  type VoiceOrb,
+} from "../../packages/ui/src/lib/voice-orb"
 import { EMBED_CONFIG } from "./config"
 import {
   chatBubbleIcon,
@@ -105,6 +110,8 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
   let container: HTMLDivElement | null = null
   let revealSurface: HTMLDivElement | null = null
   let button: HTMLButtonElement | null = null
+  let launcherOrb: VoiceOrb | null = null
+  let launcherOrbCanvas: HTMLCanvasElement | null = null
   let isOpen = false
   let hideTimer: number | null = null
   let launcherPromptTimer: number | null = null
@@ -824,16 +831,29 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
   }
 
   const getLauncherOrbMarkup = (): string => {
-    return `
-      <span class="echo-widget-voice-orb" aria-hidden="true">
-        <span class="echo-widget-voice-orb__pulse"></span>
-        <span class="echo-widget-voice-orb__gradient"></span>
-        <span class="echo-widget-voice-orb__shine"></span>
-        <span class="echo-widget-voice-orb__sweep"></span>
-        <span class="echo-widget-voice-orb__core"></span>
-        <span class="echo-widget-voice-orb__ripple"></span>
-      </span>
-    `
+    return `<span class="echo-widget-voice-orb" aria-hidden="true"></span>`
+  }
+
+  // The button is written again on every change of appearance; the drawing is
+  // made once and moved into the new button.
+  const placeLauncherOrb = () => {
+    const holder = button?.querySelector<HTMLElement>(".echo-widget-voice-orb")
+    if (!holder) {
+      return
+    }
+
+    const brand = launcherAppearance.launcherColor
+    holder.style.background = orbBackground(brand)
+
+    if (!launcherOrbCanvas) {
+      launcherOrbCanvas = document.createElement("canvas")
+      holder.appendChild(launcherOrbCanvas)
+      launcherOrb = mountVoiceOrb(launcherOrbCanvas, brand)
+      return
+    }
+
+    holder.appendChild(launcherOrbCanvas)
+    launcherOrb?.setBrand(brand)
   }
 
   const ensureLauncherStyles = () => {
@@ -844,149 +864,10 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     const style = document.createElement("style")
     style.id = LAUNCHER_STYLE_ID
     style.textContent = `
-      @keyframes echo-widget-orb-shape {
-        0%, 100% {
-          border-radius: 50%;
-          transform: scale(1) rotate(0deg);
-        }
-
-        50% {
-          border-radius: 44% 56% 53% 47% / 49% 44% 56% 51%;
-          transform: scale(1.08) rotate(8deg);
-        }
-      }
-
-      @keyframes echo-widget-orb-gradient {
-        0% {
-          transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
-        }
-
-        50% {
-          transform: translate3d(3%, 2%, 0) rotate(180deg) scale(1.06);
-        }
-
-        100% {
-          transform: translate3d(-3%, -2%, 0) rotate(360deg) scale(1);
-        }
-      }
-
-      @keyframes echo-widget-orb-core {
-        0%, 100% {
-          transform: scale(0.82);
-          opacity: 0.78;
-        }
-
-        50% {
-          transform: scale(1.18);
-          opacity: 1;
-        }
-      }
-
-      @keyframes echo-widget-orb-pulse-ripple {
-        0% {
-          box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.42);
-          opacity: 0.88;
-        }
-
-        72% {
-          box-shadow: 0 0 0 10px rgba(125, 211, 252, 0);
-          opacity: 0;
-        }
-
-        100% {
-          box-shadow: 0 0 0 10px rgba(125, 211, 252, 0);
-          opacity: 0;
-        }
-      }
-
-      @keyframes echo-widget-orb-sweep {
-        0% {
-          transform: translate3d(-140%, 110%, 0) rotate(34deg);
-          opacity: 0;
-        }
-
-        24% {
-          opacity: 0.72;
-        }
-
-        52% {
-          opacity: 0.34;
-        }
-
-        100% {
-          transform: translate3d(140%, -130%, 0) rotate(34deg);
-          opacity: 0;
-        }
-      }
-
-      @keyframes echo-widget-orb-click-ripple {
-        0% {
-          transform: scale(0.25);
-          opacity: 0.46;
-        }
-
-        100% {
-          transform: scale(2.15);
-          opacity: 0;
-        }
-      }
-
-      @keyframes echo-widget-voice-launcher-glow {
-        0%, 100% {
-          box-shadow:
-            0 16px 36px rgba(0, 0, 0, 0.28),
-            0 0 0 1px rgba(255, 255, 255, 0.08),
-            0 0 0 0 rgba(56, 189, 248, 0.18);
-        }
-
-        50% {
-          box-shadow:
-            0 18px 42px rgba(0, 0, 0, 0.34),
-            0 0 0 1px rgba(255, 255, 255, 0.12),
-            0 0 0 8px rgba(56, 189, 248, 0.08);
-        }
-      }
-
-      @keyframes echo-widget-voice-shimmer {
-        0% {
-          transform: translateX(-130%) skewX(-18deg);
-        }
-
-        100% {
-          transform: translateX(220%) skewX(-18deg);
-        }
-      }
-
       #echo-widget-button.echo-widget-button--voice {
         isolation: isolate;
         overflow: hidden;
         contain: paint;
-      }
-
-      #echo-widget-button.echo-widget-button--voice::before {
-        content: "";
-        position: absolute;
-        inset: 1px;
-        z-index: -1;
-        overflow: hidden;
-        border-radius: inherit;
-        background:
-          radial-gradient(circle at 17% 50%, rgba(56, 189, 248, 0.1), transparent 30%),
-          linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 54%, rgba(241,245,249,0.96) 100%);
-      }
-
-      #echo-widget-button.echo-widget-button--voice::after {
-        content: "";
-        position: absolute;
-        top: 1px;
-        bottom: 1px;
-        left: 1px;
-        z-index: 0;
-        width: 34%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, transparent, rgba(14,165,233,0.12), transparent);
-        animation: echo-widget-voice-shimmer 3.4s ease-in-out infinite;
-        pointer-events: none;
       }
 
       #echo-widget-button.echo-widget-button--voice > * {
@@ -1004,94 +885,23 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
       }
 
       .echo-widget-voice-orb {
-        position: relative;
-        display: inline-flex;
+        display: block;
         width: ${LAUNCHER_ORB_SIZE}px;
         height: ${LAUNCHER_ORB_SIZE}px;
         flex: 0 0 ${LAUNCHER_ORB_SIZE}px;
         overflow: hidden;
         border-radius: 50%;
-        clip-path: circle(50%);
-        -webkit-clip-path: circle(50%);
-        box-shadow:
-          inset 0 0 0 1px rgba(255, 255, 255, 0.38),
-          0 8px 18px rgba(14, 165, 233, 0.34);
-        animation: echo-widget-orb-shape 1.8s ease-in-out infinite;
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .echo-widget-voice-orb__pulse {
-        position: absolute;
-        inset: 3px;
-        z-index: 0;
-        border-radius: inherit;
-        animation: echo-widget-orb-pulse-ripple 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-      }
-
-      .echo-widget-voice-orb__gradient {
-        position: absolute;
-        inset: -8px;
-        z-index: 1;
-        background:
-          radial-gradient(circle at 28% 22%, rgba(238, 247, 126, 0.92), transparent 30%),
-          radial-gradient(circle at 72% 24%, rgba(139, 211, 255, 0.96), transparent 34%),
-          radial-gradient(circle at 46% 84%, rgba(0, 120, 224, 0.95), transparent 42%),
-          radial-gradient(circle at 86% 72%, rgba(4, 31, 43, 0.86), transparent 42%),
-          radial-gradient(circle at 20% 70%, rgba(96, 169, 129, 0.74), transparent 34%);
-        animation: echo-widget-orb-gradient 3.2s linear infinite;
-      }
-
-      .echo-widget-voice-orb__shine {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        background: conic-gradient(from 120deg, rgba(255,255,255,0.2), rgba(255,255,255,0), rgba(255,255,255,0.24), rgba(255,255,255,0));
-        mix-blend-mode: overlay;
-        opacity: 0.82;
-      }
-
-      .echo-widget-voice-orb__sweep {
-        position: absolute;
-        inset: -10px;
-        z-index: 3;
-        width: 18px;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.74), transparent);
-        filter: blur(0.5px);
-        animation: echo-widget-orb-sweep 2.7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-      }
-
-      .echo-widget-voice-orb__core {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        z-index: 4;
-        width: 9px;
-        height: 9px;
-        margin-left: -4.5px;
-        margin-top: -4.5px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.92);
-        box-shadow: 0 0 16px rgba(255, 255, 255, 0.72);
-        animation: echo-widget-orb-core 1.4s ease-in-out infinite;
-      }
-
-      .echo-widget-voice-orb__ripple {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        z-index: 5;
+      .echo-widget-voice-orb canvas {
+        display: block;
         width: 100%;
         height: 100%;
-        margin-left: -50%;
-        margin-top: -50%;
-        border-radius: inherit;
-        background: rgba(255, 255, 255, 0.52);
-        opacity: 0;
-        transform: scale(0.25);
-        pointer-events: none;
       }
 
-      #echo-widget-button.echo-widget-button--voice:active .echo-widget-voice-orb__ripple {
-        animation: echo-widget-orb-click-ripple 520ms ease-out;
+      #echo-widget-button.echo-widget-button--voice:hover .echo-widget-voice-orb {
+        transform: scale(1.06);
       }
 
       /* ── attention motions ───────────────────────────────────────────────
@@ -1410,20 +1220,6 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
       }
 
       @media (prefers-reduced-motion: reduce) {
-        #echo-widget-button.echo-widget-button--voice,
-        #echo-widget-button.echo-widget-button--voice::after,
-        .echo-widget-voice-orb,
-        .echo-widget-voice-orb__pulse,
-        .echo-widget-voice-orb__gradient,
-        .echo-widget-voice-orb__core,
-        .echo-widget-voice-orb__sweep,
-        .echo-widget-voice-orb__ripple {
-          animation-duration: 0.01ms !important;
-          animation-iteration-count: 1 !important;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
         #echo-widget-button[class*="echo-widget-attn--"],
         #echo-widget-button[class*="echo-widget-attn--"]::after,
         #echo-widget-launcher-prompt,
@@ -1500,7 +1296,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     button.style.borderRadius = hasVisibleLabel ? "9999px" : "50%"
     button.style.justifyContent = hasVisibleLabel ? "flex-start" : "center"
     button.style.background = isVoiceSurface
-      ? "rgba(255, 255, 255, 0.94)"
+      ? "#ffffff"
       : launcherAppearance.launcherColor
     button.style.color = isVoiceSurface
       ? "#0f172a"
@@ -1508,11 +1304,9 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     button.style.boxShadow = isVoiceSurface
       ? "0 16px 36px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08)"
       : `0 4px 24px ${toShadowColor(launcherAppearance.launcherColor)}`
-    // Cleared rather than "none" for the standard launcher: an inline value
-    // would override the attention motion applied by class.
-    button.style.animation = isVoiceLauncher
-      ? "echo-widget-voice-launcher-glow 2.8s ease-in-out infinite"
-      : ""
+    // Cleared rather than "none": an inline value would override the attention
+    // motion applied by class.
+    button.style.animation = ""
     button.setAttribute(
       "aria-label",
       isOpen
@@ -1530,6 +1324,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
       button.innerHTML = iconMarkup
     }
 
+    placeLauncherOrb()
     syncLauncherAttention()
     syncLauncherBadge()
     syncLauncherVisibility()
@@ -2337,6 +2132,9 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
       button.remove()
       button = null
     }
+    launcherOrb?.destroy()
+    launcherOrb = null
+    launcherOrbCanvas = null
     launcherBadge = null
     unreadCount = 0
     isLauncherPromptVisible = false

@@ -2,14 +2,14 @@ import Link from "next/link"
 
 import { LanguageSwitcher } from "@/components/i18n/language-switcher"
 import { marketingPath } from "@/lib/urls"
-import { manrope } from "@/modules/marketing/ui/components/site/manrope"
+import { siteFonts } from "@/modules/marketing/ui/components/site/fonts"
 import { Mark } from "@/modules/marketing/ui/components/site/mark"
 import { AuthStage } from "../components/auth-stage"
 import "../styles/auth.css"
 
 export const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className={`auth-page auth-split light ${manrope.variable}`}>
+    <div className={`auth-page auth-split light ${siteFonts}`}>
       <AuthStage>
         <header className="auth-head">
           <Link

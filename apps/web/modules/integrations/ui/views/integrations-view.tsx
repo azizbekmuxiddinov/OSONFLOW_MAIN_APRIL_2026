@@ -1717,7 +1717,8 @@ export const IntegrationsView = () => {
             <Disclosure summary="Meta app setup (for your developer)">
               <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
                 In Meta App Dashboard, open Instagram → Webhooks and make sure{" "}
-                <code className="font-mono text-foreground">messages</code> is
+                <code className="font-mono text-foreground">messages</code>{" "}
+is
                 subscribed. It&apos;s required for DMs and only needs doing
                 once. For production, switch the Meta app to Live mode and
                 complete App Review so any professional account can connect.
