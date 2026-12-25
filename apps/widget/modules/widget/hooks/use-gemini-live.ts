@@ -16,6 +16,7 @@ import {
 } from "../atoms/widget-atoms"
 import { usePersistedVoiceConversation } from "./use-persisted-voice-conversation"
 import { useVoiceCallAutoEnd } from "./use-voice-call-auto-end"
+import { VoiceEar } from "../lib/voice-ear"
 
 type TranscriptMessage =
   | {
@@ -123,6 +124,10 @@ export const useGeminiLive = () => {
   const processorRef = useRef<ScriptProcessorNode | null>(null)
   const inputSourceRef = useRef<MediaStreamAudioSourceNode | null>(null)
   const silenceGainRef = useRef<GainNode | null>(null)
+  const [ears] = useState(() => ({
+    customer: new VoiceEar(),
+    assistant: new VoiceEar(),
+  }))
   const playbackTimeRef = useRef(0)
   const playbackGenerationRef = useRef(0)
   const activeOutputSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set())
@@ -153,21 +158,17 @@ export const useGeminiLive = () => {
     onEndCall: () => endCallRef.current(),
   })
 
+  // Words arrive in pieces that carry their own spaces: " до", "став", "ляете".
+  // They are joined exactly as sent, or words break in the middle.
   const mergeTranscriptText = (currentText: string, incomingText: string) => {
-    if (!currentText) {
-      return incomingText
+    const incoming = incomingText.trimStart()
+
+    // Sometimes the whole line so far is sent again instead of the next piece.
+    if (currentText && incoming.startsWith(currentText)) {
+      return incoming
     }
 
-    if (incomingText.startsWith(currentText)) {
-      return incomingText
-    }
-
-    if (currentText.startsWith(incomingText)) {
-      return currentText
-    }
-
-    const joinWithoutSpace = /^[.,!?;:)\]%]/.test(incomingText)
-    return `${currentText}${joinWithoutSpace ? "" : " "}${incomingText}`.trim()
+    return `${currentText}${currentText ? incomingText : incoming}`
   }
 
   const persistFinalTranscript = (message: VoiceTranscriptMessage) => {
@@ -222,14 +223,14 @@ export const useGeminiLive = () => {
     rawText: string,
     { isFinal = false }: { isFinal?: boolean } = {}
   ) => {
-    const text = rawText.trim()
+    const draft = draftTranscriptRef.current[role]
+    const draftText = mergeTranscriptText(draft.text, rawText)
+    const nextText = draftText.trim()
 
-    if (!text) {
+    if (!nextText) {
       return
     }
 
-    const draft = draftTranscriptRef.current[role]
-    const nextText = mergeTranscriptText(draft.text, text)
     const nextTranscript = [...transcriptRef.current]
 
     if (draft.index >= 0 && nextTranscript[draft.index]?.role === role) {
@@ -239,7 +240,7 @@ export const useGeminiLive = () => {
       nextTranscript.push({ role, text: nextText })
     }
 
-    draft.text = nextText
+    draft.text = draftText
     syncTranscript(nextTranscript)
 
     if (isFinal) {
@@ -344,6 +345,7 @@ export const useGeminiLive = () => {
     const source = outputContext.createBufferSource()
     source.buffer = audioBuffer
     source.connect(outputContext.destination)
+    ears.assistant.join(source)
     activeOutputSourcesRef.current.add(source)
     source.onended = () => {
       activeOutputSourcesRef.current.delete(source)
@@ -468,7 +470,7 @@ export const useGeminiLive = () => {
       if (part.text && !hasOutputTranscription) {
         assistantTextBufferRef.current = mergeTranscriptText(
           assistantTextBufferRef.current,
-          part.text.trim()
+          part.text
         )
         updateTranscriptDraft("assistant", assistantTextBufferRef.current)
       }
@@ -530,6 +532,7 @@ export const useGeminiLive = () => {
     }
 
     source.connect(processor)
+    ears.customer.join(source)
     processor.connect(silenceGain)
     silenceGain.connect(inputContext.destination)
 
@@ -549,6 +552,8 @@ export const useGeminiLive = () => {
     }
 
     sessionRef.current = null
+    ears.customer.stop()
+    ears.assistant.stop()
     stopInputCapture()
     stopPlayback()
     void outputContextRef.current?.close()
@@ -645,6 +650,7 @@ export const useGeminiLive = () => {
     isConnecting,
     isConnected,
     transcript,
+    ears,
     error,
     startCall,
     endCall,

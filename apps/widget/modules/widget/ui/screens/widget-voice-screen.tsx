@@ -1,15 +1,18 @@
 import { ArrowLeftIcon } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
+import { VoiceOrb } from "@workspace/ui/components/voice-orb"
 import { useOpenAIRealtime } from "@/modules/widget/hooks/use-openai-realtime"
 import { useGeminiLive } from "@/modules/widget/hooks/use-gemini-live"
 import { useAtomValue } from "jotai"
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   activeVoiceProviderAtom,
   type WidgetMode,
 } from "../../atoms/widget-atoms"
 import { cn } from "@workspace/ui/lib/utils"
+import type { VoiceSound } from "@workspace/ui/lib/voice-orb"
+import type { VoiceEar } from "../../lib/voice-ear"
 import { useOpenHome } from "../../hooks/use-open-home"
 import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
 
@@ -23,8 +26,11 @@ type TranscriptMessage =
       id: string
     }
 
+type CallEars = { customer: VoiceEar; assistant: VoiceEar }
+
 type VoiceCallUIProps = {
   assistantName: string
+  ears: CallEars
   error?: string | null
   isConnected: boolean
   isConnecting: boolean
@@ -80,172 +86,69 @@ const VoiceEndCallIcon = ({ className }: { className?: string }) => (
   </svg>
 )
 
-const useMicrophoneActivity = (enabled: boolean) => {
-  const [level, setLevel] = useState(0)
-  const levelRef = useRef(0)
+/**
+ * The sound the ball follows: whoever is talking. The assistant's voice can
+ * go on after the call has finished sending it, so the label listens too.
+ */
+const useCallSound = (ears: CallEars, isConnected: boolean) => {
+  const [isHeard, setIsHeard] = useState(false)
+  const sound = useCallback(() => {
+    const assistant = ears.assistant.now()
+    return assistant.level > 0.03 ? assistant : ears.customer.now()
+  }, [ears])
 
   useEffect(() => {
-    if (!enabled) {
-      levelRef.current = 0
-      const resetFrame = window.requestAnimationFrame(() => setLevel(0))
-      return () => window.cancelAnimationFrame(resetFrame)
-    }
-
-    if (
-      typeof window === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia
-    ) {
-      levelRef.current = 0
-      return
-    }
-
-    let isCancelled = false
-    let animationFrame: number | null = null
-    let audioContext: AudioContext | null = null
-    let stream: MediaStream | null = null
-
-    const startAnalyser = async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-
-        if (isCancelled) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
-        }
-
-        const AudioContextConstructor =
-          window.AudioContext ||
-          (
-            window as Window & {
-              webkitAudioContext?: typeof AudioContext
-            }
-          ).webkitAudioContext
-
-        if (!AudioContextConstructor) {
-          return
-        }
-
-        audioContext = new AudioContextConstructor()
-        const source = audioContext.createMediaStreamSource(stream)
-        const analyser = audioContext.createAnalyser()
-        analyser.fftSize = 256
-        source.connect(analyser)
-
-        const data = new Uint8Array(analyser.fftSize)
-
-        const tick = () => {
-          analyser.getByteTimeDomainData(data)
-
-          let sum = 0
-          for (const value of data) {
-            const centered = (value - 128) / 128
-            sum += centered * centered
-          }
-
-          const rms = Math.sqrt(sum / data.length)
-          const nextLevel = Math.min(1, Math.max(0, (rms - 0.018) * 8))
-
-          if (Math.abs(nextLevel - levelRef.current) > 0.025) {
-            levelRef.current = nextLevel
-            setLevel(nextLevel)
-          }
-
-          animationFrame = window.requestAnimationFrame(tick)
-        }
-
-        tick()
-      } catch {
-        setLevel(0)
-        levelRef.current = 0
-      }
-    }
-
-    void startAnalyser()
-
+    if (!isConnected) return
+    let last = 0
+    const timer = window.setInterval(() => {
+      const now = performance.now()
+      if (ears.assistant.now().level > 0.05) last = now
+      // Long enough to bridge the breath between two sentences.
+      setIsHeard(last > 0 && now - last < 700)
+    }, 100)
     return () => {
-      isCancelled = true
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame)
-      }
-      stream?.getTracks().forEach((track) => track.stop())
-      void audioContext?.close()
-      levelRef.current = 0
+      window.clearInterval(timer)
+      setIsHeard(false)
     }
-  }, [enabled])
+  }, [ears, isConnected])
 
-  return level
+  return { isHeard, sound }
 }
 
-const VoiceOrb = ({
-  audioLevel,
+const CallOrb = ({
   disabled,
   isActive,
-  isSpeaking,
+  sound,
   onClick,
 }: {
-  audioLevel: number
   disabled: boolean
   isActive: boolean
-  isSpeaking: boolean
+  sound: () => VoiceSound
   onClick: () => void
 }) => {
   const { words } = useWidgetWords()
-  const activityScale = 1 + audioLevel * 0.12
-  const orbStyle = {
-    "--voice-orb-activity": activityScale.toFixed(3),
-  } as CSSProperties
+  const theme = useWidgetTheme()
 
   return (
     <button
       aria-label={isActive ? words.callActive : words.startCall}
       className={cn(
-        "group relative flex size-[min(52vw,204px)] shrink-0 items-center justify-center overflow-visible rounded-full transition-transform duration-300 outline-none focus-visible:ring-4 focus-visible:ring-sky-500/25",
+        "relative flex size-[min(56vw,220px)] shrink-0 items-center justify-center rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:ring-4 focus-visible:ring-zinc-950/20",
         !isActive && "hover:scale-[1.02] active:scale-[0.98]",
-        disabled && "cursor-wait opacity-75"
+        disabled && "cursor-wait"
       )}
       disabled={disabled || isActive}
       onClick={onClick}
-      style={orbStyle}
       type="button"
     >
-      <span
-        className={cn(
-          "pointer-events-none absolute -inset-3 rounded-full bg-sky-400/10 opacity-0 blur-xl transition-opacity duration-500",
-          isActive &&
-            "[animation:voice-orb-halo_1.7s_ease-in-out_infinite] opacity-100",
-          isSpeaking &&
-            "[animation:voice-orb-halo_0.9s_ease-in-out_infinite] bg-cyan-400/20"
-        )}
+      <VoiceOrb
+        brand={theme.primaryColor}
+        className="absolute inset-0"
+        halo
+        sound={sound}
       />
-      <span
-        className={cn(
-          "absolute inset-0 aspect-square overflow-hidden rounded-full ring-1 ring-black/5 will-change-transform [-webkit-clip-path:circle(50%)] [clip-path:circle(50%)]",
-          "[animation:voice-orb-idle_7s_ease-in-out_infinite]",
-          isActive &&
-            "[animation:voice-orb-listening_2.1s_ease-in-out_infinite]",
-          isSpeaking &&
-            "[animation:voice-orb-speaking_0.82s_ease-in-out_infinite]"
-        )}
-      >
-        <span
-          className={cn(
-            "absolute -inset-8 bg-[radial-gradient(circle_at_28%_22%,rgba(238,247,126,0.82),transparent_28%),radial-gradient(circle_at_72%_24%,rgba(139,211,255,0.95),transparent_34%),radial-gradient(circle_at_48%_82%,rgba(0,120,224,0.95),transparent_40%),radial-gradient(circle_at_84%_70%,rgba(4,31,43,0.86),transparent_42%),radial-gradient(circle_at_20%_70%,rgba(96,169,129,0.7),transparent_34%)] will-change-transform",
-            "[animation:voice-orb-gradient_9s_linear_infinite]",
-            isActive && "[animation-duration:4.8s]",
-            isSpeaking && "[animation-duration:1.7s]"
-          )}
-        />
-        <span className="absolute inset-0 [animation:voice-orb-spin_6s_linear_infinite] bg-[conic-gradient(from_120deg,rgba(255,255,255,0.16),rgba(255,255,255,0),rgba(255,255,255,0.22),rgba(255,255,255,0))] opacity-80 mix-blend-overlay" />
-        <span
-          className={cn(
-            "absolute inset-0 rounded-full bg-white/0",
-            (isSpeaking || audioLevel > 0.08) &&
-              "[animation:voice-orb-ripple_0.82s_ease-out_infinite] bg-[radial-gradient(circle_at_50%_50%,transparent_36%,rgba(255,255,255,0.26)_54%,transparent_72%)]"
-          )}
-        />
-      </span>
       {!isActive ? (
-        <span className="relative flex size-14 items-center justify-center rounded-full bg-white text-zinc-950 shadow-[0_18px_34px_-18px_rgba(15,23,42,0.55)]">
+        <span className="relative flex size-14 items-center justify-center rounded-full bg-white text-zinc-950">
           <VoiceCallIcon className="size-5" />
         </span>
       ) : null}
@@ -253,8 +156,15 @@ const VoiceOrb = ({
   )
 }
 
-const TranscriptBackControl = ({ onClick }: { onClick: () => void }) => {
+const TranscriptBackControl = ({
+  sound,
+  onClick,
+}: {
+  sound: () => VoiceSound
+  onClick: () => void
+}) => {
   const { words } = useWidgetWords()
+  const theme = useWidgetTheme()
   const [isPressed, setIsPressed] = useState(false)
   const timeoutRef = useRef<number | null>(null)
 
@@ -279,18 +189,15 @@ const TranscriptBackControl = ({ onClick }: { onClick: () => void }) => {
 
   return (
     <div className="relative -ml-0.5 flex size-12 items-center justify-center">
-      <span
-        aria-hidden="true"
+      <VoiceOrb
+        brand={theme.primaryColor}
         className={cn(
-          "pointer-events-none absolute inset-0 aspect-square [animation:voice-orb-idle_5.5s_ease-in-out_infinite] overflow-hidden rounded-full ring-1 ring-black/5 [-webkit-clip-path:circle(50%)] [clip-path:circle(50%)]",
+          "pointer-events-none absolute inset-0",
           isPressed &&
             "[animation:voice-back-orb-press_170ms_cubic-bezier(0.16,1,0.3,1)_both]"
         )}
-        style={{ "--voice-orb-activity": "1" } as CSSProperties}
-      >
-        <span className="absolute -inset-5 [animation:voice-orb-gradient_7s_linear_infinite] bg-[radial-gradient(circle_at_28%_22%,rgba(238,247,126,0.82),transparent_28%),radial-gradient(circle_at_72%_24%,rgba(139,211,255,0.95),transparent_34%),radial-gradient(circle_at_48%_82%,rgba(0,120,224,0.95),transparent_40%),radial-gradient(circle_at_84%_70%,rgba(4,31,43,0.86),transparent_42%),radial-gradient(circle_at_20%_70%,rgba(96,169,129,0.7),transparent_34%)]" />
-        <span className="absolute inset-0 [animation:voice-orb-spin_5s_linear_infinite] bg-[conic-gradient(from_120deg,rgba(255,255,255,0.16),rgba(255,255,255,0),rgba(255,255,255,0.22),rgba(255,255,255,0))] opacity-80 mix-blend-overlay" />
-      </span>
+        sound={sound}
+      />
       <Button
         aria-label={words.hideTranscript}
         className="relative z-10 size-8 rounded-full bg-transparent p-0 text-zinc-950 shadow-none transition-colors duration-200 hover:translate-y-0 hover:bg-transparent hover:text-zinc-950 active:translate-y-0"
@@ -439,6 +346,7 @@ const TranscriptView = ({
 
 const VoiceCallUI = ({
   assistantName,
+  ears,
   error,
   isConnected,
   isConnecting,
@@ -452,11 +360,11 @@ const VoiceCallUI = ({
   const { openHome } = useOpenHome()
   const [view, setView] = useState<"talk" | "transcript">("talk")
   const isActive = isConnected || isConnecting
-  const microphoneLevel = useMicrophoneActivity(isConnected)
+  const { isHeard, sound } = useCallSound(ears, isConnected)
   const canShowTranscript = isActive || transcript.length > 0
   const statusLabel = isConnecting
     ? words.connecting
-    : isSpeaking
+    : isSpeaking || isHeard
       ? words.speaking
       : isConnected
         ? words.listening
@@ -487,7 +395,10 @@ const VoiceCallUI = ({
           <div className="w-12">
             {canShowTranscript ? (
               view === "transcript" ? (
-                <TranscriptBackControl onClick={() => setView("talk")} />
+                <TranscriptBackControl
+                  onClick={() => setView("talk")}
+                  sound={sound}
+                />
               ) : (
                 <TranscriptOpenControl onClick={() => setView("transcript")} />
               )
@@ -518,12 +429,11 @@ const VoiceCallUI = ({
           <TranscriptView transcript={transcript} />
         ) : (
           <section className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
-            <VoiceOrb
-              audioLevel={microphoneLevel}
+            <CallOrb
               disabled={isConnecting}
               isActive={isActive}
-              isSpeaking={isSpeaking}
               onClick={startCall}
+              sound={sound}
             />
             {statusLabel ? (
               <p className="mt-7 text-[15px] font-medium text-zinc-700">
@@ -581,11 +491,13 @@ const OpenAIRealtimeVoice = ({
     isConnecting,
     error,
     transcript,
+    ears,
   } = useOpenAIRealtime()
 
   return (
     <VoiceCallUI
       assistantName={assistantName}
+      ears={ears}
       error={error}
       isConnected={isConnected}
       isConnecting={isConnecting}
@@ -613,11 +525,13 @@ const GeminiLiveVoice = ({
     isConnecting,
     error,
     transcript,
+    ears,
   } = useGeminiLive()
 
   return (
     <VoiceCallUI
       assistantName={assistantName}
+      ears={ears}
       error={error}
       isConnected={isConnected}
       isConnecting={isConnecting}

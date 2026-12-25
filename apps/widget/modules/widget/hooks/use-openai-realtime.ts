@@ -10,6 +10,7 @@ import {
 } from "../atoms/widget-atoms"
 import { usePersistedVoiceConversation } from "./use-persisted-voice-conversation"
 import { useVoiceCallAutoEnd } from "./use-voice-call-auto-end"
+import { VoiceEar } from "../lib/voice-ear"
 
 type TranscriptMessage =
   | {
@@ -99,6 +100,10 @@ export const useOpenAIRealtime = () => {
   const dataChannelRef = useRef<RTCDataChannel | null>(null)
   const localStreamRef = useRef<MediaStream | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const [ears] = useState(() => ({
+    customer: new VoiceEar(),
+    assistant: new VoiceEar(),
+  }))
   const lastTranscriptSignatureRef = useRef<string | null>(null)
   const handledCallIdsRef = useRef<Set<string>>(new Set())
   const responseActiveRef = useRef(false)
@@ -125,6 +130,8 @@ export const useOpenAIRealtime = () => {
     peerConnectionRef.current?.close()
     localStreamRef.current?.getTracks().forEach((track) => track.stop())
     audioRef.current?.remove()
+    ears.customer.stop()
+    ears.assistant.stop()
 
     dataChannelRef.current = null
     peerConnectionRef.current = null
@@ -421,13 +428,16 @@ export const useOpenAIRealtime = () => {
       audioElement.autoplay = true
       audioRef.current = audioElement
       peerConnection.ontrack = (event) => {
-        audioElement.srcObject = event.streams[0] ?? null
+        const voice = event.streams[0] ?? null
+        audioElement.srcObject = voice
+        if (voice) ears.assistant.listenTo(voice)
       }
 
       const localStream = await navigator.mediaDevices.getUserMedia({
         audio: true,
       })
       localStreamRef.current = localStream
+      ears.customer.listenTo(localStream)
       localStream
         .getAudioTracks()
         .forEach((track) => peerConnection.addTrack(track, localStream))
@@ -494,6 +504,7 @@ export const useOpenAIRealtime = () => {
     isConnecting,
     isConnected,
     transcript,
+    ears,
     error,
     startCall,
     endCall,
