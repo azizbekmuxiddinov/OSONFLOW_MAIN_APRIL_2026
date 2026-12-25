@@ -9,7 +9,7 @@ import {
 } from "@/modules/integrations/constants"
 import { appPath } from "@/lib/urls"
 import "../api-docs/api-docs.css"
-import { JapandiPageShell } from "../japandi-page-shell"
+import { PageShell } from "../page-shell"
 import { DocsHeroTabs } from "./docs-tabs"
 import {
   Code,
@@ -140,7 +140,7 @@ export const ProductDocs = () => {
   const active = useActiveAnchor("welcome")
 
   return (
-    <JapandiPageShell>
+    <PageShell wide>
       <div className="api-docs">
         <section className="section api-docs-hero">
           <div className="container">
@@ -705,6 +705,6 @@ export const ProductDocs = () => {
           </div>
         </section>
       </div>
-    </JapandiPageShell>
+    </PageShell>
   )
 }

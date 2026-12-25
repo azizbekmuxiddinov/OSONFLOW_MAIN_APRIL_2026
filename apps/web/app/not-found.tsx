@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { Mark } from "@/modules/marketing/ui/components/site/mark"
 import { SiteFrame } from "@/modules/marketing/ui/components/site/site-frame"
 
 export const metadata: Metadata = {
@@ -18,15 +19,16 @@ const PLACES = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
   { href: "/docs", label: "Docs" },
-  { href: "/#integrations", label: "Integrations" },
+  { href: "mailto:support@osonflow.uz", label: "Contact us" },
 ]
 
 export default function NotFound() {
   return (
     <SiteFrame>
-      <main className="lost wrap" id="main">
-        <h1 className="display-1">We could not find that page.</h1>
-        <p className="title-1">
+      <main className="gx-rail gx-lost" id="main">
+        <Mark />
+        <h1>We could not find that page.</h1>
+        <p>
           The link may be out of date, or the address may have a typo. These
           pages do exist.
         </p>
@@ -39,9 +41,6 @@ export default function NotFound() {
             ))}
           </ul>
         </nav>
-        <a className="quiet" href="mailto:support@osonflow.uz">
-          Contact us
-        </a>
       </main>
     </SiteFrame>
   )

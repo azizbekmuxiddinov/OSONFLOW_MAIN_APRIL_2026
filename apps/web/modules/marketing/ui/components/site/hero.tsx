@@ -1,119 +1,80 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
+import { useState, type ReactNode } from "react"
 
-import { useLanguage } from "@/lib/i18n/language-provider"
 import { appPath } from "@/lib/urls"
-import { Half, Lock } from "./lock"
-import { clamp, prefersStill, useScroll } from "./use-scroll"
+import { GlyphField, type Shape } from "./glyph-field"
+import { Btn, Say } from "./parts"
 
-/** Asked and answered in the customer's language, whichever the page is in. */
-const TALKS = {
-  en: {
-    q: "Do you deliver on Sundays?",
-    a: "Yes. Couriers work weekends too.",
-  },
-  uz: {
-    q: "Buyurtmam qachon yetib keladi?",
-    a: "Bugun, 17:10 bilan 17:40 orasida.",
-  },
-  ru: {
-    q: "Можно вернуть куртку через\u00a0неделю?",
-    a: "Да, у\u00a0вас 14\u00a0дней, если есть чек.",
-  },
-} as const
+const TONES = ["#3a04ff", "#ff8fc6", "#3a04ff"] as const
 
-type Lang = keyof typeof TALKS
-type Phase = "in" | "asked" | "out"
-
-const LANGS: Lang[] = ["uz", "ru", "en"]
-/** Once through the three languages and back; then it holds still. */
-const TURNS = 3
+/** The same product said twice: to who runs the business, and who builds on it. */
+const VIEWS: {
+  pick: string
+  shape: Shape
+  title: string
+  text: string
+  actions: ReactNode
+}[] = [
+  {
+    pick: "Help customers",
+    shape: "mark",
+    title: "Every customer gets *an answer*",
+    text: "Osonflow replies by chat and voice from your own website, prices and policies. When it can't, your team gets the chat.",
+    actions: (
+      <>
+        <Btn href={appPath("/sign-up")} tone="solid">
+          Start free
+        </Btn>
+        <Btn href="#experience">Try it on your website</Btn>
+      </>
+    ),
+  },
+  {
+    pick: "Build with it",
+    shape: "code",
+    title: "Support that ships as *one script tag*",
+    text: "Add the widget to any site, call your own endpoints from a workflow, and run conversations over the REST API.",
+    actions: (
+      <>
+        <Btn href="/docs/api" tone="solid">
+          Read the API docs
+        </Btn>
+        <Btn href="#developers">See the code</Btn>
+      </>
+    ),
+  },
+]
 
 export function Hero() {
-  const { language } = useLanguage()
-  const section = useRef<HTMLElement>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const [turn, setTurn] = useState(0)
-  const [phase, setPhase] = useState<Phase>("in")
-
-  const order = [language, ...LANGS.filter((l) => l !== language)] as Lang[]
-  const lang = order[turn % order.length]!
-
-  const next = () => {
-    timers.current.forEach(clearTimeout)
-    if (prefersStill()) {
-      setTurn((n) => n + 1)
-      return
-    }
-    setPhase("out")
-    timers.current = [
-      setTimeout(() => {
-        setTurn((n) => n + 1)
-        setPhase("asked")
-      }, 480),
-      setTimeout(() => setPhase("in"), 1300),
-    ]
-  }
-
-  useEffect(() => {
-    if (turn >= TURNS || prefersStill()) return
-    const id = setTimeout(() => {
-      if (scrollY < innerHeight / 3 && !document.hidden) next()
-    }, 4200)
-    return () => clearTimeout(id)
-  }, [turn])
-
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
-
-  // Leaving the first screen, the two pieces come apart.
-  useScroll(section, (el, box) => {
-    if (prefersStill()) return
-    el.style.setProperty(
-      "--apart",
-      clamp((-box.top / box.height - 0.12) * 1.3).toFixed(4)
-    )
-  })
-
-  const { q, a } = TALKS[lang]
+  const [on, setOn] = useState(0)
+  const view = VIEWS[on]!
   return (
-    <section className="hero" ref={section}>
-      <div className="wrap hero__in">
-        <div className="hero__top">
-          <h1 className="display-1">Every question gets its answer.</h1>
-          <div className="hero__side">
-            <p className="title-1">By chat and voice, from your own website.</p>
-            <Link
-              className="btn2 btn2--lg btn2--ultra"
-              href={appPath("/sign-up")}
-            >
-              Start free
-            </Link>
+    <section className="gx-sec">
+      <div className="gx-rail gx-hero">
+        <GlyphField shape={view.shape} tones={TONES} />
+        <div className="gx-who">
+          <span className="gx-label">I want to</span>
+          <div aria-label="Choose your view" role="group">
+            {VIEWS.map(({ pick }, i) => (
+              <button
+                aria-pressed={on === i}
+                key={pick}
+                onClick={() => setOn(i)}
+                type="button"
+              >
+                {pick}
+              </button>
+            ))}
           </div>
         </div>
-        <Lock className="hero__lock" data-phase={phase}>
-          <Half side="top" tone="ask">
-            <button
-              aria-label="Another question"
-              className="hero__next"
-              disabled={phase !== "in"}
-              onClick={() => {
-                setTurn((n) => (n < TURNS ? n + TURNS : n))
-                next()
-              }}
-              type="button"
-            />
-            <p className="half__say" lang={lang} translate="no">
-              {q}
-            </p>
-          </Half>
-          <Half side="bottom" tone="answer">
-            <p className="half__say" lang={lang} translate="no">
-              {a}
-            </p>
-          </Half>
-        </Lock>
+        <div className="gx-hero__copy" key={on}>
+          <h1>
+            <Say text={view.title} />
+          </h1>
+          <p>{view.text}</p>
+          <div className="gx-actions">{view.actions}</div>
+        </div>
       </div>
     </section>
   )

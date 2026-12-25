@@ -9,8 +9,8 @@ const COLUMNS = [
     links: [
       { href: "/#inbox", label: "Shared inbox" },
       { href: "/#experience", label: "Live demo" },
+      { href: "/#orders", label: "Orders" },
       { href: "/#builder", label: "Workflow builder" },
-      { href: "/#channels", label: "Channels" },
       { href: "/#integrations", label: "Integrations" },
       { href: "/#pricing", label: "Pricing" },
     ],
@@ -35,14 +35,14 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="foot" id="footer">
-      <div className="wrap foot__top">
-        <div className="foot__brand">
+    <footer className="gx-foot" id="footer">
+      <div className="gx-rail gx-foot__top">
+        <Link aria-label="Osonflow home" className="gx-foot__brand" href="/">
           <Mark />
-        </div>
+        </Link>
         {COLUMNS.map(({ title, links }) => (
           <nav aria-label={title} key={title}>
-            <h2 className="caption-1">{title}</h2>
+            <h2>{title}</h2>
             <ul>
               {links.map(({ href, label }) => (
                 <li key={href}>
@@ -58,7 +58,7 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="wrap foot__legal caption-2">
+      <p className="gx-rail gx-foot__legal">
         <span translate="no">© 2026 Osonflow</span>
       </p>
     </footer>

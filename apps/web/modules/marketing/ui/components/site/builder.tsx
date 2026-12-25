@@ -22,13 +22,13 @@ import { Icon, type IconName } from "@/features/workflows/nodes/StepIcon"
 type NodeId = "start" | "ask" | "status" | "return" | "person"
 type Point = { x: number; y: number }
 
-const PLANE = { width: 1280, height: 600 }
+const PLANE = { width: 1096, height: 600 }
 const HOME: Record<NodeId, Point> = {
-  start: { x: 0, y: 286 },
-  ask: { x: 190, y: 182 },
-  status: { x: 860, y: 0 },
-  return: { x: 780, y: 238 },
-  person: { x: 880, y: 476 },
+  start: { x: 0, y: 268 },
+  ask: { x: 134, y: 164 },
+  status: { x: 700, y: 0 },
+  return: { x: 640, y: 250 },
+  person: { x: 716, y: 484 },
 }
 
 const RUNS = [
@@ -400,7 +400,7 @@ export function Builder() {
           {active.ask}
         </p>
       </div>
-      <p className="flow__hint body-5" data-done={touched || undefined}>
+      <p className="flow__hint" data-done={touched || undefined}>
         Drag any block. The wires follow.
       </p>
       <p aria-live="polite" className="sr-only">

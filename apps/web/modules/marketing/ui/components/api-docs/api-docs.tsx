@@ -28,7 +28,7 @@ import {
   Table,
   useActiveAnchor,
 } from "../docs/docs-primitives"
-import { JapandiPageShell } from "../japandi-page-shell"
+import { PageShell } from "../page-shell"
 import { SAMPLE_LANGUAGES, buildSample, type SampleLanguage } from "./samples"
 import "./api-docs.css"
 
@@ -535,7 +535,7 @@ export const ApiDocs = ({ baseUrl }: { baseUrl: string }) => {
   )
 
   return (
-    <JapandiPageShell>
+    <PageShell wide>
       {/* Prose here is split around inline code, leaving tiny fragments such
           as "is" or "to"; the translator looks those up as api|… keys so
           they never change the same words elsewhere on the site. */}
@@ -960,6 +960,6 @@ export const ApiDocs = ({ baseUrl }: { baseUrl: string }) => {
           </div>
         </section>
       </div>
-    </JapandiPageShell>
+    </PageShell>
   )
 }

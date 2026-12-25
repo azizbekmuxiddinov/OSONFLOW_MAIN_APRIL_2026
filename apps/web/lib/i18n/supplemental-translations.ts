@@ -1,3 +1,4 @@
+import { translations as homepage } from "./features/homepage"
 import { translations as orderUpdates } from "./features/order-updates"
 import { translations as ratingTranslations } from "./features/ratings"
 import { translations as promoTranslations } from "./features/promos"
@@ -6093,4 +6094,5 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Укажите адрес доставки.",
   },
   ...customers,
+  ...homepage,
 }

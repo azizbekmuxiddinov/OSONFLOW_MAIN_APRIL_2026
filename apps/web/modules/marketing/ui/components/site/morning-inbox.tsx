@@ -90,9 +90,7 @@ export function MorningInbox() {
               {other.answer}
             </p>
           </div>
-          <p className="inbox__foot body-6">
-            Nobody from your team was needed.
-          </p>
+          <p className="inbox__foot">Nobody from your team was needed.</p>
         </div>
       ) : (
         <div className="inbox__thread" key="jasur">
@@ -128,7 +126,7 @@ export function MorningInbox() {
           <div className="inbox__compose">
             {stage === "waiting" ? (
               <button
-                className="btn2 btn2--ultra"
+                className="gx-solid"
                 onClick={() => setStage("claimed")}
                 type="button"
               >
