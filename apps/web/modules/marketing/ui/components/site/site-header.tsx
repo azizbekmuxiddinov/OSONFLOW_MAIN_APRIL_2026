@@ -11,7 +11,7 @@ import { Mark } from "./mark"
 
 const LINKS = [
   { href: "/#experience", label: "Live demo" },
-  { href: "/#orders", label: "Orders" },
+  { href: "/#tour", label: "Product" },
   { href: "/#developers", label: "Developers" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/docs", label: "Docs" },

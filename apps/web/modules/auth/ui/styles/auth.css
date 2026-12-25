@@ -228,6 +228,27 @@
   }
 }
 
+/* On a phone the scene stays small, so the form is on the first screen. */
+@media (max-width: 599.98px) {
+  .auth-stage {
+    padding: 60px 12px 16px;
+  }
+  .auth-stage .lock {
+    max-width: 300px;
+  }
+  .auth-stage .half__say {
+    font-size: 5.6cqw;
+  }
+  .auth-main {
+    padding-top: 20px;
+  }
+  .auth-page .auth-step {
+    gap: 16px;
+  }
+  .auth-page .auth-switch__item {
+    padding-inline: 4px;
+  }
+}
 /* Uzbek and Russian answers run longer than the piece on a phone. */
 @media (max-width: 959.98px) {
   html:is([lang="ru"], [lang="uz"])

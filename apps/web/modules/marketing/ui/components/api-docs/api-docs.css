@@ -144,13 +144,20 @@
     display: none;
   }
 
+  /* It stays under the header: the reference is a very long page. */
   .paper .api-docs__nav-mobile {
     display: block;
+    position: sticky;
+    top: calc(var(--bar) + 8px);
+    z-index: 5;
     border: 1px solid var(--line);
     background: #fff;
   }
 
   .paper .api-docs__nav-mobile > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     cursor: pointer;
     list-style: none;
     padding: 14px 16px;
@@ -161,6 +168,25 @@
 
   .paper .api-docs__nav-mobile > summary::-webkit-details-marker {
     display: none;
+  }
+
+  .paper .api-docs__nav-mobile a {
+    padding-block: 10px;
+  }
+
+  .paper .api-docs__nav-mobile > summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin: -4px 4px 0 0;
+    border: solid var(--ultra);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform 300ms var(--ease);
+  }
+
+  .paper .api-docs__nav-mobile[open] > summary::after {
+    transform: translateY(4px) rotate(225deg);
   }
 
   .paper .api-docs__nav-mobile > div {
@@ -727,4 +753,11 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-2);
+}
+
+/* Room for the header and the list of sections that stays under it. */
+@media (max-width: 1023px) {
+  .paper :is(.api-docs__section, .api-endpoint) {
+    scroll-margin-top: 136px;
+  }
 }

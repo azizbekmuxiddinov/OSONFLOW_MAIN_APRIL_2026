@@ -442,8 +442,9 @@ html:has(.site) {
   color: var(--ink-2);
 }
 .gx-foot nav a {
-  display: inline-block;
-  padding-block: 6px;
+  display: block;
+  width: fit-content;
+  padding-block: 10px;
   transition: color 300ms var(--ease);
 }
 .gx-foot a:hover {
@@ -549,6 +550,9 @@ html:has(.site) [data-consent] button:last-child {
   .gx-foot__brand {
     grid-column: auto;
   }
+  .gx-foot nav a {
+    padding-block: 6px;
+  }
   .gx-bar__account .gx-bar__signin {
     display: flex;
   }
@@ -579,8 +583,9 @@ html:has(.site) [data-consent] button:last-child {
   .gx-bar__links {
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: clamp(14px, 2vw, 28px);
     margin-inline: auto;
+    white-space: nowrap;
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;

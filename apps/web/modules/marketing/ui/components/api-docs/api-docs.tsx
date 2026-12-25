@@ -588,7 +588,14 @@ export const ApiDocs = ({ baseUrl }: { baseUrl: string }) => {
             </nav>
 
             <div className="api-docs__content">
-              <details className="api-docs__nav-mobile">
+              <details
+                className="api-docs__nav-mobile"
+                onClick={(event) => {
+                  // Choosing a section closes the list over it.
+                  if ((event.target as Element).closest("a"))
+                    event.currentTarget.open = false
+                }}
+              >
                 <summary>On this page</summary>
                 <div>
                   <NavContents active={active} />

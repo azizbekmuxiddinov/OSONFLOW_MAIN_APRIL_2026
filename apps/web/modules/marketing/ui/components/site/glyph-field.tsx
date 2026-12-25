@@ -6,19 +6,49 @@ import { clamp, fit, GRAIN, makeStamp, smooth } from "./glyphs"
 import { MARK_BOTTOM, MARK_TOP } from "./mark"
 import { prefersStill } from "./use-scroll"
 
-export type Shape = "mark" | "code"
+export type Shape =
+  | "mark"
+  | "code"
+  | "chat"
+  | "inbox"
+  | "bag"
+  | "calendar"
+  | "flow"
+  | "look"
+  | "bars"
 
 type Pen = (mask: CanvasRenderingContext2D) => void
 const stroke =
   (...lines: [number, number][][]): Pen =>
   (mask) => {
     mask.lineWidth = 7.5
-    for (const line of lines) {
-      mask.beginPath()
-      line.forEach(([x, y], i) => (i ? mask.lineTo(x, y) : mask.moveTo(x, y)))
-      mask.stroke()
-    }
+    trace(mask, lines)
   }
+const thin =
+  (...lines: [number, number][][]): Pen =>
+  (mask) => {
+    mask.lineWidth = 4
+    trace(mask, lines)
+  }
+const trace = (mask: CanvasRenderingContext2D, lines: [number, number][][]) => {
+  for (const line of lines) {
+    mask.beginPath()
+    line.forEach(([x, y], i) => (i ? mask.lineTo(x, y) : mask.moveTo(x, y)))
+    mask.stroke()
+  }
+}
+const boxes =
+  (...all: [number, number, number, number][]): Pen =>
+  (mask) =>
+    all.forEach((box) => mask.fillRect(...box))
+const both =
+  (...pens: Pen[]): Pen =>
+  (mask) =>
+    pens.forEach((pen) => pen(mask))
+const area =
+  (path: string): Pen =>
+  (mask) =>
+    mask.fill(new Path2D(path))
 
 /** Each shape in two parts on a 70 by 40 field: what is asked, what answers. */
 const SHAPES: Record<Shape, () => { ask: Pen; answer: Pen }> = {
@@ -44,7 +74,79 @@ const SHAPES: Record<Shape, () => { ask: Pen; answer: Pen }> = {
       ]
     ),
   }),
+  chat: () => ({
+    ask: area("M8 0H40V14H20L12 21V14H8Z"),
+    answer: area("M24 18H64V36H60V43L52 36H24Z"),
+  }),
+  inbox: () => ({
+    ask: area("M31 0H39V11H46L35 22L24 11H31Z"),
+    answer: thin(
+      [
+        [9, 20],
+        [9, 38],
+        [61, 38],
+        [61, 20],
+      ],
+      [
+        [9, 24],
+        [24, 24],
+        [29, 31],
+        [41, 31],
+        [46, 24],
+        [61, 24],
+      ]
+    ),
+  }),
+  bag: () => ({
+    ask: thin([
+      [27, 11],
+      [27, 2],
+      [43, 2],
+      [43, 11],
+    ]),
+    answer: area("M17 12H53L57 42H13Z"),
+  }),
+  calendar: () => ({
+    ask: boxes([41, 27, 8, 8]),
+    answer: both(
+      boxes([13, 2, 44, 10], [20, 17, 8, 6], [31, 17, 8, 6], [42, 17, 8, 6]),
+      boxes([20, 28, 8, 6], [31, 28, 8, 6]),
+      thin([
+        [15, 4],
+        [15, 40],
+        [55, 40],
+        [55, 4],
+      ])
+    ),
+  }),
+  flow: () => ({
+    ask: boxes([2, 12, 18, 16]),
+    answer: both(
+      boxes([48, -2, 20, 15], [48, 27, 20, 15]),
+      thin(
+        [
+          [20, 20],
+          [35, 20],
+        ],
+        [
+          [48, 5.5],
+          [35, 5.5],
+          [35, 34.5],
+          [48, 34.5],
+        ]
+      )
+    ),
+  }),
+  look: () => ({
+    ask: area("M34 0A20 20 0 0 0 34 40Z"),
+    answer: area("M37 0A20 20 0 0 1 37 40Z"),
+  }),
+  bars: () => ({
+    ask: boxes([53, 0, 10, 40]),
+    answer: boxes([7, 26, 10, 14], [22, 17, 10, 23], [38, 9, 10, 31]),
+  }),
 }
+const FEW: readonly Shape[] = ["mark", "code"]
 
 const REST = 0
 const ASK = 1
@@ -67,16 +169,22 @@ type Point = {
  */
 export function GlyphField({
   shape = "mark",
+  shapes = FEW,
   tones,
   centre = 0.74,
   size = 0.42,
+  level = 0.5,
 }: {
   shape?: Shape
+  /** Every shape it may turn into. */
+  shapes?: readonly Shape[]
   /** The colours of the ground, the question and the answer. */
   tones: readonly [string, string, string]
   /** Where the shape stands across a wide canvas, and how wide it is. */
   centre?: number
   size?: number
+  /** How far down the shapes stand. The mark always keeps the middle. */
+  level?: number
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const turn = useRef<(to: Shape) => void>(null)
@@ -110,37 +218,43 @@ export function GlyphField({
       // On a phone the field is a band of its own, so the shape is centred.
       const narrow = width < 700
       const middle = narrow ? 0.5 : centre
-      const wide = Math.min(
-        width * (narrow ? 0.76 : size),
-        (height * 0.66 * 70) / 40
-      )
-      const scale = wide / 70
-      const read = (pen: Pen) => {
+      // One pixel of the mask is one grain, so many shapes cost little.
+      const across = Math.ceil(width / GRAIN)
+      const down = Math.ceil(height / GRAIN)
+      const read = (pen: Pen, middleY: number) => {
+        const tall = height * middleY * 1.32
+        const wide = Math.min(width * (narrow ? 0.76 : size), (tall * 70) / 40)
+        const scale = wide / 70
         const off = document.createElement("canvas")
-        off.width = width
-        off.height = height
+        off.width = across
+        off.height = down
         const mask = off.getContext("2d", { willReadFrequently: true })!
         mask.setTransform(
-          scale,
+          scale / GRAIN,
           0,
           0,
-          scale,
-          width * middle - wide / 2,
-          height / 2 - 20 * scale
+          scale / GRAIN,
+          (width * middle - wide / 2) / GRAIN,
+          (height * middleY - 20 * scale) / GRAIN
         )
         pen(mask)
-        return mask.getImageData(0, 0, width, height).data
+        return mask.getImageData(0, 0, across, down).data
       }
-      const names = Object.keys(SHAPES) as Shape[]
-      const masks = names.map((name) => {
+      const masks = shapes.map((name) => {
         const parts = SHAPES[name]()
-        return { name, ask: read(parts.ask), answer: read(parts.answer) }
+        const stands = name === "mark" ? 0.5 : level
+        return {
+          name,
+          ask: read(parts.ask, stands),
+          answer: read(parts.answer, stands),
+        }
       })
 
       points = []
       for (let y = GRAIN / 2; y < height; y += GRAIN) {
         for (let x = GRAIN / 2; x < width; x += GRAIN) {
-          const at = (Math.floor(y) * width + Math.floor(x)) * 4 + 3
+          const at =
+            (Math.floor(y / GRAIN) * across + Math.floor(x / GRAIN)) * 4 + 3
           const away = smooth((x / width - (middle - 0.44)) / 0.5)
           const looks = {} as Record<Shape, Look>
           let any = away * 2.6 >= 0.5
@@ -248,7 +362,7 @@ export function GlyphField({
       host.removeEventListener("pointermove", move)
       host.removeEventListener("pointerleave", leave)
     }
-  }, [answer, ask, centre, ground, size])
+  }, [answer, ask, centre, ground, level, shapes, size])
 
   return <canvas aria-hidden="true" className="gx-field" ref={ref} />
 }

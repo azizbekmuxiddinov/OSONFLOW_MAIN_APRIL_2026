@@ -6,14 +6,11 @@ import {
   startLandingSmoothScroll,
   wantsSmoothScroll,
 } from "./landing-smooth-scroll"
-import { Builder } from "./site/builder"
 import { Samples } from "./site/developers"
 import { Ending } from "./site/ending"
 import { Hero } from "./site/hero"
 import { LiveDemo } from "./site/live-demo"
-import { MorningInbox } from "./site/morning-inbox"
-import { Orders } from "./site/orders"
-import { Btn, Head, InkIn, Rise } from "./site/parts"
+import { Btn, Head, InkIn } from "./site/parts"
 import { Plans } from "./site/plans"
 import { Questions } from "./site/questions"
 import { Rules } from "./site/rules"
@@ -22,6 +19,7 @@ import { SiteFrame } from "./site/site-frame"
 import { SiteHeader } from "./site/site-header"
 import { Steps } from "./site/steps"
 import { Tools } from "./site/tools"
+import { Tour } from "./site/tour"
 import { Voice } from "./site/voice"
 import "../styles/home.css"
 
@@ -79,25 +77,9 @@ export const HomeLandingPage = () => {
           </div>
         </section>
 
-        <section className="gx-sec" id="orders">
-          <div className="gx-rail">
-            <Orders />
-          </div>
-        </section>
+        <Tour />
 
-        <section className="gx-sec" id="inbox">
-          <div className="gx-rail">
-            <Head label="Shared inbox" title="Open in the morning to one chat">
-              What it solved is closed. What it couldn&apos;t is at the top,
-              with a note. Claim it and reply.
-            </Head>
-            <Rise className="gx-window">
-              <MorningInbox />
-            </Rise>
-          </div>
-        </section>
-
-        <section className="gx-sec gx-sec--blue">
+        <section className="gx-sec">
           <div className="gx-rail gx-say">
             <InkIn text="Your customers stop waiting. Your team stops repeating itself. Nobody has to guess." />
           </div>
@@ -114,16 +96,6 @@ export const HomeLandingPage = () => {
               </p>
             </div>
             <Voice />
-          </div>
-        </section>
-
-        <section className="gx-sec" id="builder">
-          <div className="gx-rail">
-            <Head
-              label="Workflow builder"
-              title="Draw the steps once. It follows them every time."
-            />
-            <Builder />
           </div>
         </section>
 

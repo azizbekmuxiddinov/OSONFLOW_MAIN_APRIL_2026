@@ -2116,7 +2116,8 @@ export const AssistantToolsView = () => {
       <Step
         description={
           <>
-            Type <code className="font-mono text-foreground">primary</code> for
+            Type <code className="font-mono text-foreground">primary</code>{" "}
+for
             the connected account&apos;s own calendar, or paste another
             calendar&apos;s ID from its settings in Google Calendar.
           </>

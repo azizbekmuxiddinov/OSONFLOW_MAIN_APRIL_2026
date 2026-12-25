@@ -8393,7 +8393,8 @@ export const WorkflowBuilderView = ({
                             </InspectorField>
                             <InspectorNote>
                               Runs on our servers with a 2-second limit. Return{" "}
-                              <code>{"{ next, outputs }"}</code> to pick a path
+                              <code>{"{ next, outputs }"}</code>{" "}
+to pick a path
                               and set variables. An unknown path falls back to
                               the first one; an error takes a path named
                               &quot;error&quot; if there is one.

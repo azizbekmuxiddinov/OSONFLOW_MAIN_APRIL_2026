@@ -1,5 +1,10 @@
 # Landing page files
 
-Only `assets/` lives here: the logo and the integration marks. The public site
-itself is in `modules/marketing/ui`: `components/home-landing.tsx` is the
-homepage, `components/site/` its parts, and `styles/site.css` explains the look.
+`assets/` holds the logo and the integration marks. The public site itself is in
+`modules/marketing/ui`: `components/home-landing.tsx` is the homepage,
+`components/site/` its parts, and `styles/site.css` explains the look.
+
+`clips/` holds the homepage tour's films (`components/site/clip.tsx`), named
+`<clip>-<language>.mp4` with a `.jpg` first frame, and `-phone` for the upright
+cut. They are recordings of the real dashboard and chat widget running on an
+invented shop. Film them again when those screens change.

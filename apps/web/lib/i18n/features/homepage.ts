@@ -224,4 +224,67 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Maxfiylik siyosati",
     ru: "Политика конфиденциальности",
   },
+
+  "Product tour": {
+    uz: "Mahsulot bilan tanishuv",
+    ru: "Знакомство с продуктом",
+  },
+  "Watch it work": {
+    uz: "Ishlashini ko'ring",
+    ru: "Посмотрите, как он работает",
+  },
+  "Filmed in the real product, with a sample shop.": {
+    uz: "Haqiqiy mahsulotda, namunaviy do'kon bilan suratga olingan.",
+    ru: "Снято в настоящем продукте на примере магазина.",
+  },
+  "Play the clip": { uz: "Videoni ko'rsatish", ru: "Включить видео" },
+  "Pause the clip": { uz: "Videoni to'xtatish", ru: "Остановить видео" },
+  "A customer asks on your website. Osonflow replies from your own pages, day or night.":
+    {
+      uz: "Mijoz saytingizda savol beradi. Osonflow kechayu kunduz sahifalaringizdagi ma'lumot asosida javob qaytaradi.",
+      ru: "Клиент спрашивает на вашем сайте. Osonflow отвечает по вашим страницам днём и ночью.",
+    },
+  "It calls you in": { uz: "U sizni chaqiradi", ru: "Он зовёт вас" },
+  "When it can't help, the chat is marked for you. Open it, reply, and close it.":
+    {
+      uz: "Yordam bera olmasa, suhbat siz uchun belgilanadi. Oching, javob yozing va yoping.",
+      ru: "Если он не может помочь, чат помечен для вас. Откройте, ответьте и закройте.",
+    },
+  "It takes orders": { uz: "U buyurtma oladi", ru: "Он принимает заказы" },
+  "What customers order in the chat lands here, with the address and the total. You send it.":
+    {
+      uz: "Chatda berilgan buyurtma manzili va summasi bilan shu yerga tushadi. Sizga jo'natish qoladi.",
+      ru: "Заказ из чата приходит сюда с адресом и суммой. Вам остаётся отправить.",
+    },
+  "It books visits": { uz: "U mijozni yozadi", ru: "Он записывает" },
+  "Customers pick a free time in the chat, and the visit appears in your day.":
+    {
+      uz: "Mijoz chatda bo'sh vaqtni tanlaydi va tashrif kun jadvalingizda paydo bo'ladi.",
+      ru: "Клиент выбирает свободное время в чате, и визит появляется в вашем дне.",
+    },
+  "It follows your steps": {
+    uz: "U qadamlaringizga amal qiladi",
+    ru: "Он идёт по вашим шагам",
+  },
+  "Draw what should happen, step by step. Press Run and talk to it before your customers do.":
+    {
+      uz: "Nima bo'lishi kerakligini bosqichma-bosqich chizing. Ishga tushiring va mijozlardan oldin o'zingiz gaplashib ko'ring.",
+      ru: "Нарисуйте шаг за шагом, что должно происходить. Запустите и поговорите с ним раньше клиентов.",
+    },
+  "Widget design": { uz: "Vidjet dizayni", ru: "Дизайн виджета" },
+  "It looks like you": { uz: "U sizga moslashadi", ru: "Он в вашем стиле" },
+  "Pick your colours and the chat changes as you click. Publish when it looks right.":
+    {
+      uz: "Ranglarni tanlang, chat shu zahoti o'zgaradi. Ma'qul bo'lgach, e'lon qiling.",
+      ru: "Выберите цвета, и чат сразу изменится. Понравилось, опубликуйте.",
+    },
+  "It shows the results": {
+    uz: "U natijani ko'rsatadi",
+    ru: "Он показывает итоги",
+  },
+  "See how many chats it solved, what customers asked for, and how they felt about it.":
+    {
+      uz: "Nechta suhbatni hal qilgani, mijozlar nima so'ragani va javoblardan mamnunligi ko'rinib turadi.",
+      ru: "Видно, сколько чатов он решил, о чём спрашивали клиенты и остались ли они довольны.",
+    },
 }
