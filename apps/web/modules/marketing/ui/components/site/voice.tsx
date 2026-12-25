@@ -92,14 +92,16 @@ export function Voice() {
   return (
     <div className="gx-voice">
       <canvas aria-hidden="true" ref={ref} />
-      <p data-on={who === 0 || undefined} data-who="ask">
-        <small>Customer</small>
-        <span>Do you deliver on Sundays?</span>
-      </p>
-      <p data-on={who === 1 || undefined} data-who="us">
-        <small translate="no">Osonflow</small>
-        <span>Yes. Couriers work on weekends too.</span>
-      </p>
+      <div className="gx-rail">
+        <p data-on={who === 0 || undefined} data-who="ask">
+          <small>Customer</small>
+          <span>Do you deliver on Sundays?</span>
+        </p>
+        <p data-on={who === 1 || undefined} data-who="us">
+          <small translate="no">Osonflow</small>
+          <span>Yes. Couriers work on weekends too.</span>
+        </p>
+      </div>
     </div>
   )
 }

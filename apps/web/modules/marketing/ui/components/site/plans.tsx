@@ -14,7 +14,7 @@ export const Plans = () => (
         </p>
         <Btn
           href={href.startsWith("/") ? appPath(href) : href}
-          tone={main ? "solid" : "line"}
+          tone={main ? "white" : "line"}
         >
           {cta}
         </Btn>

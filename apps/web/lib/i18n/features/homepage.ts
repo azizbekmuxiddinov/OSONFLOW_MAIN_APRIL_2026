@@ -56,13 +56,30 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Hech qachon buzmaydigan uch qoidasi",
     ru: "Три правила, которые он не нарушает",
   },
-  "{from your pages}": {
-    uz: "{sizning sahifalaringizdan}",
-    ru: "{с ваших страниц}",
+  "It only says what your pages say": {
+    uz: "Faqat saytingizda borini aytadi",
+    ru: "Он говорит только то, что есть на ваших страницах",
   },
-  "It answers from what you gave it, and nothing else.": {
-    uz: "Faqat siz bergan ma'lumotdan javob beradi.",
-    ru: "Он отвечает только по тому, что вы ему дали.",
+  "It answers in their language": {
+    uz: "Mijozning tilida javob beradi",
+    ru: "Он отвечает на языке клиента",
+  },
+  "If it doesn't know, it calls you": {
+    uz: "Bilmasa, sizni chaqiradi",
+    ru: "Если не знает, зовёт вас",
+  },
+  "Your team opens the chat with everything already in it. The customer never repeats a word.":
+    {
+      uz: "Jamoa butun yozishmani ko'rib turadi. Mijoz hech narsani qayta aytmaydi.",
+      ru: "Команда открывает чат со всей перепиской. Клиенту не нужно ничего повторять.",
+    },
+  "I'm passing this to a colleague.": {
+    uz: "Buni hamkasbimga yuboryapman.",
+    ru: "Передаю это коллеге.",
+  },
+  "Sorry about that. We'll bring a new one tomorrow.": {
+    uz: "Uzr so'raymiz. Ertaga yangisini olib boramiz.",
+    ru: "Приносим извинения. Завтра привезём новую.",
   },
   "Prices, delivery, returns: every answer comes from one of your own pages.": {
     uz: "Narx, yetkazish, qaytarish: har bir javob o'z sahifalaringizdan olinadi.",
@@ -72,25 +89,10 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Kuryerlar dam olish kunlari ham ishlaydi.",
     ru: "Курьеры работают и в выходные.",
   },
-  "{in their language}": { uz: "{mijoz tilida}", ru: "{на языке клиента}" },
-  "It replies in the language they wrote in.": {
-    uz: "Mijoz qaysi tilda yozsa, o'sha tilda javob beradi.",
-    ru: "Он отвечает на том языке, на котором ему написали.",
-  },
   "A question in Uzbek gets an answer in Uzbek, even if the price list is in Russian.":
     {
       uz: "Narxlar ro'yxati ruscha bo'lsa ham, o'zbekcha savolga o'zbekcha javob keladi.",
       ru: "На вопрос на узбекском придёт ответ на узбекском, даже если прайс на русском.",
-    },
-  "{or a person}": { uz: "{yoki inson}", ru: "{или человек}" },
-  "When the answer isn't there, it calls your team.": {
-    uz: "Javob bo'lmasa, jamoangizni chaqiradi.",
-    ru: "Когда ответа нет, он зовёт вашу команду.",
-  },
-  "They open the chat with everything already in it. The customer never repeats a word.":
-    {
-      uz: "Jamoa butun yozishmani ko'rib turadi. Mijoz hech narsani qayta aytmaydi.",
-      ru: "Команда открывает чат со всей перепиской. Клиенту не нужно ничего повторять.",
     },
 
   "Orders and bookings": {

@@ -73,8 +73,8 @@ export const HomeLandingPage = () => {
         <section className="gx-sec" id="how">
           <div className="gx-rail">
             <Head label="How it behaves" title="Three rules it never breaks" />
-            <Rules />
           </div>
+          <Rules />
         </section>
 
         <Tour />
@@ -86,17 +86,13 @@ export const HomeLandingPage = () => {
         </section>
 
         <section className="gx-sec">
-          <div className="gx-rail gx-two">
-            <div>
-              <p className="gx-label">Voice</p>
-              <h2>Or they just say it</h2>
-              <p>
-                Customers speak, and Osonflow answers out loud from the same
-                content.
-              </p>
-            </div>
-            <Voice />
+          <div className="gx-rail">
+            <Head label="Voice" title="Or they just say it">
+              Customers speak, and Osonflow answers out loud from the same
+              content.
+            </Head>
           </div>
+          <Voice />
         </section>
 
         <section className="gx-sec">
@@ -110,7 +106,7 @@ export const HomeLandingPage = () => {
           </div>
         </section>
 
-        <section className="gx-sec" id="developers">
+        <section className="gx-sec gx-sec--night" id="developers">
           <div className="gx-rail gx-two">
             <div>
               <p className="gx-label">Developers</p>

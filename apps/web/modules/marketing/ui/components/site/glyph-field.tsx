@@ -16,6 +16,9 @@ export type Shape =
   | "flow"
   | "look"
   | "bars"
+  | "page"
+  | "check"
+  | "switch"
 
 type Pen = (mask: CanvasRenderingContext2D) => void
 const stroke =
@@ -144,6 +147,44 @@ const SHAPES: Record<Shape, () => { ask: Pen; answer: Pen }> = {
   bars: () => ({
     ask: boxes([53, 0, 10, 40]),
     answer: boxes([7, 26, 10, 14], [22, 17, 10, 23], [38, 9, 10, 31]),
+  }),
+  page: () => ({
+    ask: boxes([26, 20, 18, 4.5]),
+    answer: both(
+      thin([
+        [18, -2],
+        [18, 42],
+        [52, 42],
+        [52, 8],
+        [42, -2],
+        [16, -2],
+      ]),
+      boxes([26, 10, 10, 4.5], [26, 30, 18, 4.5])
+    ),
+  }),
+  check: () => ({
+    ask: stroke([
+      [11, 18],
+      [27, 34],
+    ]),
+    answer: stroke([
+      [27, 39],
+      [62, 2],
+    ]),
+  }),
+  switch: () => ({
+    ask: (mask) => {
+      mask.beginPath()
+      mask.arc(50, 20, 11, 0, 7)
+      mask.fill()
+    },
+    answer: (mask) => {
+      mask.beginPath()
+      mask.roundRect(3, 3, 64, 34, 17)
+      mask.moveTo(64, 20)
+      mask.arc(50, 20, 14, 0, Math.PI * 2, true)
+      mask.fill("evenodd")
+    },
   }),
 }
 const FEW: readonly Shape[] = ["mark", "code"]

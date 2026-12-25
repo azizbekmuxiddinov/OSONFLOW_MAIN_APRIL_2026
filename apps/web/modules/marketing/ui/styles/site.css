@@ -21,7 +21,7 @@
   --mono: var(--font-site-mono), ui-monospace, "SF Mono", monospace;
   --pad: 16px;
   --bar: 64px;
-  --rail: 1160px;
+  --rail: 1312px;
 
   min-height: 100dvh;
   overflow-x: clip;

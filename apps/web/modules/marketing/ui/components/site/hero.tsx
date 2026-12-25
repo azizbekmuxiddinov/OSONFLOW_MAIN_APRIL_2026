@@ -52,7 +52,12 @@ export function Hero() {
   return (
     <section className="gx-sec">
       <div className="gx-rail gx-hero">
-        <GlyphField shape={view.shape} tones={TONES} />
+        <GlyphField
+          centre={0.785}
+          shape={view.shape}
+          size={0.39}
+          tones={TONES}
+        />
         <div className="gx-who">
           <span className="gx-label">I want to</span>
           <div aria-label="Choose your view" role="group">
