@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import {
   DEFAULT_WIDGET_SCRIPT_URL,
@@ -11,6 +11,7 @@ import { appPath } from "@/lib/urls"
 import "../api-docs/api-docs.css"
 import { PageShell } from "../page-shell"
 import { DocsHeroTabs } from "./docs-tabs"
+import { Guide } from "./guide"
 import {
   Code,
   CodePanel,
@@ -20,9 +21,9 @@ import {
 } from "./docs-primitives"
 
 // The product guide: how a business sets Osonflow up and runs it day to day.
-// Its wording follows the dashboard's own (modules/onboarding/lib/steps.ts and
-// the page descriptions in each module), so a reader who switches between the
-// guide and the product meets the same names for the same things.
+// Each topic is a sentence and a Guide: a clip of the real page with its steps.
+// Names follow the dashboard's own menu (dashboard/ui/components/shell/
+// navigation.ts), so a reader who switches between the two is never lost.
 
 type DocsNavGroup = {
   title: string
@@ -33,7 +34,6 @@ const DOCS_NAV: DocsNavGroup[] = [
   {
     title: "Get started",
     items: [
-      { id: "welcome", label: "Welcome" },
       { id: "quickstart", label: "Quickstart" },
       { id: "how-it-works", label: "How it works" },
     ],
@@ -42,32 +42,52 @@ const DOCS_NAV: DocsNavGroup[] = [
     title: "Teach your assistant",
     items: [
       { id: "ai-setup", label: "Set up with AI" },
-      { id: "knowledge-base", label: "Knowledge base" },
-      { id: "customer-memory", label: "Customer memory" },
+      { id: "knowledge", label: "Knowledge" },
+      { id: "answers", label: "Answers" },
     ],
   },
   {
     title: "Go live",
     items: [
       { id: "website-chat", label: "Website chat" },
-      { id: "widget-customization", label: "Widget customization" },
-      { id: "channels", label: "Telegram, Instagram, WhatsApp" },
+      { id: "widget", label: "Widget" },
+      { id: "channels", label: "Telegram and other messengers" },
+      { id: "voice", label: "Voice" },
     ],
   },
   {
     title: "Every day",
     items: [
-      { id: "conversations", label: "Conversations" },
+      { id: "inbox", label: "Inbox" },
+      { id: "voice-calls", label: "Voice calls" },
+      { id: "follow-ups", label: "Follow-ups" },
+      { id: "telegram-alerts", label: "Telegram alerts" },
+      { id: "analytics", label: "Analytics" },
+    ],
+  },
+  {
+    title: "Sell and book",
+    items: [
+      { id: "products", label: "Products" },
+      { id: "orders", label: "Orders" },
+      { id: "promo-codes", label: "Promo codes" },
+      { id: "services", label: "Services and hours" },
+      { id: "bookings", label: "Bookings" },
+    ],
+  },
+  {
+    title: "Know your customers",
+    items: [
+      { id: "customers", label: "Customers" },
       { id: "leads", label: "Leads" },
-      { id: "voice", label: "AI voicechats" },
-      { id: "analytics", label: "AI performance" },
+      { id: "customer-memory", label: "Customer memory" },
     ],
   },
   {
     title: "Automate",
     items: [
+      { id: "tools", label: "Tools" },
       { id: "workflows", label: "Workflows" },
-      { id: "assistant-tools", label: "Assistant tools" },
       { id: "event-webhooks", label: "Event webhooks" },
     ],
   },
@@ -75,7 +95,7 @@ const DOCS_NAV: DocsNavGroup[] = [
     title: "Account",
     items: [
       { id: "ai-keys", label: "Your AI keys" },
-      { id: "billing", label: "Plans & Billing" },
+      { id: "billing", label: "Plans & billing" },
       { id: "data-transfer", label: "Data transfer" },
     ],
   },
@@ -87,32 +107,36 @@ const EMBED_SNIPPET = INTEGRATION_SNIPPET_BUILDERS.html5({
   position: "bottom-right",
 })
 
-const DashLink = ({
-  href,
+/** A topic of the guide, ending in a way to the page it is about. */
+const Topic = ({
+  id,
+  group,
+  title,
+  lead,
+  guide,
+  open,
   children,
 }: {
-  href: string
-  children: ReactNode
+  id: string
+  group: string
+  title: string
+  lead: string
+  guide?: ComponentProps<typeof Guide>["name"]
+  open?: string
+  children?: ReactNode
 }) => (
-  <a className="api-docs__link" href={appPath(href)}>
+  <Section eyebrow={group} id={id} title={title}>
+    <p>{lead}</p>
+    {open ? (
+      <p>
+        <a className="api-docs__link" href={appPath(open)}>
+          Open this page
+        </a>
+      </p>
+    ) : null}
+    {guide ? <Guide name={guide} /> : null}
     {children}
-  </a>
-)
-
-const Steps = ({ steps }: { steps: { title: string; body: ReactNode }[] }) => (
-  <ol className="docs-steps">
-    {steps.map((step, index) => (
-      <li className="docs-step" key={step.title}>
-        <span aria-hidden="true" className="docs-step__num">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <div>
-          <p className="docs-step__title">{step.title}</p>
-          <p className="docs-step__body">{step.body}</p>
-        </div>
-      </li>
-    ))}
-  </ol>
+  </Section>
 )
 
 const NavContents = ({ active }: { active: string }) => (
@@ -137,7 +161,7 @@ const NavContents = ({ active }: { active: string }) => (
 )
 
 export const ProductDocs = () => {
-  const active = useActiveAnchor("welcome")
+  const active = useActiveAnchor("quickstart")
 
   return (
     <PageShell wide>
@@ -148,10 +172,8 @@ export const ProductDocs = () => {
             <span className="eyebrow">Documentation</span>
             <h1 className="api-docs-hero__title">Osonflow docs</h1>
             <p className="api-docs-hero__lead">
-              Everything you need to run Osonflow: teach the assistant about
-              your business, put it on your website and messengers, work the
-              inbox with your team, and automate the questions that should be
-              answered the same way every time.
+              Watch how each part works, then do it yourself. Every topic has a
+              short clip of the real product and its steps.
             </p>
             <div className="api-docs-hero__actions">
               <a className="btn btn--primary" href={appPath("/sign-up")}>
@@ -203,511 +225,338 @@ export const ProductDocs = () => {
                 </div>
               </details>
 
-              {/* ── Get started ─────────────────────────────────────────── */}
-
-              <Section eyebrow="Get started" id="welcome" title="Welcome">
-                <p>
-                  Osonflow puts an AI assistant on your website and in your
-                  messengers. It answers customers from the documents and pages
-                  you give it — and nothing else — and hands the conversation to
-                  your team when a person is needed.
-                </p>
-                <p>
-                  This guide follows the dashboard from top to bottom. If you
-                  are just starting, read the{" "}
-                  <a className="api-docs__link" href="#quickstart">
-                    Quickstart
-                  </a>
-                  ; the rest you can come back to when you need it.
-                </p>
-                <div className="docs-cards">
-                  <a className="docs-card" href="#quickstart">
-                    <span className="docs-card__title">
-                      Set up in five steps
-                    </span>
-                    <span className="docs-card__body">
-                      Switch it on, teach it, make it yours, add it to your
-                      site.
-                    </span>
-                  </a>
-                  <a className="docs-card" href="#conversations">
-                    <span className="docs-card__title">Work the inbox</span>
-                    <span className="docs-card__body">
-                      Read along, step in, and close conversations with your
-                      team.
-                    </span>
-                  </a>
-                  <Link className="docs-card" href="/docs/api">
-                    <span className="docs-card__title">Build with the API</span>
-                    <span className="docs-card__body">
-                      Start chats from your own app and sync data to your CRM.
-                    </span>
-                  </Link>
-                </div>
-              </Section>
-
               <Section eyebrow="Get started" id="quickstart" title="Quickstart">
                 <p>
                   After you sign up, the dashboard walks you through these
-                  steps. Most businesses finish in about fifteen minutes.
+                  steps. Each one opens its clip.
                 </p>
-                <Steps
-                  steps={[
-                    {
-                      title: "Switch the assistant on",
-                      body: (
-                        <>
-                          Osonflow writes answers using OpenAI. Its own keys
-                          work out of the box; add your company&apos;s key in{" "}
-                          <DashLink href="/integrations">Integrations</DashLink>{" "}
-                          if you want AI usage billed to your own account.
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Tell it about your business",
-                      body: (
-                        <>
-                          Paste your website address and it reads the pages
-                          itself. Add price lists, policies and FAQs to the{" "}
-                          <DashLink href="/files">Knowledge base</DashLink>{" "}
-                          later.
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Make it look like you",
-                      body: (
-                        <>
-                          Choose the assistant&apos;s name, the first thing it
-                          says, and the colour of the chat button in{" "}
-                          <DashLink href="/customization">
-                            Widget customization
-                          </DashLink>
-                          .
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Put it on your website",
-                      body: (
-                        <>
-                          Copy one line of code and paste it into your site. A
-                          chat button then appears in the corner of every page.
-                          See{" "}
-                          <a className="api-docs__link" href="#website-chat">
-                            Website chat
-                          </a>
-                          .
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Your first conversation",
-                      body: "Every chat arrives in your inbox. Read along while the assistant answers and step in as a human at any point.",
-                    },
-                  ]}
-                />
+                <ol className="docs-start">
+                  {[
+                    { id: "ai-setup", text: "Tell it about your business" },
+                    { id: "knowledge", text: "Add your prices and rules" },
+                    { id: "widget", text: "Make it look like you" },
+                    { id: "website-chat", text: "Put it on your website" },
+                    { id: "inbox", text: "Answer your first customer" },
+                  ].map(({ id, text }, index) => (
+                    <li key={id}>
+                      <a href={`#${id}`}>
+                        <span aria-hidden="true">{index + 1}</span>
+                        <strong>{text}</strong>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
               </Section>
 
-              <Section
-                eyebrow="Get started"
+              <Topic
+                group="Get started"
+                guide="answers"
                 id="how-it-works"
+                lead="Osonflow answers your customers from the pages and documents you give it, and from nothing else. When it can't answer, or a customer asks for a person, the chat goes to your team."
                 title="How it works"
-              >
-                <ul>
-                  <li>
-                    <strong>You teach it.</strong> Give it your documents,
-                    prices and policies. It reads them and nothing else.
-                  </li>
-                  <li>
-                    <strong>It answers first.</strong> Every customer is
-                    answered right away, day and night, and every reply shows
-                    the source it came from so your team can check it.
-                  </li>
-                  <li>
-                    <strong>You get the hard ones.</strong> When a question
-                    can&apos;t be answered from your content, or a customer asks
-                    for a person, the conversation is escalated to your team.
-                  </li>
-                  <li>
-                    <strong>It gets better.</strong> Questions it could not
-                    answer show up in AI performance, so you know what to add to
-                    the knowledge base next.
-                  </li>
-                </ul>
-              </Section>
+              />
 
-              {/* ── Teach your assistant ────────────────────────────────── */}
-
-              <Section
-                eyebrow="Teach your assistant"
+              <Topic
+                group="Teach your assistant"
+                guide="aisetup"
                 id="ai-setup"
+                lead="The fastest way to begin. It reads your website, then writes your knowledge, your instructions and your chat window."
+                open="/ai-setup"
                 title="Set up with AI"
-              >
-                <p>
-                  The fastest way to a working assistant. In{" "}
-                  <DashLink href="/ai-setup">Set up with AI</DashLink>, give it
-                  your website address and it reads the site, asks you to fill
-                  in what the website doesn&apos;t say, and then writes your
-                  knowledge base, instructions and chat window.
-                </p>
-                <p>
-                  Nothing goes live on its own: what it writes is saved as a
-                  draft for you to review and change before you publish.
-                </p>
-              </Section>
+              />
 
-              <Section
-                eyebrow="Teach your assistant"
-                id="knowledge-base"
-                title="Knowledge base"
+              <Topic
+                group="Teach your assistant"
+                guide="knowledge"
+                id="knowledge"
+                lead="Everything the assistant is allowed to answer from. If a price or a rule is not here, it will not make one up."
+                open="/files"
+                title="Knowledge"
               >
-                <p>
-                  The documents and web pages the assistant is allowed to answer
-                  from — the single most important page in the dashboard. The
-                  assistant answers only from what you put here, so it cannot
-                  invent a price or a policy.
-                </p>
                 <Table
-                  head={["Source", "What to use it for"]}
+                  head={["What you add", "What it is good for"]}
                   rows={[
-                    [
-                      "Web pages",
-                      "Your site, help centre and product pages. Re-read them when they change.",
-                    ],
+                    ["Web pages", "Your site, help pages and product pages."],
                     [
                       <>
                         <Code>PDF</Code> · <Code>DOCX</Code>
                       </>,
-                      "Policies, contracts, manuals and anything you already have as a document.",
+                      "Rules, contracts and manuals you already have.",
                     ],
                     [
                       <Code key="csv">CSV</Code>,
-                      "Price lists, product catalogues and opening hours — anything that is a table.",
+                      "Price lists, opening hours and other tables.",
                     ],
                     [
                       <Code key="txt">TXT</Code>,
-                      "Short notes and answers you want the assistant to know word for word.",
+                      "Short notes it should know word for word.",
                     ],
                   ]}
                 />
-                <p className="api-docs__callout">
-                  When AI performance lists a question the assistant could not
-                  answer, the fix is almost always a missing document here.
-                </p>
-              </Section>
+              </Topic>
 
-              <Section
-                eyebrow="Teach your assistant"
-                id="customer-memory"
-                title="Customer memory"
+              <Topic
+                group="Teach your assistant"
+                guide="teach"
+                id="answers"
+                lead="Your team's best replies, and the questions the assistant could not answer. Approve one and it answers that on its own from then on."
+                open="/teach"
+                title="Answers"
+              />
+
+              <Topic
+                group="Go live"
+                guide="install"
+                id="website-chat"
+                lead="Add one piece of code to your site once. Later changes to the widget show up by themselves."
+                open="/integrations"
+                title="Website chat"
               >
-                <p>
-                  When someone comes back a second time, the assistant remembers
-                  what it learned about them — their name, their order, what
-                  they asked last time — so they don&apos;t have to repeat
-                  themselves.{" "}
-                  <DashLink href="/customer-memory">Customer memory</DashLink>{" "}
-                  shows what it remembers about each person.
-                </p>
-              </Section>
-
-              {/* ── Go live ─────────────────────────────────────────────── */}
-
-              <Section eyebrow="Go live" id="website-chat" title="Website chat">
-                <p>
-                  A chat button on your website that answers visitors with your
-                  knowledge base, day and night. Add the code once — changes you
-                  make in Widget customization appear on your site
-                  automatically.
-                </p>
-                <p>
-                  Copy the snippet from{" "}
-                  <DashLink href="/integrations">
-                    Integrations → Website chat
-                  </DashLink>
-                  , where your organization ID is already filled in, and paste
-                  it before the closing <Code>&lt;/body&gt;</Code> tag. There
-                  are ready-made versions for plain HTML, React, Next.js and
-                  vanilla JavaScript.
-                </p>
                 <CodePanel code={EMBED_SNIPPET} title="HTML" />
                 <p>
-                  Send the snippet to whoever manages your website if you would
-                  rather not touch the code yourself.
+                  Someone else looks after your website? Send them this code and
+                  your organization ID.
                 </p>
-              </Section>
+              </Topic>
 
-              <Section
-                eyebrow="Go live"
-                id="widget-customization"
-                title="Widget customization"
-              >
-                <p>
-                  Behaviour, copy, brand, launcher and voice for the widget your
-                  customers see. Everything is edited as a draft and published
-                  as a version you can roll back.
-                </p>
-                <ul>
-                  <li>
-                    <strong>Brand:</strong> the assistant&apos;s name, logo,
-                    colours, radius and typeface. Every visitor-facing colour
-                    pair is checked live for contrast.
-                  </li>
-                  <li>
-                    <strong>Copy:</strong> the greeting, the headline on the
-                    home screen and the placeholder in the message box.
-                  </li>
-                  <li>
-                    <strong>Launcher:</strong> the button that sits on your page
-                    when the chat is closed, plus an optional invitation that
-                    appears above it.
-                  </li>
-                  <li>
-                    <strong>Help content:</strong> the topics and articles shown
-                    on the widget home screen.
-                  </li>
-                  <li>
-                    <strong>Voice:</strong> let visitors talk to the assistant
-                    out loud instead of typing.
-                  </li>
-                </ul>
-              </Section>
+              <Topic
+                group="Go live"
+                guide="widget"
+                id="widget"
+                lead="How the chat on your website looks, talks and behaves. You work on a draft, so nothing changes for customers until you publish."
+                open="/customization"
+                title="Widget"
+              />
 
-              <Section
-                eyebrow="Go live"
+              <Topic
+                group="Go live"
+                guide="telegram"
                 id="channels"
-                title="Telegram, Instagram, WhatsApp"
+                lead="The same assistant answers in your messengers, and every chat lands in the same inbox."
+                open="/integrations"
+                title="Telegram and other messengers"
               >
-                <p>
-                  The same assistant answers in your messengers, and every
-                  conversation lands in the same inbox as your website chats.
-                  Connect each one in{" "}
-                  <DashLink href="/integrations">Integrations</DashLink>.
-                </p>
                 <Table
-                  head={["Channel", "What you need"]}
+                  head={["Messenger", "What you need"]}
                   rows={[
-                    [
-                      "Telegram",
-                      "A bot token from @BotFather. Customers who message your bot are answered by your assistant.",
-                    ],
+                    ["Telegram", "The token BotFather gives you."],
                     [
                       "Instagram",
-                      "An Instagram professional account. Sign in once and direct messages are answered and collected in your inbox.",
+                      "An Instagram professional account. You sign in once.",
                     ],
                     [
                       "WhatsApp",
-                      "A WhatsApp Business number — its phone number ID and access token from Meta.",
+                      "A WhatsApp Business number, with its phone number ID and access token from Meta.",
                     ],
                   ]}
                 />
-              </Section>
+              </Topic>
 
-              {/* ── Every day ───────────────────────────────────────────── */}
+              <Topic
+                group="Go live"
+                guide="voiceon"
+                id="voice"
+                lead="Customers speak and the assistant answers out loud. Voice takes the place of typed chat in that widget, and it needs your own OpenAI or Gemini key."
+                open="/customization"
+                title="Voice"
+              />
 
-              <Section
-                eyebrow="Every day"
-                id="conversations"
-                title="Conversations"
+              <Topic
+                group="Every day"
+                guide="inbox"
+                id="inbox"
+                lead="Every chat from every channel. Read along while the assistant answers, and step in whenever you want."
+                open="/conversations"
+                title="Inbox"
               >
-                <p>
-                  Every chat with a customer, from every channel. Read them,
-                  reply yourself, and mark them done. Each conversation is in
-                  one of three states:
-                </p>
                 <Table
-                  head={["Status", "Meaning"]}
+                  head={["Where a chat is", "What it means"]}
                   rows={[
                     [
-                      "Unresolved",
-                      "Open. The assistant is answering, and your team can read along.",
+                      <span data-i18n-context="docs" key="open">
+                        Open
+                      </span>,
+                      "The assistant is answering. You can read along.",
                     ],
                     [
-                      "Escalated",
-                      "Your team has it — the customer asked for a person, the assistant could not answer from your content, or someone on your team replied. The assistant stops replying.",
+                      "Waiting for you",
+                      "Your team has it, and the assistant stays quiet.",
                     ],
-                    [
-                      "Resolved",
-                      "Done and closed. No more messages go into it.",
-                    ],
+                    ["Resolved", "Finished and closed."],
                   ]}
                 />
-                <p>
-                  You can step in as a human at any point. Your first reply
-                  escalates the conversation, so from then on the customer hears
-                  only from your team.
-                </p>
-              </Section>
+              </Topic>
 
-              <Section eyebrow="Every day" id="leads" title="Leads">
-                <p>
-                  People who left a name, email or phone number during a
-                  conversation. <DashLink href="/leads">Leads</DashLink> is your
-                  follow-up list.
-                </p>
-              </Section>
+              <Topic
+                group="Every day"
+                guide="calls"
+                id="voice-calls"
+                lead="Every call is written down, so you can read what a customer said and what they were told."
+                open="/ai-conversations"
+                title="Voice calls"
+              />
 
-              <Section eyebrow="Every day" id="voice" title="AI voicechats">
-                <p>
-                  If you turn on voice in Widget customization (it needs{" "}
-                  <a className="api-docs__link" href="#ai-keys">
-                    your own AI key
-                  </a>
-                  ), visitors can speak to the assistant instead of typing.{" "}
-                  <DashLink href="/ai-conversations">AI voicechats</DashLink>{" "}
-                  keeps the transcript of every spoken conversation.
-                </p>
-              </Section>
+              <Topic
+                group="Every day"
+                guide="followups"
+                id="follow-ups"
+                lead="Write to customers who went quiet, or to everyone at once. Instagram and WhatsApp only allow this within 24 hours of a customer's last message."
+                open="/follow-ups"
+                title="Follow-ups"
+              />
 
-              <Section
-                eyebrow="Every day"
+              <Topic
+                group="Every day"
+                guide="alerts"
+                id="telegram-alerts"
+                lead="Your phone tells you when a customer needs a person, and you can answer without opening the dashboard."
+                open="/team-alerts"
+                title="Telegram alerts"
+              />
+
+              <Topic
+                group="Every day"
+                guide="reports"
                 id="analytics"
-                title="AI performance"
-              >
-                <p>
-                  How often the assistant finished the job on its own, how fast
-                  it replied, and the questions it could not answer.{" "}
-                  <DashLink href="/analytics">Check it weekly</DashLink> — the
-                  unanswered questions tell you exactly what to add to the
-                  knowledge base next.
-                </p>
-              </Section>
+                lead="What the assistant finished alone, what went to your team, and how customers felt about it."
+                open="/analytics"
+                title="Analytics"
+              />
 
-              {/* ── Automate ────────────────────────────────────────────── */}
+              <Topic
+                group="Sell and book"
+                guide="products"
+                id="products"
+                lead="What you sell, at your prices. The assistant offers these in the chat and takes the order."
+                open="/products"
+                title="Products"
+              />
 
-              <Section eyebrow="Automate" id="workflows" title="Workflows">
-                <p>
-                  For questions you want answered the exact same way every time
-                  — a refund request, a booking — draw the steps on a canvas
-                  instead of trusting the assistant to improvise.
-                </p>
-                <Table
-                  head={["Group", "Steps"]}
-                  rows={[
-                    [
-                      "Scripted",
-                      "Message, Cards, Carousel, Buttons, Listen — say something, show something, wait for a reply.",
-                    ],
-                    [
-                      "Tools",
-                      "API, Function, Integration, MCP — reach the systems you already run.",
-                    ],
-                    [
-                      "Logic",
-                      "Set, Condition, Operator, Code, Workflow, End — route the conversation and hand parts of it to AI.",
-                    ],
-                  ]}
-                />
-                <p>
-                  Test every run in the builder before you publish. Once
-                  published, workflow conversations appear in the inbox with
-                  their own tag, so you can filter them apart from assistant
-                  conversations.
-                </p>
-              </Section>
+              <Topic
+                group="Sell and book"
+                guide="orders"
+                id="orders"
+                lead="What the assistant sold in the chat. Customers pay in cash when it arrives."
+                open="/orders"
+                title="Orders"
+              />
 
-              <Section
-                eyebrow="Automate"
-                id="assistant-tools"
-                title="Assistant tools"
-              >
-                <p>
-                  Things the assistant can do beyond talking — look something
-                  up, write a row into a spreadsheet, book a call. Set them up
-                  in{" "}
-                  <DashLink href="/assistant-tools">Assistant tools</DashLink>,
-                  then choose which ones each widget may use. For example:
-                </p>
-                <ul>
-                  <li>
-                    <strong>Google Sheets:</strong> find, add and update rows.
-                    The assistant collects exactly the columns you pick.
-                  </li>
-                  <li>
-                    <strong>Google Calendar:</strong> check free time and book
-                    meetings. Connect once — every calendar tool uses the same
-                    account.
-                  </li>
-                  <li>
-                    <strong>Your own API:</strong> call any HTTP endpoint with
-                    the parameters the assistant works out from the
-                    conversation, and test it in the console before it goes
-                    live.
-                  </li>
-                </ul>
-              </Section>
+              <Topic
+                group="Sell and book"
+                guide="promo"
+                id="promo-codes"
+                lead="A customer types the code in the chat and pays less. The discount comes off the products, never off delivery."
+                open="/promo-codes"
+                title="Promo codes"
+              />
 
-              <Section
-                eyebrow="Automate"
+              <Topic
+                group="Sell and book"
+                guide="services"
+                id="services"
+                lead="What customers can book, and when you are open. The assistant never offers any other time."
+                open="/booking-setup"
+                title="Services and hours"
+              />
+
+              <Topic
+                group="Sell and book"
+                guide="bookings"
+                id="bookings"
+                lead="Who is coming and when. The assistant books free times in the chat, and you can add your own."
+                open="/bookings"
+                title="Bookings"
+              />
+
+              <Topic
+                group="Know your customers"
+                guide="customers"
+                id="customers"
+                lead="Everyone who wrote to you or bought from you, with their orders and chats in one place."
+                open="/customers"
+                title="Customers"
+              />
+
+              <Topic
+                group="Know your customers"
+                guide="leads"
+                id="leads"
+                lead="People who left a name, a phone number or an email, and how to reach each of them."
+                open="/leads"
+                title="Leads"
+              />
+
+              <Topic
+                group="Know your customers"
+                guide="memory"
+                id="customer-memory"
+                lead="When someone comes back, the assistant already knows them, so they don't have to explain everything again."
+                open="/customer-memory"
+                title="Customer memory"
+              />
+
+              <Topic
+                group="Automate"
+                guide="tools"
+                id="tools"
+                lead="Things the assistant can do besides talking: look something up, add a row to a sheet, put a meeting in your calendar."
+                open="/assistant-tools"
+                title="Tools"
+              />
+
+              <Topic
+                group="Automate"
+                guide="workflow"
+                id="workflows"
+                lead="For questions that must go the same way every time, like a refund. You draw the steps and the chat follows them."
+                open="/workflows"
+                title="Workflows"
+              />
+
+              <Topic
+                group="Automate"
                 id="event-webhooks"
+                lead="Send a notice to Discord, Telegram, WhatsApp or your own system when a chat starts, a message arrives or your team is needed. Add one under Integrations."
+                open="/integrations"
                 title="Event webhooks"
               >
                 <p>
-                  Send a notice to Discord, Telegram, WhatsApp or your own
-                  system whenever something happens — a new chat, a message, a
-                  conversation handed to your team. Add destinations in{" "}
-                  <DashLink href="/integrations">
-                    Integrations → Event webhooks
-                  </DashLink>
-                  .
-                </p>
-                <p>
-                  Developers who want signed payloads and delivery retries
-                  should use{" "}
                   <Link className="api-docs__link" href="/docs/api#webhooks">
-                    API webhooks
-                  </Link>{" "}
-                  instead.
-                </p>
-              </Section>
-
-              {/* ── Account ─────────────────────────────────────────────── */}
-
-              <Section eyebrow="Account" id="ai-keys" title="Your AI keys">
-                <p>
-                  Osonflow&apos;s own AI keys work out of the box. Add your
-                  company&apos;s keys in{" "}
-                  <DashLink href="/integrations">
-                    Integrations → Your AI keys
-                  </DashLink>{" "}
-                  only if you want AI usage billed to your own OpenAI or Google
-                  account. Voice is the exception: it needs your own OpenAI or
-                  Gemini key before you can choose a voice model.
-                </p>
-              </Section>
-
-              <Section eyebrow="Account" id="billing" title="Plans & Billing">
-                <p>
-                  Every plan includes the whole product — chat widget, shared
-                  inbox, routing and human handover. Start on Starter for free,
-                  move to Growth when the assistant is carrying real work, and
-                  talk to sales about Enterprise.{" "}
-                  <DashLink href="/billing">Plans & Billing</DashLink> shows
-                  your plan, usage and invoices; prices are on the{" "}
-                  <Link className="api-docs__link" href="/#pricing">
-                    pricing page
+                    Signed webhooks for developers
                   </Link>
-                  .
                 </p>
-              </Section>
+              </Topic>
 
-              <Section
-                eyebrow="Account"
-                id="data-transfer"
-                title="Data transfer"
+              <Topic
+                group="Account"
+                id="ai-keys"
+                lead="Chat works without a key of your own. Add your OpenAI or Google key under Integrations if you want AI use billed to your company, or if you want voice."
+                open="/integrations"
+                title="Your AI keys"
+              />
+
+              <Topic
+                group="Account"
+                id="billing"
+                lead="Your plan, what you have used and your invoices."
+                open="/billing"
+                title="Plans & billing"
               >
                 <p>
-                  Move a whole setup between organizations — for example from a
-                  test organization to the real one.{" "}
-                  <DashLink href="/org-transfer">Data transfer</DashLink>{" "}
-                  exports your knowledge sources and widget as one Osonflow
-                  setup file, which you download or copy and then import into
-                  the other organization. Sources that already exist there are
-                  skipped, unless you choose to replace them.
+                  <Link className="api-docs__link" href="/#pricing">
+                    See the prices
+                  </Link>
                 </p>
-              </Section>
+              </Topic>
+
+              <Topic
+                group="Account"
+                guide="transfer"
+                id="data-transfer"
+                lead="Move your whole setup to another organization, for example from a test one to the real one."
+                open="/org-transfer"
+                title="Data transfer"
+              />
             </div>
           </div>
         </section>

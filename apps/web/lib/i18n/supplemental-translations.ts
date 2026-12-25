@@ -6,6 +6,7 @@ import { translations as customers } from "./features/customers"
 import { translations as bookings } from "./features/bookings"
 import { translations as widgetSettings } from "./features/widget-settings"
 import { translations as catalogue } from "./features/catalogue"
+import { translations as docs } from "./features/docs"
 
 type TranslationValue = {
   uz: string
@@ -6095,4 +6096,5 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   },
   ...customers,
   ...homepage,
+  ...docs,
 }

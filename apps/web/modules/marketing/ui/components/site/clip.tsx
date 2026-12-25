@@ -1,19 +1,35 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 import { PauseIcon, PlayIcon } from "lucide-react"
 
 import { useLanguage } from "@/lib/i18n/language-provider"
 import { prefersStill } from "./use-scroll"
+
+import "../../styles/clip.css"
 
 /**
  * A short film of the real product, in the reader's language. Nothing loads
  * until it is about a screen away, it plays only while it can be seen, and
  * once paused by hand it stays paused.
  */
-export function Clip({ name, about }: { name: string; about: string }) {
+export function Clip({
+  name,
+  about,
+  shape,
+  video,
+  onTime,
+}: {
+  name: string
+  about: string
+  /** "phone" for a film that is upright on every screen. */
+  shape?: "phone"
+  video?: RefObject<HTMLVideoElement | null>
+  onTime?: (video: HTMLVideoElement) => void
+}) {
   const { language } = useLanguage()
-  const ref = useRef<HTMLVideoElement>(null)
+  const own = useRef<HTMLVideoElement>(null)
+  const ref = video ?? own
   const held = useRef(false)
   const [cut, setCut] = useState<"" | "-phone" | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -25,22 +41,23 @@ export function Clip({ name, about }: { name: string; about: string }) {
     if (!video) return
     held.current ||= prefersStill()
     const narrow = matchMedia("(max-width: 699px)")
+    const fit = () => (narrow.matches && shape !== "phone" ? "-phone" : "")
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry!.isIntersecting) return
         near.disconnect()
-        setCut(narrow.matches ? "-phone" : "")
+        setCut(fit())
       },
       { rootMargin: "100% 0px" }
     )
     near.observe(video)
-    const pick = () => setCut((now) => now && (narrow.matches ? "-phone" : ""))
+    const pick = () => setCut((now) => (now === null ? now : fit()))
     narrow.addEventListener("change", pick)
     return () => {
       near.disconnect()
       narrow.removeEventListener("change", pick)
     }
-  }, [])
+  }, [ref, shape])
 
   useEffect(() => {
     const video = ref.current
@@ -54,7 +71,7 @@ export function Clip({ name, about }: { name: string; about: string }) {
     )
     seen.observe(video)
     return () => seen.disconnect()
-  }, [file])
+  }, [file, ref])
 
   const toggle = () => {
     const video = ref.current
@@ -65,7 +82,7 @@ export function Clip({ name, about }: { name: string; about: string }) {
   }
 
   return (
-    <div className="gx-clip">
+    <div className="gx-clip" data-shape={shape}>
       <video
         aria-label={about}
         key={file}
@@ -73,6 +90,7 @@ export function Clip({ name, about }: { name: string; about: string }) {
         muted
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
+        onTimeUpdate={(event) => onTime?.(event.currentTarget)}
         playsInline
         poster={file && `${file}.jpg`}
         preload="none"
