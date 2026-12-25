@@ -1379,6 +1379,234 @@ html:is([lang="ru"], [lang="uz"]) .site .gx-chapter h2 {
   }
 }
 
+/* ---------------------------------------------------------------- hours */
+.gx-hours {
+  background: var(--wait);
+  border-bottom: 0;
+}
+.gx-hours .gx-rail {
+  display: grid;
+  gap: 40px;
+  padding: 64px var(--pad);
+  border-color: rgba(23, 23, 28, 0.14);
+}
+.gx-hours__ask,
+.gx-hours__ask > div {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+}
+.site .gx-hours h2 {
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.045em;
+}
+.gx-dial {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.gx-dial label {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.gx-dial output {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gx-dial input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center / var(--at) 4px
+      no-repeat,
+    linear-gradient(rgba(23, 23, 28, 0.22), rgba(23, 23, 28, 0.22)) center /
+      100% 4px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.gx-dial input:active {
+  cursor: grabbing;
+}
+.gx-dial input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  transition: transform 300ms var(--ease);
+}
+.gx-dial input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+}
+.gx-dial input:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.site .gx-hours :focus-visible {
+  outline-color: var(--ink);
+}
+.gx-hours__sum {
+  display: grid;
+  gap: 24px;
+}
+.gx-hours__sum > p > span:last-child {
+  display: block;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.gx-hours__sum > div {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.gx-hours__sum > div > p {
+  max-width: 440px;
+  font-size: 18px;
+  line-height: 28px;
+}
+.gx-digits > span:last-child {
+  display: flex;
+  margin-left: -4px;
+  font-size: 128px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.gx-digit {
+  position: relative;
+}
+.gx-digit > * {
+  display: block;
+  font-weight: inherit;
+  font-style: normal;
+}
+/* The digit that leaves takes no room. */
+.gx-digit > i {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  animation: gx-digit-out 420ms var(--ease);
+}
+.gx-digit[data-way] > b {
+  animation: gx-digit-in 420ms var(--ease);
+}
+.gx-digit[data-way="up"] {
+  --from: 40px;
+  --to: -40px;
+}
+.gx-digit[data-way="down"] {
+  --from: -40px;
+  --to: 40px;
+}
+@keyframes gx-digit-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(var(--from)) scale(0.8);
+  }
+}
+@keyframes gx-digit-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(var(--to)) scale(0.8);
+  }
+}
+.gx-hours figure {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.gx-hours canvas {
+  display: block;
+  width: 100%;
+  height: 280px;
+}
+.gx-hours figcaption {
+  font: 400 12px/16px var(--mono);
+}
+/* On a phone the marks follow the number, in sight of the sliders. */
+@media (max-width: 899px) {
+  .gx-hours .gx-rail {
+    gap: 32px;
+    padding-top: 48px;
+  }
+  .gx-hours__ask {
+    gap: 24px;
+  }
+  .gx-hours__ask > div {
+    gap: 8px;
+  }
+  .gx-hours__sum {
+    display: contents;
+  }
+  .gx-hours__sum > div {
+    order: 2;
+  }
+  .gx-hours figure {
+    order: 1;
+  }
+  .gx-hours canvas {
+    height: 220px;
+  }
+}
+@media (min-width: 900px) {
+  .gx-hours .gx-rail {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 64px 80px;
+    min-height: min(860px, calc(100svh - var(--bar)));
+    padding: 96px 32px 64px;
+  }
+  .gx-hours__ask {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 80px;
+  }
+  .site .gx-hours h2 {
+    font-size: 60px;
+    line-height: 1;
+  }
+  html:is([lang="ru"], [lang="uz"]) .site .gx-hours h2 {
+    font-size: 48px;
+  }
+  .gx-hours__ask > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: end;
+    gap: 40px;
+  }
+  .gx-hours__sum {
+    align-content: space-between;
+  }
+  .gx-hours figure {
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+  }
+  .gx-hours canvas {
+    height: 100%;
+    min-height: 320px;
+  }
+}
+
 /* -------------------------------------------------------------- pricing */
 .gx-plans {
   display: grid;

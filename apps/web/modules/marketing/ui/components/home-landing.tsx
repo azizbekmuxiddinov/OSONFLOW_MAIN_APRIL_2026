@@ -9,6 +9,7 @@ import {
 import { Samples } from "./site/developers"
 import { Ending } from "./site/ending"
 import { Hero } from "./site/hero"
+import { Hours } from "./site/hours"
 import { LiveDemo } from "./site/live-demo"
 import { Btn, Head, InkIn } from "./site/parts"
 import { Plans } from "./site/plans"
@@ -130,6 +131,8 @@ export const HomeLandingPage = () => {
             <Tools />
           </div>
         </section>
+
+        <Hours />
 
         <section className="gx-sec" id="pricing">
           <div className="gx-rail">

@@ -289,4 +289,23 @@ export const translations: Record<string, { uz: string; ru: string }> = {
       uz: "Nechta suhbatni hal qilgani, mijozlar nima so'ragani va javoblardan mamnunligi ko'rinib turadi.",
       ru: "Видно, сколько чатов он решил, о чём спрашивали клиенты и остались ли они довольны.",
     },
+  "How long do you spend answering?": {
+    uz: "Javob berishga qancha vaqt ketadi?",
+    ru: "Сколько времени уходит на ответы?",
+  },
+  "Chats a day": { uz: "Kuniga suhbatlar", ru: "Чатов в день" },
+  "Minutes for each": {
+    uz: "Har biriga daqiqa",
+    ru: "Минут на каждый",
+  },
+  "Hours a month": { uz: "Oyiga soat", ru: "Часов в месяц" },
+  "Osonflow takes the chats your pages can already answer. The rest still reach your team.":
+    {
+      uz: "Javobi saytingizda bor suhbatlarni Osonflow oladi. Qolganlari jamoangizga keladi.",
+      ru: "Osonflow берёт чаты, ответ на которые уже есть на вашем сайте. Остальные приходят вашей команде.",
+    },
+  "Each mark is one hour.": {
+    uz: "Har bir belgi bir soat.",
+    ru: "Каждый знак это один час.",
+  },
 }
