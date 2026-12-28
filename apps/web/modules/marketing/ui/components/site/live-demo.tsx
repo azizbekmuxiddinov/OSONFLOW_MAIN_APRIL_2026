@@ -1,6 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react"
 import { ArrowUpIcon } from "lucide-react"
 
 import { useLanguage } from "@/lib/i18n/language-provider"
@@ -21,6 +27,7 @@ import {
   type SampleKey,
 } from "../../../lib/demo-samples"
 import { keepPrices, Marked, sentencesOf } from "./marked"
+import { Head } from "./parts"
 
 type Message = {
   id: number
@@ -109,6 +116,8 @@ export function LiveDemo() {
   const [site, setSite] = useState<Business | null>(null)
   const [url, setUrl] = useState("")
   const [status, setStatus] = useState<SiteError | "reading" | null>(null)
+  // The page opens with one question already on its way. Only once.
+  const [opened, setOpened] = useState(false)
 
   const business: Business =
     site ??
@@ -162,70 +171,70 @@ export function LiveDemo() {
   const reading = status === "reading"
 
   return (
-    <div className="try wrap">
-      <div className="try__top">
-        <h2 className="heading-1">Now try it on your own pages.</h2>
-        <div className="try__tools">
-          <form className="try__url" noValidate onSubmit={read} ref={form}>
-            <label className="sr-only" htmlFor="demo-url">
-              Your website
-            </label>
-            <input
-              aria-describedby="demo-status"
-              aria-invalid={status !== null && !reading}
-              autoComplete="url"
-              id="demo-url"
-              inputMode="url"
-              onChange={(event) => {
-                setUrl(event.target.value)
-                if (!reading) setStatus(null)
-              }}
-              placeholder="yourshop.uz"
-              readOnly={reading}
-              spellCheck={false}
-              value={url}
-            />
-            <button className="btn2 btn2--ink" disabled={reading} type="submit">
-              {reading ? "Reading…" : "Read my site"}
+    <div className="gx-try">
+      <Head label="Live demo" title="Ask it, and watch where it looks">
+        Paste your website and it becomes your assistant, here on this page.
+      </Head>
+      <div className="gx-try__bar">
+        <form className="gx-url" noValidate onSubmit={read} ref={form}>
+          <label className="sr-only" htmlFor="demo-url">
+            Your website
+          </label>
+          <input
+            aria-describedby="demo-status"
+            aria-invalid={status !== null && !reading}
+            autoComplete="url"
+            id="demo-url"
+            inputMode="url"
+            onChange={(event) => {
+              setUrl(event.target.value)
+              if (!reading) setStatus(null)
+            }}
+            placeholder="yourshop.uz"
+            readOnly={reading}
+            spellCheck={false}
+            value={url}
+          />
+          <button className="gx-solid" disabled={reading} type="submit">
+            {reading ? "Reading…" : "Read my site"}
+          </button>
+        </form>
+        <p
+          aria-live="polite"
+          className="gx-try__status"
+          data-tone={status && !reading ? "error" : undefined}
+          id="demo-status"
+        >
+          {status ? <span key={status}>{STATUS[status]}</span> : null}
+        </p>
+        <div aria-label="Sample businesses" className="gx-switch" role="group">
+          {SAMPLES.map(({ key, label }) => (
+            <button
+              aria-pressed={!site && sample === key}
+              disabled={reading}
+              key={key}
+              onClick={() => choose(key)}
+              type="button"
+            >
+              {label}
             </button>
-          </form>
-          <p
-            aria-live="polite"
-            className="try__status body-5"
-            data-tone={status && !reading ? "error" : undefined}
-            id="demo-status"
-          >
-            {status ? <span key={status}>{STATUS[status]}</span> : null}
-          </p>
-          <div
-            aria-label="Sample businesses"
-            className="try__samples"
-            role="group"
-          >
-            {SAMPLES.map(({ key, label }) => (
-              <button
-                aria-pressed={!site && sample === key}
-                disabled={reading}
-                key={key}
-                onClick={() => choose(key)}
-                type="button"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
       <div
         aria-busy={reading}
-        className="try__sheet"
+        className="gx-try__sheet"
         inert={reading}
         ref={sheet}
       >
-        <Conversation business={business} key={business.id} />
+        <Conversation
+          business={business}
+          key={business.id}
+          onOpen={opened ? undefined : () => setOpened(true)}
+        />
         {reading ? (
-          <div aria-hidden="true" className="try__blank">
+          <div aria-hidden="true" className="gx-try__blank">
             {Array.from({ length: 9 }, (_, i) => (
               <i key={i} />
             ))}
@@ -236,7 +245,14 @@ export function LiveDemo() {
   )
 }
 
-function Conversation({ business }: { business: Business }) {
+function Conversation({
+  business,
+  onOpen,
+}: {
+  business: Business
+  /** Set when this chat should ask its first question by itself. */
+  onOpen?: () => void
+}) {
   const { language, t } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([
     { id: 0, from: "assistant", text: GREETING },
@@ -273,7 +289,7 @@ function Conversation({ business }: { business: Business }) {
     const pane = page.current
     const found = pane?.querySelector<HTMLElement>("[data-found]")
     if (!pane || !found) return
-    pane.scrollTo({ top: found.offsetTop - 72, behavior: "smooth" })
+    pane.scrollTo({ top: found.offsetTop - 24, behavior: "smooth" })
   }, [result])
 
   const say = (message: Omit<Message, "id">) =>
@@ -336,6 +352,34 @@ function Conversation({ business }: { business: Business }) {
     return true
   }
 
+  const open = useRef(() => {})
+  useEffect(() => {
+    open.current = () => {
+      const [first] = business.asks
+      if (!onOpen || !first || busy.current || messages.length > 1) return
+      onOpen()
+      setAsks((all) => all.filter((q) => q !== first))
+      void ask(first, false)
+    }
+  })
+  useEffect(() => {
+    const el = log.current
+    if (!el) return
+    let timer: ReturnType<typeof setTimeout>
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer)
+        if (entry?.isIntersecting) timer = setTimeout(() => open.current(), 900)
+      },
+      { threshold: 0.6 }
+    )
+    watch.observe(el)
+    return () => {
+      clearTimeout(timer)
+      watch.disconnect()
+    }
+  }, [])
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (busy.current || !draft.trim()) return
@@ -352,6 +396,7 @@ function Conversation({ business }: { business: Business }) {
     setReplied(true)
   }
 
+  const waiting = result?.outcome.kind === "handoff" && !pending
   const answer = result?.outcome.kind === "answer" ? result.outcome : null
   const titles = new Map(business.passages.map((p) => [p.title, p]))
   const shown = [...titles.values()].slice(0, SHOWN_TITLES)
@@ -361,40 +406,30 @@ function Conversation({ business }: { business: Business }) {
 
   return (
     <>
-      <section aria-label="What your customer sees" className="chat2">
-        <header className="chat2__head">
-          <span aria-hidden="true" className="chat2__mark">
-            {business.name.charAt(0).toUpperCase()}
-          </span>
-          <span>
-            <b translate="no">{business.name}</b>
-            <small>Online</small>
-          </span>
+      <section aria-label="What your customer sees" className="gx-chat">
+        <header>
+          <b translate="no">{business.name}</b>
+          <small>Online</small>
         </header>
-        <div aria-live="polite" className="chat2__log" ref={log}>
+        <div aria-live="polite" className="gx-chat__log" ref={log}>
           {messages.map((message) => (
-            <div
-              className="chat2__row"
+            <p
               data-from={message.from}
               key={message.id}
+              translate={message.verbatim ? "no" : undefined}
             >
-              {message.from === "team" ? <small>Your team</small> : null}
-              <p translate={message.verbatim ? "no" : undefined}>
-                {keepPrices(message.text)}
-              </p>
-            </div>
+              {keepPrices(message.text)}
+            </p>
           ))}
           {pending ? (
-            <div className="chat2__row" data-from="assistant">
-              <p aria-label="Typing" className="chat2__dots">
-                <i />
-                <i />
-                <i />
-              </p>
-            </div>
+            <span aria-label="Typing" className="gx-dots" role="img">
+              <i />
+              <i />
+              <i />
+            </span>
           ) : null}
         </div>
-        <div className="chat2__asks">
+        <div className="gx-chat__asks">
           {asks.slice(0, SHOWN_ASKS).map((question) => (
             <button
               disabled={pending}
@@ -420,7 +455,7 @@ function Conversation({ business }: { business: Business }) {
             </button>
           )}
         </div>
-        <form className="chat2__compose" onSubmit={submit}>
+        <form className="gx-chat__compose" onSubmit={submit}>
           <label className="sr-only" htmlFor="demo-ask">
             Your question
           </label>
@@ -442,22 +477,28 @@ function Conversation({ business }: { business: Business }) {
         </form>
       </section>
 
-      <section aria-label="What Osonflow read" className="doc">
+      <section aria-label="What Osonflow read" className="gx-pages">
         <div
-          className="doc__page"
+          className="gx-pages__list"
           data-looking={pending || undefined}
           data-used={result !== null || undefined}
           ref={page}
           tabIndex={0}
-          translate="no"
         >
-          {shown.map(({ title }) => {
+          {shown.map(({ title }, i) => {
             const found = answer?.passage.title === title
             return (
-              <article data-found={found || undefined} key={title}>
-                <h3>{title}</h3>
+              <article
+                data-found={found || undefined}
+                key={title}
+                style={{ "--i": i } as CSSProperties}
+              >
+                <h3>
+                  <span translate="no">{title}</span>
+                  <small>{found ? "answer found" : "page"}</small>
+                </h3>
                 {found ? (
-                  <p>
+                  <p translate="no">
                     <Marked
                       on={(n) =>
                         result!.sentence === null || result!.sentence === n
@@ -470,41 +511,36 @@ function Conversation({ business }: { business: Business }) {
             )
           })}
         </div>
-        {result?.outcome.kind === "handoff" && !pending ? (
-          <div className="doc__person">
-            <p className="body-3">
-              <b>
-                {replied
-                  ? "Sent to the customer."
-                  : result.outcome.reason === "asked"
-                    ? "The customer asked for a person"
-                    : "A person gets this one."}
-              </b>
-            </p>
-            {replied ? null : (
-              <form className="doc__reply" onSubmit={sendReply}>
-                <label className="sr-only" htmlFor="demo-reply">
-                  Reply as your team
-                </label>
-                <input
-                  autoComplete="off"
-                  id="demo-reply"
-                  maxLength={300}
-                  onChange={(event) => setReply(event.target.value)}
-                  placeholder="Reply as your team…"
-                  value={reply}
-                />
-                <button
-                  className="btn2 btn2--ink"
-                  disabled={!reply.trim()}
-                  type="submit"
-                >
-                  Send
-                </button>
-              </form>
-            )}
-          </div>
-        ) : null}
+        <div className="gx-pages__team" data-on={waiting || undefined}>
+          <h3>
+            <span>Your team</span>
+            <small>
+              {replied ? "replied" : waiting ? "chat passed on" : "standing by"}
+            </small>
+          </h3>
+          {waiting && !replied ? (
+            <form className="gx-reply" onSubmit={sendReply}>
+              <label className="sr-only" htmlFor="demo-reply">
+                Reply as your team
+              </label>
+              <input
+                autoComplete="off"
+                id="demo-reply"
+                maxLength={300}
+                onChange={(event) => setReply(event.target.value)}
+                placeholder="Reply as your team…"
+                value={reply}
+              />
+              <button
+                className="gx-ink-btn"
+                disabled={!reply.trim()}
+                type="submit"
+              >
+                Send
+              </button>
+            </form>
+          ) : null}
+        </div>
       </section>
     </>
   )

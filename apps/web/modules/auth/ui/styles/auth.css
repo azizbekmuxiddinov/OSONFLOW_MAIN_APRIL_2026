@@ -8,12 +8,12 @@
    ============================================================ */
 
 .auth-page {
-  --ink: #15122b;
-  --ink-2: #5a5670;
-  --linen: #f0eff4;
-  --line: #dcd9e6;
+  --ink: #17171c;
+  --ink-2: #5a5a66;
+  --linen: #f0f0f5;
+  --line: #d3d3db;
   --ultra: #3a04ff;
-  --ultra-deep: #2a00c4;
+  --ultra-deep: #2500ad;
   --ask: #ffabd3;
   --wait: #ffd21f;
   --bad: #c01f3a;
@@ -43,7 +43,7 @@
   background: #fff;
   color: var(--ink);
   color-scheme: light;
-  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-site), ui-sans-serif, system-ui, sans-serif;
   font-size: 16px;
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
@@ -105,7 +105,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 18px;
   line-height: 28px;
   font-weight: 700;
@@ -121,7 +121,7 @@
   height: 44px;
   min-width: 44px;
   border-color: transparent;
-  border-radius: 12px;
+  border-radius: 0;
   background: transparent;
   color: inherit;
 }
@@ -228,6 +228,27 @@
   }
 }
 
+/* On a phone the scene stays small, so the form is on the first screen. */
+@media (max-width: 599.98px) {
+  .auth-stage {
+    padding: 60px 12px 16px;
+  }
+  .auth-stage .lock {
+    max-width: 300px;
+  }
+  .auth-stage .half__say {
+    font-size: 5.6cqw;
+  }
+  .auth-main {
+    padding-top: 20px;
+  }
+  .auth-page .auth-step {
+    gap: 16px;
+  }
+  .auth-page .auth-switch__item {
+    padding-inline: 4px;
+  }
+}
 /* Uzbek and Russian answers run longer than the piece on a phone. */
 @media (max-width: 959.98px) {
   html:is([lang="ru"], [lang="uz"])
@@ -272,7 +293,7 @@
   gap: 8px;
   min-height: 44px;
   margin-bottom: 8px;
-  border-radius: 8px;
+  border-radius: 0;
   font-weight: 600;
   color: var(--ink-2);
   transition: color 300ms var(--ease);
@@ -288,18 +309,18 @@
   transform: translateX(-3px);
 }
 
-/* Two slices cut at the mark's angle. */
+/* Two cells, one of them lit. */
 .auth-switch {
-  --cut: 18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .auth-switch__item {
   display: grid;
   place-items: center;
   min-height: 48px;
   padding-inline: 20px;
-  background: var(--linen);
   color: var(--ink-2);
   font-weight: 600;
   text-align: center;
@@ -307,21 +328,11 @@
     background-color 400ms var(--ease),
     color 400ms var(--ease);
 }
-.auth-switch__item:first-of-type {
-  margin-right: calc(var(--cut) / -2 + 2px);
-  border-radius: 16px 0 0 16px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
-}
-.auth-switch__item:last-of-type {
-  margin-left: calc(var(--cut) / -2 + 2px);
-  border-radius: 0 16px 16px 0;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
-}
 .auth-switch__item:hover {
   color: var(--ink);
 }
 .auth-page .auth-switch__item[aria-current="page"] {
-  background: var(--ink);
+  background: var(--ultra);
   color: #fff;
 }
 .auth-page .auth-switch__item:focus-visible {
@@ -351,7 +362,7 @@
   height: 52px;
   padding-inline: 16px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--linen);
   color: var(--ink);
   font-size: 16px;
@@ -396,7 +407,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 0;
   color: var(--ink-2);
   transition: color 300ms var(--ease);
 }
@@ -407,7 +418,7 @@
   outline-offset: -4px;
 }
 
-/* Three slices that fill as the password gets stronger. */
+/* Three cells that fill as the password gets stronger. */
 .auth-strength {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -416,7 +427,6 @@
 .auth-strength > span {
   height: 8px;
   background: var(--line);
-  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   transition: background-color 400ms var(--ease);
 }
 .auth-strength[data-score="1"] > span:first-child {
@@ -437,7 +447,7 @@
   width: auto;
   height: 60px;
   border: 0 !important;
-  border-radius: 14px !important;
+  border-radius: 0 !important;
   background: var(--linen);
   color: var(--ink);
   font-size: 24px;
@@ -457,14 +467,14 @@
   gap: 12px;
   min-height: 52px;
   padding: 4px 4px 4px 16px;
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--linen);
 }
 .auth-email-chip button {
   flex: none;
   min-height: 44px;
   padding-inline: 12px;
-  border-radius: 12px;
+  border-radius: 0;
   font-weight: 600;
   color: var(--ultra-deep);
 }
@@ -478,7 +488,7 @@
   min-height: 56px;
   padding: 12px 24px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 0;
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -506,7 +516,7 @@
   gap: 12px;
   background: #fff;
   color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--line);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .auth-page .auth-social-btn:hover:not(:disabled) {
   background: var(--linen);
@@ -519,7 +529,7 @@
   text-align: center;
 }
 .auth-link {
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
@@ -531,7 +541,7 @@
 }
 .auth-link-muted {
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: 0;
   font-weight: 600;
   color: var(--ultra-deep);
 }
@@ -553,14 +563,14 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 0;
   background: #ffe4e8;
   color: #8a0f26;
   font-weight: 500;
   animation: auth-rise 500ms var(--ease);
 }
 .auth-page .auth-bone {
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--linen);
 }
 

@@ -5,7 +5,7 @@ import {
   LegalList,
   type LegalSection,
 } from "@/modules/marketing/ui/components/legal-document"
-import { JapandiPageShell } from "@/modules/marketing/ui/components/japandi-page-shell"
+import { PageShell } from "@/modules/marketing/ui/components/page-shell"
 
 const LAST_UPDATED = "2026-08-28"
 
@@ -47,9 +47,9 @@ const sections: LegalSection[] = [
     heading: "Who may use Osonflow",
     body: (
       <p>
-        You must be at least 18 and legally able to enter a contract. Osonflow is
-        a business product and is not intended for personal or household use. You
-        may not use it if you are barred from doing so under the laws of the
+        You must be at least 18 and legally able to enter a contract. Osonflow
+        is a business product and is not intended for personal or household use.
+        You may not use it if you are barred from doing so under the laws of the
         Republic of Uzbekistan or any other law that applies to you.
       </p>
     ),
@@ -124,18 +124,18 @@ const sections: LegalSection[] = [
           them.
         </p>
         <p>
-          You grant us a limited licence to host, copy, transmit, and process that
-          content strictly to operate the service for you &mdash; including
-          sending relevant extracts to the AI providers that generate answers. The
-          licence lasts only as long as you keep the content in Osonflow and ends
-          when you delete it. We do not use your content to train public or
+          You grant us a limited licence to host, copy, transmit, and process
+          that content strictly to operate the service for you &mdash; including
+          sending relevant extracts to the AI providers that generate answers.
+          The licence lasts only as long as you keep the content in Osonflow and
+          ends when you delete it. We do not use your content to train public or
           third-party AI models.
         </p>
         <p>
-          You are responsible for having the right to upload what you upload, and
-          for telling your own customers how their conversations are handled.
-          Where we process personal data on your behalf, we do so as your
-          processor and on your instructions, as described in our{" "}
+          You are responsible for having the right to upload what you upload,
+          and for telling your own customers how their conversations are
+          handled. Where we process personal data on your behalf, we do so as
+          your processor and on your instructions, as described in our{" "}
           <a href="/privacy">Privacy Policy</a>.
         </p>
       </>
@@ -146,16 +146,17 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Osonflow answers from the content you give it, and shows the source for
-          each reply. It is designed to stop and hand over to a person when it is
-          not confident enough. That is a safeguard, not a guarantee.
+          Osonflow answers from the content you give it, and shows the source
+          for each reply. It is designed to stop and hand over to a person when
+          it is not confident enough. That is a safeguard, not a guarantee.
         </p>
         <p>
-          AI-generated answers can still be incomplete, out of date, or wrong. You
-          are responsible for the content you supply, for the confidence
+          AI-generated answers can still be incomplete, out of date, or wrong.
+          You are responsible for the content you supply, for the confidence
           thresholds and routing rules you set, and for reviewing what the
-          assistant says to your customers on your behalf. Do not use Osonflow as
-          the sole source of legal, medical, financial, or safety-critical advice.
+          assistant says to your customers on your behalf. Do not use Osonflow
+          as the sole source of legal, medical, financial, or safety-critical
+          advice.
         </p>
       </>
     ),
@@ -168,8 +169,8 @@ const sections: LegalSection[] = [
         uninterrupted service unless a separate written service level agreement
         says so. We may carry out maintenance, and will give notice of planned
         downtime where we reasonably can. Support is provided by email at{" "}
-        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a> at the level
-        included in your plan.
+        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a> at the
+        level included in your plan.
       </p>
     ),
   },
@@ -189,8 +190,8 @@ const sections: LegalSection[] = [
     heading: "Our intellectual property",
     body: (
       <p>
-        The Osonflow software, interface, documentation, branding, and everything
-        else we provide remain ours. These terms give you a limited,
+        The Osonflow software, interface, documentation, branding, and
+        everything else we provide remain ours. These terms give you a limited,
         non-exclusive, non-transferable right to use the service while your
         subscription is active, and nothing more. If you send us feedback or
         suggestions, we may use them freely and without owing you anything.
@@ -201,11 +202,11 @@ const sections: LegalSection[] = [
     heading: "Confidentiality",
     body: (
       <p>
-        Each of us may learn confidential information about the other. Both of us
-        agree to protect it with at least reasonable care, to use it only for this
-        agreement, and not to disclose it &mdash; except to staff and advisers who
-        need it and are bound to the same duty, or where the law compels
-        disclosure. This obligation survives the end of the agreement.
+        Each of us may learn confidential information about the other. Both of
+        us agree to protect it with at least reasonable care, to use it only for
+        this agreement, and not to disclose it &mdash; except to staff and
+        advisers who need it and are bound to the same duty, or where the law
+        compels disclosure. This obligation survives the end of the agreement.
       </p>
     ),
   },
@@ -216,14 +217,15 @@ const sections: LegalSection[] = [
         <p>
           You may close your account at any time from your settings. We may
           terminate or suspend your account if you materially breach these terms
-          and do not fix it within 15 days of us telling you, if required by law,
-          or if we discontinue the service &mdash; in which case we will give you
-          at least 60 days&rsquo; notice and refund any unused prepaid fees.
+          and do not fix it within 15 days of us telling you, if required by
+          law, or if we discontinue the service &mdash; in which case we will
+          give you at least 60 days&rsquo; notice and refund any unused prepaid
+          fees.
         </p>
         <p>
-          You can export your data before you close the account. After closure we
-          keep it for 90 days so it can be restored if you change your mind, and
-          then delete it as described in our{" "}
+          You can export your data before you close the account. After closure
+          we keep it for 90 days so it can be restored if you change your mind,
+          and then delete it as described in our{" "}
           <a href="/privacy">Privacy Policy</a>.
         </p>
       </>
@@ -260,9 +262,9 @@ const sections: LegalSection[] = [
       <p>
         These terms are governed by the law of the Republic of Uzbekistan. If a
         dispute arises, we ask that you contact us first at{" "}
-        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a> so we can try
-        to resolve it directly. If we cannot, the dispute will be settled by the
-        competent courts of the Republic of Uzbekistan.
+        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a> so we can
+        try to resolve it directly. If we cannot, the dispute will be settled by
+        the competent courts of the Republic of Uzbekistan.
       </p>
     ),
   },
@@ -297,8 +299,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Questions about these terms go to{" "}
-        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>, or by post to
-        [REGISTERED_ADDRESS].
+        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>, or by post
+        to [REGISTERED_ADDRESS].
       </p>
     ),
   },
@@ -306,13 +308,13 @@ const sections: LegalSection[] = [
 
 export default function TermsPage() {
   return (
-    <JapandiPageShell>
+    <PageShell>
       <LegalDocument
         lastUpdated={LAST_UPDATED}
         sections={sections}
         summary="The rules for using Osonflow: what you can expect from us, what we need from you, and how we handle money, content, and disagreements."
         title="Terms of Service"
       />
-    </JapandiPageShell>
+    </PageShell>
   )
 }

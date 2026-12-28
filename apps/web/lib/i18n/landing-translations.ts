@@ -3412,6 +3412,7 @@ export const landingTranslations: Record<string, LandingTranslationValue> = {
     uz: "Ushbu sahifada",
     ru: "На этой странице",
   },
+  "docs|Open": { uz: "Ochiq", ru: "Открытые" },
   "docs|Get started": {
     uz: "Ishni boshlash",
     ru: "Начало работы",

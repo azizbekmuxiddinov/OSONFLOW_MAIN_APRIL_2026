@@ -23,6 +23,7 @@ import {
   XIcon,
 } from "lucide-react"
 
+import { VoiceOrb } from "@workspace/ui/components/voice-orb"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   getContrastingTextColor,
@@ -449,9 +450,11 @@ const ChatScreenMock = ({
 
 const VoiceScreenMock = ({
   appearance,
+  brandColor,
   darkMode,
 }: {
   appearance: WidgetAppearanceSettings
+  brandColor: string
   darkMode: boolean
 }) => (
   <div
@@ -490,8 +493,11 @@ const VoiceScreenMock = ({
     </div>
 
     <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
-      <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-full">
-        <span className="absolute inset-0 bg-[radial-gradient(circle_at_28%_22%,rgba(238,247,126,0.82),transparent_28%),radial-gradient(circle_at_72%_24%,rgba(139,211,255,0.95),transparent_34%),radial-gradient(circle_at_48%_82%,rgba(0,120,224,0.95),transparent_40%),radial-gradient(circle_at_84%_70%,rgba(4,31,43,0.86),transparent_42%),radial-gradient(circle_at_20%_70%,rgba(96,169,129,0.7),transparent_34%)]" />
+      <div className="relative flex size-24 items-center justify-center">
+        <VoiceOrb
+          brand={brandColor}
+          className="absolute inset-0 ring-4 ring-zinc-950/5"
+        />
         <span className="relative flex size-9 items-center justify-center rounded-full bg-white text-zinc-950">
           <PhoneCallIcon className="size-3.5" />
         </span>
@@ -603,11 +609,10 @@ const LauncherMock = ({
       {voiceOnly ? (
         <span className="inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-slate-200/80 bg-white/95 py-1.5 pr-4 pl-1.5 text-[11px] font-semibold text-slate-950 shadow-[0_18px_38px_-24px_rgba(15,23,42,0.4)]">
           <span
-            className="relative flex shrink-0 overflow-hidden rounded-full"
+            className="flex shrink-0"
             style={{ height: size * 0.68, width: size * 0.68 }}
           >
-            <span className="absolute -inset-2 bg-[radial-gradient(circle_at_28%_22%,rgba(238,247,126,0.92),transparent_30%),radial-gradient(circle_at_72%_24%,rgba(139,211,255,0.96),transparent_34%),radial-gradient(circle_at_46%_84%,rgba(0,120,224,0.95),transparent_42%),radial-gradient(circle_at_86%_72%,rgba(4,31,43,0.86),transparent_42%)]" />
-            <span className="absolute top-1/2 left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90" />
+            <VoiceOrb brand={appearance.launcherColor} className="size-full" />
           </span>
           <span className="whitespace-nowrap">{label}</span>
         </span>
@@ -729,7 +734,11 @@ export const WidgetLivePreview = ({
         ]
 
   const surface = voiceOnly ? (
-    <VoiceScreenMock appearance={appearance} darkMode={darkMode} />
+    <VoiceScreenMock
+      appearance={appearance}
+      brandColor={theme.primaryColor}
+      darkMode={darkMode}
+    />
   ) : effectiveScreen === "home" ? (
     <HomeScreenMock
       copy={copy}

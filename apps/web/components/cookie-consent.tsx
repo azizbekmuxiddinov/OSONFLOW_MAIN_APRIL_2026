@@ -35,23 +35,21 @@ export const CookieConsent = () => {
     // card lets clicks through, and in the dashboard the card keeps to the
     // bottom right, clear of the language and theme rows in the sidebar.
     <aside
-      aria-labelledby="cookie-consent-heading"
+      aria-label="Cookies on Osonflow"
+      data-consent=""
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] px-4 pb-4 sm:px-6 sm:pb-6"
     >
       <div className="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-4 rounded-lg border bg-card p-5 text-card-foreground shadow-lg sm:flex-row sm:items-center sm:gap-6 md:in-[:root:has(.dash-shell)]:mr-0 md:in-[:root:has(.dash-shell)]:max-w-sm md:in-[:root:has(.dash-shell)]:flex-col md:in-[:root:has(.dash-shell)]:items-start md:in-[:root:has(.dash-shell)]:gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-bold" id="cookie-consent-heading">
-            Cookies on Osonflow
-          </h2>
+          <h2 className="text-sm font-bold">Cookies on Osonflow</h2>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-            We use only the cookies needed to sign you in and remember your
-            language. We do not run advertising or tracking cookies. If we ever
-            add analytics, this choice decides whether they load.{" "}
+            We use cookies only to sign you in and remember your language, never
+            for ads. If we add analytics, this choice decides.{" "}
             <Link
               className="font-bold text-foreground underline underline-offset-4"
               href="/privacy"
             >
-              Read the privacy policy
+              Privacy policy
             </Link>
             .
           </p>

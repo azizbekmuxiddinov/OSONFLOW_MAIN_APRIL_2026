@@ -1,0 +1,41 @@
+/* A film of the real product, on the homepage and in the docs. */
+.gx-clip {
+  position: relative;
+  margin-top: 32px;
+  background: #f3f0f8;
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 7px;
+}
+.gx-clip video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 8;
+  object-fit: cover;
+}
+/* Under the frame, so it never covers what the clip is showing. */
+.gx-clip button {
+  position: absolute;
+  top: 100%;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 8px;
+  transition: opacity 300ms var(--ease);
+}
+.gx-clip button:hover {
+  opacity: 0.7;
+}
+.gx-clip svg {
+  width: 16px;
+  fill: currentColor;
+}
+.gx-clip[data-shape="phone"] video {
+  aspect-ratio: 5 / 8;
+}
+@media (min-width: 700px) {
+  .gx-clip:not([data-shape="phone"]) video {
+    aspect-ratio: 16 / 10;
+  }
+}

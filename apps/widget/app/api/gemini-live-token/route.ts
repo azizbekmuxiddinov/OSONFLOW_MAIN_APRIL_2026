@@ -17,6 +17,8 @@ export async function POST(request: Request) {
     organizationId?: string
     contactSessionId?: string
     agentId?: string
+    language?: string
+    backup?: boolean
   } | null
   const organizationId = body?.organizationId
   const contactSessionId = body?.contactSessionId
@@ -44,6 +46,8 @@ export async function POST(request: Request) {
         organizationId,
         contactSessionId: contactSessionId as Id<"contactSessions">,
         agentId,
+        language: body?.language,
+        backup: body?.backup,
       }
     )
 

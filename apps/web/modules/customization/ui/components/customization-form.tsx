@@ -106,6 +106,7 @@ import { WidgetLivePreview } from "./widget-live-preview"
 import { ReplaySheet } from "./replay-sheet"
 import { getConvexErrorMessage } from "@/lib/convex-error"
 import { useLanguage } from "@/lib/i18n/language-provider"
+import { resolveGeminiLiveModel } from "@workspace/backend/lib/geminiLive"
 import { widgetGreeting } from "@workspace/backend/lib/widgetGreeting"
 import {
   SAMPLE_HELP_TOPICS,
@@ -417,9 +418,7 @@ const buildFormDefaultValues = (
     },
     geminiLiveSettings: {
       enabled: snapshot.geminiLiveSettings?.enabled ?? false,
-      model:
-        snapshot.geminiLiveSettings?.model ||
-        "gemini-2.5-flash-native-audio-preview-12-2025",
+      model: resolveGeminiLiveModel(snapshot.geminiLiveSettings?.model),
       voice: snapshot.geminiLiveSettings?.voice || "Kore",
     },
     voiceCallSettings: {
@@ -1100,9 +1099,7 @@ export const CustomizationForm = ({
       }
       const geminiLiveSettings = {
         enabled: Boolean(values.geminiLiveSettings.enabled),
-        model:
-          values.geminiLiveSettings.model.trim() ||
-          "gemini-2.5-flash-native-audio-preview-12-2025",
+        model: resolveGeminiLiveModel(values.geminiLiveSettings.model),
         voice: values.geminiLiveSettings.voice.trim() || "Kore",
       }
       const voiceCallSettings = {

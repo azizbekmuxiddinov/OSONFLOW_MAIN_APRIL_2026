@@ -5,7 +5,7 @@ import {
   LegalList,
   type LegalSection,
 } from "@/modules/marketing/ui/components/legal-document"
-import { JapandiPageShell } from "@/modules/marketing/ui/components/japandi-page-shell"
+import { PageShell } from "@/modules/marketing/ui/components/page-shell"
 
 const LAST_UPDATED = "2026-08-28"
 
@@ -29,17 +29,18 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Osonflow provides an AI customer-support layer: a chat and voice widget
-          for your website, a shared inbox for your team, routing, and analytics.
-          This policy explains what we do with personal data when you visit
-          osonflow.uz, create an account, or use the product.
+          Osonflow provides an AI customer-support layer: a chat and voice
+          widget for your website, a shared inbox for your team, routing, and
+          analytics. This policy explains what we do with personal data when you
+          visit osonflow.uz, create an account, or use the product.
         </p>
         <p>
-          Osonflow is the operator of the personal data described here within the
-          meaning of the Law of the Republic of Uzbekistan &ldquo;On Personal
-          Data&rdquo; (No. ZRU-547). Our registered details are: [LEGAL_ENTITY_NAME],
-          [REGISTRATION_NUMBER], [REGISTERED_ADDRESS]. You can reach us at any
-          time at <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>.
+          Osonflow is the operator of the personal data described here within
+          the meaning of the Law of the Republic of Uzbekistan &ldquo;On
+          Personal Data&rdquo; (No. ZRU-547). Our registered details are:
+          [LEGAL_ENTITY_NAME], [REGISTRATION_NUMBER], [REGISTERED_ADDRESS]. You
+          can reach us at any time at{" "}
+          <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>.
         </p>
       </>
     ),
@@ -56,15 +57,15 @@ const sections: LegalSection[] = [
           items={[
             <>
               <strong>You are our customer.</strong> You signed up for Osonflow.
-              We decide how your account data is handled, and we are the operator.
-              This policy governs that relationship.
+              We decide how your account data is handled, and we are the
+              operator. This policy governs that relationship.
             </>,
             <>
               <strong>You contacted a business that uses Osonflow.</strong> The
-              business decides what happens to your conversation; we only process
-              it on their instructions. Ask that business to exercise your rights,
-              and they will direct us. If you are not sure who to ask, write to us
-              and we will identify them for you.
+              business decides what happens to your conversation; we only
+              process it on their instructions. Ask that business to exercise
+              your rights, and they will direct us. If you are not sure who to
+              ask, write to us and we will identify them for you.
             </>,
           ]}
         />
@@ -126,8 +127,9 @@ const sections: LegalSection[] = [
         <p>
           We process this data on the basis of your consent, and because it is
           necessary to perform our contract with you and to meet our legal
-          obligations. Where we rely on consent, you can withdraw it at any time,
-          which does not affect processing carried out before you withdrew it.
+          obligations. Where we rely on consent, you can withdraw it at any
+          time, which does not affect processing carried out before you withdrew
+          it.
         </p>
       </>
     ),
@@ -157,24 +159,25 @@ const sections: LegalSection[] = [
           items={[
             <>
               <strong>Authentication cookies</strong>, set by our sign-in
-              provider, which keep you logged in and protect against
-              cross-site request forgery.
+              provider, which keep you logged in and protect against cross-site
+              request forgery.
             </>,
             <>
-              <strong>A language preference</strong>, stored in your browser&rsquo;s
-              local storage so the site stays in English, O&rsquo;zbek, or Russian
-              between visits.
+              <strong>A language preference</strong>, stored in your
+              browser&rsquo;s local storage so the site stays in English,
+              O&rsquo;zbek, or Russian between visits.
             </>,
             <>
-              <strong>A cookie-notice preference</strong>, recording that you have
-              seen and answered the notice so we do not show it again.
+              <strong>A cookie-notice preference</strong>, recording that you
+              have seen and answered the notice so we do not show it again.
             </>,
           ]}
         />
         <p>
-          We do not currently run advertising, profiling, or third-party analytics
-          cookies. If that changes, we will ask for your consent before setting
-          them, and you will be able to decline and keep using the site.
+          We do not currently run advertising, profiling, or third-party
+          analytics cookies. If that changes, we will ask for your consent
+          before setting them, and you will be able to decline and keep using
+          the site.
         </p>
       </>
     ),
@@ -185,8 +188,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           We share personal data only with service providers that help us run
-          Osonflow, and only as far as they need it. Each is bound by contract to
-          protect it and to use it for nothing else. These currently cover
+          Osonflow, and only as far as they need it. Each is bound by contract
+          to protect it and to use it for nothing else. These currently cover
           authentication, application and database hosting, AI model inference,
           voice processing, payments, and email delivery.
         </p>
@@ -214,9 +217,9 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Some of our service providers operate outside Uzbekistan. Where data
-          crosses a border, we transfer it only to countries that provide adequate
-          protection or under contractual safeguards, and only to the extent
-          needed to deliver the service.
+          crosses a border, we transfer it only to countries that provide
+          adequate protection or under contractual safeguards, and only to the
+          extent needed to deliver the service.
         </p>
       </>
     ),
@@ -241,9 +244,9 @@ const sections: LegalSection[] = [
         Data is encrypted in transit and at rest. Access inside Osonflow is
         restricted to staff who need it for their work and is logged. Each
         customer&rsquo;s workspace is isolated from every other. No system is
-        perfectly secure, but if a breach affects your personal data we will tell
-        you and the competent authority without undue delay, and explain what
-        happened and what we are doing about it.
+        perfectly secure, but if a breach affects your personal data we will
+        tell you and the competent authority without undue delay, and explain
+        what happened and what we are doing about it.
       </p>
     ),
   },
@@ -263,10 +266,10 @@ const sections: LegalSection[] = [
           ]}
         />
         <p>
-          Write to <a href="mailto:support@osonflow.uz">support@osonflow.uz</a> to
-          exercise any of these. We will respond within the period set by law, and
-          in any event without undue delay. We may need to verify your identity
-          first, so that we do not hand your data to someone else.
+          Write to <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>{" "}
+          to exercise any of these. We will respond within the period set by
+          law, and in any event without undue delay. We may need to verify your
+          identity first, so that we do not hand your data to someone else.
         </p>
       </>
     ),
@@ -297,8 +300,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Questions, requests, or complaints about privacy go to{" "}
-        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>, or by post to
-        [REGISTERED_ADDRESS]. A person will answer, not the assistant.
+        <a href="mailto:support@osonflow.uz">support@osonflow.uz</a>, or by post
+        to [REGISTERED_ADDRESS]. A person will answer, not the assistant.
       </p>
     ),
   },
@@ -306,13 +309,13 @@ const sections: LegalSection[] = [
 
 export default function PrivacyPage() {
   return (
-    <JapandiPageShell>
+    <PageShell>
       <LegalDocument
         lastUpdated={LAST_UPDATED}
         sections={sections}
         summary="What we collect, why we collect it, who we share it with, and what you can ask us to do about it. Written to be read, not to be survived."
         title="Privacy Policy"
       />
-    </JapandiPageShell>
+    </PageShell>
   )
 }

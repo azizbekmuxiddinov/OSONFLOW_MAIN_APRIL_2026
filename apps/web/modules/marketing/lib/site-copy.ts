@@ -53,3 +53,61 @@ export const TOOLS = [
   ["Linear", "linear.png", "Files the bug in {tool}."],
   ["Intercom", "intercom.png", "Checks the plan in {tool}."],
 ] as const
+
+export const PLANS: {
+  name: string
+  price: string
+  unit?: string
+  brief: string
+  cta: string
+  href: string
+  /** The plan most businesses need. */
+  main?: boolean
+  has: string[]
+}[] = [
+  {
+    name: "Starter",
+    price: "0",
+    unit: "soms/mo",
+    brief: "2 seats",
+    cta: "Start free",
+    href: "/sign-up",
+    has: [
+      "1 widget & embed",
+      "2 agent seats",
+      "Answers from your files and website",
+      "Basic analytics",
+    ],
+  },
+  {
+    name: "Growth",
+    price: "299\u00a0000",
+    unit: "soms/mo",
+    brief: "10 seats",
+    cta: "Start free trial",
+    href: "/sign-up",
+    main: true,
+    has: [
+      "Everything in Starter",
+      "Up to 10 agent seats",
+      "Realtime voice support",
+      "Routing by topic and confidence",
+      "Customer memory",
+      "Full analytics suite",
+    ],
+  },
+  {
+    name: "Enterprise",
+    price: "Custom",
+    brief: "SSO and SLA",
+    cta: "Talk to sales",
+    href: "mailto:support@osonflow.uz",
+    has: [
+      "Everything in Growth",
+      "SSO & advanced roles",
+      "Custom integrations",
+      "Dedicated routing review",
+      "SLA & priority support",
+    ],
+  },
+]

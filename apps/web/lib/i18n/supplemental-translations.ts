@@ -1,3 +1,4 @@
+import { translations as homepage } from "./features/homepage"
 import { translations as orderUpdates } from "./features/order-updates"
 import { translations as ratingTranslations } from "./features/ratings"
 import { translations as promoTranslations } from "./features/promos"
@@ -8,6 +9,7 @@ import { translations as catalogue } from "./features/catalogue"
 import { translations as workflowCanvas } from "./features/workflow-canvas"
 import { translations as tools } from "./features/tools"
 import { translations as toolApps } from "./features/tool-apps"
+import { translations as docs } from "./features/docs"
 
 type TranslationValue = {
   uz: string
@@ -6099,4 +6101,6 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Укажите адрес доставки.",
   },
   ...customers,
+  ...homepage,
+  ...docs,
 }

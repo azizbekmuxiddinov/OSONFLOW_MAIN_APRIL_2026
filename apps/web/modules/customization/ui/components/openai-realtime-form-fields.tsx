@@ -1,3 +1,4 @@
+import { DEFAULT_GEMINI_LIVE_MODEL } from "@workspace/backend/lib/geminiLive"
 import { UseFormReturn } from "react-hook-form"
 
 import {
@@ -108,20 +109,20 @@ const openAIRealtimeModels: ModelOption[] = [
 
 const geminiLiveModels: ModelOption[] = [
   {
+    value: DEFAULT_GEMINI_LIVE_MODEL,
+    label: DEFAULT_GEMINI_LIVE_MODEL,
+  },
+  {
+    value: "gemini-4-live",
+    label: "gemini-4-live",
+  },
+  {
     value: "gemini-3.8-live",
     label: "gemini-3.8-live",
   },
   {
     value: "gemini-3.1-flash-live-preview",
     label: "gemini-3.1-flash-live-preview",
-  },
-  {
-    value: "gemini-2.5-flash-native-audio-preview-12-2025",
-    label: "gemini-2.5-flash-native-audio-preview-12-2025",
-  },
-  {
-    value: "gemini-2.5-flash-native-audio-preview-09-2025",
-    label: "gemini-2.5-flash-native-audio-preview-09-2025",
   },
 ]
 
