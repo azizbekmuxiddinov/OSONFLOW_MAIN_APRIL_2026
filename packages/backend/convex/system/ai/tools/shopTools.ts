@@ -283,6 +283,17 @@ export const buildShopTools = (
             )
           }
         }
+
+        if (quote) {
+          await ctx.runMutation((internal as any).system.autopilot.noteQuote, {
+            organizationId,
+            threadId: ctx.threadId,
+            items,
+            total: quote.total,
+            ...(typedPhone ? { phone: typedPhone } : {}),
+          })
+        }
+
         const problemLead = codeProblem
           ? `${codeProblem} Tell the customer that. `
           : ""

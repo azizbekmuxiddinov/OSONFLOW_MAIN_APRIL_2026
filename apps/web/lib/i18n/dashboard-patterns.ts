@@ -11,6 +11,15 @@
 // pick a plural form with {0:one|few|many}, keyed on capture 0's number.
 
 import { EN_MONTHS, EN_WEEKDAYS } from "./english-date"
+import { patterns as autopilotPatterns } from "./features/autopilot"
+import { patterns as loyaltyPatterns } from "./features/loyalty"
+import { patterns as commentsPatterns } from "./features/comments"
+import { patterns as productImportPatterns } from "./features/product-import"
+import { patterns as voiceShopPatterns } from "./features/voice-shop"
+import { patterns as workflowShopPatterns } from "./features/workflow-shop"
+import { patterns as offersPatterns } from "./features/offers"
+import { patterns as earningsPatterns } from "./features/earnings"
+import { patterns as shopCheckoutPatterns } from "./features/shop-checkout"
 
 type Lang = "uz" | "ru"
 type LookupFn = (value: string) => string | undefined
@@ -18,6 +27,15 @@ type LookupFn = (value: string) => string | undefined
 type PatternSpec = [pattern: string, uz: string, ru: string]
 
 const PATTERNS: PatternSpec[] = [
+  ...autopilotPatterns,
+  ...loyaltyPatterns,
+  ...commentsPatterns,
+  ...productImportPatterns,
+  ...voiceShopPatterns,
+  ...workflowShopPatterns,
+  ...offersPatterns,
+  ...earningsPatterns,
+  ...shopCheckoutPatterns,
   // Relative time (date-fns formatDistance / formatDistanceToNow).
   ["{d} ago", "{0} oldin", "{0} назад"],
   ["in {d}", "{0}dan keyin", "через {0}"],

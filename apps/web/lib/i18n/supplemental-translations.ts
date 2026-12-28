@@ -1,3 +1,12 @@
+import { translations as autopilotTexts } from "./features/autopilot"
+import { translations as loyaltyTexts } from "./features/loyalty"
+import { translations as commentsTexts } from "./features/comments"
+import { translations as productImportTexts } from "./features/product-import"
+import { translations as voiceShopTexts } from "./features/voice-shop"
+import { translations as workflowShopTexts } from "./features/workflow-shop"
+import { translations as offersTexts } from "./features/offers"
+import { translations as earningsTexts } from "./features/earnings"
+import { translations as shopCheckoutTexts } from "./features/shop-checkout"
 import { translations as homepage } from "./features/homepage"
 import { translations as orderUpdates } from "./features/order-updates"
 import { translations as ratingTranslations } from "./features/ratings"
@@ -6103,4 +6112,13 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   ...customers,
   ...homepage,
   ...docs,
+  ...autopilotTexts,
+  ...loyaltyTexts,
+  ...commentsTexts,
+  ...productImportTexts,
+  ...voiceShopTexts,
+  ...workflowShopTexts,
+  ...offersTexts,
+  ...earningsTexts,
+  ...shopCheckoutTexts,
 }

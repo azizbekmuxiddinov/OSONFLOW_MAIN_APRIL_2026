@@ -1,4 +1,5 @@
 import { v } from "convex/values"
+import { orderSourceValidator } from "../lib/orderOrigin"
 import type { Doc } from "../_generated/dataModel"
 import {
   internalMutation,
@@ -13,6 +14,7 @@ import {
   takePromoUse,
 } from "../lib/promoStore"
 import { syncOrderCustomer } from "../lib/customerStore"
+import { afterOrderPlaced } from "../lib/orderHooks"
 import { checkRateLimit } from "../lib/rateLimits"
 import {
   chooseOption,
@@ -273,6 +275,8 @@ export const placeOrder = internalMutation({
     address: v.string(),
     note: v.optional(v.string()),
     promoCode: v.optional(v.string()),
+    /** Unset: the customer ordered in a chat with the assistant. */
+    source: v.optional(orderSourceValidator),
   },
   handler: async (
     ctx,
@@ -408,6 +412,7 @@ export const placeOrder = internalMutation({
       phone: args.phone,
       address: args.address,
       ...(args.note ? { note: args.note } : {}),
+      ...(args.source ? { source: args.source } : {}),
       channel: getContactChannel(session),
       conversationId: conversation._id,
       contactSessionId: conversation.contactSessionId,
@@ -424,6 +429,7 @@ export const placeOrder = internalMutation({
     }
 
     await syncOrderCustomer(ctx, orderId)
+    await afterOrderPlaced(ctx, orderId)
     await scheduleTeamAlert(ctx, args.organizationId, {
       kind: "order",
       orderId,

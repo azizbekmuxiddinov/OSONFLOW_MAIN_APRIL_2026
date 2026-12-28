@@ -3,6 +3,7 @@ import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
 import { returnPromoUse } from "./promoStore"
 import { syncOrderCustomer } from "./customerStore"
+import { afterOrderChanged, afterStockChanged } from "./orderHooks"
 import { MAX_PRODUCTS, type DeliveryRules } from "./shop"
 
 /** Reading and moving stock, shared by the assistant and the dashboard. */
@@ -88,6 +89,10 @@ export const moveStock = async (
         updatedAt: Date.now(),
       })
     }
+
+    if (direction === 1) {
+      await afterStockChanged(ctx, product._id)
+    }
   }
 }
 
@@ -104,6 +109,7 @@ export const cancelOrder = async (
     updatedAt: Date.now(),
   })
   await syncOrderCustomer(ctx, order._id)
+  await afterOrderChanged(ctx, order._id)
 }
 
 export const listContactOrders = async (

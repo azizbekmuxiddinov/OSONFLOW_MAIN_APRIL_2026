@@ -14,6 +14,7 @@ import {
   ConsolePage,
   ConsoleSearch,
 } from "@/modules/dashboard/ui/components/console"
+import { ProductImport } from "@/modules/product-import/ui/components/product-import"
 import { PageBar, ReportQuiet } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
@@ -237,6 +238,7 @@ export const ProductsView = () => {
           actions={
             hasProducts ? (
               <>
+                <ProductImport />
                 <Button onClick={() => setIsPasting(true)} variant="secondary">
                   <ClipboardPasteIcon data-icon="inline-start" />
                   Paste a list

@@ -15,6 +15,7 @@ import {
   normalizeWords,
   type ProductOption,
 } from "../lib/shop"
+import { afterStockChanged } from "../lib/orderHooks"
 import { getShopSettings, listProducts } from "../lib/shopStore"
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -281,6 +282,7 @@ export const update = mutation({
         : {}),
       updatedAt: Date.now(),
     })
+    await afterStockChanged(ctx, product._id)
   },
 })
 
@@ -292,6 +294,7 @@ export const setActive = mutation({
       isActive: args.isActive,
       updatedAt: Date.now(),
     })
+    await afterStockChanged(ctx, product._id)
   },
 })
 

@@ -32,4 +32,22 @@ crons.weekly(
   {}
 )
 
+// The day in one message, for teams that asked for it. 15:00 UTC is 20:00 in
+// Tashkent.
+crons.daily(
+  "daily earnings summary",
+  { hourUTC: 15, minuteUTC: 0 },
+  (internal as any).system.earnings.sendDailySummaries,
+  {}
+)
+
+// Customers who bought once and went quiet. 06:00 UTC is 11:00 in Tashkent, a
+// polite hour to write.
+crons.daily(
+  "win back quiet customers",
+  { hourUTC: 6, minuteUTC: 0 },
+  (internal as any).system.autopilot.sweepWinBack,
+  {}
+)
+
 export default crons

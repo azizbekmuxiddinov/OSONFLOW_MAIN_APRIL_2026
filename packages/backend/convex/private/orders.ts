@@ -15,6 +15,7 @@ import { scheduleOrderUpdate } from "../lib/orderUpdateStore"
 import { paginateArray } from "../lib/paginateArray"
 import { takePromoUseAgain } from "../lib/promoStore"
 import { syncOrderCustomer } from "../lib/customerStore"
+import { afterOrderChanged } from "../lib/orderHooks"
 import { normalizePhone, normalizeWords } from "../lib/shop"
 import { cancelOrder, moveStock } from "../lib/shopStore"
 
@@ -254,6 +255,7 @@ export const setStatus = mutation({
     })
     await scheduleOrderUpdate(ctx, order, args.status)
     await syncOrderCustomer(ctx, order._id)
+    await afterOrderChanged(ctx, order._id)
   },
 })
 
@@ -293,5 +295,6 @@ export const updateDelivery = mutation({
       updatedAt: Date.now(),
     })
     await syncOrderCustomer(ctx, order._id)
+    await afterOrderChanged(ctx, order._id)
   },
 })

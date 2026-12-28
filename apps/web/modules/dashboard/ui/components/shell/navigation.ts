@@ -6,6 +6,7 @@ import {
   FlagIcon,
   HandIcon,
   UserRoundXIcon,
+  BanknoteIcon,
   BellRingIcon,
   BookOpenIcon,
   BracesIcon,
@@ -16,7 +17,9 @@ import {
   CircleUserIcon,
   ContactRoundIcon,
   ClockIcon,
+  CoinsIcon,
   CreditCardIcon,
+  GiftIcon,
   GitBranchIcon,
   GraduationCapIcon,
   HouseIcon,
@@ -25,6 +28,8 @@ import {
   MegaphoneIcon,
   MonitorSmartphoneIcon,
   MessageCircleIcon,
+  MessagesSquareIcon,
+  RotateCcwIcon,
   PackageIcon,
   PhoneIcon,
   SettingsIcon,
@@ -143,12 +148,19 @@ export const NAV_AREAS: NavArea[] = [
     label: "Shop",
     icon: ShoppingBagIcon,
     href: "/orders",
-    match: ["/orders", "/products", "/promo-codes"],
+    match: ["/orders", "/products", "/promo-codes", "/cashback", "/autopilot"],
     sections: [
       {
         items: [
           { title: "Orders", url: "/orders", icon: ShoppingBagIcon },
           { title: "Products", url: "/products", icon: PackageIcon },
+        ],
+      },
+      {
+        label: "Sell more",
+        items: [
+          { title: "Autopilot", url: "/autopilot", icon: RotateCcwIcon },
+          { title: "Cashback", url: "/cashback", icon: CoinsIcon },
           { title: "Promo codes", url: "/promo-codes", icon: TicketPercentIcon },
         ],
       },
@@ -191,10 +203,13 @@ export const NAV_AREAS: NavArea[] = [
     label: "Reports",
     icon: ChartColumnBigIcon,
     href: "/analytics",
-    match: ["/analytics"],
+    match: ["/analytics", "/earnings"],
     sections: [
       {
-        items: [{ title: "Analytics", url: "/analytics", icon: ChartColumnBigIcon }],
+        items: [
+          { title: "Analytics", url: "/analytics", icon: ChartColumnBigIcon },
+          { title: "Earnings", url: "/earnings", icon: BanknoteIcon },
+        ],
       },
     ],
   },
@@ -203,13 +218,30 @@ export const NAV_AREAS: NavArea[] = [
     label: "Channels",
     icon: MonitorSmartphoneIcon,
     href: "/customization",
-    match: ["/customization", "/integrations", "/team-alerts"],
+    match: [
+      "/customization",
+      "/offers",
+      "/integrations",
+      "/comments",
+      "/team-alerts",
+    ],
     sections: [
       {
         label: "Put it on your website",
         items: [
           { title: "Widget", url: "/customization", icon: MessageCircleIcon },
+          { title: "Website offers", url: "/offers", icon: GiftIcon },
           { title: "Integrations", url: "/integrations", icon: LayoutGridIcon },
+        ],
+      },
+      {
+        label: "Instagram",
+        items: [
+          {
+            title: "Comments to Direct",
+            url: "/comments",
+            icon: MessagesSquareIcon,
+          },
         ],
       },
       {

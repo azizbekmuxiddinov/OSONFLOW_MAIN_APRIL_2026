@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values"
 import type { Doc, Id } from "../_generated/dataModel"
 import { mutation, query, type MutationCtx } from "../_generated/server"
 import { syncOrderCustomer } from "../lib/customerStore"
+import { afterOrderChanged } from "../lib/orderHooks"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
 import { scheduleOrderUpdate } from "../lib/orderUpdateStore"
 import { matches, statusValidator } from "./orders"
@@ -56,6 +57,7 @@ export const markSent = mutation({
       await ctx.db.patch(order._id, { status: "sent", updatedAt: Date.now() })
       await scheduleOrderUpdate(ctx, order, "sent", index * UPDATE_SPACING_MS)
       await syncOrderCustomer(ctx, order._id)
+      await afterOrderChanged(ctx, order._id)
     }
 
     return { orderIds: orders.map((order) => order._id) }
@@ -70,6 +72,7 @@ export const undoMarkSent = mutation({
       if (order.status === "sent") {
         await ctx.db.patch(order._id, { status: "new", updatedAt: Date.now() })
         await syncOrderCustomer(ctx, order._id)
+        await afterOrderChanged(ctx, order._id)
       }
     }
   },

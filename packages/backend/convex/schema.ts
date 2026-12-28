@@ -1,6 +1,18 @@
 import { defineSchema, defineTable } from "convex/server"
 import { conversationPriorityValidator } from "./lib/conversationPriority"
 import { v } from "convex/values"
+import {
+  orderBroughtByValidator,
+  orderSourceValidator,
+} from "./lib/orderOrigin"
+import { autopilotTables } from "./lib/tables/autopilot"
+import { loyaltyTables } from "./lib/tables/loyalty"
+import { instagramCommentsTables } from "./lib/tables/instagramComments"
+import { voiceShopTables } from "./lib/tables/voiceShop"
+import { workflowShopTables } from "./lib/tables/workflowShop"
+import { siteOffersTables } from "./lib/tables/siteOffers"
+import { earningsTables } from "./lib/tables/earnings"
+import { shopCheckoutTables } from "./lib/tables/shopCheckout"
 
 const defaultSuggestionsValidator = v.object({
   suggestion1: v.optional(v.string()),
@@ -507,6 +519,14 @@ const replayVerdictValidator = v.union(
 )
 
 export default defineSchema({
+  ...autopilotTables,
+  ...loyaltyTables,
+  ...instagramCommentsTables,
+  ...voiceShopTables,
+  ...workflowShopTables,
+  ...siteOffersTables,
+  ...earningsTables,
+  ...shopCheckoutTables,
   subscriptions: defineTable({
     organizationId: v.string(),
     status: v.string(),
@@ -601,6 +621,8 @@ export default defineSchema({
       v.array(v.object({ name: v.string(), stock: v.optional(v.number()) }))
     ),
     imageStorageId: v.optional(v.id("_storage")),
+    /** Products the assistant may suggest together with this one. */
+    goesWith: v.optional(v.array(v.id("products"))),
     isActive: v.boolean(),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -700,6 +722,14 @@ export default defineSchema({
     /** Whose order it is, and what it currently adds to their total spent. */
     customerId: v.optional(v.id("customers")),
     customerCounted: v.optional(v.number()),
+    /** Where the customer placed it. Unset: in a chat with the assistant. */
+    source: v.optional(orderSourceValidator),
+    /** What brought them back or in, when Osonflow can tell. */
+    broughtBy: v.optional(orderBroughtByValidator),
+    /** Cashback spent on this order, already taken off `total`. */
+    bonusUsed: v.optional(v.number()),
+    /** Cashback this order put on the customer's balance once delivered. */
+    bonusEarned: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
