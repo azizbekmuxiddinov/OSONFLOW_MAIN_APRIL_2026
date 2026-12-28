@@ -1,3 +1,8 @@
+import { useState } from 'react';
+import StepTile from '../components/canvas/step-tile';
+import { arrivalOf } from '../lib/canvas-signals';
+import { useStepDrag } from '../lib/step-drag-context';
+import { stepTone } from '../lib/step-tone';
 import type {
   ApiNodeData,
   BlockStep,
@@ -17,20 +22,23 @@ import type {
   IntegrationNodeData,
   ListenNodeData,
   McpNodeData,
+  NodeType,
   SetVariableNodeData,
   ToolNodeData,
 } from '../lib/types';
 import {
+  ELSE_PORT,
+  FAILURE_PORT,
+  NO_MATCH_PORT,
+  NO_REPLY_PORT,
   normalizeConditionPaths,
   normalizeSetEntries,
   stepPorts,
 } from '../lib/types';
 import Icon from './StepIcon';
 import NodeText from './NodeText';
-import { STEP_ICONS, stepLabel } from './nodeIcon';
+import { stepLabel } from './nodeIcon';
 import SourceHandle from './SourceHandle';
-
-
 
 const plainText = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -118,49 +126,134 @@ const stepSummary = (step: BlockStep): string => {
   }
 };
 
+/** Steps whose exits already say everything their summary would. */
+const EXITS_ARE_THE_SUMMARY = new Set<NodeType>(['buttons', 'choice', 'condition']);
+
+/** Steps whose exits are the customer's own words. */
+const CUSTOMER_EXITS = new Set<NodeType>(['buttons', 'choice', 'card', 'carousel']);
+
+/** Nothing runs after these, so they offer no exit to draw a wire from. */
+const ENDS_CONVERSATION = new Set<NodeType>(['end', 'callForward']);
+
+const FALLBACK_PORTS = new Set([NO_MATCH_PORT, NO_REPLY_PORT, ELSE_PORT]);
+
+/** What an exit means, which is what its row is tinted by. */
+const portKind = (type: NodeType, portId: string) => {
+  if (portId === FAILURE_PORT) return 'error';
+  if (portId === 'success') return 'ok';
+  if (FALLBACK_PORTS.has(portId)) return 'fallback';
+  return CUSTOMER_EXITS.has(type) ? 'customer' : 'path';
+};
+
 const StepRow = ({
   step,
   isLast,
-  isSelected,
+  isSelected = false,
+  isLifted = false,
+  isStatic = false,
+  dragFrom,
   onSelect,
 }: {
   step: BlockStep;
   isLast: boolean;
-  isSelected: boolean;
-  onSelect: () => void;
+  isSelected?: boolean;
+  /** Its card is in somebody's hand; the row marks the place it left. */
+  isLifted?: boolean;
+  /** Drawn outside the canvas, as the card in your hand: no live ports. */
+  isStatic?: boolean;
+  /** The block this step can be pulled out of. Omitted when it cannot be. */
+  dragFrom?: string;
+  onSelect?: () => void;
 }) => {
+  const startDrag = useStepDrag();
+  const [arrival, setArrival] = useState(() => arrivalOf(step.id));
   // Only the last step can branch, so only it contributes ports.
   const ports = isLast ? stepPorts(step) : [];
   const title = step.data.customName?.trim() || stepLabel(step.type);
+  const summary =
+    ports.length > 0 && EXITS_ARE_THE_SUMMARY.has(step.type)
+      ? ''
+      : stepSummary(step);
 
   return (
-    <div className={`block-step ${isSelected ? 'selected' : ''}`}>
+    <div
+      className={[
+        'block-step',
+        isSelected ? 'selected' : '',
+        isLifted ? 'is-lifted' : '',
+        arrival ? 'is-arriving' : '',
+      ].join(' ')}
+      data-tone={stepTone(step.type)}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setArrival(undefined);
+      }}
+    >
       <button type="button" className="block-step-main" onClick={onSelect}>
-        <span className="block-step-icon" aria-hidden>
-          <Icon name={STEP_ICONS[step.type] ?? 'component'} size={16} />
-        </span>
+        <StepTile type={step.type} />
         <span className="block-step-copy">
           <span className="block-step-title">{title}</span>
-          <span className="block-step-summary">
-            <NodeText text={stepSummary(step)} />
-          </span>
+          {summary ? (
+            <span className="block-step-summary">
+              <NodeText text={summary} />
+            </span>
+          ) : null}
         </span>
       </button>
-      {ports.length > 0 && (
+      {dragFrom && startDrag ? (
+        <button
+          type="button"
+          className="block-step-grip nodrag nopan"
+          aria-label="Drag to move this step"
+          tabIndex={-1}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            const row = event.currentTarget
+              .closest('.block-step')
+              ?.getBoundingClientRect();
+            const scale = row ? row.width / 264 : 1;
+
+            startDrag(event, () => ({ step, from: { nodeId: dragFrom } }), {
+              grab: {
+                x: row ? (event.clientX - row.left) / scale + 4 : 26,
+                y: row ? (event.clientY - row.top) / scale + 4 : 28,
+              },
+              home: row,
+            });
+          }}
+        >
+          <Icon name="grip" size={14} />
+        </button>
+      ) : null}
+      {ports.length > 0 ? (
         <div className="block-step-ports">
           {ports.map((port) => (
-            <div key={port.id} className="block-step-port">
+            <div
+              key={port.id}
+              className="block-step-port"
+              data-kind={portKind(step.type, port.id)}
+            >
               <span>
                 <NodeText text={port.label} />
               </span>
-              <SourceHandle
-                id={port.id}
-                className="node-handle node-button-handle"
-              />
+              {isStatic ? null : (
+                <SourceHandle
+                  id={port.id}
+                  className="node-handle node-button-handle"
+                />
+              )}
             </div>
           ))}
         </div>
-      )}
+      ) : null}
+      {/* A block with no branches leaves from its last step, so its exit sits
+          beside that step and not somewhere down the middle of the card. */}
+      {isLast && ports.length === 0 && !isStatic ? (
+        <SourceHandle
+          className={`node-handle ${
+            ENDS_CONVERSATION.has(step.type) ? 'node-dead-end' : ''
+          }`}
+        />
+      ) : null}
     </div>
   );
 };

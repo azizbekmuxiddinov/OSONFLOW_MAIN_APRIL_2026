@@ -1,6 +1,5 @@
 import type { ComponentType } from "react"
 
-import type { ConsoleTone } from "@/modules/dashboard/ui/components/console"
 import type {
   AssistantTool,
   BuiltinToolType,
@@ -8,61 +7,86 @@ import type {
 } from "../constants"
 
 /**
- * The catalog is the product surface for "what can my assistant do?".
+ * The catalog has two levels, the way an owner thinks about it: an app they
+ * already use (Shopify), and the jobs the assistant can do there ("Check an
+ * order"). A job compiles down to one of the tool types the runtime already
+ * executes; an app holds what every one of its jobs needs to connect.
  *
- * Every entry is either shippable today — it compiles down to one of the tool
- * types the runtime already executes (`google_sheets`, `api_request`,
- * `custom_webhook`) — or explicitly marked as roadmap. Nothing here fakes a
- * capability: a `planned` blueprint has no draft and cannot be installed.
- *
- * Adding an offering is a data change: append a blueprint to one of the
- * category files and it shows up in the catalog, in search, in the category
- * filters, in the detail sheet and in the installed-tool presentation
- * (brand mark + vendor) without touching a component.
+ * Nothing here fakes a capability: an app marked `soon` has no jobs and cannot
+ * be connected. Adding one is a data change, plus its strings in
+ * `lib/i18n/features/tools.ts` and its logo in `public/tools`.
  */
 
 export type CatalogIcon = ComponentType<{ className?: string }>
 
-export type CatalogStatus = "included" | "available" | "planned"
-
-export type CatalogCategoryId =
-  | "assistant"
-  | "data"
-  | "messaging"
-  | "crm"
-  | "productivity"
+export type AppGroupId =
+  | "shop"
+  | "customers"
+  | "team"
+  | "write"
+  | "bookings"
+  | "lists"
+  | "tasks"
   | "automation"
-  | "custom"
+  | "developers"
 
-/** What the tool does to the system on the other end — shown as a badge. */
-export type ToolEffect = "read" | "write" | "notify"
-
-export type ToolAuthKind =
-  | "none"
-  | "bearer"
-  | "header"
-  | "basic"
-  | "query"
-  | "secret_url"
-  | "google_oauth"
-
-/**
- * How the endpoint is authenticated. The editor turns this into a labelled,
- * masked credential field instead of asking an operator to hand-write JSON.
- */
-export type ToolAuthSpec = {
-  kind: ToolAuthKind
-  /** What the operator is being asked for, in the vendor's own words. */
+/** One thing the owner fills in, used in the request as `[[id]]`. */
+export type SetupField = {
+  id: string
   label: string
-  /** Where that credential comes from. */
   hint?: string
-  /** Header that carries the credential when `kind` is `header`. */
-  headerName?: string
-  /** Where the credential is issued. */
-  docsUrl?: string
+  placeholder?: string
+  /** Hidden while typing, and shown afterwards only by its last characters. */
+  secret?: boolean
+  /** Fixed text around the value, such as `.myshopify.com`. */
+  suffix?: string
+  /** Finds the value inside whatever was pasted, usually a whole link. */
+  extract?: RegExp
+  /** For a link holding several values, each used as `[[id.part]]`. */
+  parts?: Record<string, RegExp>
+  /** Puts the parts back into a link when an existing tool is opened. */
+  join?: (parts: Record<string, string>) => string
+  /** Shown when the pasted text has no such value in it. */
+  invalid?: string
+  initial?: () => string
 }
 
-/** The editor payload a blueprint expands into when it is installed. */
+export type ToolApp = {
+  id: string
+  name: string
+  /** File in `public/tools`, or a path from the site's root. */
+  logo?: string
+  icon?: CatalogIcon
+  group: AppGroupId
+  /** What it is good for, in one short sentence. */
+  line: string
+  popular?: boolean
+  /** On the roadmap: listed, never connectable. */
+  soon?: boolean
+  /** Extra words people search by. */
+  keywords?: string
+  google?: "sheets" | "calendar"
+  fields?: SetupField[]
+  /** How to get what the fields ask for, one step a line. */
+  guide?: string[]
+  guideUrl?: string
+}
+
+/**
+ * The HTTP request a job makes, with `[[field]]` where the owner's values go
+ * and `{{value}}` where the assistant's do. `[[#field]]` is sent as a number.
+ */
+export type RequestTemplate = {
+  transport: "api_request" | "custom_webhook"
+  method: "GET" | "POST"
+  url: string
+  headers?: Record<string, string>
+  /** `user:password` for basic auth. It is encoded for the owner. */
+  basic?: string
+  /** An object is sent as JSON; a string is a form body, used as written. */
+  body?: unknown
+}
+
 export type ToolDraft = {
   type: IntegrationToolType
   name: string
@@ -72,46 +96,29 @@ export type ToolDraft = {
   enabledForVoice: boolean
 }
 
-export type ToolBlueprint = {
+export type ToolJob = {
   id: string
+  app: string
   title: string
-  vendor: string
-  category: CatalogCategoryId
-  summary: string
-  status: CatalogStatus
-  icon: CatalogIcon
-  tone: ConsoleTone
-  /** Vendor hue, used for the brand mark. Must read on light and dark. */
-  brand: string
-  tags: string[]
-  effect: ToolEffect
-  /** Three or four specifics for the detail sheet. */
-  highlights?: string[]
-  /** How the endpoint is authenticated, if at all. */
-  auth?: ToolAuthSpec
-  /** Surfaced in the spotlight row at the top of the catalog. */
-  featured?: boolean
-  /** Shown in the editor once the tool exists — what still needs filling in. */
-  setupHint?: string
-  /** Placeholder for the endpoint field, so the shape of the URL is obvious. */
-  endpointPlaceholder?: string
-  /** Provider documentation for the endpoint this blueprint calls. */
-  docsUrl?: string
-  /** Substrings used to recognise an installed tool as this blueprint. */
-  hostHints?: string[]
-  /** Sheets blueprints need the workspace Google connection. */
-  requiresGoogle?: boolean
-  /** Set on `included` blueprints — the built-in tool row they configure. */
-  builtinType?: BuiltinToolType
-  /** Present on `available` blueprints only. */
+  /** What a customer might write that makes the assistant do this. */
+  say: string
+  /** Something to know before switching it on. */
+  note?: string
+  /** Another job of the same app that this one can't do without. */
+  needs?: string
+  /** Added switched off, because it needs the owner's rules first. */
+  startsOff?: boolean
+  /** No longer offered, still recognised and editable where it was added. */
+  retired?: boolean
+  /** `send` jobs do something real, which a test run would too. */
+  effect: "read" | "send"
+  request?: RequestTemplate
+  /** Substrings that recognise an installed tool as this app's. */
+  hosts?: string[]
+  builtin?: BuiltinToolType
+  /** What the assistant fills in, named for people. */
+  labels: Record<string, string>
   draft?: () => ToolDraft
 }
 
-export type ToolPresentation = {
-  icon: CatalogIcon
-  tone: ConsoleTone
-  brand: string
-  vendor: string
-  typeLabel: string
-  blueprint?: ToolBlueprint
-}
+export type ToolPresentation = { app: ToolApp; job?: ToolJob }

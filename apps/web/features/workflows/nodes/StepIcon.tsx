@@ -54,6 +54,15 @@ export type IconName =
   | "zoomOut"
   | "heat"
   | "replay"
+  | "grip"
+  | "pencil"
+  | "tidy"
+  | "search"
+  | "copy"
+  | "duplicate"
+  | "split"
+  | "pullOut"
+  | "start"
 
 export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => {
   const common = {
@@ -448,6 +457,72 @@ export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => 
         <svg {...common}>
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5M8 11h6" />
+        </svg>
+      )
+    case "grip":
+      return (
+        <svg {...common} fill="currentColor" stroke="none">
+          <circle cx="9" cy="6" r="1.6" />
+          <circle cx="15" cy="6" r="1.6" />
+          <circle cx="9" cy="12" r="1.6" />
+          <circle cx="15" cy="12" r="1.6" />
+          <circle cx="9" cy="18" r="1.6" />
+          <circle cx="15" cy="18" r="1.6" />
+        </svg>
+      )
+    case "pencil":
+      return (
+        <svg {...common}>
+          <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" />
+        </svg>
+      )
+    case "tidy":
+      return (
+        <svg {...common}>
+          <rect x="3" y="9.5" width="6" height="5" rx="1.5" />
+          <rect x="15" y="4" width="6" height="5" rx="1.5" />
+          <rect x="15" y="15" width="6" height="5" rx="1.5" />
+          <path d="M9 12h3M15 6.5h-1a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1" />
+        </svg>
+      )
+    case "search":
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      )
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="8" y="4" width="12" height="12" rx="3" />
+          <path d="M16 19.4A3 3 0 0 1 14 20H7a3 3 0 0 1-3-3v-7c0-.8.3-1.5.8-2" />
+        </svg>
+      )
+    case "duplicate":
+      return (
+        <svg {...common}>
+          <rect x="8" y="8" width="12" height="12" rx="3" />
+          <path d="M16 5a3 3 0 0 0-2-1H7a3 3 0 0 0-3 3v7c0 .8.3 1.5.8 2M14 11.5v5M11.5 14h5" />
+        </svg>
+      )
+    case "split":
+      return (
+        <svg {...common}>
+          <rect x="4" y="3.5" width="16" height="6" rx="2" />
+          <rect x="4" y="14.5" width="16" height="6" rx="2" />
+        </svg>
+      )
+    case "pullOut":
+      return (
+        <svg {...common}>
+          <path d="M13 5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4M4 12h10M10.5 8.5 14 12l-3.5 3.5" />
+        </svg>
+      )
+    case "start":
+      return (
+        <svg {...common}>
+          <path d="M6 21V4M6 5h11l-2.5 4L17 13H6" />
         </svg>
       )
     case "more":

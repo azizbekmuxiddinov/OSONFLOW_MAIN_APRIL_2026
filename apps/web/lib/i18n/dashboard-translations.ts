@@ -913,12 +913,12 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     ru: "Агентный",
   },
   "Write one reply with AI.": {
-    uz: "AI bilan bitta javob yozish.",
-    ru: "Написать один ответ с помощью AI.",
+    uz: "AI bitta javob yozadi.",
+    ru: "AI пишет один ответ.",
   },
   "Run another workflow and come back.": {
-    uz: "Boshqa workflowni ishga tushirib, qaytib kelish.",
-    ru: "Запустить другой workflow и вернуться.",
+    uz: "Boshqa workflow'ni bajarib, qaytib keladi.",
+    ru: "Запускает другой workflow и возвращается.",
   },
   "Option 1": {
     uz: "1-variant",
@@ -1585,8 +1585,8 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     ru: "Назовите путь для каждого результата, который может вернуть код.",
   },
   "Wait for a reply and save all of it.": {
-    uz: "Javobni kutib, uni to'liq saqlash.",
-    ru: "Дождаться ответа и сохранить его целиком.",
+    uz: "Javobni kutadi va uni to'liq saqlaydi.",
+    ru: "Ждёт ответа и сохраняет его целиком.",
   },
   "Add a card": {
     uz: "Karta qo'shish",
@@ -1757,8 +1757,8 @@ export const dashboardTranslations: Record<string, TranslationValue> = {
     ru: "например, Отвечает на вопросы о доставке и принимает возвраты.",
   },
   "Call a tool on an MCP server.": {
-    uz: "MCP serverdagi vositani chaqirish.",
-    ru: "Вызвать инструмент на MCP-сервере.",
+    uz: "MCP serveridagi vositani ishga tushiradi.",
+    ru: "Вызывает инструмент на MCP-сервере.",
   },
   "Workflow renamed": {
     uz: "Workflow nomi o'zgartirildi",

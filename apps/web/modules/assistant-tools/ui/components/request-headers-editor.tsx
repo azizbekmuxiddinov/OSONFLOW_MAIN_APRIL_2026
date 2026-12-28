@@ -13,7 +13,6 @@ import {
 import { Textarea } from "@workspace/ui/components/textarea"
 import { cn } from "@workspace/ui/lib/utils"
 import {
-  ExternalLinkIcon,
   EyeIcon,
   EyeOffIcon,
   KeyRoundIcon,
@@ -21,9 +20,7 @@ import {
   Trash2Icon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { useMemo, useState } from "react"
-
-import type { ToolAuthSpec } from "../../catalog"
+import { useState } from "react"
 
 /**
  * Structured editor over the `headersJson` string the runtime already reads.
@@ -41,8 +38,6 @@ type HeaderRow = { id: string; key: string; value: string }
 type RequestHeadersEditorProps = {
   value: string
   onChange: (value: string) => void
-  /** What the vendor calls this credential, so the field is not just "token". */
-  authSpec?: ToolAuthSpec
 }
 
 const rowId = () => Math.random().toString(36).slice(2, 10)
@@ -125,9 +120,9 @@ const serializeHeaders = (
 export const RequestHeadersEditor = ({
   value,
   onChange,
-  authSpec,
 }: RequestHeadersEditorProps) => {
-  const initial = useMemo(() => parseHeaders(value), [])
+  // Read once: from here on the rows below are the source of the string.
+  const [initial] = useState(() => parseHeaders(value))
   const [authMode, setAuthMode] = useState<AuthMode>(initial.authMode)
   const [credential, setCredential] = useState(initial.credential)
   const [rows, setRows] = useState<HeaderRow[]>(initial.rows)
@@ -199,30 +194,6 @@ export const RequestHeadersEditor = ({
 
   return (
     <div className="space-y-5">
-      {authSpec && authSpec.kind !== "none" ? (
-        <div className="setup-callout" data-tone="info">
-          <p className="text-sm font-medium text-foreground">
-            {authSpec.label}
-          </p>
-          {authSpec.hint ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              {authSpec.hint}
-            </p>
-          ) : null}
-          {authSpec.docsUrl ? (
-            <a
-              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-foreground underline underline-offset-4"
-              href={authSpec.docsUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Where to find it
-              <ExternalLinkIcon aria-hidden className="size-3" />
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-3">
           <Label>How it signs in</Label>
@@ -236,12 +207,12 @@ export const RequestHeadersEditor = ({
           </Button>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-[180px_minmax(0,1fr)]">
+        <div className="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
           <Select
             onValueChange={(next: AuthMode) => commit(next, credential, rows)}
             value={authMode}
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -317,7 +288,7 @@ export const RequestHeadersEditor = ({
             {rows.map((row, index) => (
               <div
                 className={cn(
-                  "grid gap-2 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto]"
+                  "grid gap-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto]"
                 )}
                 key={row.id}
               >

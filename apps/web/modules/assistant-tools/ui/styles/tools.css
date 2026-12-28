@@ -1,95 +1,713 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Assistant tools — an index of what the assistant can do, a step-by-step
-   editor beside it, and a vendor library.
+   Tools — what the assistant can do, the apps it can be connected to, and the
+   side panel that connects one.
 
-   Builds on the report layout (report.css) and the setup index/steps
-   (integrations/ui/styles/setup.css), which the view imports alongside this
-   file. What is added here is only what those two do not already draw: vendor
-   identity in the round, the offering cards of the library, ruled form rows,
-   the dark request/response blocks and the floating save bar.
-
-   Vendor colour is identity, never status. Status keeps the setup dot and a
-   label, so a green brand (Google Sheets) is never read as "connected".
+   Builds on the report layout (report.css). Logos carry the colour here, so the
+   rest stays white paper and hairlines. Pink is what a customer writes, yellow
+   is something waiting for the owner; neither is used for anything else.
    ──────────────────────────────────────────────────────────────────────────── */
 
-/* ── vendor identity ───────────────────────────────────────────────────── */
+/* ── logos ─────────────────────────────────────────────────────────────── */
 
-/* The shared brand-mark, rounded to match the setup glyphs on this page. */
-.tools .brand-mark {
-  border-radius: 999px;
+/* White in both themes: several of the marks are black. */
+.app-logo {
+  --tile: 2.5rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: calc(var(--tile) * 0.27);
+  background: #fff;
+  color: #15122b;
+  box-shadow: inset 0 0 0 1px rgb(21 18 43 / 0.1);
 }
 
+.app-logo[data-size="xs"] {
+  --tile: 1.75rem;
+}
 
-/* ── index ─────────────────────────────────────────────────────────────── */
+.app-logo[data-size="lg"] {
+  --tile: 3.25rem;
+}
 
-/* The index scrolls on its own once it is taller than the viewport. */
-@media (min-width: 1024px) {
-  .tools-index {
-    max-height: calc(100dvh - 7.5rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--foreground) 14%, transparent)
-      transparent;
-    /* The index is its own card now, so it lines up with the page edge; the
-       card's padding leaves room for the selected row's lift shadow. */
-    padding-inline: 0.75rem;
+.app-logo[data-size="xl"] {
+  --tile: 4.5rem;
+}
+
+.app-logo img {
+  width: calc(var(--tile) * 0.6);
+  height: calc(var(--tile) * 0.6);
+  object-fit: contain;
+}
+
+.app-logo svg {
+  width: calc(var(--tile) * 0.48);
+  height: calc(var(--tile) * 0.48);
+}
+
+/* ── small text ────────────────────────────────────────────────────────── */
+
+.tools-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.tools-shelf {
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+.tools-hint {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.tools-hint.text-destructive,
+.tools-hint .text-destructive {
+  color: var(--destructive);
+}
+
+.tools-tag {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.15rem;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+/* ── what the assistant can do ─────────────────────────────────────────── */
+
+.tools-abilities {
+  display: grid;
+  column-gap: 3rem;
+}
+
+@media (min-width: 64rem) {
+  .tools-abilities:not([data-plain]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.tools-add-row {
-  border-radius: calc(var(--radius) - 6px);
-  box-shadow: inset 0 0 0 1px var(--report-rule);
-  transition:
-    background-color 180ms var(--motion-snappy),
-    box-shadow 180ms var(--motion-snappy),
-    color 180ms var(--motion-snappy);
-}
-
-.tools-add-row:hover {
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
-  box-shadow: inset 0 0 0 1px var(--report-rule-strong);
-}
-
-/* Compact pill toggles (All / Chat / Voice / Off). */
-.tools-chip {
-  display: inline-flex;
+.tools-ability {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  border-radius: 999px;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 500;
+  gap: 0.875rem;
+  min-height: 4.25rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--report-rule);
+}
+
+/* The last line of the sheet needs no rule under it. */
+.tools-abilities > .tools-ability:last-child {
+  border-bottom-color: transparent;
+}
+
+@media (min-width: 64rem) {
+  .tools-abilities:not([data-plain])
+    > .tools-ability:nth-last-child(2):nth-child(odd) {
+    border-bottom-color: transparent;
+  }
+}
+
+.tools-ability[data-off] .app-logo {
+  opacity: 0.45;
+}
+
+.tools-ability[data-off] .tools-ability-title {
   color: var(--muted-foreground);
-  box-shadow: inset 0 0 0 1px var(--report-rule);
-  transition:
-    background-color 180ms var(--motion-snappy),
-    box-shadow 180ms var(--motion-snappy),
-    color 180ms var(--motion-snappy);
 }
 
-.tools-chip:hover {
-  color: var(--foreground);
-}
-
-.tools-chip:focus-visible {
+.tools-ability-open {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
   outline: none;
-  box-shadow:
-    inset 0 0 0 1px var(--report-rule),
-    0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent);
 }
 
-.tools-chip[aria-pressed="true"],
-.tools-chip[aria-checked="true"] {
+/* The whole line opens the settings; the switch stays its own target. */
+.tools-ability-open::after {
+  content: "";
+  position: absolute;
+  inset: 2px -0.75rem;
+  border-radius: 12px;
+  transition: background-color 160ms var(--motion-snappy);
+}
+
+.tools-ability-open:hover::after {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.tools-ability-open:focus-visible::after {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.tools-ability > [data-slot="switch"] {
+  position: relative;
+  z-index: 1;
+}
+
+.tools-ability-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--foreground);
-  background: color-mix(in srgb, var(--brand-ink) 10%, transparent);
+}
+
+.tools-ability-app {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.tools-ability-missing {
+  display: inline-flex;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: #15122b;
+  background: var(--wait);
+}
+
+/* ── finding an app ────────────────────────────────────────────────────── */
+
+.tools-find {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.tools-find > svg {
+  position: absolute;
+  top: 50%;
+  left: 1.25rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.tools-find input {
+  width: 100%;
+  height: 3.25rem;
+  border-radius: 999px;
+  padding: 0 3rem;
+  font-size: 1rem;
+  color: var(--foreground);
+  background: var(--card);
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.tools-find input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.tools-find input:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--brand-ink);
 }
 
-/* ── editor ────────────────────────────────────────────────────────────── */
+.tools-find button {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
 
-/* A label on the left, its control on the right, a rule underneath. */
+.tools-find button:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.tools-find button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* On a phone the kinds run off the edge, one row instead of five. */
+.tools-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 47.99rem) {
+  .tools-kinds {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--page-pad-x, 1.25rem) * -1);
+    padding: 0.25rem var(--page-pad-x, 1.25rem);
+    scrollbar-width: none;
+  }
+
+  .tools-kinds::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tools-kinds .tools-pill {
+    flex-shrink: 0;
+  }
+}
+
+.tools-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-height: 2.25rem;
+  border-radius: 999px;
+  padding: 0.25rem 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  outline: none;
+  transition:
+    background-color 160ms var(--motion-snappy),
+    color 160ms var(--motion-snappy);
+}
+
+.tools-pill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tools-pill > svg {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.tools-pill:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.tools-pill:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.tools-pill:is([aria-pressed="true"], [aria-checked="true"]) {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+/* ── apps ──────────────────────────────────────────────────────────────── */
+
+.tools-apps,
+.tools-popular {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  column-gap: 2rem;
+}
+
+.tools-popular {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.75rem;
+}
+
+@media (max-width: 39.99rem) {
+  .tools-popular {
+    padding-inline: 1.25rem;
+  }
+}
+
+.tools-app {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.75rem;
+  text-align: left;
+  outline: none;
+}
+
+.tools-app[data-large] {
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.tools-app::after {
+  content: "";
+  position: absolute;
+  inset: 2px -0.75rem;
+  border-radius: 14px;
+  transition: background-color 160ms var(--motion-snappy);
+}
+
+.tools-app:hover:not(:disabled)::after {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.tools-app:focus-visible::after {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.tools-app:disabled {
+  cursor: default;
+}
+
+.tools-app:disabled .app-logo {
+  opacity: 0.55;
+}
+
+.tools-app-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.tools-app[data-large] .tools-app-name {
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.tools-app:disabled .tools-app-name {
+  color: var(--muted-foreground);
+}
+
+.tools-app-line {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.tools-soon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-top: 0.25rem;
+}
+
+.tools-soon li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.tools-soon .app-logo {
+  opacity: 0.7;
+}
+
+.tools-safe {
+  max-width: 62ch;
+  padding-left: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.tools-safe li {
+  padding-block: 0.3rem;
+}
+
+/* ── side panel ────────────────────────────────────────────────────────── */
+
+.tools-panel[data-slot="sheet-content"] {
+  gap: 0;
+}
+
+@media (min-width: 40rem) {
+  .tools-panel[data-slot="sheet-content"] {
+    max-width: 32rem;
+  }
+}
+
+.tools-panel-header[data-slot="sheet-header"] {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.25rem 3.5rem 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--report-rule);
+}
+
+.tools-panel-title[data-slot="sheet-title"] {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* Positioned, so the checkboxes' hidden inputs scroll with it. Without that
+   they stretch the panel itself, and focusing one pushes the header away. */
+.tools-panel-body {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.tools-panel-footer[data-slot="sheet-footer"] {
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 1px solid var(--report-rule);
+}
+
+.tools-part {
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--report-rule);
+}
+
+.tools-part:last-child {
+  border-bottom: 0;
+}
+
+.tools-part-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+/* A customer's words, in the bubble they arrive in. */
+.tools-says {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 14px 14px 14px 4px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #15122b;
+  background: var(--ask);
+}
+
+/* ── choosing what it does ─────────────────────────────────────────────── */
+
+.tools-jobs {
+  margin-block: -0.5rem;
+}
+
+.tools-job {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding-block: 0.875rem;
+  cursor: pointer;
+}
+
+.tools-job[data-only] {
+  padding-block: 0;
+  cursor: default;
+}
+
+.tools-job > [data-slot="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
+}
+
+.tools-job + .tools-job {
+  border-top: 1px solid var(--report-rule);
+}
+
+.tools-job-title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+.tools-job .tools-says {
+  margin-top: 0.4rem;
+}
+
+.tools-job-note {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* ── the connection ────────────────────────────────────────────────────── */
+
+.tools-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+
+.tools-guide ol {
+  display: grid;
+  gap: 0.65rem;
+  counter-reset: step;
+}
+
+.tools-guide li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  counter-increment: step;
+}
+
+.tools-guide li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.tools-suffix {
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  transform: translateY(-50%);
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.tools-reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
+
+.tools-reveal:hover {
+  color: var(--foreground);
+}
+
+.tools-reveal svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.tools-saved {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.tools-files {
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--report-rule-strong);
+}
+
+.tools-files ul {
+  max-height: 15rem;
+  overflow-y: auto;
+  padding: 0.375rem;
+}
+
+.tools-files li button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 8px;
+  padding-inline: 0.625rem;
+  font-size: 0.875rem;
+  text-align: left;
+  color: var(--foreground);
+  outline: none;
+}
+
+.tools-files li button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.tools-files li svg,
+.tools-files-search svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--muted-foreground);
+}
+
+.tools-files-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--report-rule);
+}
+
+.tools-files-search input {
+  width: 100%;
+  height: 2.75rem;
+  font-size: 0.875rem;
+  background: transparent;
+  outline: none;
+}
+
+/* ── settings ──────────────────────────────────────────────────────────── */
+
+.tools-switches {
+  margin-block: -0.5rem;
+}
+
+.tools-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 3rem;
+}
+
+.tools-switch-row + .tools-switch-row {
+  border-top: 1px solid var(--report-rule);
+}
+
 .tools-field {
   border-bottom: 1px solid var(--report-rule);
 }
@@ -98,50 +716,121 @@
   border-top: 1px solid var(--report-rule);
 }
 
-/* Finished steps swap the number for a check in the ultramarine. */
-.tools .setup-step-index[data-done] {
-  color: var(--outcome-resolved);
-  background: color-mix(in srgb, var(--outcome-resolved) 12%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--outcome-resolved) 30%, transparent);
-}
-
-.tools-step-done .setup-step-title {
-  color: var(--muted-foreground);
+.tools-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
   font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  list-style: none;
 }
 
-/* The save bar floats over the scrolling page, pinned to the panel's width. */
-.tools-savebar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 20;
-  border-radius: 999px;
-  background: var(--glass-raised, var(--card));
-  -webkit-backdrop-filter: var(--glass-blur, none);
-  backdrop-filter: var(--glass-blur, none);
-  box-shadow:
-    inset 0 0 0 1px var(--report-rule),
-    0 12px 28px -18px rgb(21 18 43 / 0.4);
-  transition: box-shadow 220ms var(--motion-snappy);
+.tools-disclosure > summary::-webkit-details-marker {
+  display: none;
 }
 
-.tools-savebar[data-dirty] {
-  box-shadow:
-    inset 0 0 0 1.5px var(--outcome-open),
-    0 12px 28px -18px rgb(21 18 43 / 0.4);
+.tools-disclosure > summary:hover {
+  color: var(--foreground);
 }
 
-@media (max-width: 639px) {
-  .tools-savebar {
-    border-radius: calc(var(--radius) + 2px);
-  }
+.tools-disclosure > summary svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 200ms var(--motion-snappy);
 }
 
-/* Request, response and cURL: the one dark surface, because it is code. */
+.tools-disclosure[open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.tools-callout {
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--wait) 22%, transparent);
+}
+
+.tools-callout[data-tone="good"] {
+  background: color-mix(in srgb, var(--brand-ink) 9%, transparent);
+}
+
+.tools-callout[data-tone="error"] {
+  background: color-mix(in srgb, var(--destructive) 11%, transparent);
+}
+
+.tools-answer {
+  margin-top: 0.5rem;
+}
+
+.tools-answer > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  padding-block: 0.35rem;
+}
+
+.tools-answer > div + div {
+  border-top: 1px solid var(--report-rule);
+}
+
+.tools-answer dt {
+  color: var(--muted-foreground);
+}
+
+.tools-answer dd {
+  overflow-wrap: anywhere;
+}
+
+.tools-output {
+  max-height: 12rem;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tools-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 2.5rem 2rem;
+  text-align: center;
+}
+
+.tools-done h3 {
+  margin-top: 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.tools-done > p {
+  max-width: 34ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+
+.tools-done + .tools-part {
+  border-top: 1px solid var(--report-rule);
+}
+
+/* ── the exact request ─────────────────────────────────────────────────── */
+
+/* The one dark surface, because it is code. */
 .tools-code {
   overflow: hidden;
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: 12px;
   background: #15122b;
   color: #d9def0;
 }
@@ -167,11 +856,6 @@
   white-space: pre;
 }
 
-.tools-code pre[data-wrap] {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .tools-code-method {
   color: #8fb8ff;
   font-weight: 600;
@@ -181,23 +865,16 @@
   color: rgb(217 222 240 / 0.5);
 }
 
-.tools-code-error {
-  color: #ff9a9a;
-}
-
-/* Buttons inside the dark block stay legible without a theme of their own. */
 .tools-code-action {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  flex-shrink: 0;
   border-radius: 999px;
   padding: 0.3rem 0.7rem;
   font-size: 0.72rem;
   font-weight: 500;
   color: rgb(217 222 240 / 0.8);
-  transition:
-    background-color 160ms var(--motion-snappy),
-    color 160ms var(--motion-snappy);
 }
 
 .tools-code-action:hover {
@@ -210,95 +887,11 @@
   box-shadow: 0 0 0 2px rgb(143 184 255 / 0.6);
 }
 
-/* ── library ───────────────────────────────────────────────────────────── */
-
-/* A small factual label (Included, Added, Coming soon). */
-.tools-tag {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  line-height: 1.2rem;
-  white-space: nowrap;
-  color: var(--muted-foreground);
-  box-shadow: inset 0 0 0 1px var(--report-rule);
-}
-
-.tools-tag[data-tone="positive"] {
-  color: color-mix(in srgb, var(--outcome-resolved) 78%, var(--foreground));
-  background: color-mix(in srgb, var(--outcome-resolved) 10%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--outcome-resolved) 24%, transparent);
-}
-
-.tools-offer {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  border-radius: var(--radius);
-  padding: 1.1rem;
-  text-align: left;
-  background: var(--card);
-  transition:
-    background-color 220ms var(--motion-snappy),
-    box-shadow 220ms var(--motion-snappy);
-}
-
-.tools-offer:hover {
-  background: var(--glass-raised, var(--card));
-  box-shadow:
-    inset 0 0 0 1.5px var(--brand-ink);
-}
-
-.tools-offer:focus-within {
-  box-shadow:
-    inset 0 0 0 1px var(--report-rule),
-    0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent);
-}
-
-.tools-offer[data-planned] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--report-rule);
-}
-
-.tools-offer[data-planned]:hover {
-  background: color-mix(in srgb, var(--foreground) 3%, transparent);
-}
-
-/* The whole card opens the detail sheet; the inner action sits above it. */
-.tools-offer-hit {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.tools-offer-hit:focus-visible {
-  outline: none;
-}
-
-.tools-offer-action {
-  position: relative;
-  z-index: 1;
-}
-
-.tools-offer-grid {
-  display: grid;
-  gap: 0.875rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
-}
-
-/* The large library search. */
-.tools-search input {
-  height: 3rem;
-  border-radius: 999px;
-  padding-left: 2.75rem;
-  font-size: 0.95rem;
-}
-
-.tools-search svg:first-child {
-  left: 1.1rem;
+@media (prefers-reduced-motion: reduce) {
+  .tools-disclosure > summary svg,
+  .tools-ability-open::after,
+  .tools-app::after,
+  .tools-pill {
+    transition: none;
+  }
 }

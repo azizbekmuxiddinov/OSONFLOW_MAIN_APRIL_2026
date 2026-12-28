@@ -1,148 +1,73 @@
 import {
-  BLUEPRINTS_BY_ID,
-  TOOL_BLUEPRINTS,
-  resolveToolPresentation,
-  type ToolBlueprint,
+  CUSTOM_APP_ID,
+  endpointOf,
+  resolveTool,
+  splitToolName,
 } from "../catalog"
 import type { AssistantTool } from "../constants"
-import { credentialState } from "./tool-auth"
+import { fieldsFor, readSetup } from "./setup-fields"
 
 /**
- * One sentence of status per installed tool, for the index and the page hero.
- *
- * The editor keeps its own step-by-step readiness list for the tool that is
- * open; this is the at-a-glance version for every other tool, computed from the
- * saved record so the index never shows a draft's state.
+ * What each added tool needs, in words an owner can act on. Computed from the
+ * saved tool, so a list never shows a half-typed draft's state.
  */
 
-export type ToolStatusTone = "live" | "attention" | "off"
-
-export type ToolStatus = {
-  tone: ToolStatusTone
-  label: string
-}
-
 export type ToolConnections = {
-  isGoogleSheetsConnected: boolean
-  isGoogleCalendarConnected: boolean
+  google_sheets: boolean
+  google_calendar: boolean
 }
 
-const channelLabel = (tool: AssistantTool) => {
-  if (tool.enabledForChat && tool.enabledForVoice)
-    return "Live on chat and voice"
-  if (tool.enabledForVoice) return "Live on voice"
-  return "Live on chat"
-}
-
-/** What is still missing before the tool can run, or null when nothing is. */
-const missingSetup = (
+/** What still has to be done before the tool can run, or null when it's ready. */
+export const missingSetup = (
   tool: AssistantTool,
   connections: ToolConnections
 ): string | null => {
   if (tool.isBuiltin) return null
 
-  const config = tool.config ?? {}
-
   if (tool.type === "google_sheets") {
-    if (!connections.isGoogleSheetsConnected) return "Connect Google to finish"
-    if (!config.spreadsheetId?.trim() || !config.range?.trim()) {
+    if (!connections.google_sheets) return "Connect Google"
+    if (!tool.config?.spreadsheetId?.trim() || !tool.config.range?.trim()) {
       return "Choose a spreadsheet"
     }
     return null
   }
 
   if (tool.type === "google_calendar") {
-    if (!connections.isGoogleCalendarConnected)
-      return "Connect Google to finish"
-    if (!config.calendarId?.trim()) return "Choose a calendar"
-    return null
+    return connections.google_calendar ? null : "Connect Google"
   }
 
-  const endpoint =
-    (tool.type === "custom_webhook" ? config.webhookUrl : config.url)?.trim() ??
-    ""
+  const { app, job } = resolveTool(tool)
 
-  if (!endpoint) return "Add the web address"
-
-  const credential = credentialState(
-    config,
-    resolveToolPresentation(tool).blueprint?.auth
-  )
-
-  if (credential === "missing") return "Add your API key"
-  if (credential === "placeholder") return "Replace the example key"
-
-  return null
-}
-
-export const toolStatus = (
-  tool: AssistantTool,
-  connections: ToolConnections
-): ToolStatus => {
-  if (!tool.isEnabled) return { tone: "off", label: "Switched off" }
-
-  const missing = missingSetup(tool, connections)
-  if (missing) return { tone: "attention", label: missing }
-
-  if (!tool.enabledForChat && !tool.enabledForVoice) {
-    return { tone: "attention", label: "Not on any channel" }
-  }
-
-  return { tone: "live", label: channelLabel(tool) }
-}
-
-/* ── names ─────────────────────────────────────────────────────────────── */
-
-/** Blueprints by the tool name their template installs, built once. */
-let blueprintsByDraftName: Map<string, ToolBlueprint> | null = null
-
-const draftNameIndex = () => {
-  if (blueprintsByDraftName) return blueprintsByDraftName
-
-  blueprintsByDraftName = new Map()
-
-  for (const blueprint of TOOL_BLUEPRINTS) {
-    const name = blueprint.draft?.().name
-    if (name && !blueprintsByDraftName.has(name)) {
-      blueprintsByDraftName.set(name, blueprint)
-    }
-  }
-
-  return blueprintsByDraftName
-}
-
-const humanize = (name: string) => {
-  const words = name.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim()
-  return words
-    ? words.charAt(0).toUpperCase() + words.slice(1)
-    : "Untitled tool"
-}
-
-/**
- * The name a business owner reads. The model-facing identifier
- * (`lookup_hubspot_contact`) stays in the editor's advanced section; the index
- * shows the catalog title when the tool still carries its template's name, and
- * a readable version of the identifier otherwise.
- */
-export const toolDisplayName = (
-  tool: Pick<AssistantTool, "name" | "type" | "isBuiltin">
-) => {
-  if (tool.isBuiltin) {
-    return (
-      BLUEPRINTS_BY_ID[`builtin_${tool.type}`]?.title ?? humanize(tool.name)
+  if (job?.request) {
+    const values = readSetup(
+      job.request,
+      fieldsFor(app, [job]),
+      tool.config ?? {}
     )
+    const empty = fieldsFor(app, [job]).find((field) => values[field.id] === "")
+
+    if (empty) return empty.secret ? "Add the key" : "Fill in the details"
   }
 
-  // Installs and duplicates add `_2` / `_copy` suffixes to keep names unique.
-  const match = /^(.*?)(_copy)?(?:_(\d+))?$/.exec(tool.name)
-  const base = match?.[1] ?? tool.name
-  const blueprint = draftNameIndex().get(base)
+  return endpointOf(tool) ? null : "Fill in the details"
+}
 
-  if (blueprint) {
-    return [blueprint.title, match?.[2] ? "(copy)" : null, match?.[3] ?? null]
-      .filter(Boolean)
-      .join(" ")
+/** The name a person reads. The name the model reads stays with developers. */
+export const toolName = (tool: AssistantTool) => {
+  const { app, job } = resolveTool(tool)
+  const { base, isCopy, index } = splitToolName(tool.name)
+
+  // A custom tool is known by the name its developer gave it.
+  const isRenamed =
+    !job || (app.id === CUSTOM_APP_ID && job.draft?.().name !== base)
+  const words = base.replace(/[_-]+/g, " ").trim()
+
+  return {
+    title: isRenamed
+      ? words.charAt(0).toUpperCase() + words.slice(1) || "Untitled tool"
+      : job.title,
+    /** Written by the owner, so the page must not translate it. */
+    isOwn: isRenamed,
+    suffix: isCopy || index ? `(${index ?? 2})` : null,
   }
-
-  return humanize(tool.name)
 }

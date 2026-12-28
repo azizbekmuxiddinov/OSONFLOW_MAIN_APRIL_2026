@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useMemo, useRef } from "react"
+import { motion } from "framer-motion"
 import { highlightJavascript } from "../lib/highlight-javascript"
+import { dialogMotion, scrimMotion } from "./canvas/surfaces"
 
 /**
  * The code step's editor, given the whole window.
@@ -50,14 +52,16 @@ const CodeEditorModal = ({
   }, [onClose])
 
   return (
-    <div
+    <motion.div
+      {...scrimMotion}
       className="code-editor-scrim"
       role="dialog"
       aria-modal="true"
       aria-label={`${title} editor`}
       onClick={onClose}
     >
-      <section
+      <motion.section
+        {...dialogMotion}
         className="code-editor"
         onClick={(event) => event.stopPropagation()}
       >
@@ -133,8 +137,8 @@ const CodeEditorModal = ({
             set. Throwing takes the error branch.
           </span>
         </footer>
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   )
 }
 

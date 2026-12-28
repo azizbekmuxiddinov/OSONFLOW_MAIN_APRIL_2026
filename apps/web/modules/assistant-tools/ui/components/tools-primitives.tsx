@@ -1,110 +1,36 @@
 "use client"
 
 import { cn } from "@workspace/ui/lib/utils"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 import type * as React from "react"
 
-import type { ToolStatus } from "../../lib/tool-status"
+/** The small layout pieces the Tools tab is put together from. */
 
-/**
- * Layout primitives for the assistant tools page, drawn with the setup classes
- * (setup.css) so this page and Setup & integrations read as one system.
- */
-
-type StatusTone = ToolStatus["tone"] | "neutral" | "error"
-
-/** A status dot and its label — the dot is never the only signal. */
-export const StatusLine = ({
-  tone,
-  label,
+/** What a customer might write, in the pink that means "customer" everywhere. */
+export const CustomerSays = ({
+  children,
   className,
 }: {
-  tone: StatusTone
-  label: React.ReactNode
+  children: string
   className?: string
 }) => (
-  <span
-    className={cn(
-      "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
-      className
-    )}
-  >
-    <span aria-hidden className="setup-dot" data-tone={tone} />
-    <span
-      className={cn(
-        "truncate",
-        (tone === "attention" || tone === "error") &&
-          "font-medium text-foreground"
-      )}
-    >
-      {label}
-    </span>
+  <span className={cn("tools-says", className)}>
+    <span className="sr-only">For example, a customer writes:</span>
+    <span>{children}</span>
   </span>
 )
 
-/** One numbered step. `done` swaps the number for a check. */
-export const Step = ({
-  index,
-  title,
-  description,
-  done = false,
-  aside,
-  children,
-}: {
-  index: number
-  title: React.ReactNode
-  description?: React.ReactNode
-  done?: boolean
-  aside?: React.ReactNode
-  children?: React.ReactNode
-}) => (
-  <li className={cn(done && "tools-step-done")}>
-    <span className="setup-step-index" data-done={done || undefined}>
-      {done ? (
-        <>
-          <CheckIcon aria-hidden className="size-4" />
-          <span className="sr-only">Step {index}, done</span>
-        </>
-      ) : (
-        index
-      )}
-    </span>
-    <div className="min-w-0">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className="setup-step-title">{title}</p>
-          {description ? (
-            <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        {aside ? <div className="shrink-0 pt-0.5">{aside}</div> : null}
-      </div>
-      {children ? <div className="mt-4">{children}</div> : null}
-    </div>
-  </li>
-)
-
-export const Steps = ({ children }: { children: React.ReactNode }) => (
-  <ol className="setup-steps">{children}</ol>
-)
-
-/** A warning or note as a tinted rule, not a box. */
 export const Callout = ({
   tone = "attention",
   children,
   className,
 }: {
-  tone?: "attention" | "error" | "info"
+  tone?: "attention" | "error" | "good"
   children: React.ReactNode
   className?: string
 }) => (
   <div
-    className={cn(
-      "setup-callout text-sm leading-relaxed text-foreground",
-      className
-    )}
+    className={cn("tools-callout", className)}
     data-tone={tone}
     role={tone === "error" ? "alert" : undefined}
   >
@@ -112,7 +38,7 @@ export const Callout = ({
   </div>
 )
 
-/** Progressive disclosure for the technical parts. */
+/** Keeps the technical and the rarely needed out of sight until asked for. */
 export const Disclosure = ({
   summary,
   children,
@@ -124,68 +50,58 @@ export const Disclosure = ({
   defaultOpen?: boolean
   className?: string
 }) => (
-  <details className={cn("setup-disclosure", className)} open={defaultOpen}>
+  <details className={cn("tools-disclosure", className)} open={defaultOpen}>
     <summary>
-      <ChevronRightIcon aria-hidden className="size-4" />
-      {summary}
+      <ChevronRightIcon aria-hidden />
+      <span>{summary}</span>
     </summary>
-    <div className="pb-4">{children}</div>
+    <div className="pt-1 pb-4">{children}</div>
   </details>
 )
 
-/** A label and hint on the left, its control on the right, ruled underneath. */
-export const FieldRow = ({
+/** A titled part of the side panel. */
+export const PanelPart = ({
+  title,
+  hint,
+  aside,
+  children,
+  className,
+}: {
+  title: string
+  hint?: string
+  aside?: React.ReactNode
+  children?: React.ReactNode
+  className?: string
+}) => (
+  <section className={cn("tools-part", className)}>
+    <div className="flex items-start justify-between gap-4">
+      <div className="min-w-0">
+        <h3 className="tools-part-title">{title}</h3>
+        {hint ? <p className="tools-hint mt-0.5">{hint}</p> : null}
+      </div>
+      {aside}
+    </div>
+    {children ? <div className="mt-4">{children}</div> : null}
+  </section>
+)
+
+/** A label on the left, its switch on the right. */
+export const SwitchRow = ({
   label,
   hint,
   htmlFor,
   control,
-  className,
 }: {
-  label: React.ReactNode
-  hint?: React.ReactNode
-  htmlFor?: string
+  label: string
+  hint?: string
+  htmlFor: string
   control: React.ReactNode
-  className?: string
 }) => (
-  <div
-    className={cn(
-      "tools-field flex items-center justify-between gap-6 py-3.5",
-      className
-    )}
-  >
-    <div className="min-w-0">
-      {htmlFor ? (
-        <label
-          className="block text-sm font-medium text-foreground"
-          htmlFor={htmlFor}
-        >
-          {label}
-        </label>
-      ) : (
-        <p className="text-sm font-medium text-foreground">{label}</p>
-      )}
-      {hint ? (
-        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-    <div className="shrink-0">{control}</div>
+  <div className="tools-switch-row">
+    <label className="min-w-0 flex-1 cursor-pointer" htmlFor={htmlFor}>
+      <span className="block text-sm font-medium text-foreground">{label}</span>
+      {hint ? <span className="tools-hint block">{hint}</span> : null}
+    </label>
+    {control}
   </div>
-)
-
-/** A small heading with a count, used above index groups. */
-export const GroupLabel = ({
-  children,
-  count,
-}: {
-  children: React.ReactNode
-  count?: number
-}) => (
-  <p className="console-label mb-2 flex items-center justify-between gap-2 px-3">
-    <span className="truncate">{children}</span>
-    {count !== undefined ? (
-      <span className="tracking-normal tabular-nums">{count}</span>
-    ) : null}
-  </p>
 )

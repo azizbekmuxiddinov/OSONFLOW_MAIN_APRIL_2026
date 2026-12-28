@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -7,6 +8,8 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
+import { Hint } from '@workspace/ui/components/hint';
+import { CanvasSignalsContext, useCanvasSignal } from '../lib/canvas-signals';
 import Icon from './StepIcon';
 import { useNodeRename } from './NodeRenameContext';
 import { useNodeToolbarActions } from './NodeToolbarContext';
@@ -75,6 +78,20 @@ const EditableNodeTitle = ({
     setIsEditing(true);
   };
 
+  // "Rename" in a menu opens this same field, on the card itself.
+  const signals = useContext(CanvasSignalsContext);
+  const isAskedToRename = useCanvasSignal(
+    (hints) => hints.renameNodeId === nodeId
+  );
+  useEffect(() => {
+    if (!isAskedToRename) return;
+
+    signals.set({ renameNodeId: null });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- answers a request made outside React state
+    setDraft(name);
+    setIsEditing(true);
+  }, [isAskedToRename, name, signals]);
+
   const commit = () => {
     const nextName = draft.trim();
 
@@ -109,6 +126,9 @@ const EditableNodeTitle = ({
    */
   const pressToRename = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      // A right click asks for the card's menu, not for its name.
+      if (event.button !== 0 || event.ctrlKey) return;
+
       pressOrigin.current = { x: event.clientX, y: event.clientY };
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
@@ -149,34 +169,36 @@ const EditableNodeTitle = ({
 
   const actions = (
     <div className="node-actions">
-      <button
-        type="button"
-        className="node-action nodrag nopan"
-        title="Rename"
-        aria-label="Rename this step"
-        onPointerDown={stopNodeInteraction}
-        onClick={(event) => {
-          stopNodeInteraction(event);
-          beginEditing();
-        }}
-      >
-        <Icon name="lineText" size={15} />
-      </button>
+      <Hint text="Rename">
+        <button
+          type="button"
+          className="node-action nodrag nopan"
+          aria-label="Rename this step"
+          onPointerDown={stopNodeInteraction}
+          onClick={(event) => {
+            stopNodeInteraction(event);
+            beginEditing();
+          }}
+        >
+          <Icon name="pencil" size={14} />
+        </button>
+      </Hint>
 
-      <button
-        type="button"
-        className="node-action nodrag nopan"
-        title="Step options"
-        aria-label="Open step options"
-        onPointerDown={stopNodeInteraction}
-        onClick={(event) => {
-          stopNodeInteraction(event);
-          const box = event.currentTarget.getBoundingClientRect();
-          openMenu?.(nodeId, { x: box.left, y: box.bottom + 6 });
-        }}
-      >
-        <Icon name="palette" size={15} />
-      </button>
+      <Hint text="Color and options">
+        <button
+          type="button"
+          className="node-action nodrag nopan"
+          aria-label="Open step options"
+          onPointerDown={stopNodeInteraction}
+          onClick={(event) => {
+            stopNodeInteraction(event);
+            const box = event.currentTarget.getBoundingClientRect();
+            openMenu?.(nodeId, { x: box.left, y: box.bottom + 6 });
+          }}
+        >
+          <Icon name="palette" size={14} />
+        </button>
+      </Hint>
     </div>
   );
 
@@ -191,7 +213,6 @@ const EditableNodeTitle = ({
               className="node-name-text"
               role="button"
               tabIndex={0}
-              title={`${name}: click to rename`}
               {...pressToRename}
             >
               {name}
@@ -215,7 +236,6 @@ const EditableNodeTitle = ({
         className="node-toolbar-grip"
         role="button"
         tabIndex={0}
-        title="Click to name this step"
         aria-label="Name this step"
         {...pressToRename}
       >

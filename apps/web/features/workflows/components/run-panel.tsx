@@ -13,6 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react"
+import { motion } from "framer-motion"
 import type { Edge, Node } from "reactflow"
 import { useAction, useConvex } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
@@ -20,6 +21,7 @@ import { readableError } from "../lib/readable-error"
 import { untokenizeVariables } from "../lib/variable-tokens"
 import { isAgentStepType } from "../lib/types"
 import { stepLabel } from "../nodes/nodeIcon"
+import { dockMotion, sheetMotion } from "./canvas/surfaces"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import type {
   ApiNodeData,
@@ -157,13 +159,7 @@ type RunPanelProps = {
   }) => void
 }
 
-type RunnerIconName =
-  | "reset"
-  | "close"
-  | "copy"
-  | "play"
-  | "chevron"
-  | "search"
+type RunnerIconName = "reset" | "close" | "copy" | "play" | "chevron" | "search"
 
 type ExecuteState = {
   vars: RuntimeVariables
@@ -221,15 +217,25 @@ const USER_LEAD_IN_MS = 90
 const MAX_STREAM_MS = 2600
 
 const VOID_TAGS = new Set([
-  "area", "base", "br", "col", "embed", "hr", "img", "input",
-  "link", "meta", "param", "source", "track", "wbr",
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
 ])
 
 /** Visible characters in a fragment of message HTML, tags excluded. */
 const plainTextLength = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, "")
-    .replace(/&[a-zA-Z#0-9]{1,8};/g, " ").length
+  html.replace(/<[^>]*>/g, "").replace(/&[a-zA-Z#0-9]{1,8};/g, " ").length
 
 /**
  * The first `visible` visible characters of a fragment of HTML, with every
@@ -891,14 +897,15 @@ const RunPanel = ({
           title: `Enter ${nodeTypeLabel(stepType)}`,
           // Blocks are how the canvas stacks steps, not something the author
           // names, so the log counts steps instead of saying "Block".
-          detail: [
-            stepData.customName?.trim(),
-            blockSteps && blockSteps.length > 1
-              ? `step ${currentStepIndex + 1} of ${blockSteps.length}`
-              : undefined,
-          ]
-            .filter(Boolean)
-            .join(" · ") || undefined,
+          detail:
+            [
+              stepData.customName?.trim(),
+              blockSteps && blockSteps.length > 1
+                ? `step ${currentStepIndex + 1} of ${blockSteps.length}`
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined,
         })
 
         switch (stepType) {
@@ -940,7 +947,9 @@ const RunPanel = ({
               title: text ? "Sent message" : "Message is empty",
               detail: text
                 ? stripHtmlPreview(text).slice(0, 160) +
-                  (options.length > 1 ? ` (1 of ${options.length} variants)` : "")
+                  (options.length > 1
+                    ? ` (1 of ${options.length} variants)`
+                    : "")
                 : "Nothing was sent. Write something in this step.",
             })
             advance()
@@ -2641,35 +2650,35 @@ const RunPanel = ({
   const nextBubbleKind = bubbles[revealedCount]?.kind
 
   const renderBubbleBody = (item: ChatBubble) =>
-                  item.kind === "assistant" ? (
-                    <StreamedMessage html={item.text} />
-                  ) : item.kind === "user" ? (
-                    <div key={item.id} className="chat-message user">
-                      {item.text}
-                    </div>
-                  ) : item.kind === "image" ? (
-                    <div key={item.id} className="chat-image-message">
-                      <img src={item.text} alt={item.alt || "Workflow image"} />
-                    </div>
-                  ) : item.kind === "carousel" ? (
-                    <CarouselRow key={item.id}>
-                      {(item.cards ?? []).map((card, index) =>
-                        renderCard(card, item.nodeId, index)
-                      )}
-                    </CarouselRow>
-                  ) : (
-                    renderCard(
-                      {
-                        id: item.id,
-                        title: item.title ?? "",
-                        text: item.text,
-                        alt: item.alt,
-                        imageUrl: item.imageUrl,
-                        buttons: item.buttons,
-                      },
-                      item.nodeId
-                    )
-                  )
+    item.kind === "assistant" ? (
+      <StreamedMessage html={item.text} />
+    ) : item.kind === "user" ? (
+      <div key={item.id} className="chat-message user">
+        {item.text}
+      </div>
+    ) : item.kind === "image" ? (
+      <div key={item.id} className="chat-image-message">
+        <img src={item.text} alt={item.alt || "Workflow image"} />
+      </div>
+    ) : item.kind === "carousel" ? (
+      <CarouselRow key={item.id}>
+        {(item.cards ?? []).map((card, index) =>
+          renderCard(card, item.nodeId, index)
+        )}
+      </CarouselRow>
+    ) : (
+      renderCard(
+        {
+          id: item.id,
+          title: item.title ?? "",
+          text: item.text,
+          alt: item.alt,
+          imageUrl: item.imageUrl,
+          buttons: item.buttons,
+        },
+        item.nodeId
+      )
+    )
 
   /* Search matches the same string the row renders, so what you read is
      what you are filtering. */
@@ -2686,9 +2695,7 @@ const RunPanel = ({
     <div className="run-log-list" role="log">
       {events.map((event) => {
         const severity = LOG_SEVERITY[event.level]
-        const message = [event.title, event.detail]
-          .filter(Boolean)
-          .join(" — ")
+        const message = [event.title, event.detail].filter(Boolean).join(" — ")
 
         return (
           <div
@@ -2728,7 +2735,10 @@ const RunPanel = ({
 
   return (
     <>
-      <aside className="side-drawer chat-inspector-sheet">
+      <motion.aside
+        className="side-drawer chat-inspector-sheet"
+        {...sheetMotion}
+      >
         <section className="chat-runner">
           <div className="chat-runner-header">
             <div className="chat-runner-heading">
@@ -2897,9 +2907,10 @@ const RunPanel = ({
             )}
           </div>
         </section>
-      </aside>
+      </motion.aside>
 
-      <section
+      <motion.section
+        {...dockMotion}
         className={`run-dock ${dockCollapsed ? "collapsed" : ""}`}
         ref={dockRef}
         aria-label="Run inspector"
@@ -2938,7 +2949,11 @@ const RunPanel = ({
 
           {dockTab === "vars" && !dockCollapsed && (
             <div className="run-dock-filters">
-              <div className="run-vars-view" role="tablist" aria-label="Variable view">
+              <div
+                className="run-vars-view"
+                role="tablist"
+                aria-label="Variable view"
+              >
                 {(["table", "json"] as const).map((view) => (
                   <button
                     key={view}
@@ -3047,8 +3062,9 @@ const RunPanel = ({
                 <div className="run-dock-empty">
                   <strong>Nothing matches</strong>
                   <p>
-                    {trace.length} {trace.length === 1 ? "entry is" : "entries are"}{" "}
-                    hidden by the current search and severity filter.
+                    {trace.length}{" "}
+                    {trace.length === 1 ? "entry is" : "entries are"} hidden by
+                    the current search and severity filter.
                   </p>
                 </div>
               ) : (
@@ -3135,8 +3151,8 @@ const RunPanel = ({
                 <div className="run-dock-empty">
                   <strong>No issues</strong>
                   <p>
-                    Warnings and errors raised while running (unmatched
-                    choices, dead ends, failed API and AI steps) collect here.
+                    Warnings and errors raised while running (unmatched choices,
+                    dead ends, failed API and AI steps) collect here.
                   </p>
                 </div>
               ) : (
@@ -3144,7 +3160,7 @@ const RunPanel = ({
               ))}
           </div>
         )}
-      </section>
+      </motion.section>
     </>
   )
 }

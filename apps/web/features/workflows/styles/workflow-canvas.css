@@ -1,0 +1,2542 @@
+/* =====================================================================
+   The workflow canvas: cards, wires, and the glass around them.
+
+   Uses the tokens at the top of workflow-builder.css and nothing else. A
+   surface is one of three things here. Cards are paper and lie on the canvas.
+   Chrome is glass and floats over it. Whatever is in your hand is lifted above
+   both, and says so with its shadow.
+   ===================================================================== */
+
+/* --- glass ------------------------------------------------------------ */
+.step-library,
+.flow-title,
+.bottom-tools,
+.collaborators-panel,
+.canvas-navigation-panel,
+.multi-select-bar,
+.lost-pill {
+  border: 0;
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--sh-2);
+}
+
+.node-action-menu,
+.step-picker,
+.publish-menu {
+  border: 0;
+  background: rgb(255 255 255 / 0.93);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--sh-4);
+}
+
+/* A menu's corners follow from its rows': row radius plus the gap around it. */
+.node-action-menu,
+.publish-menu {
+  border-radius: 14px;
+  padding: 5px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .step-library,
+  .flow-title,
+  .bottom-tools,
+  .collaborators-panel,
+  .canvas-navigation-panel,
+  .multi-select-bar,
+  .lost-pill,
+  .node-action-menu,
+  .step-picker,
+  .publish-menu {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+
+.builder-shell kbd {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(var(--shade) / 0.06);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* --- tiles ------------------------------------------------------------
+   The one glossy thing on the canvas, and the thing that tells steps apart.
+   Colour is who the step belongs to; see lib/step-tone.ts. */
+.step-tile {
+  --tile: #ffffff;
+  --tile-deep: #f1eff7;
+  --tile-ink: var(--ink-2);
+  --tile-edge: rgb(var(--shade) / 0.12);
+
+  position: relative;
+  flex: none;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--tile), var(--tile-deep));
+  color: var(--tile-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--tile-edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 1px 2px rgb(var(--shade) / 0.14);
+}
+
+/* The reflection across the upper half. */
+.step-tile::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50%;
+  border-radius: 8px 8px 60% 60% / 8px 8px 7px 7px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.42),
+    rgb(255 255 255 / 0.06)
+  );
+}
+
+.step-tile svg {
+  position: relative;
+}
+
+.step-tile-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+
+.step-tile-lg {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+.step-tile[data-tone="osonflow"] {
+  --tile: #5b2cff;
+  --tile-deep: #3a04ff;
+  --tile-ink: #ffffff;
+  --tile-edge: rgb(28 0 140 / 0.36);
+}
+
+.step-tile[data-tone="customer"] {
+  --tile: #ffc4e0;
+  --tile-deep: #ffa3ce;
+  --tile-ink: #5d1039;
+  --tile-edge: rgb(150 30 90 / 0.2);
+}
+
+.step-tile[data-tone="team"] {
+  --tile: #ffe264;
+  --tile-deep: #ffd21f;
+  --tile-ink: #4a3a00;
+  --tile-edge: rgb(120 90 0 / 0.24);
+}
+
+.step-tile[data-tone="logic"] {
+  --tile: #38335a;
+  --tile-deep: #15122b;
+  --tile-ink: #ffffff;
+  --tile-edge: rgb(0 0 0 / 0.4);
+}
+
+.step-tile[data-tone="osonflow"]::before,
+.step-tile[data-tone="logic"]::before {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.3),
+    rgb(255 255 255 / 0.04)
+  );
+}
+
+/* --- surface ---------------------------------------------------------- */
+.flow-surface {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Shown once it has been measured and framed, never before. */
+.flow-surface.is-shown {
+  opacity: 1;
+  transition: opacity 0.18s ease-out;
+}
+
+body.canvas-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+body.step-dragging * {
+  cursor: grabbing !important;
+}
+
+.react-flow__selection {
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.react-flow__nodesselection-rect {
+  border: 0;
+  background: transparent;
+}
+
+.canvas-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  background: var(--accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.canvas-guide-x {
+  width: 1px;
+}
+
+.canvas-guide-y {
+  height: 1px;
+}
+
+/* --- cards ------------------------------------------------------------ */
+.node {
+  --card-r: 15px;
+  --body-pad: 5px;
+  --entry-y: 26px;
+  --toolbar-gap: 6px;
+  --card-tint: transparent;
+  --card-shadow: var(--sh-2);
+
+  position: relative;
+  border: 0;
+  border-radius: var(--card-r);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.node:not(.node-start) {
+  width: 272px;
+}
+
+.react-flow__node:hover .node {
+  --card-shadow: var(--sh-3);
+}
+
+/* In the hand. The shadow falls away from the card as it leaves the canvas. */
+.react-flow__node.dragging {
+  z-index: 1200 !important;
+}
+
+.react-flow__node.dragging .node {
+  --card-shadow: var(--sh-lift);
+}
+
+.react-flow__node.selected .node,
+.node.has-menu-open {
+  box-shadow: var(--sel-ring), var(--card-shadow);
+}
+
+/* Clicking a step selects both the step and the block that holds it. Only the
+   step should be marked, or the card would wear two rings at once. */
+.react-flow__node.selected .node-block:has(.block-step.selected) {
+  box-shadow:
+    0 0 0 1.5px var(--accent-line),
+    var(--card-shadow);
+}
+
+/* A card of one step is that step, so the ring goes round the card. */
+.react-flow__node.selected .node-block.has-one-step:has(.block-step.selected) {
+  box-shadow: var(--sel-ring), var(--card-shadow);
+}
+
+.has-one-step .block-step.selected {
+  background: transparent;
+  box-shadow: none;
+}
+
+.has-one-step .block-step:not(.selected) .block-step-main:hover {
+  background: transparent;
+}
+
+.react-flow__node.remote-selected-node .node {
+  box-shadow:
+    0 0 0 2px var(--remote-selection-color, var(--accent)),
+    var(--card-shadow);
+}
+
+.node.is-connect-target,
+.node.is-receiving {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent),
+    var(--sh-3);
+}
+
+/* A colour from the card menu washes the card and edges it. The content keeps
+   its own colours, so a themed card is as readable as a plain one. */
+.node.node-color-blue {
+  --card-tint: var(--theme-blue);
+}
+
+.node.node-color-green {
+  --card-tint: var(--theme-green);
+}
+
+.node.node-color-orange {
+  --card-tint: var(--theme-orange);
+}
+
+.node.node-color-purple {
+  --card-tint: var(--theme-purple);
+}
+
+.node.node-color-rose {
+  --card-tint: var(--theme-rose);
+}
+
+.react-flow__node.node-has-custom-color .node {
+  --card-tint: var(--custom-accent);
+}
+
+.node:not(.node-start):is(
+    .node-color-blue,
+    .node-color-green,
+    .node-color-orange,
+    .node-color-purple,
+    .node-color-rose
+  ),
+.react-flow__node.node-has-custom-color .node:not(.node-start) {
+  background: color-mix(in srgb, var(--card-tint) 17%, var(--surface));
+}
+
+.node:not(.node-start)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--card-tint) 46%, transparent);
+  pointer-events: none;
+}
+
+/* --- card name -------------------------------------------------------
+   Painted only when somebody has named the card, and then it stays put
+   whether or not the pointer is near. */
+.node-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 6px 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+.node-name-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: -5px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: text;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease);
+}
+
+.node-name-text:hover,
+.node-name-text:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.05);
+}
+
+/* The name row keeps its height whether or not the actions are showing, so
+   revealing them never nudges the card. */
+.node-name .node-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.node:hover > .node-name .node-actions,
+.node-name .node-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.builder-shell .node-name-input,
+.builder-shell .node-name-input:focus {
+  width: 100%;
+  height: 26px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface);
+  padding: 0 6px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 0 0 2px var(--accent);
+  outline: none;
+}
+
+/* --- card hover strip -------------------------------------------------
+   An unnamed card has no row for its actions, so on hover a strip rises above
+   it: a wide grip that drags the card and opens its name, then the actions. It
+   is out of the flow, so it never changes the card's height. */
+.node-toolbar {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--toolbar-gap));
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  pointer-events: none;
+  /* No translate on reveal: the strip must not move under a pointer that is
+     already travelling towards it, or the press lands on empty canvas. */
+  transition: opacity var(--dur) var(--ease);
+}
+
+/* Bridges the gap between the card's top edge and the strip. Without it the
+   pointer crosses a band that is over neither element, `:hover` stops
+   matching, and the strip vanishes just as you reach for it. */
+.node-toolbar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: var(--toolbar-gap);
+}
+
+/* Hover only. Selecting a card deliberately does NOT raise the strip: a
+   selected card stays selected while you work elsewhere. The two exceptions
+   are keyboard focus and an open name field. */
+.node:hover > .node-toolbar,
+.node-toolbar:hover,
+.node-toolbar:focus-within,
+.node-toolbar-editing {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* While anything is being dragged the strips stay down, or a card passed over
+   would flash one. */
+body.canvas-dragging .node > .node-toolbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.node-start .node-toolbar {
+  right: auto;
+  min-width: 132px;
+}
+
+.node-toolbar-editing .node-name-input {
+  margin: 0;
+}
+
+.node-toolbar-grip {
+  flex: 1 1 auto;
+  display: grid;
+  min-width: 0;
+  height: 26px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--faint);
+  cursor: grab;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.node-toolbar-grip:hover {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+/* The six-dot grip mark, drawn rather than shipped as an icon. */
+.node-toolbar-dots {
+  width: 14px;
+  height: 8px;
+  background-image: radial-gradient(currentColor 1.1px, transparent 1.2px);
+  background-size: 5px 4px;
+}
+
+.node-actions {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.node-action {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.node-action:hover,
+.node-action:focus-visible {
+  background: var(--surface-3);
+  color: var(--ink);
+  outline: none;
+}
+
+.node-action:active {
+  background: var(--surface-4);
+}
+
+/* --- steps in a card -------------------------------------------------- */
+.node:not(.node-start) .node-body.block-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: var(--body-pad);
+}
+
+.block-step {
+  position: relative;
+  border-radius: 10px;
+  transition:
+    background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.block-step-main {
+  display: grid;
+  width: 100%;
+  min-height: 42px;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 7px 10px 7px 7px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.block-step:not(.selected) .block-step-main:hover {
+  background: rgb(var(--shade) / 0.035);
+}
+
+.block-step-main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.block-step.selected {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.block-step-copy {
+  display: flex;
+  min-width: 0;
+  min-height: 28px;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.block-step-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whole lines, never a cut one: people check their wording from here. */
+.block-step-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Rearranging one step of several. The grip is there on hover, on the side
+   away from the text. */
+.block-step-grip {
+  position: absolute;
+  top: 9px;
+  right: 6px;
+  display: grid;
+  width: 22px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--faint);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  transition:
+    opacity var(--dur) var(--ease),
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.block-step:hover .block-step-grip {
+  opacity: 1;
+}
+
+.block-step-grip:hover {
+  background: rgb(var(--shade) / 0.07);
+  color: var(--ink-2);
+}
+
+body.canvas-dragging .block-step-grip {
+  opacity: 0;
+}
+
+.block-step.is-lifted {
+  opacity: 0.32;
+}
+
+/* The gap a card opens for the step over it. It only animates during a drag:
+   when the step lands the gap has to go in the same frame. */
+.block-slot {
+  flex: none;
+  border-radius: 10px;
+}
+
+body.canvas-dragging .block-slot {
+  transition: height 0.18s var(--ease);
+}
+
+.block-slot.is-open {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+
+.node-empty {
+  padding: 12px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+/* --- exits ------------------------------------------------------------ */
+.block-step-ports {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 6px 6px;
+}
+
+.block-step-port {
+  position: relative;
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 10px;
+  border-radius: 8px;
+  background: rgb(var(--shade) / 0.035);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.block-step-port > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What the customer says is pink, on the canvas as in the chat. */
+.block-step-port[data-kind="customer"] {
+  background: var(--ask-soft);
+  color: var(--ask-ink);
+  box-shadow: inset 0 0 0 1px var(--ask-line);
+}
+
+.block-step-port[data-kind="ok"]::before,
+.block-step-port[data-kind="error"]::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.block-step-port[data-kind="error"]::before {
+  background: var(--danger);
+}
+
+.block-step-port[data-kind="fallback"] {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* --- ports ------------------------------------------------------------
+   Geometry here is load-bearing: a port sits ON the card's right edge, level
+   with the row it belongs to. */
+.react-flow__handle.node-handle {
+  z-index: 3;
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+  min-height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--edge-default),
+    0 0 0 2px var(--surface);
+  cursor: crosshair;
+  transition:
+    transform 0.2s var(--ease),
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Reaches well past the dot, so nobody has to aim. */
+.react-flow__handle.node-handle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.react-flow__handle.node-handle::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background:
+    linear-gradient(#fff, #fff) center / 100% 1.25px no-repeat,
+    linear-gradient(#fff, #fff) center / 1.25px 100% no-repeat;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+/* Hollow leads nowhere yet; filled leads somewhere. On a card with branches
+   that is the difference between a finished path and a forgotten one. */
+.react-flow__handle.node-handle.is-connected {
+  background: var(--edge-default);
+}
+
+/* Under the pointer a port opens into a plus: pull a wire out of it, or press
+   it to choose what comes next. */
+.react-flow__handle-right.node-handle:hover,
+.react-flow__handle-right.node-handle.connecting {
+  background: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-strong),
+    0 0 0 1.5px var(--surface),
+    0 2px 6px rgb(58 4 255 / 0.4);
+  transform: translate(0, -50%) scale(1.7);
+}
+
+.react-flow__handle-right.node-handle:hover::after,
+.react-flow__handle-right.node-handle.connecting::after {
+  opacity: 1;
+}
+
+.react-flow__node.selected .react-flow__handle-right.node-handle.is-empty {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 2px var(--surface);
+}
+
+.node > .react-flow__handle-right.node-handle {
+  right: -6px;
+}
+
+.node-button .react-flow__handle-right.node-handle,
+.node-port-row .react-flow__handle-right.node-handle,
+.node-card-button .react-flow__handle-right.node-handle {
+  right: -19px;
+}
+
+.block-step > .react-flow__handle-right.node-handle {
+  top: 21px;
+  right: calc(-1 * var(--body-pad) - 6px);
+}
+
+.block-step-port .react-flow__handle-right.node-handle {
+  right: calc(-1 * var(--body-pad) - 12px);
+}
+
+/* Nothing follows the end of a conversation, so there is nothing to pull from.
+   An older workflow may still have a wire here, and it keeps its port. */
+.node-handle.node-dead-end.is-empty {
+  visibility: hidden;
+}
+
+/* Where wires arrive: an unseen point by the card's shoulder. A wire can be
+   dropped anywhere on the card, so this never needs pressing itself, and it
+   must not cover the arrow, which is what you grab to move a wire. */
+.node .react-flow__handle-left.node-handle {
+  top: var(--entry-y);
+  left: 0;
+  width: 28px;
+  height: 40px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.react-flow__edgeupdater {
+  fill: transparent;
+  stroke: none;
+  cursor: grab;
+  transition: fill var(--dur) var(--ease);
+}
+
+.react-flow__edgeupdater:hover {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* --- start ------------------------------------------------------------ */
+.node-start {
+  --start: #15122b;
+
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--start) 82%, #ffffff),
+    var(--start)
+  );
+  color: #ffffff;
+  box-shadow: var(--gloss), var(--card-shadow);
+}
+
+.react-flow__node.selected .node.node-start,
+.node.node-start.has-menu-open {
+  box-shadow: var(--gloss), var(--sel-ring), var(--card-shadow);
+}
+
+.node-start:is(
+  .node-color-blue,
+  .node-color-green,
+  .node-color-orange,
+  .node-color-purple,
+  .node-color-rose
+),
+.react-flow__node.node-has-custom-color .node-start {
+  --start: color-mix(in srgb, var(--card-tint) 72%, #15122b);
+}
+
+.node-start-label {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 26px 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* --- arrivals ---------------------------------------------------------
+   A card added from a menu grows out of its place. One put down by hand is
+   already full size: it settles, and a sheen crosses it once. */
+.node.is-arriving-appear {
+  animation: cardAppear 0.36s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+}
+
+.node.is-arriving-land {
+  animation: cardLand 0.3s var(--ease) both;
+}
+
+.node.is-arriving-land > .block-body::after,
+.block-step.is-arriving::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--card-r);
+  background: linear-gradient(
+      105deg,
+      transparent 38%,
+      color-mix(in srgb, var(--accent) 16%, transparent) 50%,
+      transparent 62%
+    )
+    no-repeat 0 0 / 260% 100%;
+  pointer-events: none;
+  animation: sheen 0.62s 0.06s ease-out both;
+}
+
+.node.is-arriving-land .block-step.is-arriving::after {
+  display: none;
+}
+
+/* Outlives the sheen, so the row knows when it is over. */
+.block-step.is-arriving {
+  animation: arrive 0.7s linear both;
+}
+
+.block-step.is-arriving::after {
+  border-radius: 10px;
+}
+
+@keyframes arrive {
+  from {
+    outline-color: transparent;
+  }
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes cardLand {
+  from {
+    box-shadow: var(--sh-lift);
+    transform: scale(1.02);
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+/* --- run, traffic ----------------------------------------------------- */
+.react-flow__node.node-run-active .node {
+  box-shadow: var(--sel-ring), var(--sh-3);
+}
+
+/* Waiting on somebody. Here that is whoever is testing. */
+.react-flow__node.node-run-waiting .node {
+  box-shadow:
+    0 0 0 2px var(--wait),
+    0 0 0 7px color-mix(in srgb, var(--wait) 32%, transparent),
+    var(--sh-3);
+}
+
+.react-flow__node.node-heat .node {
+  box-shadow:
+    0 0 0 3px
+      color-mix(in srgb, var(--accent) calc(var(--heat, 0) * 60%), transparent),
+    var(--card-shadow);
+}
+
+.react-flow__node.node-heat-cold .node {
+  box-shadow: var(--sh-1);
+}
+
+/* --- the step in your hand -------------------------------------------- */
+.builder-shell.step-ghost-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+}
+
+.step-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.step-ghost-card.node {
+  box-shadow: var(--sh-lift);
+  transform: scale(var(--ghost-scale, 1));
+  transform-origin: 0 0;
+  transition: opacity 0.14s var(--ease);
+}
+
+.step-ghost:is([data-over="nothing"], [data-over="refused"]) .step-ghost-card {
+  opacity: 0.66;
+}
+
+/* Says why a card will not take the step, where you are already looking. */
+.step-ghost-note {
+  position: absolute;
+  top: calc(100% * var(--ghost-scale, 1) + 10px);
+  left: 0;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: var(--sh-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.14s var(--ease),
+    transform 0.2s var(--ease);
+  white-space: nowrap;
+}
+
+.step-ghost[data-over="refused"] .step-ghost-note {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- wires ------------------------------------------------------------ */
+.edge-arrow-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.react-flow__edge {
+  cursor: pointer;
+}
+
+.wire .react-flow__edge-path {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transition:
+    stroke var(--dur) var(--ease),
+    stroke-width var(--dur) var(--ease);
+}
+
+.wire:hover .react-flow__edge-path,
+.wire.is-active .react-flow__edge-path {
+  stroke-width: 2.25;
+}
+
+.wire.is-drop-target .react-flow__edge-path {
+  stroke-width: 4;
+}
+
+.wire.is-drawing .react-flow__edge-path {
+  stroke-dasharray: 1;
+  animation: drawWire 0.42s 0.08s var(--ease) both;
+}
+
+@keyframes drawWire {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A short length of light, once along the wire. Something just went that way. */
+.wire-light {
+  stroke: #7a52ff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 15;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px rgb(58 4 255 / 0.7));
+  pointer-events: none;
+  animation: wireLight 0.72s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+
+@keyframes wireLight {
+  0% {
+    stroke-dashoffset: 15;
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+.wire-tools {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.edge-label {
+  max-width: 180px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: color-mix(in srgb, var(--edge-color) 45%, var(--ink));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--edge-color) 38%, transparent),
+    0 2px 6px rgb(var(--shade) / 0.08);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wire-insert {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 3px 8px rgb(58 4 255 / 0.22);
+  cursor: pointer;
+  pointer-events: all;
+  animation: popIn 0.18s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.wire-insert:hover,
+.wire-insert:focus-visible,
+.wire-insert.is-drop-target {
+  outline: none;
+  background: var(--accent);
+  color: #ffffff;
+  transform: scale(1.12);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* The one dashed line on a resting canvas: this is not connected yet. */
+.wire-in-hand .react-flow__connection-path,
+.pending-wire .react-flow__connection-path {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  animation: dashFlow 0.6s linear infinite;
+}
+
+.wire-end {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.25;
+}
+
+.pending-wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.first-step {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 272px;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: all;
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.first-step:hover,
+.first-step:focus-visible {
+  outline: none;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.first-step > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.first-step strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.first-step span span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* --- step library ------------------------------------------------------
+   It leaves during a run: there is nothing to add to a canvas you are
+   watching, and the space is better spent on the flow. */
+.step-library {
+  position: absolute;
+  top: var(--panel-top);
+  left: var(--panel-inset);
+  z-index: 25;
+  width: var(--library-w);
+  max-height: calc(100% - var(--panel-top) - var(--panel-inset));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 7px;
+  border-radius: 18px;
+  scrollbar-width: none;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.32s var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* Visibility is held back until the slide finishes on the way out, and dropped
+   at once on the way back in, so it never takes a click while it is gone. */
+.builder-shell.run-drawer-open .step-library {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-100% - var(--panel-inset)));
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.32s var(--ease),
+    visibility 0s linear 0.32s;
+}
+
+.step-library-search {
+  display: flex;
+  width: 100%;
+  height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: rgb(var(--shade) / 0.05);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.step-library-search > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-library-search:hover,
+.step-library-search:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.08);
+  color: var(--ink);
+}
+
+.step-library-modes {
+  display: flex;
+  margin: 7px 0 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgb(var(--shade) / 0.05);
+}
+
+.step-library-modes button {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+
+.step-library-modes button > span:last-child {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-library-modes button:hover,
+.step-library-modes button[aria-checked="true"] {
+  color: var(--ink);
+}
+
+.step-library-mode-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+}
+
+.step-group-heading {
+  margin: 9px 9px 3px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.step-option {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background var(--dur) var(--ease);
+}
+
+.step-option > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-option:hover,
+.step-option:focus-visible {
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+}
+
+.step-option:active {
+  background: var(--surface-3);
+}
+
+.step-option .step-tile {
+  transition: transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.step-option:hover .step-tile {
+  transform: scale(1.08);
+}
+
+/* --- title ------------------------------------------------------------ */
+.flow-title {
+  position: absolute;
+  top: var(--panel-top);
+  left: calc(var(--panel-inset) * 2 + var(--library-w));
+  z-index: 26;
+  display: flex;
+  max-width: calc(100% - var(--panel-inset) * 4 - var(--library-w) - 372px);
+  height: var(--topbar-h);
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 6px;
+  border-radius: 14px;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.32s var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* Sized by an unseen copy of its own text, so it is as long as the name. */
+.flow-title-name {
+  display: inline-grid;
+  min-width: 60px;
+}
+
+.flow-title-name::after {
+  content: attr(data-value);
+  grid-area: 1 / 1;
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: pre;
+}
+
+.builder-shell .flow-title-name input,
+.builder-shell .flow-title-name input:focus {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  outline: none;
+  text-overflow: ellipsis;
+  transition: background var(--dur) var(--ease);
+}
+
+.builder-shell .flow-title-name input:hover {
+  background: rgb(var(--shade) / 0.05);
+}
+
+.builder-shell .flow-title-name input:focus {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.flow-title-status {
+  flex: none;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.flow-title-status[data-state="failed"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.flow-title-live {
+  flex: none;
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  margin-right: -6px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.flow-title-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.flow-title-live.is-behind {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* --- top bar ----------------------------------------------------------
+   Owns the top-right corner for good: panels start below it, so Run and
+   Publish never move. It sits above the docked panels (32) and the run dock
+   (33), so its menus open over them. */
+.top-bar {
+  position: absolute;
+  top: var(--panel-top);
+  right: var(--panel-inset);
+  z-index: 34;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.32s var(--ease),
+    visibility 0s linear 0s;
+}
+
+/* A run takes the whole right column and the top edge with it. */
+.builder-shell.run-drawer-open .top-bar,
+.builder-shell.run-drawer-open .flow-title {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(-100% - var(--panel-top)));
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.32s var(--ease),
+    visibility 0s linear 0.32s;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-button {
+  position: relative;
+  display: inline-flex;
+  height: var(--topbar-h);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform 0.12s var(--ease);
+}
+
+.action-button:hover:not(:disabled) {
+  box-shadow: var(--sh-3);
+}
+
+.action-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* On the press, not on the click. */
+.action-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.action-button.run svg {
+  color: var(--accent);
+}
+
+.action-button.run.loading {
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.action-button.publish {
+  background: linear-gradient(180deg, #5426ff, var(--accent));
+  color: #ffffff;
+  box-shadow:
+    var(--gloss),
+    0 1px 2px rgb(58 4 255 / 0.3),
+    0 10px 22px -8px rgb(58 4 255 / 0.55);
+}
+
+.action-button.publish:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4a1aff, var(--accent-strong));
+}
+
+.action-button.close {
+  flex: none;
+  width: var(--topbar-h);
+  padding: 0;
+  color: var(--muted);
+}
+
+.action-button.close:hover {
+  color: var(--ink);
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Two buttons that read as one: the face publishes, the chevron opens the
+   quieter actions. */
+.publish-split {
+  position: relative;
+  display: inline-flex;
+}
+
+.publish-split .action-button.publish {
+  border-radius: 13px 0 0 13px;
+}
+
+.publish-split .action-button.publish.publish-more {
+  flex: none;
+  width: 34px;
+  padding: 0;
+  border-radius: 0 13px 13px 0;
+}
+
+.publish-split .publish-more::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 1px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.publish-split .publish-more svg {
+  transition: transform 0.22s var(--ease);
+}
+
+.publish-split .publish-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* Something on the canvas has not reached customers yet. */
+.publish-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--canvas);
+  border-radius: 50%;
+  background: var(--wait);
+  pointer-events: none;
+}
+
+.publish-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 3;
+  display: flex;
+  min-width: 176px;
+  flex-direction: column;
+}
+
+/* --- menus ------------------------------------------------------------ */
+.node-action-menu {
+  position: absolute;
+  z-index: 45;
+  width: 236px;
+}
+
+.node-menu-row,
+.publish-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* No transition on the highlight: it has to keep up with the pointer. */
+.node-menu-row:hover:not(:disabled),
+.node-menu-row:focus-visible,
+.publish-menu button:hover:not(:disabled),
+.publish-menu button:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.06);
+}
+
+.node-menu-row > span:not(.step-tile) {
+  flex: 1;
+  min-width: 0;
+}
+
+.node-menu-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.node-menu-row .step-tile {
+  margin-left: -4px;
+}
+
+.node-menu-row.danger,
+.node-menu-row.danger > svg,
+.publish-menu button.danger {
+  color: var(--danger);
+}
+
+.node-menu-row.danger:hover,
+.node-menu-row.danger:focus-visible,
+.publish-menu button.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.node-menu-row:disabled,
+.publish-menu button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.node-menu-row:disabled > svg {
+  color: var(--line-2);
+}
+
+.node-menu-separator {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--hairline);
+}
+
+.color-swatches {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 9px 9px 7px;
+}
+
+.color-swatches-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.color-swatch {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--shade) / 0.14),
+    inset 0 1px 1px rgb(255 255 255 / 0.4),
+    0 1px 2px rgb(var(--shade) / 0.12);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.color-swatch:hover {
+  transform: scale(1.14);
+}
+
+.color-swatch:active {
+  transform: scale(0.94);
+}
+
+.color-swatch.selected,
+.color-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* White paper needs a dark tick. */
+.color-swatch[style*="#ffffff"] {
+  color: var(--ink);
+}
+
+.color-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg in hsl longer hue,
+    hsl(0 62% 62%),
+    hsl(360 62% 62%)
+  );
+  box-shadow: inset 0 0 0 1px rgb(var(--shade) / 0.1);
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.color-slider input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--slider-swatch, var(--surface));
+  box-shadow:
+    0 0 0 1px rgb(var(--shade) / 0.14),
+    0 2px 6px rgb(var(--shade) / 0.28);
+  appearance: none;
+  transition: transform var(--dur) var(--ease);
+}
+
+.color-slider input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.color-slider input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--slider-swatch, var(--surface));
+  box-shadow:
+    0 0 0 1px rgb(var(--shade) / 0.14),
+    0 2px 6px rgb(var(--shade) / 0.28);
+}
+
+.color-slider input[type="range"]:focus-visible {
+  box-shadow: var(--ring);
+}
+
+.node-action-menu.wire-menu {
+  width: 262px;
+}
+
+.wire-menu-top {
+  display: flex;
+  gap: 2px;
+}
+
+.builder-shell .wire-menu-top input,
+.builder-shell .wire-menu-top input:focus {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: rgb(var(--shade) / 0.05);
+  color: var(--ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.builder-shell .wire-menu-top input:focus {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.wire-menu-button {
+  flex: none;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.wire-menu-button:hover,
+.wire-menu-button:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.06);
+  color: var(--ink);
+}
+
+.wire-menu-button.danger:hover,
+.wire-menu-button.danger:focus-visible {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* --- step picker ------------------------------------------------------ */
+.step-picker {
+  position: absolute;
+  z-index: 46;
+  display: flex;
+  width: 316px;
+  max-height: 412px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.builder-shell .step-picker-search {
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+}
+
+.builder-shell .step-picker-search input,
+.builder-shell .step-picker-search input:focus {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+}
+
+.step-picker-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  scroll-padding: 6px;
+  scrollbar-width: thin;
+}
+
+.step-picker-group > p {
+  margin: 8px 9px 3px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.step-picker-group:first-child > p {
+  margin-top: 3px;
+}
+
+.step-picker-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* One highlight, shared by the pointer and the arrow keys. */
+.step-picker-row[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+.step-picker-row:active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.step-picker-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.step-picker-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.step-picker-copy span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.step-picker-empty {
+  margin: 0;
+  padding: 22px 16px 26px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* --- canvas toolbar --------------------------------------------------- */
+.bottom-tools-anchor {
+  position: absolute;
+  bottom: var(--panel-inset);
+  left: calc(var(--panel-inset) * 2 + var(--library-w));
+  z-index: 28;
+  transition:
+    left 0.32s var(--ease),
+    bottom 0.32s var(--ease);
+}
+
+.builder-shell.run-drawer-open .bottom-tools-anchor {
+  bottom: calc(var(--panel-inset) * 2 + var(--dock-h));
+  left: var(--panel-inset);
+}
+
+.bottom-tools {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 1px;
+  padding: 0 5px;
+  border-radius: 15px;
+}
+
+.bottom-tools button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform 0.12s var(--ease);
+}
+
+.bottom-tools button:hover:not([aria-disabled]),
+.bottom-tools button:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.07);
+  color: var(--ink);
+}
+
+.bottom-tools button:active:not([aria-disabled]) {
+  transform: scale(0.92);
+}
+
+.bottom-tools button[aria-disabled] {
+  color: var(--line-2);
+  cursor: default;
+}
+
+.bottom-tools button.active,
+.bottom-tools button.active:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bottom-tools button.zoom-readout {
+  width: 50px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bottom-tools-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: var(--hairline);
+}
+
+.canvas-navigation-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 320px;
+  padding: 5px;
+  border-radius: 17px;
+}
+
+.canvas-navigation-option {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 11px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvas-navigation-option:hover,
+.canvas-navigation-option:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.05);
+}
+
+.canvas-navigation-radio {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.canvas-navigation-option.active .canvas-navigation-radio {
+  box-shadow: inset 0 0 0 5px var(--accent);
+}
+
+.canvas-navigation-option strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.canvas-navigation-option em {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.multi-select-bar {
+  position: absolute;
+  top: calc(var(--panel-top-docked));
+  left: calc(50% + var(--library-w) / 2);
+  z-index: 29;
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 5px 0 15px;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.multi-select-bar > span {
+  margin-right: 8px;
+}
+
+.multi-select-bar button {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.multi-select-bar button:hover,
+.multi-select-bar button:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.07);
+  color: var(--ink);
+}
+
+.multi-select-bar button.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.lost-pill {
+  position: absolute;
+  bottom: calc(var(--panel-inset) * 2 + 42px);
+  left: calc(50% - 90px);
+  z-index: 27;
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lost-pill svg {
+  color: var(--accent);
+}
+
+/* --- teammates -------------------------------------------------------- */
+.remote-cursor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.remote-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.remote-cursor-pointer {
+  display: block;
+  width: 16px;
+  height: 18px;
+  background: var(--cursor-color, var(--accent));
+  clip-path: polygon(0 0, 0 94%, 34% 70%, 100% 66%);
+}
+
+.remote-cursor-label {
+  position: absolute;
+  top: 16px;
+  left: 13px;
+  max-width: 160px;
+  padding: 3px 9px;
+  border-radius: 4px 11px 11px;
+  overflow: hidden;
+  background: var(--cursor-color, var(--accent));
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- panel header and step stack -------------------------------------- */
+.message-editor-header,
+.sheet-header {
+  justify-content: flex-start;
+}
+
+.inspector-actions,
+.sheet-header > button:last-child {
+  position: relative;
+  flex: none;
+  display: flex;
+  margin-left: auto;
+}
+
+.builder-shell .inspector-more-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.builder-shell .inspector-more-button:hover,
+.builder-shell .inspector-more-button:focus-visible,
+.builder-shell .inspector-more-button.active {
+  outline: none;
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.node-action-menu.inspector-actions-menu {
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 70;
+  width: 196px;
+}
+
+.builder-shell .inspector-actions-menu .node-menu-row {
+  display: flex;
+  width: 100%;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.builder-shell .inspector-actions-menu .node-menu-row.danger {
+  color: var(--danger);
+}
+
+.step-stack {
+  flex: none;
+  display: flex;
+  max-height: 34%;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.step-stack-row {
+  position: relative;
+  flex: none;
+  display: flex;
+  height: 36px;
+  align-items: center;
+  padding: 0 4px 0 2px;
+  border-radius: 11px;
+}
+
+.step-stack-row:hover {
+  background: rgb(var(--shade) / 0.045);
+}
+
+.step-stack-row.active {
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+}
+
+.step-stack-grip,
+.step-stack-action {
+  flex: none;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.step-stack-grip {
+  width: 22px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.step-stack-grip:active {
+  cursor: grabbing;
+}
+
+.step-stack-action {
+  opacity: 0;
+}
+
+.step-stack-row:hover .step-stack-action,
+.step-stack-row.active .step-stack-action,
+.step-stack-action:focus-visible {
+  opacity: 1;
+}
+
+.step-stack-grip:hover,
+.step-stack-action:hover,
+.step-stack-grip:focus-visible,
+.step-stack-action:focus-visible {
+  outline: none;
+  background: rgb(var(--shade) / 0.07);
+  color: var(--ink);
+}
+
+.step-stack-name {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.step-stack-name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- small screens ---------------------------------------------------- */
+@media (max-width: 1180px) {
+  .flow-title-status {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  /* No room for a panel beside the canvas: the library becomes a strip along
+     the bottom edge that scrolls sideways. */
+  .step-library {
+    top: auto;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    display: flex;
+    width: auto;
+    align-items: center;
+    gap: 4px;
+    overflow: auto hidden;
+  }
+
+  .step-library > * {
+    flex: none;
+  }
+
+  .step-library-search {
+    width: 40px;
+    padding: 0 12px;
+  }
+
+  .step-library-search > span,
+  .step-library-search kbd,
+  .step-group-heading {
+    display: none;
+  }
+
+  .step-library-modes {
+    width: 168px;
+    margin: 0;
+  }
+
+  .step-option {
+    width: auto;
+    padding-right: 12px;
+  }
+
+  .flow-title {
+    left: 10px;
+    max-width: calc(100% - 196px);
+  }
+
+  .flow-title-live span {
+    display: none;
+  }
+
+  /* Labels go first when the canvas is narrow. */
+  .action-button {
+    width: var(--topbar-h);
+    padding: 0;
+  }
+
+  .action-button span {
+    display: none;
+  }
+
+  .collaboration-strip {
+    display: none;
+  }
+
+  .bottom-tools-anchor {
+    bottom: 70px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+
+  .bottom-tools {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .builder-shell.run-drawer-open .bottom-tools-anchor {
+    bottom: calc(var(--dock-h) + 86px);
+    left: 10px;
+  }
+
+  .multi-select-bar {
+    left: 50%;
+  }
+}

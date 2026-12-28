@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useAction } from "convex/react"
+import { motion } from "framer-motion"
 import { api } from "@workspace/backend/_generated/api"
 
 import Icon from "../nodes/StepIcon"
+import { dialogMotion, scrimMotion } from "./canvas/surfaces"
 import { readableError } from "../lib/readable-error"
 import {
   AGENT_CAPABILITIES,
@@ -177,9 +179,7 @@ const AgentEditor = ({
       })
       patch({ instructions: text })
     } catch (error) {
-      setGenerateError(
-        readableError(error, "Could not generate instructions.")
-      )
+      setGenerateError(readableError(error, "Could not generate instructions."))
     } finally {
       setGenerating(false)
     }
@@ -203,7 +203,8 @@ const AgentEditor = ({
   }, [onClose])
 
   return (
-    <div
+    <motion.div
+      {...scrimMotion}
       className="agent-editor-scrim"
       role="dialog"
       aria-modal="true"
@@ -212,7 +213,7 @@ const AgentEditor = ({
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <section className="agent-editor">
+      <motion.section className="agent-editor" {...dialogMotion}>
         <header className="agent-editor-header">
           <input
             className="agent-editor-title"
@@ -611,8 +612,8 @@ const AgentEditor = ({
             </section>
           </aside>
         </div>
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   )
 }
 

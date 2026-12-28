@@ -55,7 +55,7 @@ export const GoogleSheetsOAuthCallbackView = () => {
           errorDescription?.replaceAll("+", " ") ||
             "Google authorization was cancelled"
         )
-        router.replace("/assistant-tools")
+        router.replace("/assistant-tools?app=google_sheets")
         return
       }
 
@@ -64,7 +64,7 @@ export const GoogleSheetsOAuthCallbackView = () => {
 
       if (!code || !state) {
         toast.error("Missing Google authorization response")
-        router.replace("/assistant-tools")
+        router.replace("/assistant-tools?app=google_sheets")
         return
       }
 
@@ -72,7 +72,7 @@ export const GoogleSheetsOAuthCallbackView = () => {
       if (typeof window !== "undefined") {
         const existingExchange = window.sessionStorage.getItem(exchangeKey)
         if (existingExchange === "done" || existingExchange === "pending") {
-          router.replace("/assistant-tools")
+          router.replace("/assistant-tools?app=google_sheets")
           return
         }
         window.sessionStorage.setItem(exchangeKey, "pending")
@@ -97,7 +97,7 @@ export const GoogleSheetsOAuthCallbackView = () => {
         toast.error(getConnectErrorMessage(connectError))
       }
 
-      router.replace("/assistant-tools")
+      router.replace("/assistant-tools?app=google_sheets")
     }
 
     void completeOAuth()

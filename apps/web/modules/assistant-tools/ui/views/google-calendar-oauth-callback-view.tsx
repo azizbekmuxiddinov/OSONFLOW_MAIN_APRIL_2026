@@ -55,7 +55,7 @@ export const GoogleCalendarOAuthCallbackView = () => {
           errorDescription?.replaceAll("+", " ") ||
             "Google authorization was cancelled"
         )
-        router.replace("/assistant-tools")
+        router.replace("/assistant-tools?app=google_calendar")
         return
       }
 
@@ -64,7 +64,7 @@ export const GoogleCalendarOAuthCallbackView = () => {
 
       if (!code || !state) {
         toast.error("Missing Google authorization response")
-        router.replace("/assistant-tools")
+        router.replace("/assistant-tools?app=google_calendar")
         return
       }
 
@@ -72,7 +72,7 @@ export const GoogleCalendarOAuthCallbackView = () => {
       if (typeof window !== "undefined") {
         const existingExchange = window.sessionStorage.getItem(exchangeKey)
         if (existingExchange === "done" || existingExchange === "pending") {
-          router.replace("/assistant-tools")
+          router.replace("/assistant-tools?app=google_calendar")
           return
         }
         window.sessionStorage.setItem(exchangeKey, "pending")
@@ -97,7 +97,7 @@ export const GoogleCalendarOAuthCallbackView = () => {
         toast.error(getConnectErrorMessage(connectError))
       }
 
-      router.replace("/assistant-tools")
+      router.replace("/assistant-tools?app=google_calendar")
     }
 
     void completeOAuth()

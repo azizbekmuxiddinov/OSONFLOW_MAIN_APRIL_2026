@@ -64,7 +64,7 @@ export const ToolParametersEditor = ({
 
             return (
               <li
-                className="tools-field grid gap-3 py-4 lg:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] lg:items-end"
+                className="tools-field grid gap-3 py-4"
                 key={`parameter-${index}`}
               >
                 <div className="space-y-1.5">

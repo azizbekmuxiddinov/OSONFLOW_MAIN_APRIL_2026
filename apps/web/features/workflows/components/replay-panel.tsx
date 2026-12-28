@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "convex/react"
+import { motion } from "framer-motion"
 import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import type { Node } from "reactflow"
 import type { NodeData } from "../lib/types"
+import { dockMotion, sheetMotion } from "./canvas/surfaces"
 
 /**
  * Replay plays back a conversation that already happened against the canvas it
@@ -123,8 +125,24 @@ const ReplayIcon = ({ name }: { name: ReplayIconName }) => {
     case "pause":
       return (
         <svg {...common}>
-          <rect x="7" y="5" width="3.4" height="14" rx="1" fill="currentColor" stroke="none" />
-          <rect x="13.6" y="5" width="3.4" height="14" rx="1" fill="currentColor" stroke="none" />
+          <rect
+            x="7"
+            y="5"
+            width="3.4"
+            height="14"
+            rx="1"
+            fill="currentColor"
+            stroke="none"
+          />
+          <rect
+            x="13.6"
+            y="5"
+            width="3.4"
+            height="14"
+            rx="1"
+            fill="currentColor"
+            stroke="none"
+          />
         </svg>
       )
     case "prev":
@@ -188,7 +206,10 @@ const ReplayPanel = ({
 
     for (const node of nodes) {
       const data = node.data as { customName?: string; label?: string }
-      names.set(node.id, data?.customName?.trim() || data?.label || node.type || "Step")
+      names.set(
+        node.id,
+        data?.customName?.trim() || data?.label || node.type || "Step"
+      )
     }
 
     return names
@@ -269,7 +290,9 @@ const ReplayPanel = ({
 
   // Keep the step under the playhead in view as the replay advances.
   useEffect(() => {
-    const row = logRef.current?.querySelector<HTMLElement>(".replay-step.current")
+    const row = logRef.current?.querySelector<HTMLElement>(
+      ".replay-step.current"
+    )
     row?.scrollIntoView({ block: "nearest" })
   }, [stepIndex])
 
@@ -370,13 +393,15 @@ const ReplayPanel = ({
               <span>{formatDuration(entry.durationMs)}</span>
               {entry.errorCount > 0 && (
                 <span className="replay-run-errors">
-                  {entry.errorCount} {entry.errorCount === 1 ? "error" : "errors"}
+                  {entry.errorCount}{" "}
+                  {entry.errorCount === 1 ? "error" : "errors"}
                 </span>
               )}
             </span>
             {entry.lastNodeId && entry.outcome === "abandoned" && (
               <span className="replay-run-stopped">
-                Stopped at {nodeNameById.get(entry.lastNodeId) ?? "a removed step"}
+                Stopped at{" "}
+                {nodeNameById.get(entry.lastNodeId) ?? "a removed step"}
               </span>
             )}
           </button>
@@ -413,7 +438,8 @@ const ReplayPanel = ({
             <dt>Stopped at</dt>
             <dd>
               {run.lastNodeId
-                ? (nodeNameById.get(run.lastNodeId) ?? "A step that no longer exists")
+                ? (nodeNameById.get(run.lastNodeId) ??
+                  "A step that no longer exists")
                 : "—"}
             </dd>
           </div>
@@ -430,7 +456,9 @@ const ReplayPanel = ({
 
         <h3 className="replay-subhead">What the flow collected</h3>
         {variableEntries.length === 0 ? (
-          <p className="replay-note">Nothing was saved during this conversation.</p>
+          <p className="replay-note">
+            Nothing was saved during this conversation.
+          </p>
         ) : (
           <div className="replay-vars">
             {variableEntries.map(([key, value]) => (
@@ -447,7 +475,10 @@ const ReplayPanel = ({
 
   return (
     <>
-      <aside className="side-drawer chat-inspector-sheet">
+      <motion.aside
+        className="side-drawer chat-inspector-sheet"
+        {...sheetMotion}
+      >
         <section className="chat-runner">
           <div className="chat-runner-header">
             <div className="chat-runner-heading">
@@ -462,7 +493,11 @@ const ReplayPanel = ({
                   <ReplayIcon name="back" />
                 </button>
               )}
-              <h2>{selectedId ? (run?.contactName ?? "Conversation") : "Real conversations"}</h2>
+              <h2>
+                {selectedId
+                  ? (run?.contactName ?? "Conversation")
+                  : "Real conversations"}
+              </h2>
             </div>
             {onClose && (
               <div className="chat-runner-actions">
@@ -483,7 +518,11 @@ const ReplayPanel = ({
               <p className="replay-lede">
                 Watch how real people moved through this flow, step by step.
               </p>
-              <div className="replay-filters" role="tablist" aria-label="Filter conversations">
+              <div
+                className="replay-filters"
+                role="tablist"
+                aria-label="Filter conversations"
+              >
                 {FILTERS.map((entry) => (
                   <button
                     key={entry.id}
@@ -510,9 +549,14 @@ const ReplayPanel = ({
             </p>
           )}
         </section>
-      </aside>
+      </motion.aside>
 
-      <section className="run-dock" ref={dockRef} aria-label="Replay timeline">
+      <motion.section
+        {...dockMotion}
+        className="run-dock"
+        ref={dockRef}
+        aria-label="Replay timeline"
+      >
         <div
           className="run-dock-resize"
           role="separator"
@@ -525,7 +569,9 @@ const ReplayPanel = ({
             <button
               type="button"
               disabled={!selectedId || trace.length === 0}
-              onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
+              onClick={() =>
+                setStepIndex((current) => Math.max(0, current - 1))
+              }
               title="Previous step"
               aria-label="Previous step"
             >
@@ -613,7 +659,9 @@ const ReplayPanel = ({
                   }}
                 >
                   <span className="replay-step-stub" aria-hidden />
-                  <span className="replay-step-time">{formatClock(event.at)}</span>
+                  <span className="replay-step-time">
+                    {formatClock(event.at)}
+                  </span>
                   <span className="replay-step-title">
                     {event.nodeId
                       ? (nodeNameById.get(event.nodeId) ?? event.title)
@@ -629,7 +677,7 @@ const ReplayPanel = ({
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
     </>
   )
 }

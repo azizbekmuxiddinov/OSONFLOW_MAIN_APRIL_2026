@@ -242,6 +242,17 @@ const PATTERNS: PatternSpec[] = [
     "· bugun {0} ta chaqiruv",
     "· {0} {0:вызов|вызова|вызовов} сегодня",
   ],
+  [
+    "{n} blocks selected",
+    "{0} ta blok tanlandi",
+    "Выбрано {0} {0:блок|блока|блоков}",
+  ],
+  [
+    "{n} blocks deleted",
+    "{0} ta blok o'chirildi",
+    "Удалено {0} {0:блок|блока|блоков}",
+  ],
+  ["{n} left here", "{0} ta chiqib ketdi", "Ушли здесь: {0}"],
   ["{n} blocks", "{0} ta blok", "{0} {0:блок|блока|блоков}"],
   ["{n} actions", "{0} ta harakat", "{0} {0:действие|действия|действий}"],
   ["{n} more", "yana {0} ta", "ещё {0}"],

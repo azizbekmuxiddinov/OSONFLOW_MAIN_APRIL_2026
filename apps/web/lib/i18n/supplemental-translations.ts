@@ -5,6 +5,9 @@ import { translations as customers } from "./features/customers"
 import { translations as bookings } from "./features/bookings"
 import { translations as widgetSettings } from "./features/widget-settings"
 import { translations as catalogue } from "./features/catalogue"
+import { translations as workflowCanvas } from "./features/workflow-canvas"
+import { translations as tools } from "./features/tools"
+import { translations as toolApps } from "./features/tool-apps"
 
 type TranslationValue = {
   uz: string
@@ -18,6 +21,9 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   ...bookings,
   ...widgetSettings,
   ...catalogue,
+  ...workflowCanvas,
+  ...tools,
+  ...toolApps,
   "(optional)": {
     uz: "(ixtiyoriy)",
     ru: "(необязательно)",
@@ -2026,8 +2032,8 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Включите или отключите текст powered-by в footer виджета",
   },
   "End the conversation.": {
-    uz: "Suhbatni tugatish.",
-    ru: "Завершить диалог.",
+    uz: "Suhbatni yakunlaydi.",
+    ru: "Завершает разговор.",
   },
   "Enter button label, { to add variable": {
     uz: "Tugma yorlig'ini kiriting, o'zgaruvchi qo'shish uchun {",
@@ -2195,8 +2201,8 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Логотип загружен",
   },
   "Make an HTTP request.": {
-    uz: "HTTP so'rov yuboring.",
-    ru: "Выполните HTTP-запрос.",
+    uz: "HTTP so'rov yuboradi.",
+    ru: "Отправляет HTTP-запрос.",
   },
   "Model is required": {
     uz: "Model kerak",
@@ -2339,8 +2345,8 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Маршрутизируйте по условиям переменных.",
   },
   "Run a JavaScript snippet.": {
-    uz: "JavaScript snippetni ishga tushiring.",
-    ru: "Запустите JavaScript-сниппет.",
+    uz: "JavaScript kodini bajaradi.",
+    ru: "Запускает код JavaScript.",
   },
   "Run an AI operator inside deterministic logic.": {
     uz: "Deterministik mantiq ichida AI operatorni ishga tushiring.",
@@ -2387,8 +2393,8 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
     ru: "Короткое резюме в списке статей темы",
   },
   "Show an image, text, and buttons.": {
-    uz: "Rasm, matn va tugmalarni ko'rsating.",
-    ru: "Покажите изображение, текст и кнопки.",
+    uz: "Rasm, matn va tugmalarni ko'rsatadi.",
+    ru: "Показывает картинку, текст и кнопки.",
   },
   "Show multiple scrollable cards.": {
     uz: "Bir nechta scroll qilinadigan kartalarni ko'rsating.",
