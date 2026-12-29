@@ -25,7 +25,7 @@ const PRIVATE_HEADERS = {
 const CONTENT_POLICY =
   "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
-const drawPage = (data: unknown) => `<!doctype html>
+const drawPage = (data: unknown, slug: string | null) => `<!doctype html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
@@ -37,7 +37,7 @@ const drawPage = (data: unknown) => `<!doctype html>
 <script id="data" type="application/json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>
 <script src="/courier/app.js" defer></script>
 </head>
-<body><main id="app"></main></body>
+<body><main id="app"></main>${slug ? `<footer class="made"><a class="link" href="https://www.osonflow.uz/see-your-shop?from=${slug}">Osonflow</a></footer>` : ""}</body>
 </html>`
 
 export const GET = async (_request: Request, { params }: Props) => {
@@ -47,7 +47,9 @@ export const GET = async (_request: Request, { params }: Props) => {
     token,
   }).catch(() => ({ status: "busy" as const }))
 
-  return new Response(drawPage({ ...answer, at: Date.now() }), {
+  const slug = answer.status === "ok" ? answer.page.slug : null
+
+  return new Response(drawPage({ ...answer, at: Date.now() }, slug), {
     status: answer.status === "gone" ? 404 : 200,
     headers: {
       ...PRIVATE_HEADERS,

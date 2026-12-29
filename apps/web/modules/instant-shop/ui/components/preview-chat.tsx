@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowUpIcon } from "lucide-react"
 
 import { useLanguage } from "@/lib/i18n/language-provider"
+import { keepPrices } from "@/modules/marketing/ui/components/site/marked"
 
 import { askServer, type AskResult, type Preview } from "../../lib/api"
 import { CHAT_WORDS, firstQuestions } from "../../lib/chat-words"
@@ -15,11 +16,14 @@ export const PreviewChat = ({
   preview,
   token,
   asked,
+  children,
 }: {
   preview: Preview
   token: string
   /** "Ask a question" was pressed inside the shop. */
   asked: { text: string; at: number } | null
+  /** The way on, once the questions are used up. */
+  children: React.ReactNode
 }) => {
   const { language } = useLanguage()
   const words = CHAT_WORDS[language]
@@ -93,7 +97,7 @@ export const PreviewChat = ({
         <p data-from="assistant">{words.greeting}</p>
         {messages.map((message) => (
           <p data-from={message.from} key={message.id}>
-            {message.text}
+            {keepPrices(message.text)}
           </p>
         ))}
         {isWaiting ? (
@@ -149,10 +153,13 @@ export const PreviewChat = ({
           </form>
         </>
       ) : (
-        <p className="sys-chat__end" role="status">
-          Those were the questions for a preview. Sign up, and it answers all
-          your customers.
-        </p>
+        <div className="sys-chat__end" role="status">
+          <p>
+            Those were the questions for a preview. Sign up, and it answers all
+            your customers.
+          </p>
+          {children}
+        </div>
       )}
     </section>
   )

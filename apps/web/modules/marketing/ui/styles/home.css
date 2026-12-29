@@ -88,6 +88,18 @@
   line-height: 28px;
   color: var(--ink-2);
 }
+.gx-aside {
+  flex-basis: 100%;
+  margin-top: 8px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: #c9c9d2;
+  text-underline-offset: 4px;
+  transition: color 300ms var(--ease);
+}
+.gx-aside:hover {
+  color: var(--ultra);
+}
 .gx-actions {
   display: flex;
   flex-wrap: wrap;

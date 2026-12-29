@@ -428,6 +428,11 @@ export const ReviewForm = ({
               {copy.toShop(page.shop)}
             </a>
           ) : null}
+          <a
+            href={`https://www.osonflow.uz/see-your-shop?from=${page.slug ?? ""}&lang=${language}`}
+          >
+            {copy.madeWith}
+          </a>
         </footer>
       )}
     </main>

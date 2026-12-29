@@ -30,6 +30,7 @@ type Copy = {
   badHint: string
   change: string
   toShop: (shop: string) => string
+  madeWith: string
   closed: string
   shopAnswered: string
   gone: Notice
@@ -66,6 +67,7 @@ export const REVIEW_PAGE_COPY: Record<ShopLanguage, Copy> = {
     badHint: "Do'kon sharhingizni hozir oladi.",
     change: "O'zgartirish",
     toShop: (shop) => `Do'konga o'tish: ${shop}`,
+    madeWith: "Osonflow yordamida yaratilgan",
     closed: "Bu sharhni endi o'zgartirib bo'lmaydi.",
     shopAnswered: "Do'kon javobi",
     gone: {
@@ -109,6 +111,7 @@ export const REVIEW_PAGE_COPY: Record<ShopLanguage, Copy> = {
     badHint: "Магазин получит ваш отзыв прямо сейчас.",
     change: "Изменить",
     toShop: (shop) => `Перейти в магазин: ${shop}`,
+    madeWith: "Сделано в Osonflow",
     closed: "Этот отзыв уже нельзя изменить.",
     shopAnswered: "Ответ магазина",
     gone: {
@@ -151,6 +154,7 @@ export const REVIEW_PAGE_COPY: Record<ShopLanguage, Copy> = {
     badHint: "The shop gets your review right now.",
     change: "Change it",
     toShop: (shop) => `Go to the shop: ${shop}`,
+    madeWith: "Made with Osonflow",
     closed: "This review can't be changed any more.",
     shopAnswered: "The shop's answer",
     gone: {

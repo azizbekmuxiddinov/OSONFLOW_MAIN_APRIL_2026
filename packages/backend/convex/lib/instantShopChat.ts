@@ -33,7 +33,7 @@ export type InstantAnswer =
 const PRICE =
   /narx|нарх|qancha|қанча|канча|nech|неч|цен[аыу]|стоит|стоимост|сколько|поч[её]м|price|how much|cost/iu
 const SIZE = /ra[sz]mer|размер|o['‘’ʻʼ`´]?lcham|ўлчам|\bsize/iu
-const CHEAPEST = /arzon|арзон|дешев|cheap/iu
+const CHEAPEST = /arzon|арзон|деш[её]в|недорог|cheap/iu
 const LIST =
   /nima(?:lar)?\s+bor|нима(?:лар)?\s+бор|nimalar|нималар|assortiment|ассортимент|что\s+(?:у\s+вас\s+)?есть|что\s+прода|what\s+(?:do\s+you|have\s+you)|katalog|каталог|catalog/iu
 const UNKNOWN =
@@ -57,11 +57,24 @@ const wantsOf = (question: string): Wants => ({
 const SURE = 2.4
 const MAX_LISTED = 4
 
-const speechFor = (question: string, language: OrderUpdateLanguage): Speech =>
-  speechOf([{ role: "user", text: question }]) ?? {
-    language,
-    isCyrillicUzbek: false,
-  }
+/** The language of the question itself, not of a product named in it. */
+const speechFor = (
+  question: string,
+  language: OrderUpdateLanguage,
+  products: ChatProduct[] = []
+): Speech => {
+  const own = products.reduce(
+    (text, { name }) => text.replace(name, " "),
+    question
+  )
+
+  return (
+    speechOf([{ role: "user", text: own }]) ?? {
+      language,
+      isCyrillicUzbek: false,
+    }
+  )
+}
 
 const priced = (speech: Speech, product: ChatProduct) =>
   `${product.name}: ${moneyIn(speech, product.price)}`
@@ -147,7 +160,7 @@ export const answerAbout = (
   chosen: ChatProduct[],
   language: OrderUpdateLanguage
 ) => {
-  const speech = speechFor(question, language)
+  const speech = speechFor(question, language, chosen)
 
   return chosen.length === 1
     ? about(speech, chosen[0]!, wantsOf(question))
@@ -189,7 +202,7 @@ export const answerByCode = (
   products: ChatProduct[],
   language: OrderUpdateLanguage
 ): InstantAnswer => {
-  const speech = speechFor(question, language)
+  const speech = speechFor(question, language, products)
   const wants = wantsOf(question)
   const rest = normalizeWords(question.replace(NOISE, " "))
     .split(" ")

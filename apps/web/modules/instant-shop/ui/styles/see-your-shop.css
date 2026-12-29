@@ -118,6 +118,9 @@
   scroll-margin-top: 72px;
 }
 .sys-chat__end {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
   padding: 16px var(--pad) 24px;
   border-top: 1px solid var(--line);
   color: var(--ink-2);

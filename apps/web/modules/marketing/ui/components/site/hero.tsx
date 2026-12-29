@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import Link from "next/link"
 
 import { appPath } from "@/lib/urls"
 import { GlyphField, type Shape } from "./glyph-field"
@@ -27,6 +28,9 @@ const VIEWS: {
           Start free
         </Btn>
         <Btn href="#experience">Try it on your website</Btn>
+        <Link className="gx-aside" href="/see-your-shop?from=homepage">
+          Sell in a Telegram channel? See it as a shop
+        </Link>
       </>
     ),
   },

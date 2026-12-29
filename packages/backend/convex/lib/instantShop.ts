@@ -41,14 +41,14 @@ const PHONE =
   /(?:\+?\s*998[\s().-]*)?(?<!\d)\(?\d{2}\)?[\s().-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)|\+\s?\d[\d\s().-]{7,}/
 const SHORT_PHONE = /(?<!\d)\d{3}[\s-]\d{2}[\s-]\d{2}(?!\d)/
 const CONTACT =
-  /(?<!\p{L})(?:tel(?:efon)?|тел(?:ефон)?|raqam\p{L}*|рақам\p{L}*|номер\p{L}*|murojaat|мурожаат|aloqa|алоқа|bog['‘’ʻʼ`´]?lan\p{L}*|боғлан\p{L}*|контакт\p{L}*|admin\p{L}*|админ\p{L}*|lichka\p{L}*|личк\p{L}*|manzil\p{L}*|манзил\p{L}*|адрес\p{L}*|address|(?:o['‘’ʻʼ`´]?rikzor|bozor|бозор|рын[ок]|padval|подвал|qavat|қават|этаж)\p{L}*|joy|жой|ряд|mo['‘’ʻʼ`´]?ljal|мўлжал|ориентир|telegram|телеграм\p{L}*|instagram|инстаграм\p{L}*|whatsapp|kanal\p{L}*|канал\p{L}*|obuna|обуна|подпи\p{L}+|zakaz\p{L}*|заказ\p{L}*|buyurtma\p{L}*|буюртма\p{L}*|dostavka|доставк\p{L}*|yetkaz\p{L}*|етказ\p{L}*)(?!\p{L})/iu
+  /(?<!\p{L})(?:tel(?:efon)?|тел(?:ефон)?|raqam\p{L}*|рақам\p{L}*|номер\p{L}*|murojaat|мурожаат|aloqa|алоқа|bog['‘’ʻʼ`´]?lan\p{L}*|боғлан\p{L}*|контакт\p{L}*|admin\p{L}*|админ\p{L}*|здесь|с{1,2}ылк\p{L}*|havola\p{L}*|ҳавола\p{L}*|lichka\p{L}*|личк\p{L}*|manzil\p{L}*|манзил\p{L}*|адрес\p{L}*|address|(?:o['‘’ʻʼ`´]?rikzor|bozor|бозор|рын[ок]|padval|подвал|qavat|қават|этаж)\p{L}*|joy|жой|ряд|mo['‘’ʻʼ`´]?ljal|мўлжал|ориентир|telegram|телеграм\p{L}*|instagram|инстаграм\p{L}*|whatsapp|kanal\p{L}*|канал\p{L}*|obuna|обуна|подпи\p{L}+|zakaz\p{L}*|заказ\p{L}*|buyurtma\p{L}*|буюртма\p{L}*|dostavka|доставк\p{L}*|yetkaz\p{L}*|етказ\p{L}*)(?!\p{L})/iu
 const MONEY =
   /\d[\d .,'’]*\s*(?:so['‘’ʻʼ`´]?m|сум|сўм|сом|uzs|ming|минг|тыс|mln|млн|\$|usd|k(?!\p{L})|к(?!\p{L}))/iu
 const NOT_A_NAME =
   /^(?:yangi|янги|новинк\p{L}*|new|aksiya|акци\p{L}*|chegirma\p{L}*|скидк\p{L}*|sotuvda|в\s+наличии|в\s+продаже|assalomu?\s+alaykum|ассалому?\s+алайкум|xush\s+kelibsiz|diqqat|внимание|top|хит(?:\s+продаж)?|premium|original|оригинал|sifat\p{L}*|сифат\p{L}*|качеств\p{L}*)[\s!.:]*$/iu
-/** What it is made of or where, which is not what it is. */
+/** What it is made of, where and how well, which is not what it is. */
 const MAKE =
-  /^(?:(?:100|\d+\s*%|%|натуральн\p{L}*|tabiiy|табиий|кож\p{L}*|замш\p{L}*|мех\p{L}*|charm\p{L}*|чарм\p{L}*|teri|тери|zamsh\p{L}*|хлоп\p{L}*|paxta|пахта|материал\p{L}*|material\p{L}*|mato\p{L}*|мато\p{L}*|производств\p{L}*|ishlab|chiqar\p{L}*|made|in|турци\p{L}*|turk\p{L}*|турк\p{L}*|кита\p{L}*|xitoy\p{L}*|хитой\p{L}*|узбекистан\p{L}*|china|внутри|и|va|из)[\s:.,%-]*)+$/iu
+  /^(?:(?:100|\d+\s*%|%|натуральн\p{L}*|tabiiy|табиий|кож\p{L}*|замш\p{L}*|мех\p{L}*|charm\p{L}*|чарм\p{L}*|teri|тери|zamsh\p{L}*|хлоп\p{L}*|paxta|пахта|материал\p{L}*|material\p{L}*|mato\p{L}*|мато\p{L}*|производств\p{L}*|ishlab|chiqar\p{L}*|made|in|турци\p{L}*|turk\p{L}*|турк\p{L}*|кита\p{L}*|xitoy\p{L}*|хитой\p{L}*|узбекистан\p{L}*|china|внутри|и|va|из|очень|мягк\p{L}*|л[её]гк\p{L}*|утепл[её]н\p{L}*|удобн\p{L}*|качеств\p{L}*|отличн\p{L}*|комфортн\p{L}*|евро|жив\p{L}*|реальн\p{L}*|фото|видео|sifat\p{L}*|juda|yumshoq|qulay|yengil|issiq|жуда|юмшоқ|қулай|енгил|иссиқ|сифат\p{L}*)[\s:.,%-]*)+$/iu
 const SIZE_LINE = /(?:ra[sz]mer|размер|o['‘’ʻʼ`´]?lcham|ўлчам|size)/iu
 
 /** One line of a post without its decoration. */
@@ -103,7 +103,10 @@ const nameOf = (lines: string[]) => {
       .split(MONEY)[0]!
       .replace(/(?:narx\p{L}*|нарх\p{L}*|цен[аы]|price)[\s:–—-]*$/iu, "")
     const name = bare(
-      start.split(/[.!?;](?:\s|$)|,\s/)[0]!.replace(/\(.*$/, "")
+      start
+        .split(/[.!?;](?:\s|$)|,\s/)[0]!
+        .replace(/\(.*$/, "")
+        .replace(/^\P{L}*(?:большой\s+выбор|katta\s+tanlov\p{L}*)\s+/iu, "")
     )
 
     if (
@@ -113,7 +116,7 @@ const nameOf = (lines: string[]) => {
       !MAKE.test(name) &&
       !NOT_A_NAME.test(name)
     ) {
-      return calm(cut(name, 60))
+      return calm(cut(name, 48))
     }
   }
 

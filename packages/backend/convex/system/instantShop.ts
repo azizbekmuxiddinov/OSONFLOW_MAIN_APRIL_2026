@@ -32,7 +32,9 @@ const NAMES_KEPT_MS = 24 * 60 * 60 * 1000
 /** Twenty posts each. With this many products found there is no need for more. */
 const MAX_PAGES = 3
 const ENOUGH_PRODUCTS = 12
+/** The share of posts with a price: hardly ever, and as a shop does. */
 const RARE_PRICES = 0.1
+const SHOP_PRICES = 0.3
 const PHOTOS_KEPT_MS = 10 * 60 * 1000
 
 const LANGUAGES = {
@@ -86,13 +88,19 @@ name: what the thing is, 2-5 words, in ${LANGUAGES[language]}, with the brand, m
   })
 }
 
-const withNames = (products: InstantProduct[], names: Name[]) => {
+const withNames = (
+  products: InstantProduct[],
+  names: Name[],
+  isShop: boolean
+) => {
   const byId = new Map(names.map((item) => [item.id, item]))
 
   return products.flatMap((product) => {
     const named = byId.get(product.id)
 
-    if (named && !named.isProduct) {
+    // "Nike, 40-45, 450 000" names no thing, and the model takes it for an
+    // advertisement. Sizes in a channel full of prices say otherwise.
+    if (named && !named.isProduct && !(isShop && product.sizes.length > 0)) {
       return []
     }
 
@@ -198,7 +206,11 @@ export const read = internalAction({
         }
       }
 
-      const named = withNames(products, names)
+      const named = withNames(
+        products,
+        names,
+        products.length >= posts.length * SHOP_PRICES
+      )
       // With no model to ask, a news channel gives itself away by how rarely it
       // names a price.
       const isRare =

@@ -90,7 +90,9 @@ export const PreviewResult = ({
           </p>
         </div>
 
-        <PreviewChat asked={asked} preview={preview} token={token} />
+        <PreviewChat asked={asked} preview={preview} token={token}>
+          <Btn href={open.href}>{open.label}</Btn>
+        </PreviewChat>
       </div>
     </section>
   )

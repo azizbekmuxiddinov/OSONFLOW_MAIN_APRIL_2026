@@ -111,6 +111,7 @@ const readPage = async (ctx: MutationCtx, courierId: Id<"couriers">) => {
   return {
     name: courier.name,
     shop: shop?.name ?? null,
+    slug: shop?.slug ?? null,
     cash: cashOf(courier),
     stops: stops
       .sort((left, right) => left.position - right.position)
