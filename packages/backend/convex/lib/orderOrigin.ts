@@ -16,5 +16,7 @@ export const orderBroughtByValidator = v.union(
   v.literal("win_back"),
   v.literal("offer"),
   v.literal("comment"),
-  v.literal("broadcast")
+  v.literal("broadcast"),
+  /** The button under a post in the shop's Telegram channel. */
+  v.literal("channel")
 )

@@ -1,6 +1,11 @@
 import { ConvexError, v } from "convex/values"
 import { internal } from "../_generated/api"
-import { action, mutation, query } from "../_generated/server"
+import {
+  action,
+  mutation,
+  query,
+  type MutationCtx,
+} from "../_generated/server"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
 import { enforceRateLimit } from "../lib/rateLimits"
 import {
@@ -8,7 +13,9 @@ import {
   getTeamBotToken,
   getTeamBotWebhookSecret,
 } from "../lib/teamTelegram"
+import { readMembership, type Membership } from "../lib/ownerBotAccess"
 import { getWebhookBaseUrl } from "../lib/webhookBaseUrl"
+import { admit } from "../system/ownerBot"
 
 /** Long enough to switch to the phone and tap Start; short enough to be moot if it leaks. */
 const LINK_CODE_TTL_MS = 15 * 60 * 1000
@@ -40,6 +47,18 @@ const displayNameOf = (identity: {
   identity.email ||
   "Team member"
 
+const readRole = async (
+  orgId: string,
+  identity: { subject: string; [claim: string]: unknown }
+): Promise<Membership> => {
+  const membership = await readMembership(orgId, identity.subject)
+
+  // Without a key to ask with, the sign-in itself may still say.
+  return membership.role === "unchecked" && identity.org_role === "org:admin"
+    ? { ...membership, role: "admin" }
+    : membership
+}
+
 const getMyLink = async (ctx: any) => {
   const { identity, orgId } = await requireOrganizationIdentity(ctx)
   const link = await ctx.db
@@ -50,6 +69,15 @@ const getMyLink = async (ctx: any) => {
     .unique()
 
   return { identity, orgId, link }
+}
+
+/** The bot's menu follows the person's language and what they may do. */
+const refreshMenu = async (ctx: MutationCtx, chatId: string) => {
+  if (getTeamBotToken()) {
+    await ctx.scheduler.runAfter(0, internal.system.ownerBot.refreshMenu, {
+      chatId,
+    })
+  }
 }
 
 export const getState = query({
@@ -80,6 +108,8 @@ export const getState = query({
         telegramUsername: link.telegramUsername,
         isPaused: link.isPaused === true,
         isMe: link.userId === identity.subject,
+        /** Null until somebody's role in the business has been looked up. */
+        canManageShop: link.canManageShop ?? null,
       })),
     }
   },
@@ -142,6 +172,7 @@ export const createLinkCode = action({
     }
 
     // Telegram start payloads allow 64 characters of [A-Za-z0-9_-].
+    const { role, shopName } = await readRole(orgId, identity)
     const code = `${crypto.randomUUID()}${crypto.randomUUID()}`
       .replaceAll("-", "")
       .slice(0, 48)
@@ -152,6 +183,9 @@ export const createLinkCode = action({
       userId: identity.subject,
       userName: displayNameOf(identity as any),
       language: args.language,
+      // Not known is not yes; an admin can switch it on in the list.
+      canManageShop: role === "admin",
+      shopName,
       expiresAt: Date.now() + LINK_CODE_TTL_MS,
     })
 
@@ -181,6 +215,54 @@ export const updateMyLink = mutation({
       ...(args.language ? { language: args.language } : {}),
       updatedAt: Date.now(),
     })
+
+    if (args.language && args.language !== link.language) {
+      await refreshMenu(ctx, link.chatId)
+    }
+  },
+})
+
+/**
+ * Whether a team member may change orders and products from Telegram. The
+ * dashboard itself has no roles, so this asks the sign-in service.
+ */
+export const setCanManageShop = action({
+  args: { linkId: v.id("teamTelegramLinks"), canManageShop: v.boolean() },
+  handler: async (ctx, args): Promise<void> => {
+    const { identity, orgId } = await requireOrganizationIdentity(ctx)
+    const { role } = await readRole(orgId, identity)
+
+    if (role !== "admin") {
+      throw new ConvexError({
+        code: "FORBIDDEN",
+        message:
+          role === "unknown"
+            ? "Couldn't check that you are an admin. Try again in a minute."
+            : "Only an admin of your team can change this.",
+      })
+    }
+
+    await ctx.runMutation(internal.system.ownerBot.setAccess, {
+      organizationId: orgId,
+      linkId: args.linkId,
+      canManageShop: args.canManageShop,
+    })
+  },
+})
+
+/** Fills in the switch for people who connected before it existed. */
+export const lookUpAccess = action({
+  args: {},
+  handler: async (ctx): Promise<void> => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    const links = await ctx.runQuery(
+      internal.system.ownerBot.listLinksWithoutAccess,
+      { organizationId: orgId }
+    )
+
+    for (const link of links) {
+      await admit(ctx, link)
+    }
   },
 })
 
@@ -191,6 +273,7 @@ export const disconnect = mutation({
 
     if (link) {
       await ctx.db.delete(link._id)
+      await refreshMenu(ctx, link.chatId)
     }
   },
 })

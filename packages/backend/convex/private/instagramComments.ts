@@ -18,6 +18,7 @@ import {
 import { fetchPosts } from "../lib/instagramApi"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
 import { normalizeWords } from "../lib/shop"
+import { priceNow } from "../lib/sale"
 import { getShopSettings } from "../lib/shopStore"
 
 const RECENT_COMMENTS = 20
@@ -90,9 +91,10 @@ export const getPage = query({
       greeting: widget?.greetMessage ?? "",
       rules: await Promise.all(
         rules.map(async (rule) => {
-          const product = rule.productId
+          const stored = rule.productId
             ? await ctx.db.get(rule.productId)
             : null
+          const product = stored && priceNow(stored)
 
           return {
             _id: rule._id,
@@ -118,6 +120,8 @@ export const getPage = query({
                     _id: product._id,
                     name: product.name,
                     price: product.price,
+                    regularPrice: product.regularPrice,
+                    saleEndsAt: product.saleEndsAt,
                     stock: product.stock,
                     options: product.options,
                     isActive: product.isActive,

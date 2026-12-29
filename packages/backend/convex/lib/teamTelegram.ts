@@ -84,29 +84,90 @@ type TelegramResponse<T> = {
   ok: boolean
   description?: string
   result?: T
+  parameters?: { retry_after?: number }
 }
+
+/** `TEAM_TELEGRAM_API_URL` is for a Bot API server of our own, or a test one. */
+const teamBotApiUrl = () =>
+  process.env.TEAM_TELEGRAM_API_URL?.trim() || "https://api.telegram.org"
+
+/** The longest it is worth holding a message back when Telegram says wait. */
+const MAX_WAIT_SECONDS = 5
 
 export const callTeamBot = async <T = unknown>(
   token: string,
   method: string,
   body: Record<string, unknown>
 ): Promise<TelegramResponse<T>> => {
-  try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/${method}`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      }
-    )
+  const call = async () => {
+    const response = await fetch(`${teamBotApiUrl()}/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    })
 
     return (await response.json()) as TelegramResponse<T>
+  }
+
+  try {
+    const answer = await call()
+    const wait = answer.parameters?.retry_after
+
+    // A refused call did nothing, so asking again cannot do it twice.
+    if (answer.ok || !wait || wait > MAX_WAIT_SECONDS) {
+      return answer
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000))
+
+    return await call()
   } catch (error) {
     return {
       ok: false,
       description: error instanceof Error ? error.message : "Network error",
     }
+  }
+}
+
+/**
+ * A photo somebody sent the bot, by its `file_id`. Null when it is larger than
+ * `maxBytes` or Telegram no longer has it.
+ */
+export const downloadTeamPhoto = async (
+  token: string,
+  fileId: string,
+  maxBytes: number
+): Promise<ArrayBuffer | null> => {
+  const file = await callTeamBot<{ file_path?: string; file_size?: number }>(
+    token,
+    "getFile",
+    { file_id: fileId }
+  )
+  const path = file.result?.file_path
+
+  if (!path || (file.result?.file_size ?? 0) > maxBytes) {
+    return null
+  }
+
+  try {
+    const response = await fetch(
+      `${teamBotApiUrl()}/file/bot${token}/${path}`
+    )
+
+    if (
+      !response.ok ||
+      Number(response.headers.get("content-length") ?? 0) > maxBytes
+    ) {
+      return null
+    }
+
+    const data = await response.arrayBuffer()
+
+    return data.byteLength > 0 && data.byteLength <= maxBytes ? data : null
+  } catch {
+    // The address holds the bot's token, so the error is not written down.
+    console.error("A photo sent to the team bot could not be downloaded")
+    return null
   }
 }
 
@@ -122,6 +183,8 @@ export const sendTeamMessage = async (
     html,
     buttons,
     forceReply,
+    placeholder,
+    photo,
     replyToMessageId,
   }: {
     chatId: string
@@ -129,17 +192,22 @@ export const sendTeamMessage = async (
     buttons?: InlineButton[][]
     /** Opens the reply box, so answering is one tap. */
     forceReply?: boolean
+    /** An example shown in that box, up to 64 characters. */
+    placeholder?: string
+    /** A photo Telegram already has; the text becomes its caption. */
+    photo?: string
     replyToMessageId?: number
   }
 ): Promise<number | null> => {
   const result = await callTeamBot<{ message_id?: number }>(
     token,
-    "sendMessage",
+    photo ? "sendPhoto" : "sendMessage",
     {
       chat_id: chatId,
-      text: html,
+      ...(photo
+        ? { photo, caption: html }
+        : { text: html, link_preview_options: { is_disabled: true } }),
       parse_mode: "HTML",
-      disable_web_page_preview: true,
       ...(replyToMessageId
         ? {
             reply_parameters: {
@@ -149,7 +217,12 @@ export const sendTeamMessage = async (
           }
         : {}),
       ...(forceReply
-        ? { reply_markup: { force_reply: true } }
+        ? {
+            reply_markup: {
+              force_reply: true,
+              ...(placeholder ? { input_field_placeholder: placeholder } : {}),
+            },
+          }
         : buttons?.length
           ? { reply_markup: { inline_keyboard: buttons } }
           : {}),
@@ -157,11 +230,47 @@ export const sendTeamMessage = async (
   )
 
   if (!result.ok) {
-    console.warn("Team bot sendMessage failed", result.description)
+    console.warn("The team bot could not send a message", result.description)
     return null
   }
 
   return result.result?.message_id ?? null
+}
+
+/** Rewrites a message in place. An unchanged one is refused, and that is fine. */
+export const editTeamMessage = async (
+  token: string,
+  {
+    chatId,
+    messageId,
+    html,
+    buttons,
+    isPhoto,
+  }: {
+    chatId: string
+    messageId: number
+    html: string
+    buttons: InlineButton[][]
+    isPhoto?: boolean
+  }
+) => {
+  const result = await callTeamBot(
+    token,
+    isPhoto ? "editMessageCaption" : "editMessageText",
+    {
+      chat_id: chatId,
+      message_id: messageId,
+      ...(isPhoto
+        ? { caption: html }
+        : { text: html, link_preview_options: { is_disabled: true } }),
+      parse_mode: "HTML",
+      reply_markup: { inline_keyboard: buttons },
+    }
+  )
+
+  if (!result.ok && !result.description?.includes("not modified")) {
+    console.warn("The team bot could not edit a message", result.description)
+  }
 }
 
 /* ── copy ───────────────────────────────────────────────────────────────── */
@@ -235,6 +344,8 @@ export const teamCopy = (language: TeamLanguage) => {
       orderDiscount: (code: string, amount: string) =>
         `Promo code ${code}: −${amount}`,
       orderBonus: (amount: string) => `Cashback used: −${amount}`,
+      orderMonthly: (months: number, perMonth: string) =>
+        `Customer asks to pay monthly: ${months} × ${perMonth}. Agree it with them; the total above is the cash price.`,
       orderDelivery: (amount: string | null) =>
         `Delivery: ${amount ?? "free"}`,
       orderTotal: (amount: string) =>
@@ -318,6 +429,8 @@ export const teamCopy = (language: TeamLanguage) => {
       orderDiscount: (code: string, amount: string) =>
         `Promokod ${code}: −${amount}`,
       orderBonus: (amount: string) => `Keshbekdan: −${amount}`,
+      orderMonthly: (months: number, perMonth: string) =>
+        `Mijoz muddatli to'lashni so'rayapti: ${months} × ${perMonth}. O'zingiz kelishib oling; yuqoridagi jami naqd narxi.`,
       orderDelivery: (amount: string | null) =>
         `Yetkazib berish: ${amount ?? "bepul"}`,
       orderTotal: (amount: string) =>
@@ -402,6 +515,8 @@ export const teamCopy = (language: TeamLanguage) => {
       orderDiscount: (code: string, amount: string) =>
         `Промокод ${code}: −${amount}`,
       orderBonus: (amount: string) => `Кэшбэком: −${amount}`,
+      orderMonthly: (months: number, perMonth: string) =>
+        `Клиент просит оплату по месяцам: ${months} × ${perMonth}. Договоритесь с ним сами; сумма выше указана для оплаты наличными.`,
       orderDelivery: (amount: string | null) =>
         `Доставка: ${amount ?? "бесплатно"}`,
       orderTotal: (amount: string) =>

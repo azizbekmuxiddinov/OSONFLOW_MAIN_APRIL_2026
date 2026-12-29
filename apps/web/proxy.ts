@@ -14,6 +14,7 @@ const isMarketingRoute = createRouteMatcher([
   "/docs(.*)",
   "/privacy(.*)",
   "/shop/(.*)",
+  "/courier/(.*)",
   "/terms(.*)",
 ])
 
@@ -22,6 +23,7 @@ const isPublicRoute = createRouteMatcher([
   "/docs(.*)",
   "/privacy(.*)",
   "/shop/(.*)",
+  "/courier/(.*)",
   "/terms(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
@@ -32,6 +34,7 @@ const isPublicRoute = createRouteMatcher([
 
 const isOrgFreeRoute = createRouteMatcher([
   "/shop/(.*)",
+  "/courier/(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/sso-callback(.*)",

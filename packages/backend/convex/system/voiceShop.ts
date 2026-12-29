@@ -20,6 +20,8 @@ import {
   formatSom,
   type Quote,
 } from "../lib/shop"
+import { activeMonthly } from "../lib/monthly"
+import { isDiscounted, priceNow } from "../lib/sale"
 import { getShopSettings } from "../lib/shopStore"
 import { productsOnSale, toShopItem } from "../lib/shopWindow"
 import { ensureLinkedConversation } from "../lib/voiceConversations"
@@ -88,10 +90,12 @@ export const getSelling = internalQuery({
     }
 
     const { deliveryFee, freeDeliveryFrom, deliveryNote } = state.settings
+    const monthly = activeMonthly(state.settings.monthly)
 
     return {
       productCount: (await activeProducts(ctx, args.organizationId)).length,
       delivery: { deliveryFee, freeDeliveryFrom, deliveryNote },
+      ...(monthly ? { monthly } : {}),
     }
   },
 })
@@ -211,7 +215,11 @@ export const showProducts = async (
           ? `sizes or variants in stock: ${inStock.map((option) => `${option.name}${left(option.left)}`).join(", ")}`
           : `in stock${left(item.left)}`
 
-      return `- ${product.name}: ${formatSom(product.price)}, say "${moneyInWords(product.price, language)}"; ${stock}${product.description ? `; ${product.description.replace(/\s+/g, " ").slice(0, 160)}` : ""}`
+      const price = isDiscounted(product)
+        ? voiceSentences(language).salePrice(product)
+        : moneyInWords(product.price, language)
+
+      return `- ${product.name}: ${formatSom(product.price)}, say "${price}"; ${stock}${product.description ? `; ${product.description.replace(/\s+/g, " ").slice(0, 160)}` : ""}`
     })
   )
   const others = products
@@ -394,7 +402,7 @@ export const tap = async (
   const label = args.option ? `${product.name} (${args.option})` : product.name
 
   if (args.quantity === undefined) {
-    const { price } = product
+    const { price } = priceNow(product)
 
     return `The customer tapped ${product.name}, ${formatSom(price)}, to hear about it.${product.description ? ` About it: ${product.description.replace(/\s+/g, " ").slice(0, 300)}.` : ""} ${
       !isAvailable(product)

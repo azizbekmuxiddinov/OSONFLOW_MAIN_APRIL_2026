@@ -1,6 +1,7 @@
 import { paginationOptsValidator } from "convex/server"
 import { v } from "convex/values"
 import { query, type QueryCtx } from "../_generated/server"
+import { activeMonthly } from "../lib/monthly"
 import { MAX_PRODUCTS } from "../lib/shop"
 import { getShopSettings } from "../lib/shopStore"
 import {
@@ -12,6 +13,7 @@ import {
 import {
   cleanSearch,
   getProductOnSale,
+  monthlyTermsOf,
   PAGE_SIZE,
   productsOnSale,
   searchShop,
@@ -46,6 +48,7 @@ const pageOfProducts = async (
   args: { search?: string; paginationOpts: PaginationOpts }
 ): Promise<ShopItemPage> => {
   const search = cleanSearch(args.search)
+  const terms = await monthlyTermsOf(ctx, organizationId)
 
   if (search) {
     const products = await productsOnSale(ctx, organizationId).take(
@@ -55,7 +58,9 @@ const pageOfProducts = async (
     return {
       ...NOTHING,
       page: await Promise.all(
-        searchShop(products, search).map((product) => toShopItem(ctx, product))
+        searchShop(products, search).map((product) =>
+          toShopItem(ctx, product, terms)
+        )
       ),
     }
   }
@@ -69,7 +74,7 @@ const pageOfProducts = async (
   return {
     ...result,
     page: await Promise.all(
-      result.page.map((product) => toShopItem(ctx, product))
+      result.page.map((product) => toShopItem(ctx, product, terms))
     ),
   }
 }
@@ -91,9 +96,11 @@ export const getWidgetShop = query({
       return null
     }
 
+    const terms = await monthlyTermsOf(ctx, args.organizationId)
+
     return {
       newest: await Promise.all(
-        products.map((product) => toShopItem(ctx, product))
+        products.map((product) => toShopItem(ctx, product, terms))
       ),
     }
   },
@@ -141,7 +148,15 @@ export const getProduct = query({
 
     const goesWith = await goesWellWith(ctx, args.organizationId, product.id)
 
-    return { ...product, ...(goesWith.length ? { goesWith } : {}) }
+    const terms = product.monthly.length
+      ? await monthlyTermsOf(ctx, args.organizationId)
+      : null
+
+    return {
+      ...product,
+      ...(terms?.note ? { monthlyNote: terms.note } : {}),
+      ...(goesWith.length ? { goesWith } : {}),
+    }
   },
 })
 
@@ -182,6 +197,10 @@ export const getPage = query({
         freeFrom: settings.freeDeliveryFrom ?? null,
         note: settings.deliveryNote?.trim() || null,
       },
+      /** The shop's own words on paying monthly; null when it does not offer it. */
+      monthly: activeMonthly(settings.monthly)
+        ? { note: settings.monthly?.note ?? null }
+        : null,
       telegramBot:
         telegram?.isEnabled && telegram.status === "connected"
           ? (telegram.botUsername ?? null)

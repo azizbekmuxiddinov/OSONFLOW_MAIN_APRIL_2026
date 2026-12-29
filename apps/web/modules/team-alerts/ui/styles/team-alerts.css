@@ -52,3 +52,17 @@
   color: #fff;
   background: rgb(68 90 60 / 0.45);
 }
+
+.team-alert-button-live {
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.team-alert-button-live:hover {
+  background: rgb(68 90 60 / 0.6);
+}
+
+.team-alert-button-live:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

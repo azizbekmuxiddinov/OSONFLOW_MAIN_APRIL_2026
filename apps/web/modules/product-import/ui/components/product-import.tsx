@@ -1,7 +1,7 @@
 "use client"
 
 import type * as React from "react"
-import { ImagesIcon } from "lucide-react"
+import { ImagesIcon, SendIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
@@ -16,5 +16,16 @@ export const ProductImportButton = ({
   <Button onClick={onClick} size={size} variant="secondary">
     <ImagesIcon data-icon="inline-start" />
     Add from photos
+  </Button>
+)
+
+/** Most shops here already sell in a channel, with the prices in it. */
+export const ChannelImportButton = ({
+  onClick,
+  size,
+}: Pick<React.ComponentProps<typeof Button>, "onClick" | "size">) => (
+  <Button onClick={onClick} size={size} variant="secondary">
+    <SendIcon data-icon="inline-start" />
+    From Telegram channel
   </Button>
 )

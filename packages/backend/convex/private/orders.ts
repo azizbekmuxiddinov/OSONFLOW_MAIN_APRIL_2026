@@ -226,42 +226,58 @@ export const getForConversation = query({
       discount: order.discount,
       bonusUsed: order.bonusUsed,
       bonusEarned: order.bonusEarned,
+      monthlyAsk: order.monthlyAsk,
     }))
   },
 })
 
+/**
+ * Moves an order the way the team does, wherever they do it from. The caller
+ * has checked whose order it is. `extraDelayMs` holds the news back from the
+ * customer for as long as the move can still be undone.
+ */
+export const setOrderStatusForOrganization = async (
+  ctx: MutationCtx,
+  order: Doc<"orders">,
+  status: Doc<"orders">["status"],
+  extraDelayMs = 0
+) => {
+  if (order.status === status) {
+    return
+  }
+
+  if (status === "cancelled") {
+    await cancelOrder(ctx, order, "team")
+    await scheduleOrderUpdate(ctx, order, "cancelled", extraDelayMs)
+    return
+  }
+
+  // Bringing a cancelled order back needs its products off the shelf again.
+  if (order.status === "cancelled") {
+    await moveStock(ctx, order.items, -1)
+    await takePromoUseAgain(ctx, order)
+  }
+
+  // Fixes what it earns while it is still open, should this deliver it.
+  await promiseBonus(ctx, order)
+  await ctx.db.patch(order._id, {
+    status,
+    cancelledBy: undefined,
+    updatedAt: Date.now(),
+  })
+  await scheduleOrderUpdate(ctx, order, status, extraDelayMs)
+  await syncOrderCustomer(ctx, order._id)
+  await afterOrderChanged(ctx, order._id)
+}
+
 export const setStatus = mutation({
   args: { orderId: v.id("orders"), status: statusValidator },
-  handler: async (ctx, args) => {
-    const order = await getOwned(ctx, args.orderId)
-
-    if (order.status === args.status) {
-      return
-    }
-
-    if (args.status === "cancelled") {
-      await cancelOrder(ctx, order, "team")
-      await scheduleOrderUpdate(ctx, order, "cancelled")
-      return
-    }
-
-    // Bringing a cancelled order back needs its products off the shelf again.
-    if (order.status === "cancelled") {
-      await moveStock(ctx, order.items, -1)
-      await takePromoUseAgain(ctx, order)
-    }
-
-    // Fixes what it earns while it is still open, should this deliver it.
-    await promiseBonus(ctx, order)
-    await ctx.db.patch(order._id, {
-      status: args.status,
-      cancelledBy: undefined,
-      updatedAt: Date.now(),
-    })
-    await scheduleOrderUpdate(ctx, order, args.status)
-    await syncOrderCustomer(ctx, order._id)
-    await afterOrderChanged(ctx, order._id)
-  },
+  handler: async (ctx, args) =>
+    await setOrderStatusForOrganization(
+      ctx,
+      await getOwned(ctx, args.orderId),
+      args.status
+    ),
 })
 
 /** Corrects where and to whom an order goes. What was sold stays as agreed. */

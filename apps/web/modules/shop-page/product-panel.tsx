@@ -7,12 +7,15 @@ import {
   formatShopPrice,
   SHOP_CART_COPY,
   SHOP_COPY,
+  SHOP_MONTHLY_COPY,
+  shopPrice,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
 
 import type { ShopPage, ShopPageProduct } from "./data"
 import { Panel } from "./panel"
 import { Photo } from "./photo"
+import { PriceTag } from "./price-tag"
 import { Stepper } from "./stepper"
 import { attempt, useMainButton, type TelegramApp } from "./telegram"
 import { MAX_OF_ONE, type ShopCart } from "./use-shop-cart"
@@ -52,7 +55,8 @@ export const ProductPanel = ({
     (onSale.length === 1 ? onSale[0] : undefined)
   const left = chosen ? chosen.left : product.left
   const inCart = cart.quantityOf(product.id, chosen?.name)
-  const price = formatShopPrice(product.price, language)
+  const price = formatShopPrice(shopPrice(product, language).price, language)
+  const monthlyWords = SHOP_MONTHLY_COPY[language]
 
   /** False, pointing at the sizes, until one is chosen. */
   const hasChoice = () => {
@@ -135,7 +139,9 @@ export const ProductPanel = ({
       ) : null}
       <div className="shop-sheet-body">
         <h2>{product.name}</h2>
-        <p className="shop-product-price">{price}</p>
+        <p className="shop-product-price">
+          <PriceTag language={language} product={product} />
+        </p>
         {!product.available || left ? (
           <p className="shop-note">
             {product.available ? copy.left(left!) : copy.soldOut}
@@ -177,6 +183,26 @@ export const ProductPanel = ({
 
         {product.description ? (
           <p className="shop-product-text">{product.description}</p>
+        ) : null}
+
+        {product.monthly.length > 0 ? (
+          <section className="shop-monthly">
+            <h3>{monthlyWords.title}</h3>
+            <dl>
+              {product.monthly.map((item) => (
+                <div key={item.months}>
+                  <dt>{monthlyWords.line(item.months)}</dt>
+                  <dd>
+                    {monthlyWords.each(
+                      formatShopPrice(item.perMonth, language)
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {page.monthly?.note ? <p>{page.monthly.note}</p> : null}
+            <p>{monthlyWords.honest}</p>
+          </section>
         ) : null}
 
         <div className="shop-quiet-links">

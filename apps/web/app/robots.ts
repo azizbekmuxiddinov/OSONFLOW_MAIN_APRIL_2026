@@ -49,6 +49,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/api/",
+          "/courier/",
           ...APP_ONLY_PATHS.map((path) => `${path}/`),
           ...AUTH_PATHS.map((path) => `${path}/`),
         ],

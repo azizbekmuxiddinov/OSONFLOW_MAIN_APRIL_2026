@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAction, useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import {
@@ -30,6 +30,7 @@ import {
   PageBar,
   ReportSection,
 } from "@/modules/dashboard/ui/components/report"
+import { ShopExample } from "@/modules/team-alerts/ui/components/shop-example"
 import "../styles/team-alerts.css"
 import { TeamAlertsSkeleton } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
@@ -94,6 +95,29 @@ const HOW_IT_WORKS = [
   "Tap “Mark resolved” when it's sorted.",
   "Reply to a question in the weekly summary with the answer, and your assistant learns it.",
   "Send /stop to the bot to pause alerts, and /resume to turn them back on.",
+]
+
+const SHOP_JOBS = [
+  {
+    title: "Move an order with one tap",
+    description:
+      "Each new order comes with buttons: on the way, delivered, cancel. You have 3 minutes to undo, and the customer isn't told before that.",
+  },
+  {
+    title: "Add a product by sending its photo",
+    description:
+      "The bot reads the name, price and sizes. If there is no price, it asks you. Nothing goes on sale until you tap the button.",
+  },
+  {
+    title: "Change a product",
+    description:
+      "Send /products and a word from its name. Then change the price, mark it sold out or hide it.",
+  },
+  {
+    title: "See what's left to do",
+    description:
+      "/orders shows what still has to be sent. /today shows today's orders and who is waiting for you.",
+  },
 ]
 
 const SETUP_STEPS = [
@@ -180,7 +204,7 @@ const ConnectPanel = () => {
           "This page updates on its own once you're connected.",
         ].map((step, index) => (
           <li className="flex items-baseline gap-3" key={step}>
-            <span className="w-4 shrink-0 text-[0.7rem] font-semibold tabular-nums text-primary">
+            <span className="w-4 shrink-0 text-[0.7rem] font-semibold text-primary tabular-nums">
               {index + 1}
             </span>
             <span>{step}</span>
@@ -385,23 +409,64 @@ const ServerSetup = () => (
   </ol>
 )
 
-const Team = ({ team }: { team: State["team"] }) =>
-  team.length ? (
+const Team = ({ team }: { team: State["team"] }) => {
+  const setCanManageShop = useAction(api.private.teamAlerts.setCanManageShop)
+  const lookUpAccess = useAction(api.private.teamAlerts.lookUpAccess)
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const isUnknown = team.some((member) => member.canManageShop === null)
+
+  // People who connected before the switch existed get it by their role.
+  useEffect(() => {
+    if (isUnknown) {
+      void lookUpAccess({}).catch(() => undefined)
+    }
+  }, [isUnknown, lookUpAccess])
+
+  const handleChange = async (
+    member: State["team"][number],
+    canManageShop: boolean
+  ) => {
+    setSavingId(member.id)
+    try {
+      await setCanManageShop({ linkId: member.id, canManageShop })
+    } catch (error) {
+      toast.error(getConvexErrorMessage(error, "Couldn't save this"))
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  return team.length ? (
     <ul>
       {team.map((member) => (
         <li
-          className="flex items-center justify-between gap-4 border-t border-[var(--report-rule)] px-5 py-3 text-[0.9375rem] first:border-t-0 sm:px-6"
+          className="border-t border-[var(--report-rule)] px-5 py-4 first:border-t-0 sm:px-6"
           key={member.id}
         >
-          <span className="truncate text-foreground" translate="no">
-            {member.userName}
-          </span>
-          <span className="flex shrink-0 items-center gap-2 text-[0.8125rem] text-muted-foreground">
-            {member.telegramUsername ? (
-              <span translate="no">{`@${member.telegramUsername}`}</span>
-            ) : null}
-            {member.isPaused ? <Pill tone="warning">Paused</Pill> : null}
-          </span>
+          <div className="flex items-center justify-between gap-4 text-[0.9375rem]">
+            <span
+              className="truncate font-medium text-foreground"
+              translate="no"
+            >
+              {member.userName}
+            </span>
+            <span className="flex shrink-0 items-center gap-2 text-[0.8125rem] text-muted-foreground">
+              {member.telegramUsername ? (
+                <span translate="no">{`@${member.telegramUsername}`}</span>
+              ) : null}
+              {member.isPaused ? <Pill tone="warning">Paused</Pill> : null}
+            </span>
+          </div>
+          <label className="mt-2 flex items-center justify-between gap-6">
+            <span className="text-[0.8125rem] leading-relaxed text-muted-foreground">
+              Can manage orders and products from Telegram
+            </span>
+            <Switch
+              checked={member.canManageShop === true}
+              disabled={savingId === member.id}
+              onCheckedChange={(checked) => void handleChange(member, checked)}
+            />
+          </label>
         </li>
       ))}
     </ul>
@@ -410,6 +475,7 @@ const Team = ({ team }: { team: State["team"] }) =>
       No one on your team is connected yet.
     </p>
   )
+}
 
 /** One column, in the order somebody setting this up needs it. */
 export const TeamAlertsView = () => {
@@ -418,6 +484,8 @@ export const TeamAlertsView = () => {
   if (state === undefined) {
     return <TeamAlertsSkeleton />
   }
+
+  const me = state.team.find((member) => member.isMe)
 
   return (
     <ConsolePage width="narrow">
@@ -472,6 +540,36 @@ export const TeamAlertsView = () => {
               </li>
             ))}
           </ul>
+        </ReportSection>
+
+        <ReportSection
+          lede="The same bot does the everyday work too, right in the chat."
+          title="Run the shop from Telegram"
+        >
+          <ul className="flex flex-col gap-4">
+            {SHOP_JOBS.map((job) => (
+              <li key={job.title}>
+                <p className="text-[0.9375rem] font-medium text-foreground">
+                  {job.title}
+                </p>
+                <p className="mt-0.5 max-w-[60ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
+                  {job.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {me?.canManageShop === false ? (
+            <p className="mt-5 max-w-[60ch] text-sm leading-relaxed text-foreground">
+              This is switched off for you. An admin can switch it on in the
+              list below.
+            </p>
+          ) : null}
+          <div className="mt-6 max-w-[26rem]">
+            <p className="mb-2 text-[0.8125rem] text-muted-foreground">
+              An example order. Try its buttons.
+            </p>
+            <ShopExample />
+          </div>
         </ReportSection>
 
         <ReportSection

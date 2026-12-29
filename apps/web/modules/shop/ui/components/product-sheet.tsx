@@ -8,6 +8,7 @@ import { toast } from "sonner"
 
 import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
+import { daysUntilHonest, lastSaleDay } from "@workspace/backend/lib/sale"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,8 +32,9 @@ import { Textarea } from "@workspace/ui/components/textarea"
 
 import { GoesWithField } from "@/modules/loyalty/ui/components/goes-with-field"
 
-import { errorText } from "../../lib/money"
+import { errorText, useMoney } from "../../lib/money"
 import { prepareProductPhoto } from "../../lib/photo"
+import { dayOf, useDayLabel } from "../../lib/promo-date"
 import { FormField, NumberInput, ProductPhoto } from "./shop-parts"
 
 export type ShopProduct = FunctionReturnType<
@@ -57,7 +59,16 @@ export const ProductSheet = ({
   )
 
   const [name, setName] = useState(product?.name ?? "")
-  const [price, setPrice] = useState(product?.price)
+  // On a sale the list charges the lower price; this field is the normal one.
+  const [price, setPrice] = useState(product?.regularPrice ?? product?.price)
+  const [salePrice, setSalePrice] = useState(
+    product?.regularPrice ? product.price : undefined
+  )
+  const [saleLastDay, setSaleLastDay] = useState(
+    product?.saleEndsAt ? lastSaleDay(product.saleEndsAt) : ""
+  )
+  const [isSaleTouched, setIsSaleTouched] = useState(false)
+  const [now] = useState(() => Date.now())
   const [description, setDescription] = useState(product?.description ?? "")
   const [stock, setStock] = useState(product?.stock)
   const [options, setOptions] = useState<OptionDraft[]>(() =>
@@ -68,6 +79,8 @@ export const ProductSheet = ({
     }))
   )
   const [goesWith, setGoesWith] = useState(product?.goesWith ?? [])
+  const money = useMoney()
+  const dayLabel = useDayLabel()
   const nextKey = useRef(options.length)
   const fileInput = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
@@ -86,6 +99,23 @@ export const ProductSheet = ({
   const photoUrl =
     photo?.url ?? (isPhotoRemoved ? null : (product?.imageUrl ?? null))
   const hasOptions = options.length > 0
+  const today = dayOf(now)
+  const daysToWait =
+    product && price && !product.regularPrice
+      ? daysUntilHonest(price, product.raised, now)
+      : 0
+  const saleHint =
+    !salePrice || !price
+      ? "Leave it empty when there is no sale."
+      : salePrice >= price
+        ? "The sale price has to be lower than the normal price."
+        : daysToWait > 0
+          ? daysToWait === 1
+            ? "You raised this price less than 7 days ago, so it can't be crossed out yet. 1 more day."
+            : `You raised this price less than 7 days ago, so it can't be crossed out yet. ${daysToWait} more days.`
+          : saleLastDay
+            ? `Customers see ${money(price)} crossed out and pay ${money(salePrice)} until ${dayLabel(saleLastDay, saleLastDay)}.`
+            : `Customers see ${money(price)} crossed out and pay ${money(salePrice)} until you end it.`
 
   const choosePhoto = async (file: File | undefined) => {
     if (!file) return
@@ -155,9 +185,21 @@ export const ProductSheet = ({
       }
 
       if (product) {
+        const isPriceChanged =
+          product.regularPrice !== undefined && price !== product.regularPrice
+
         await update({
           productId: product._id,
           ...fields,
+          // Left out unless it was changed here, so that saving a description
+          // cannot bring back a sale that has ended meanwhile.
+          ...(isSaleTouched || isPriceChanged
+            ? {
+                sale: salePrice
+                  ? { price: salePrice, lastDay: saleLastDay || undefined }
+                  : null,
+              }
+            : {}),
           imageStorageId:
             imageStorageId ??
             (isPhotoRemoved && product.imageUrl ? null : undefined),
@@ -271,7 +313,10 @@ export const ProductSheet = ({
               />
             </FormField>
 
-            <FormField id="product-price" label="Price">
+            <FormField
+              id="product-price"
+              label={salePrice ? "Normal price" : "Price"}
+            >
               <NumberInput
                 id="product-price"
                 onChange={setPrice}
@@ -280,6 +325,44 @@ export const ProductSheet = ({
                 value={price}
               />
             </FormField>
+
+            {product ? (
+              <>
+                <FormField
+                  hint={saleHint}
+                  id="product-sale-price"
+                  label="Sale price"
+                >
+                  <NumberInput
+                    id="product-sale-price"
+                    onChange={(value) => {
+                      setSalePrice(value)
+                      setIsSaleTouched(true)
+                    }}
+                    suffix="so'm"
+                    value={salePrice}
+                  />
+                </FormField>
+                {salePrice ? (
+                  <FormField
+                    hint="After this day the normal price comes back by itself. Leave it empty to end the sale yourself."
+                    id="product-sale-day"
+                    label="Last day"
+                  >
+                    <Input
+                      id="product-sale-day"
+                      min={today}
+                      onChange={(event) => {
+                        setSaleLastDay(event.target.value)
+                        setIsSaleTouched(true)
+                      }}
+                      type="date"
+                      value={saleLastDay}
+                    />
+                  </FormField>
+                ) : null}
+              </>
+            ) : null}
 
             <FormField
               hint="Material, colour, warranty: whatever customers ask about."

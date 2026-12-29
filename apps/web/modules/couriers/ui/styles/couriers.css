@@ -1,0 +1,36 @@
+/* Couriers: one column. Yellow is a stop that waits for the owner, as on the
+   Orders page; the money itself stays in ink. */
+
+.courier-figure {
+  font-size: clamp(2.25rem, 8cqw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.courier-receipt > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3125rem 0;
+  font-size: 0.9375rem;
+}
+
+.courier-receipt dd {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.courier-receipt > .courier-receipt-sum {
+  margin-top: 0.375rem;
+  border-top: 1px solid var(--console-hairline-soft);
+  padding-top: 0.75rem;
+  font-weight: 700;
+}
+
+.courier-receipt-sum dd {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}

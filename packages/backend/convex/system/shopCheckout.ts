@@ -14,6 +14,7 @@ import { extractAgentMessageText } from "../lib/agentMessageText"
 import { orderSentences } from "../lib/chatSentences"
 import { ORDER_UPDATE_LANGUAGES } from "../lib/orderUpdates"
 import type { Quote } from "../lib/shop"
+import { noteChannelVisit } from "../lib/channelHooks"
 import { orderMessage } from "../lib/shopCheckoutText"
 import {
   buyerKey,
@@ -221,8 +222,11 @@ export const place = internalMutation({
     }),
     promoCode: v.optional(v.string()),
     useBonus: v.boolean(),
+    monthlyMonths: v.optional(v.number()),
     language: languageValidator,
     slug: v.string(),
+    /** The post in the shop's channel they came from, as their link says. */
+    fromPost: v.optional(v.string()),
   },
   handler: async (
     ctx,
@@ -256,6 +260,19 @@ export const place = internalMutation({
             language,
             slug: args.slug,
           })
+
+    if (args.fromPost) {
+      const conversation = await ctx.db.get(chat.conversationId)
+
+      if (conversation) {
+        await noteChannelVisit(ctx, {
+          organizationId,
+          visitor: conversation.contactSessionId,
+          code: args.fromPost,
+        })
+      }
+    }
+
     const result = await ctx.runMutation(internal.system.shop.placeOrder, {
       organizationId,
       items: args.items,
@@ -267,6 +284,7 @@ export const place = internalMutation({
       note: details.note,
       promoCode: args.promoCode,
       ...(args.useBonus ? { useBonus: true } : {}),
+      monthlyMonths: args.monthlyMonths,
       source: buyer.kind === "telegram" ? "telegram_app" : "shop_page",
     })
 
@@ -313,7 +331,8 @@ export const place = internalMutation({
 
     const text = orderSentences(speechIn(language)).placed(
       result.number,
-      result.total
+      result.total,
+      { monthlyAsk: result.monthlyAsk }
     )
 
     if (buyer.kind === "telegram") {
@@ -399,7 +418,9 @@ export const placedReceipts = (orders: Doc<"orders">[]) =>
   new Set(
     orders.flatMap((order) =>
       ORDER_UPDATE_LANGUAGES.map((language) =>
-        orderSentences(speechIn(language)).placed(order.number, order.total)
+        orderSentences(speechIn(language)).placed(order.number, order.total, {
+          monthlyAsk: order.monthlyAsk,
+        })
       )
     )
   )
@@ -464,7 +485,7 @@ export const shopMessagesFor = async (
 /* ── the shop inside the business's own bot ─────────────────────────────── */
 
 /** Telegram opens only https pages, so this is always the public address. */
-const shopUrl = (slug: string) =>
+export const shopUrl = (slug: string) =>
   `${(process.env.SHOP_PAGE_ORIGIN?.trim() || "https://www.osonflow.uz").replace(/\/+$/, "")}/shop/${slug}`
 
 const MENU_TEXT = { uz: "Do'kon", ru: "Магазин", en: "Shop" } as const

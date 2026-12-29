@@ -12,6 +12,7 @@ import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
 import { ChevronRightIcon, SearchIcon } from "lucide-react"
 
+import { readStartParameter } from "@workspace/backend/lib/channelPost"
 import { searchShop } from "@workspace/backend/lib/shopWindow"
 import {
   formatShopPrice,
@@ -213,6 +214,29 @@ export const ShopPageView = ({
     }
     return `/shop/${page.slug}${next.size ? `?${next}` : ""}`
   }
+
+  /* ── from a post in the shop's channel ───────────────────────────────── */
+
+  const start = readStartParameter(params.get("tgWebAppStartParam"))
+  const fromPost = params.get("from") ?? start?.code
+  const { isReady: isCartReady, setFrom } = cart
+  useEffect(() => {
+    if (!isCartReady || !fromPost) return
+
+    setFrom(fromPost.slice(0, 16))
+    // What follows the # is Telegram's, and its script may not have read it yet.
+    window.history.replaceState(
+      null,
+      "",
+      addressWith({
+        ...(start && !params.has("p") ? { p: start.productId } : {}),
+        from: null,
+        tgWebAppStartParam: null,
+      }) + window.location.hash
+    )
+    // Once, for the address the page was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCartReady, fromPost])
 
   // An open panel is a step in the browser's history, so the phone's back
   // button closes it instead of leaving the shop. One panel replaces another.

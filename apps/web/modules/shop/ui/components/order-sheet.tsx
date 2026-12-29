@@ -30,6 +30,13 @@ import {
 } from "@workspace/ui/components/sheet"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { useCouriers, useGiveOut } from "@/modules/couriers/lib/use-couriers"
+import { GiveMenu } from "@/modules/couriers/ui/components/give-menu"
+import {
+  OrderCourierPart,
+  OrderCourierProblem,
+} from "@/modules/couriers/ui/components/order-courier"
+
 import { errorText, formatPhone, useMoney } from "../../lib/money"
 import { CHANNEL_LABELS } from "./order-parts"
 import { CancelOrderText, OrderUpdateNote } from "./order-update-note"
@@ -173,6 +180,8 @@ export const OrderSheet = ({
 }) => {
   const money = useMoney()
   const setStatus = useSetOrderStatus()
+  const giveOut = useGiveOut()
+  const { choices } = useCouriers()
   const [isEditing, setIsEditing] = useState(false)
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false)
   const next = NEXT_STEP[order.status]
@@ -210,6 +219,7 @@ export const OrderSheet = ({
                 : "Your team cancelled this order."}
             </p>
           ) : null}
+          <OrderCourierProblem order={order} />
           <OrderUpdateNote order={order} />
 
           <ul>
@@ -239,7 +249,10 @@ export const OrderSheet = ({
               <div className="flex justify-between gap-4 text-muted-foreground">
                 <dt className="min-w-0 break-words">
                   <span>Promo code</span>{" "}
-                  <span className="font-semibold text-foreground" translate="no">
+                  <span
+                    className="font-semibold text-foreground"
+                    translate="no"
+                  >
                     {order.promoCode}
                   </span>
                 </dt>
@@ -269,6 +282,11 @@ export const OrderSheet = ({
               </dd>
             </div>
           </dl>
+          {order.monthlyAsk ? (
+            <p className="mt-3 rounded-xl bg-[var(--wait)] px-3.5 py-2.5 text-sm leading-relaxed text-[#15122b]">
+              {`The customer asks to pay monthly: ${order.monthlyAsk.months} × ${money(order.monthlyAsk.perMonth)}. Agree it with them yourself; the total above is the cash price.`}
+            </p>
+          ) : null}
           {order.bonusEarned ? (
             <p className="mt-2 text-[0.8125rem] text-muted-foreground">
               {`The customer got ${money(order.bonusEarned)} of cashback for this order.`}
@@ -321,11 +339,20 @@ export const OrderSheet = ({
               </Button>
             </div>
           )}
+          <OrderCourierPart order={order} />
         </div>
 
         {isEditing ? null : (
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--console-hairline-soft)] px-5 py-4">
-            {next ? (
+            {next && order.status === "new" && choices.length ? (
+              <GiveMenu
+                choices={choices}
+                label={next.label}
+                onGive={(courier) => void giveOut([order._id], courier)}
+                onWithout={() => void setStatus(order, next.status, next.done)}
+                without="Without a courier"
+              />
+            ) : next ? (
               <Button
                 onClick={() => void setStatus(order, next.status, next.done)}
               >

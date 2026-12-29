@@ -1,4 +1,7 @@
+import { isSameProduct } from "@workspace/backend/lib/channelCaption"
 import { normalizeWords } from "@workspace/backend/lib/shop"
+
+import { isSamePicture } from "./photos"
 
 export type ImportPhoto = {
   id: string
@@ -7,6 +10,18 @@ export type ImportPhoto = {
   small: ArrayBuffer
   url: string
   caption?: string
+  /** From a post: these do not count towards the photos chosen by hand. */
+  isFromChannel?: boolean
+}
+
+/** The posts of the shop's channel a draft was made from. */
+export type DraftPost = {
+  channel: string
+  ids: number[]
+  isExact: boolean
+  caption: string
+  /** What its first photo looks like; see `pictureOf`. */
+  picture: string | null
 }
 
 export type Draft = {
@@ -16,9 +31,12 @@ export type Draft = {
   name: string
   price: number | undefined
   priceText?: string
+  /** What the post says about money when it is not one plain price. */
+  priceNote?: string
   description: string
   sizes: string
   problem?: string
+  post?: DraftPost
 }
 
 export const splitSizes = (text: string) =>
@@ -41,7 +59,60 @@ export const joinDrafts = (into: Draft, from: Draft): Draft => ({
   ...(into.price === undefined
     ? { price: from.price, priceText: from.priceText }
     : {}),
+  ...(into.post && from.post
+    ? { post: { ...into.post, ids: [...into.post.ids, ...from.post.ids] } }
+    : {}),
 })
+
+const asPost = (draft: Draft) => ({
+  name: draft.name,
+  isExact: draft.post?.isExact ?? false,
+  caption: draft.post?.caption ?? "",
+})
+
+/**
+ * Posts come newest first, so one that shows a product already on the list is
+ * an older post of it: its price is out of date, and only its number is kept.
+ * Other things under the same name are told apart by a number, because the
+ * assistant tells products apart by name.
+ */
+export const addPosts = (current: Draft[], found: Draft[]) =>
+  found.reduce((drafts, draft) => {
+    const at = drafts.findIndex(
+      (item) =>
+        item.post &&
+        draft.post &&
+        isSameProduct(
+          asPost(item),
+          asPost(draft),
+          isSamePicture(item.post.picture, draft.post.picture)
+        )
+    )
+
+    if (at >= 0) {
+      return drafts.map((item, index) =>
+        index === at && item.post && draft.post
+          ? {
+              ...item,
+              post: { ...item.post, ids: [...item.post.ids, ...draft.post.ids] },
+            }
+          : item
+      )
+    }
+
+    return [...drafts, { ...draft, name: freeName(drafts, draft.name) }]
+  }, current)
+
+const freeName = (drafts: Draft[], name: string) => {
+  const taken = new Set(drafts.map((draft) => normalizeWords(draft.name)))
+  let next = name
+
+  for (let number = 2; name && taken.has(normalizeWords(next)); number += 1) {
+    next = `${name} ${number}`
+  }
+
+  return next
+}
 
 /** The same product may be split over two reads; its name brings it together. */
 export const addDrafts = (current: Draft[], found: Draft[]) =>

@@ -8,6 +8,8 @@ import {
   type QueryCtx,
 } from "../_generated/server"
 import { addDays, clockOf, dayOf, startOfDay } from "../lib/bookingTimes"
+import { sumCourierCash } from "../lib/courierStore"
+import { courierCashLine } from "../lib/courierTexts"
 import { recount, sumDays, type DayTotals } from "../lib/earnings"
 import {
   countOrder,
@@ -192,6 +194,8 @@ type Summary = {
   waiting: number
   bookings: number
   firstBookingAt: number | null
+  /** What couriers have taken and not brought back yet. */
+  courierCash: number
   tip: Tip | null
 }
 
@@ -275,9 +279,13 @@ const listTips = async (
   return tips
 }
 
-/** Null on a day with nothing to say. */
+/** Null on a day with nothing to say, unless somebody asked. */
 export const getDailySummary = internalQuery({
-  args: { organizationId: v.string(), today: v.string() },
+  args: {
+    organizationId: v.string(),
+    today: v.string(),
+    isAsked: v.optional(v.boolean()),
+  },
   handler: async (ctx, args): Promise<Summary | null> => {
     const { organizationId, today } = args
     const [orders, waiting, bookings] = await Promise.all([
@@ -312,7 +320,12 @@ export const getDailySummary = internalQuery({
     ).length
     const visits = bookings.filter((booking) => booking.status === "booked")
 
-    if (sold.length === 0 && waitingNow === 0 && visits.length === 0) {
+    if (
+      !args.isAsked &&
+      sold.length === 0 &&
+      waitingNow === 0 &&
+      visits.length === 0
+    ) {
       return null
     }
 
@@ -326,6 +339,7 @@ export const getDailySummary = internalQuery({
       waiting: waitingNow,
       bookings: visits.length,
       firstBookingAt: visits[0]?.start ?? null,
+      courierCash: await sumCourierCash(ctx, organizationId),
       tip: tips[dayNumber % Math.max(1, tips.length)] ?? null,
     }
   },
@@ -352,7 +366,9 @@ export const buildDailySummary = (
   copy: ReturnType<typeof teamCopy>,
   language: TeamLanguage
 ) => {
-  const money = `${groupDigits(summary.total)} ${language === "ru" ? "сум" : "so'm"}`
+  const moneyOf = (amount: number) =>
+    `${groupDigits(amount)} ${language === "ru" ? "сум" : "so'm"}`
+  const money = moneyOf(summary.total)
   const { tip } = summary
   const link = (text: string, path: string): InlineButton => ({
     text,
@@ -383,6 +399,9 @@ export const buildDailySummary = (
       summary.orders > 0
         ? copy.dailyOrders(summary.orders, money)
         : copy.dailyNoOrders,
+      summary.courierCash > 0
+        ? courierCashLine(language, moneyOf(summary.courierCash))
+        : null,
       summary.waiting > 0 ? copy.dailyWaiting(summary.waiting) : null,
       summary.firstBookingAt !== null
         ? copy.dailyBookings(summary.bookings, clockOf(summary.firstBookingAt))

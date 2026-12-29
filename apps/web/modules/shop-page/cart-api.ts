@@ -35,6 +35,9 @@ export type PlaceRequest = Cart & {
   phone: string
   address: string
   note?: string
+  monthlyMonths?: number
+  /** The post in the shop's Telegram channel that led here. */
+  from?: string
   language: ShopLanguage
   website?: string
 }

@@ -25,6 +25,9 @@ import {
 } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
+import { useCouriers, useGiveOut } from "@/modules/couriers/lib/use-couriers"
+import { GiveMenu } from "@/modules/couriers/ui/components/give-menu"
+import { OrderCourierLine } from "@/modules/couriers/ui/components/order-courier"
 
 import { formatPhone, groupDigits, useMoney } from "../../lib/money"
 import { OrderActions } from "../components/order-actions"
@@ -81,7 +84,11 @@ const OrderRow = ({
 }) => {
   const money = useMoney()
   const setStatus = useSetOrderStatus()
+  const giveOut = useGiveOut()
+  const { choices } = useCouriers()
   const next = NEXT_STEP[order.status]
+  const canChoose =
+    order.status === "new" || (order.status === "sent" && choices.length > 0)
 
   return (
     <li
@@ -91,7 +98,7 @@ const OrderRow = ({
       <div className="shop-row-fade flex min-w-0 gap-3">
         {onChoose ? (
           <span className="w-4 shrink-0 pt-1">
-            {order.status === "new" ? (
+            {canChoose ? (
               <Checkbox
                 aria-label={`Choose order №${order.number}`}
                 checked={isChosen}
@@ -150,6 +157,7 @@ const OrderRow = ({
         {isUntold ? (
           <p className="order-untold">Not told yet, please call</p>
         ) : null}
+        <OrderCourierLine order={order} />
       </div>
 
       <p className="shop-row-fade col-start-2 row-start-1 text-right text-[0.9375rem] font-semibold tabular-nums xl:col-start-auto xl:row-start-auto">
@@ -157,7 +165,17 @@ const OrderRow = ({
       </p>
 
       <div className="col-span-2 flex items-center gap-2 xl:col-span-1 xl:justify-end">
-        {order.status === "new" && next ? (
+        {order.status === "new" && next && choices.length ? (
+          <GiveMenu
+            choices={choices}
+            className="relative z-10"
+            label={next.label}
+            onGive={(courier) => void giveOut([order._id], courier)}
+            onWithout={() => void setStatus(order, next.status, next.done)}
+            size="sm"
+            without="Without a courier"
+          />
+        ) : order.status === "new" && next ? (
           <Button
             className="relative z-10"
             onClick={() => void setStatus(order, next.status, next.done)}
@@ -246,7 +264,12 @@ export const OrdersView = () => {
   const [chosenIds, setChosenIds] = useState<ReadonlySet<Id<"orders">>>(
     new Set()
   )
-  const waiting = orders.results.filter((order) => order.status === "new")
+  const { choices } = useCouriers()
+  // With couriers, one that is already out can be given to someone else.
+  const waiting = orders.results.filter(
+    (order) =>
+      order.status === "new" || (order.status === "sent" && choices.length > 0)
+  )
   // Read from the list, so one a teammate has just sent drops out by itself.
   const chosen = waiting.filter((order) => chosenIds.has(order._id))
   const choose = (order: Order, isChosen: boolean) => {
@@ -284,7 +307,7 @@ export const OrdersView = () => {
           <>
             <div className="shop-top">
               <Skeleton className="h-44 rounded-[24px]" />
-              <Skeleton className="h-44 rounded-[24px]" />
+              <Skeleton className="h-[4.5rem] rounded-[24px]" />
             </div>
             <div className="report-panel p-5">
               <SkeletonRows count={6} trailing={2} />

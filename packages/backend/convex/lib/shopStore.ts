@@ -4,20 +4,43 @@ import type { MutationCtx, QueryCtx } from "../_generated/server"
 import { returnPromoUse } from "./promoStore"
 import { syncOrderCustomer } from "./customerStore"
 import { afterOrderChanged, afterStockChanged } from "./orderHooks"
+import type { MonthlyTerms } from "./monthly"
+import { priceNow } from "./sale"
+import { endSale } from "./saleStore"
 import { MAX_PRODUCTS, type DeliveryRules } from "./shop"
 
 /** Reading and moving stock, shared by the assistant and the dashboard. */
 
+const canWrite = (ctx: QueryCtx | MutationCtx): ctx is MutationCtx =>
+  "patch" in ctx.db
+
+/**
+ * Every product at the price it has right now. A sale that should have ended
+ * is over here already, and is tidied up by whoever is able to write.
+ */
 export const listProducts = async (
   ctx: QueryCtx | MutationCtx,
   organizationId: string
-) =>
-  await ctx.db
+) => {
+  const stored = await ctx.db
     .query("products")
     .withIndex("by_organization_id", (q) =>
       q.eq("organizationId", organizationId)
     )
     .take(MAX_PRODUCTS)
+  const now = Date.now()
+  const products = stored.map((product) => priceNow(product, now))
+
+  if (canWrite(ctx)) {
+    for (const [index, product] of stored.entries()) {
+      if (products[index] !== product) {
+        await endSale(ctx, product)
+      }
+    }
+  }
+
+  return products
+}
 
 export const getShopSettings = async (
   ctx: QueryCtx | MutationCtx,
@@ -26,6 +49,8 @@ export const getShopSettings = async (
   DeliveryRules & {
     takesOrders: boolean
     deliveryNote?: string
+    monthly?: MonthlyTerms
+    lastSaleAt?: number
     updatedAt: number
   }
 > => {
@@ -41,6 +66,8 @@ export const getShopSettings = async (
     deliveryFee: row?.deliveryFee,
     freeDeliveryFrom: row?.freeDeliveryFrom,
     deliveryNote: row?.deliveryNote,
+    monthly: row?.monthly,
+    lastSaleAt: row?.lastSaleAt,
     updatedAt: row?.updatedAt ?? 0,
   }
 }

@@ -34,14 +34,24 @@ export const OrderActions = ({
     setIsDownloading(true)
 
     try {
-      const orders = await convex.query(api.private.orderPacking.getForExport, {
-        status,
-        search,
-      })
+      const [orders, { couriers }] = await Promise.all([
+        convex.query(api.private.orderPacking.getForExport, { status, search }),
+        convex.query(api.private.couriers.getForOrders, {}),
+      ])
+      const names = new Map(
+        couriers.map((courier) => [courier._id, courier.name])
+      )
 
       if (orders.length) {
         downloadCsv(
-          buildOrdersCsv(orders, t, csvSeparator(language)),
+          buildOrdersCsv(
+            orders.map((order) => ({
+              ...order,
+              courier: order.courierId && names.get(order.courierId),
+            })),
+            t,
+            csvSeparator(language)
+          ),
           t("Orders").toLowerCase()
         )
       } else {

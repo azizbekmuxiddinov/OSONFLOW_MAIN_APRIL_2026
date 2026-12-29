@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react"
 import { useMutation, useQuery } from "convex/react"
-import { ClipboardPasteIcon, PlusIcon } from "lucide-react"
+import { ClipboardPasteIcon, PlusIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { api } from "@workspace/backend/_generated/api"
+import { searchProducts } from "@workspace/backend/lib/shop"
 import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Switch } from "@workspace/ui/components/switch"
 
@@ -14,8 +16,14 @@ import {
   ConsolePage,
   ConsoleSearch,
 } from "@/modules/dashboard/ui/components/console"
-import { ImportSheet } from "@/modules/product-import/ui/components/import-sheet"
-import { ProductImportButton } from "@/modules/product-import/ui/components/product-import"
+import {
+  ImportSheet,
+  type ImportStart,
+} from "@/modules/product-import/ui/components/import-sheet"
+import {
+  ChannelImportButton,
+  ProductImportButton,
+} from "@/modules/product-import/ui/components/product-import"
 import { PageBar, ReportQuiet } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
@@ -24,14 +32,19 @@ import { errorText, useMoney } from "../../lib/money"
 import { DeliverySheet, type ShopSettings } from "../components/delivery-sheet"
 import { PasteSheet } from "../components/paste-sheet"
 import { ProductSheet, type ShopProduct } from "../components/product-sheet"
+import { MonthlyRow } from "../components/monthly-row"
+import { SaleList } from "../components/sale-list"
+import { SalePrice } from "../components/sale-price"
+import { SaleSheet } from "../components/sale-sheet"
 import { ProductPhoto } from "../components/shop-parts"
 import { ShopPageRow } from "../components/shop-page-row"
+import "../styles/orders.css"
 import "../styles/shop.css"
 
 const SEARCH_FROM = 8
 
 const ROW_GRID =
-  "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:px-6 md:grid-cols-[2.75rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_3rem]"
+  "grid grid-cols-[1rem_2.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-5 py-3 sm:px-6"
 
 /** How many are left, in words, and whether that is a problem. */
 const stockOf = (product: ShopProduct) => {
@@ -49,12 +62,15 @@ const stockOf = (product: ShopProduct) => {
 
 const ProductRow = ({
   product,
+  isChosen,
+  onChoose,
   onOpen,
 }: {
   product: ShopProduct
+  isChosen: boolean
+  onChoose: (isChosen: boolean) => void
   onOpen: () => void
 }) => {
-  const money = useMoney()
   const setActive = useMutation(api.private.products.setActive)
   const stock = stockOf(product)
 
@@ -63,6 +79,12 @@ const ProductRow = ({
       className={`shop-row ${ROW_GRID}`}
       data-muted={product.isActive ? undefined : ""}
     >
+      <Checkbox
+        aria-label={`Choose the product ${product.name}`}
+        checked={isChosen}
+        className="relative z-10"
+        onCheckedChange={(checked) => onChoose(checked === true)}
+      />
       <ProductPhoto className="shop-row-fade" url={product.imageUrl} />
       <button
         className="shop-row-open shop-row-fade min-w-0"
@@ -85,7 +107,7 @@ const ProductRow = ({
         ) : null}
       </button>
 
-      <p className="shop-row-fade col-start-2 min-w-0 truncate text-[0.8125rem] text-muted-foreground md:col-start-auto">
+      <p className="shop-row-fade col-start-3 min-w-0 truncate text-[0.8125rem] text-muted-foreground">
         {stock ? (
           <span className={stock === "Sold out" ? "text-destructive" : ""}>
             {stock}
@@ -108,13 +130,13 @@ const ProductRow = ({
           </span>
         )}
       </p>
-      <p className="shop-row-fade col-start-2 text-[0.9375rem] font-semibold tabular-nums md:col-start-auto md:text-right">
-        {money(product.price)}
+      <p className="shop-row-fade col-start-3 text-[0.9375rem] font-semibold tabular-nums">
+        <SalePrice product={product} />
       </p>
       <Switch
         aria-label="On sale"
         checked={product.isActive}
-        className="relative z-10 col-start-3 row-start-1 justify-self-end md:col-start-auto md:row-start-auto"
+        className="relative z-10 col-start-4 row-start-1 justify-self-end"
         onCheckedChange={(isActive) =>
           void setActive({ productId: product._id, isActive }).catch(
             (error: unknown) =>
@@ -180,7 +202,7 @@ const ProductsEmpty = ({
   onPaste,
 }: {
   onAdd: () => void
-  onImport: () => void
+  onImport: (from: "photos" | "channel") => void
   onPaste: () => void
 }) => (
   <section className="report-panel grid items-center gap-10 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
@@ -197,7 +219,8 @@ const ProductsEmpty = ({
           <PlusIcon data-icon="inline-start" />
           Add your first product
         </Button>
-        <ProductImportButton onClick={onImport} size="lg" />
+        <ChannelImportButton onClick={() => onImport("channel")} size="lg" />
+        <ProductImportButton onClick={() => onImport("photos")} size="lg" />
         <Button onClick={onPaste} size="lg" variant="secondary">
           Paste a list
         </Button>
@@ -219,31 +242,48 @@ export const ProductsView = () => {
   const [search, setSearch] = useState("")
   const [editing, setEditing] = useState<ShopProduct | "new" | null>(null)
   const [isPasting, setIsPasting] = useState(false)
-  const [isImporting, setIsImporting] = useState(false)
+  const [importing, setImporting] = useState<ImportStart | null>(null)
   const [isEditingDelivery, setIsEditingDelivery] = useState(false)
+  const [chosenIds, setChosenIds] = useState<ReadonlySet<string>>(new Set())
+  const [isStartingSale, setIsStartingSale] = useState(false)
 
   const wanted = search.trim().toLowerCase()
-  const shown = useMemo(
-    () =>
-      (shop?.products ?? []).filter(
-        (product) =>
-          !wanted ||
-          `${product.name} ${product.description ?? ""}`
-            .toLowerCase()
-            .includes(wanted)
-      ),
-    [shop?.products, wanted]
-  )
+  const shown = useMemo(() => {
+    const products = shop?.products ?? []
+
+    if (!wanted) {
+      return products
+    }
+
+    const exact = products.filter((product) =>
+      `${product.name} ${product.description ?? ""}`
+        .toLowerCase()
+        .includes(wanted)
+    )
+
+    return exact.length ? exact : searchProducts(products, wanted)
+  }, [shop?.products, wanted])
   const hasProducts = Boolean(shop?.products.length)
+  const chosen = (shop?.products ?? []).filter((product) =>
+    chosenIds.has(product._id)
+  )
+  const onSale = (shop?.products ?? []).filter(
+    (product) => product.regularPrice !== undefined
+  )
 
   return (
-    <ConsolePage>
+    <ConsolePage width="narrow">
       <div className="report flex flex-col gap-4">
         <PageBar
           actions={
             hasProducts ? (
               <>
-                <ProductImportButton onClick={() => setIsImporting(true)} />
+                <ChannelImportButton
+                  onClick={() => setImporting({ from: "channel" })}
+                />
+                <ProductImportButton
+                  onClick={() => setImporting({ from: "photos" })}
+                />
                 <Button onClick={() => setIsPasting(true)} variant="secondary">
                   <ClipboardPasteIcon data-icon="inline-start" />
                   Paste a list
@@ -267,7 +307,7 @@ export const ProductsView = () => {
         ) : !hasProducts ? (
           <ProductsEmpty
             onAdd={() => setEditing("new")}
-            onImport={() => setIsImporting(true)}
+            onImport={(from) => setImporting({ from })}
             onPaste={() => setIsPasting(true)}
           />
         ) : (
@@ -277,6 +317,15 @@ export const ProductsView = () => {
               settings={shop.settings}
             />
             <ShopPageRow />
+            <MonthlyRow
+              examplePrice={Math.max(
+                ...shop.products.map((product) => product.price)
+              )}
+              settings={shop.settings}
+            />
+            {onSale.length ? (
+              <SaleList onOpen={setEditing} products={onSale} />
+            ) : null}
             <section className="report-panel overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
                 <h2 className="report-section-title">
@@ -298,7 +347,16 @@ export const ProductsView = () => {
                 <ul>
                   {shown.map((product) => (
                     <ProductRow
+                      isChosen={chosenIds.has(product._id)}
                       key={product._id}
+                      onChoose={(isChosen) =>
+                        setChosenIds((current) => {
+                          const next = new Set(current)
+                          if (isChosen) next.add(product._id)
+                          else next.delete(product._id)
+                          return next
+                        })
+                      }
                       onOpen={() => setEditing(product)}
                       product={product}
                     />
@@ -308,6 +366,41 @@ export const ProductsView = () => {
                 <ReportQuiet>No product matches your search.</ReportQuiet>
               )}
             </section>
+            {chosen.length ? (
+              <div
+                aria-label="Chosen products"
+                className="order-bulk"
+                role="group"
+              >
+                <Button
+                  aria-label="Clear choice"
+                  onClick={() => setChosenIds(new Set())}
+                  size="icon-sm"
+                  variant="ghost"
+                >
+                  <XIcon />
+                </Button>
+                <p aria-live="polite" className="mr-auto text-sm font-semibold">
+                  {chosen.length === 1
+                    ? "1 product chosen"
+                    : `${chosen.length} products chosen`}
+                </p>
+                {chosen.length < shown.length ? (
+                  <Button
+                    onClick={() =>
+                      setChosenIds(new Set(shown.map((item) => item._id)))
+                    }
+                    size="sm"
+                    variant="ghost"
+                  >
+                    Choose all
+                  </Button>
+                ) : null}
+                <Button onClick={() => setIsStartingSale(true)} size="sm">
+                  Put on sale
+                </Button>
+              </div>
+            ) : null}
           </>
         )}
       </div>
@@ -318,8 +411,18 @@ export const ProductsView = () => {
           product={editing === "new" ? null : editing}
         />
       ) : null}
-      {isImporting ? (
-        <ImportSheet onClose={() => setIsImporting(false)} />
+      {importing ? (
+        <ImportSheet onClose={() => setImporting(null)} start={importing} />
+      ) : null}
+      {isStartingSale && chosen.length ? (
+        <SaleSheet
+          onClose={() => setIsStartingSale(false)}
+          onStarted={() => {
+            setIsStartingSale(false)
+            setChosenIds(new Set())
+          }}
+          products={chosen}
+        />
       ) : null}
       {isPasting ? <PasteSheet onClose={() => setIsPasting(false)} /> : null}
       {isEditingDelivery && shop ? (

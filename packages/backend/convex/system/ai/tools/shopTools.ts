@@ -20,6 +20,7 @@ import {
   describeQuote,
   formatSom,
   lastExchange,
+  namesOldPrice,
   nameBesidePhone,
   normalizePhone,
   phoneGiven,
@@ -39,6 +40,15 @@ import {
   customerRefusesBonus,
   mentionsBonus,
 } from "../../../lib/loyalty"
+import {
+  activeMonthly,
+  asksForSum,
+  mentionsMonthly,
+  monthlyPrices,
+  monthsNamed,
+  type MonthlyPrice,
+  type MonthlyTerms,
+} from "../../../lib/monthly"
 import type { ContactBonus } from "../../../lib/loyaltyStore"
 import type { PromoQuoteResult } from "../../promos"
 import type { Suggestion } from "../../shop"
@@ -54,6 +64,7 @@ export const FIND_PRODUCTS_TOOL = "find_products"
 export const PLACE_ORDER_TOOL = "place_order"
 export const CANCEL_ORDER_TOOL = "cancel_order"
 export const CHECK_CASHBACK_TOOL = "check_cashback"
+export const MONTHLY_TOOL = "monthly_prices"
 
 /** Prices and stock move, so an answer that used one of these is never reused. */
 export const SHOP_TOOL_NAMES = [
@@ -61,6 +72,7 @@ export const SHOP_TOOL_NAMES = [
   PLACE_ORDER_TOOL,
   CANCEL_ORDER_TOOL,
   CHECK_CASHBACK_TOOL,
+  MONTHLY_TOOL,
 ]
 
 /** An identical order this soon is the same one again; see system/shop.ts. */
@@ -82,9 +94,11 @@ export type ShopChatContext = {
     deliveryFee?: number
     freeDeliveryFrom?: number
     deliveryNote?: string
+    monthly?: MonthlyTerms
     updatedAt: number
   }
   productCount: number
+  hasSale?: boolean
   orders: ShopOrder[]
   /** Never shown to the model: only whether there are any, and the cache. */
   promoKeys: string[]
@@ -177,15 +191,27 @@ const useCashbackField = {
     ),
 }
 
+const monthlyField = {
+  monthly_months: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "Only if the customer asked to pay monthly: over how many months. 0 if they went back to cash."
+    ),
+}
+
 const fullOrderSchema = placeOrderSchema
   .extend(promoCodeField)
   .extend(useCashbackField)
+  .extend(monthlyField)
 
-/** Only a shop that has promo codes or cashback pays for the extra fields. */
+/** Only a shop that uses one of these pays for its extra field. */
 const orderSchemaFor = (shop: ShopChatContext) =>
   placeOrderSchema
     .extend(shop.promoKeys.length ? promoCodeField : {})
     .extend(shop.cashback?.hasBalance ? useCashbackField : {})
+    .extend(activeMonthly(shop.settings.monthly) ? monthlyField : {})
 
 export const loadChat = async (
   ctx: any,
@@ -220,12 +246,18 @@ const showQuote = (
     /** Their whole balance, when paying with cashback is still a question. */
     offerFrom?: number
     suggestion?: Suggestion
+    monthlyAsk?: MonthlyPrice
+    priceMoved?: boolean
   } = {}
 ) => {
   const speech = speechOf(customer.chat)
 
   if (speech) {
     return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Ask the customer to confirm.${sendThis(orderSentences(speech).askYes(quote, customer.phone, customer.address, extras))}`
+  }
+
+  if (extras.monthlyAsk) {
+    lead = `${lead} They asked to pay monthly (${extras.monthlyAsk.months} × ${formatSom(extras.monthlyAsk.perMonth)}): say a person from the shop agrees that with them separately, it is not confirmed, and the total here is the cash one.`
   }
 
   if (extras.offerFrom || extras.suggestion) {
@@ -240,23 +272,37 @@ export const buildShopTools = (
   shop: ShopChatContext,
   { withPhotos = true }: { withPhotos?: boolean } = {}
 ) => {
+  const monthlyTerms = activeMonthly(shop.settings.monthly)
   const tools: Record<string, any> = {
     [FIND_PRODUCTS_TOOL]: createTool({
       description:
         "Look up the shop's products: prices, sizes or variants, how many are left, photos.",
       inputSchema: productQuerySchema,
-      execute: async (ctx, args): Promise<string> =>
+      execute: async (ctx, args): Promise<string> => {
+        const chat =
+          shop.hasSale && ctx.threadId ? await loadChat(ctx, ctx.threadId) : []
+        const speech = speechOf(chat)
+        const saidSale = chat.some(
+          (line) => line.role === "assistant" && namesOldPrice(line.text)
+        )
+
         // Said here, where it is about to go wrong: knowing the balance, the
         // assistant took it off the price itself and forgot the delivery.
-        `${await ctx.runQuery((internal as any).system.shop.findProducts, {
-          organizationId,
-          query: args.query,
-          withPhotos,
-        })}${
-          shop.cashback?.hasBalance
-            ? `\n\nIf the customer is ordering, your next step is ${PLACE_ORDER_TOOL} with confirmed: false. Never write a total or a price with cashback that it did not give you.`
+        return `${await ctx.runQuery(
+          (internal as any).system.shop.findProducts,
+          {
+            organizationId,
+            query: args.query,
+            withPhotos,
+            ...(speech ? { speech } : {}),
+            ...(saidSale ? { saidSale } : {}),
+          }
+        )}${
+          shop.cashback?.hasBalance || shop.hasSale
+            ? `\n\nIf the customer is ordering, your next step is ${PLACE_ORDER_TOOL} with confirmed: false. Never write a total${shop.cashback?.hasBalance ? " or a price with cashback" : ""} that it did not give you.`
             : ""
-        }`,
+        }`
+      },
     }),
     [PLACE_ORDER_TOOL]: createTool({
       description:
@@ -317,18 +363,20 @@ export const buildShopTools = (
 
         const fullQuote = "quote" in priced ? priced.quote : null
         let quote = fullQuote
-        const suggestion =
-          "quote" in priced ? priced.suggestion : undefined
+        const suggestion = "quote" in priced ? priced.suggestion : undefined
         const noteTalk = async (said: {
           offeredBonus?: boolean
           declinedBonus?: boolean
           suggestedProductId?: string
         }) => {
-          await ctx.runMutation((internal as any).system.loyalty.noteOrderTalk, {
-            organizationId,
-            threadId: ctx.threadId,
-            ...said,
-          })
+          await ctx.runMutation(
+            (internal as any).system.loyalty.noteOrderTalk,
+            {
+              organizationId,
+              threadId: ctx.threadId,
+              ...said,
+            }
+          )
         }
         const codeProblem = "quote" in priced ? priced.codeProblem : undefined
         const shown = ("quote" in priced && priced.shown) || null
@@ -355,9 +403,30 @@ export const buildShopTools = (
           priced.bonus?.canUse
             ? priced.bonus
             : null
+        const said = chat
+          .filter((line) => line.role === "user")
+          .map((line) => line.text)
+        const wantsMonthly =
+          monthlyTerms !== null &&
+          args.monthly_months !== 0 &&
+          said.some(mentionsMonthly)
+        const monthlyMonths = wantsMonthly
+          ? (monthlyTerms.plans.find(
+              (plan) => plan.months === args.monthly_months
+            )?.months ?? monthsNamed(said, monthlyTerms.plans))
+          : null
+        const monthlyFor = (next: Quote) =>
+          monthlyMonths === null
+            ? undefined
+            : monthlyPrices(monthlyTerms, next.total - next.deliveryFee).find(
+                (item) => item.months === monthlyMonths
+              )
         // More than one total is about in this chat, so a yes has to be to the
-        // last one handed over.
-        const usesCodes = Boolean(promoCode || shown || bonus)
+        // last one handed over: with a code, with cashback, with a sale that
+        // can end meanwhile, or with sums a month.
+        const usesCodes = Boolean(
+          promoCode || shown || bonus || shop.hasSale || wantsMonthly
+        )
         const remember = async (next: Quote) => {
           if (usesCodes) {
             await ctx.runMutation(
@@ -396,11 +465,14 @@ export const buildShopTools = (
 
         if (!quote && !((args.confirmed || saidYes) && repeatedTotal)) {
           for (const { product } of items) {
-            await ctx.runMutation((internal as any).system.earnings.noteWanted, {
-              organizationId,
-              threadId: ctx.threadId,
-              product,
-            })
+            await ctx.runMutation(
+              (internal as any).system.earnings.noteWanted,
+              {
+                organizationId,
+                threadId: ctx.threadId,
+                product,
+              }
+            )
           }
 
           return `The order cannot be placed yet:\n- ${(priced as { problems: string[] }).problems.join("\n- ")}`
@@ -492,8 +564,22 @@ export const buildShopTools = (
             })
           }
 
-          return showQuote(next, lead, customer, { offerFrom, suggestion })
+          return showQuote(next, lead, customer, {
+            offerFrom,
+            suggestion,
+            monthlyAsk: monthlyFor(next),
+            priceMoved: isMoved(next),
+          })
         }
+        // A plain yes changes nothing in the order, so another total now is
+        // the shop's price that moved: a sale ended, or the owner changed it.
+        const isMoved = (next: Quote) =>
+          saidYes &&
+          !offerFrom &&
+          shown !== null &&
+          shown.promoCode === next.promoCode &&
+          shown.total !== next.total &&
+          customerSawTotal(shown.total, lastExchange(chat))
 
         const customer = { chat, phone: phone!, address }
         const agreedTotal = quote?.total ?? repeatedTotal!
@@ -546,6 +632,7 @@ export const buildShopTools = (
             note: args.note?.trim().slice(0, 500) || undefined,
             ...(promoCode ? { promoCode } : {}),
             ...(quote?.bonusUsed ? { useBonus: true } : {}),
+            ...(monthlyMonths !== null ? { monthlyMonths } : {}),
           }
         )
 
@@ -553,7 +640,7 @@ export const buildShopTools = (
 
         switch (result.status) {
           case "placed":
-            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, cash on delivery. Tell the customer it is accepted, with the order number.${sendThis(speech && orderSentences(speech).placed(result.number, result.total, result))}${!speech && result.bonusToEarn ? ` Once it is delivered they get ${formatSom(result.bonusToEarn)} of cashback.` : ""}`
+            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, ${result.monthlyAsk ? "in cash; paying monthly is NOT confirmed, a person from the shop will agree it with them" : "cash on delivery"}. Tell the customer it is accepted, with the order number.${sendThis(speech && orderSentences(speech).placed(result.number, result.total, result))}${!speech && result.bonusToEarn ? ` Once it is delivered they get ${formatSom(result.bonusToEarn)} of cashback.` : ""}`
           case "duplicate":
             return `This order was already placed as number ${result.number}. Nothing new was created. Tell the customer their order is accepted.`
           case "changed":
@@ -563,7 +650,11 @@ export const buildShopTools = (
               result.codeProblem
                 ? `${result.codeProblem} Tell the customer that. The price without it:`
                 : "The price has just changed.",
-              customer
+              customer,
+              {
+                monthlyAsk: monthlyFor(result.quote),
+                priceMoved: !result.codeProblem,
+              }
             )
           default:
             return `The order cannot be placed:\n- ${result.problems.join("\n- ")}`
@@ -605,6 +696,48 @@ export const buildShopTools = (
         }
 
         return `They have ${formatSom(bonus.balance)} of cashback. ${terms} Do not work out what an order would cost with it.${sendThis(speech && bonusSentences(speech).balance(bonus))}`
+      },
+    })
+  }
+
+  if (monthlyTerms) {
+    tools[MONTHLY_TOOL] = createTool({
+      description:
+        "What to answer about paying monthly (muddatli to'lov, nasiya, рассрочка): the shop's terms, and the sums for a product.",
+      inputSchema: z.object({
+        product: z
+          .string()
+          .optional()
+          .describe("The product's name exactly as listed, if one is meant"),
+        quantity: z.number().int().optional(),
+        asks_approval: z
+          .boolean()
+          .optional()
+          .describe(
+            "true when they ask if it is certain, approved, or a loan or credit"
+          ),
+      }),
+      execute: async (ctx, args): Promise<string> => {
+        const chat = ctx.threadId ? await loadChat(ctx, ctx.threadId) : []
+        const speech = speechOf(chat)
+        const last = chat[chat.length - 1]
+        // "Is it certain?" gets an answer of its own, "how much?" the sums.
+        const asksApproval =
+          args.asks_approval && !(last && asksForSum(last.text))
+        const answer: { text: string } | { problem: string } | null =
+          await ctx.runQuery((internal as any).system.shop.monthlyAnswer, {
+            organizationId,
+            ...(args.product?.trim() ? { product: args.product.trim() } : {}),
+            ...(args.quantity ? { quantity: args.quantity } : {}),
+            ...(asksApproval ? { asksApproval } : {}),
+            ...(speech ? { speech } : {}),
+          })
+
+        return !answer
+          ? "This shop does not offer paying monthly. Say so."
+          : "problem" in answer
+            ? answer.problem
+            : sendThis(answer.text).trim()
       },
     })
   }
@@ -669,7 +802,9 @@ const agoWords = (at: number, now: number) => {
 export const buildShopGuidance = (shop: ShopChatContext, now: number) => {
   const { deliveryFee, freeDeliveryFrom, deliveryNote } = shop.settings
   const delivery = [
-    deliveryFee ? `Delivery costs ${formatSom(deliveryFee)}` : "Delivery is free",
+    deliveryFee
+      ? `Delivery costs ${formatSom(deliveryFee)}`
+      : "Delivery is free",
     deliveryFee &&
     freeDeliveryFrom !== undefined &&
     deliveryFeeFor(freeDeliveryFrom, shop.settings) === 0
@@ -700,6 +835,14 @@ You can sell this shop's products in this chat (${shop.productCount} on the list
             ? ` Never take cashback off a price yourself: only **${PLACE_ORDER_TOOL}** works out that total, and offers the cashback too. Their answer to that offer goes in use_cashback; a no is only to the cashback, and the order goes on.`
             : ""
         }`
+      : ""
+  }${
+    shop.hasSale
+      ? `\n- For discounts and what is on sale (chegirma, aksiya, скидки, акции), call **${FIND_PRODUCTS_TOOL}** with that word. Nothing it does not name as on sale is.`
+      : ""
+  }${
+    activeMonthly(shop.settings.monthly)
+      ? `\n- If the customer asks about paying monthly (muddatli to'lov, nasiya, bo'lib to'lash, рассрочка, кредит), or whether it is certain or is a credit, call **${MONTHLY_TOOL}** every time and send what it gives. Never work out a sum, promise it, approve it, or say yourself that it is or is not a credit: a person of the shop agrees it. They can still order here; pass their months in monthly_months.`
       : ""
   }${
     orders.length

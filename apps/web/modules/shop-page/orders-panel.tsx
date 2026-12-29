@@ -4,6 +4,7 @@ import {
   formatShopPrice,
   SHOP_CART_COPY,
   SHOP_COPY,
+  SHOP_MONTHLY_COPY,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
 
@@ -52,6 +53,7 @@ const Order = ({
 }) => {
   const words = SHOP_CART_COPY[language]
   const price = (value: number) => formatShopPrice(value, language)
+  const monthlyWords = SHOP_MONTHLY_COPY[language]
 
   return (
     <article className="shop-order">
@@ -98,6 +100,11 @@ const Order = ({
           <span>{price(order.total)}</span>
         </li>
       </ul>
+      {order.monthlyAsk ? (
+        <p className="shop-note">
+          {`${monthlyWords.title}: ${monthlyWords.choice(order.monthlyAsk.months, price(order.monthlyAsk.perMonth))}. ${monthlyWords.asked(price(order.total))}`}
+        </p>
+      ) : null}
       <p className="shop-note">{`${words.deliverTo}: ${order.address}`}</p>
     </article>
   )
@@ -170,7 +177,9 @@ export const OrdersPanel = ({
         >
           {words.done}
         </button>
-        {placed ? <p className="shop-note">{words.payment}</p> : null}
+        {placed && !orders?.[0]?.monthlyAsk ? (
+          <p className="shop-note">{words.payment}</p>
+        ) : null}
       </div>
     </Panel>
   )

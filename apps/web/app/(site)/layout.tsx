@@ -3,7 +3,7 @@ import { ClerkProvider } from "@clerk/nextjs"
 import { IBM_Plex_Mono, Lora, Mukta } from "next/font/google"
 import localFont from "next/font/local"
 import "@workspace/ui/styles/globals.css"
-import "./globals.css"
+import "../globals.css"
 import { CookieConsent } from "@/components/cookie-consent"
 import { Providers } from "@/components/theme-provider"
 import { appPath } from "@/lib/urls"
@@ -79,7 +79,7 @@ const fontMono = IBM_Plex_Mono({
 })
 
 const fontDisplay = localFont({
-  src: "./fonts/ClashDisplay-Variable.woff2",
+  src: "../fonts/ClashDisplay-Variable.woff2",
   variable: "--font-display",
   display: "swap",
 })

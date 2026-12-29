@@ -9,6 +9,9 @@ import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import { Button } from "@workspace/ui/components/button"
 
+import { useCouriers, useGiveOut } from "@/modules/couriers/lib/use-couriers"
+import { GiveMenu } from "@/modules/couriers/ui/components/give-menu"
+
 import { errorText } from "../../lib/money"
 import type { Order } from "./order-sheet"
 import { PackingList } from "./packing-list"
@@ -32,8 +35,14 @@ export const OrderBulkBar = ({
   const undoMarkSent = useMutation(api.private.orderPacking.undoMarkSent)
   const [isSending, setIsSending] = useState(false)
   const [printing, setPrinting] = useState<Order[] | null>(null)
-  const canChooseAll =
-    chosen.length < Math.min(waiting.length, MAX_CHOSEN_ORDERS)
+  const { choices } = useCouriers()
+  const giveOut = useGiveOut()
+  const areOut = chosen.every((order) => order.status === "sent")
+  // More of the same: one tick on a new order never picks up those on the way.
+  const alike = waiting.filter((order) =>
+    chosen.some(({ status }) => status === order.status)
+  )
+  const canChooseAll = chosen.length < Math.min(alike.length, MAX_CHOSEN_ORDERS)
 
   const send = async () => {
     setIsSending(true)
@@ -65,6 +74,21 @@ export const OrderBulkBar = ({
     }
   }
 
+  const give = async (courier: (typeof choices)[number]) => {
+    setIsSending(true)
+
+    if (
+      await giveOut(
+        chosen.map((order) => order._id),
+        courier
+      )
+    ) {
+      onChoose([])
+    }
+
+    setIsSending(false)
+  }
+
   return (
     <>
       {chosen.length ? (
@@ -87,9 +111,7 @@ export const OrderBulkBar = ({
               <Button
                 onClick={() =>
                   onChoose(
-                    waiting
-                      .slice(0, MAX_CHOSEN_ORDERS)
-                      .map((order) => order._id)
+                    alike.slice(0, MAX_CHOSEN_ORDERS).map((order) => order._id)
                   )
                 }
                 size="sm"
@@ -108,14 +130,27 @@ export const OrderBulkBar = ({
             <PrinterIcon data-icon="inline-start" />
             Print packing list
           </Button>
-          <Button
-            className="grow lg:grow-0"
-            disabled={isSending}
-            onClick={() => void send()}
-            size="sm"
-          >
-            Mark as sent
-          </Button>
+          {choices.length ? (
+            <GiveMenu
+              choices={choices}
+              className="grow lg:grow-0"
+              disabled={isSending}
+              label={areOut ? "Change courier" : "Give to a courier"}
+              onGive={(courier) => void give(courier)}
+              onWithout={() => (areOut ? onChoose([]) : void send())}
+              size="sm"
+              without={areOut ? "Leave as it is" : "Send without a courier"}
+            />
+          ) : (
+            <Button
+              className="grow lg:grow-0"
+              disabled={isSending}
+              onClick={() => void send()}
+              size="sm"
+            >
+              Mark as sent
+            </Button>
+          )}
         </div>
       ) : null}
       {printing ? (

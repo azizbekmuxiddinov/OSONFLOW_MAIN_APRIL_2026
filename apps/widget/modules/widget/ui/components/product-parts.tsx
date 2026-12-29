@@ -1,6 +1,47 @@
 import { useState } from "react"
 import { ImageIcon } from "lucide-react"
+import {
+  formatShopPrice,
+  SHOP_MONTHLY_COPY,
+  shopPrice,
+  type ShopLanguage,
+} from "@workspace/ui/lib/shop-window"
 import { cn } from "@workspace/ui/lib/utils"
+
+/** What it costs now, and on sale what it cost before and until which day. */
+export const ProductPrice = ({
+  product,
+  language,
+}: {
+  product: {
+    price: number
+    regularPrice?: number | null
+    saleEndsAt?: number | null
+  }
+  language: ShopLanguage
+}) => {
+  const { price, was, until } = shopPrice(product, language)
+
+  return (
+    <>
+      {formatShopPrice(price, language)}
+      {was ? (
+        <>
+          {" "}
+          <s className="text-[0.86em] font-medium text-zinc-600">
+            <span className="sr-only">
+              {`${SHOP_MONTHLY_COPY[language].before}: `}
+            </span>
+            {formatShopPrice(was, language)}
+          </s>
+        </>
+      ) : null}
+      {until ? (
+        <span className="block text-xs font-medium text-zinc-600">{until}</span>
+      ) : null}
+    </>
+  )
+}
 
 /** A photo, or a quiet placeholder when there is none or it does not load. */
 export const ProductPhoto = ({

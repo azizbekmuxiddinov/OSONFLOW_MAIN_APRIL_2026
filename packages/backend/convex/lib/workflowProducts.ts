@@ -1,4 +1,6 @@
+import { salePriceIn } from "./chatSentences"
 import type { OrderUpdateLanguage } from "./orderUpdates"
+import { isDiscounted } from "./sale"
 import {
   isAvailable,
   normalizeWords,
@@ -164,7 +166,9 @@ const show = async (
   const cards = await Promise.all(
     found.map(async (product, index) => ({
       title: product.name,
-      description: moneyWords(words, product.price),
+      description: isDiscounted(product)
+        ? salePriceIn({ language, isCyrillicUzbek: false }, product)
+        : moneyWords(words, product.price),
       imageUrl: (await photoOf(product)) ?? "",
       alt: product.name,
       buttons: [picks[index]!],

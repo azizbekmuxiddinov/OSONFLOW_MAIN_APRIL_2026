@@ -9,7 +9,10 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { withReachableConvexUrls } from "@workspace/ui/lib/convex-url"
-import { formatShopPrice } from "@workspace/ui/lib/shop-window"
+import {
+  formatShopPrice,
+  SHOP_MONTHLY_COPY,
+} from "@workspace/ui/lib/shop-window"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   organizationIdAtom,
@@ -21,7 +24,7 @@ import {
   useShopCopy,
   type WidgetProduct,
 } from "../../hooks/use-shop"
-import { ProductPhoto } from "../components/product-parts"
+import { ProductPhoto, ProductPrice } from "../components/product-parts"
 import { WidgetFooter } from "../components/widget-footer"
 
 const PAGE_SIZE = 24
@@ -63,8 +66,8 @@ const ProductCard = ({
             </span>
           ) : null}
         </span>
-        <span className="shrink-0 text-sm font-bold text-zinc-950 tabular-nums">
-          {formatShopPrice(product.price, language)}
+        <span className="max-w-[55%] shrink-0 text-right text-sm font-bold text-zinc-950 tabular-nums">
+          <ProductPrice language={language} product={product} />
         </span>
       </button>
     )
@@ -85,7 +88,7 @@ const ProductCard = ({
         {product.name}
       </span>
       <span className="mt-1 text-sm font-bold text-zinc-950 tabular-nums">
-        {formatShopPrice(product.price, language)}
+        <ProductPrice language={language} product={product} />
       </span>
       {!product.available || product.left ? (
         <span className="mt-0.5 text-xs text-zinc-500">
@@ -192,7 +195,7 @@ const ProductDetails = ({
           {product.name}
         </h1>
         <p className="mt-1 text-lg font-bold text-zinc-950 tabular-nums">
-          {formatShopPrice(product.price, language)}
+          <ProductPrice language={language} product={product} />
         </p>
         {isGone || !product.available || left ? (
           <p className="mt-1 text-[13px] text-zinc-600" role="status">
@@ -202,6 +205,25 @@ const ProductDetails = ({
                 ? copy.left(left!)
                 : copy.soldOut}
           </p>
+        ) : null}
+
+        {product.monthly?.length && !isGone && product.available ? (
+          <section className="mt-3 text-[13px] text-zinc-600">
+            <h2 className="font-semibold text-zinc-950">
+              {SHOP_MONTHLY_COPY[language].title}
+            </h2>
+            <ul className="mt-0.5 tabular-nums">
+              {product.monthly.map((item) => (
+                <li key={item.months}>
+                  {`${SHOP_MONTHLY_COPY[language].line(item.months)}: ${SHOP_MONTHLY_COPY[language].each(formatShopPrice(item.perMonth, language))}`}
+                </li>
+              ))}
+            </ul>
+            {current?.monthlyNote ? (
+              <p className="mt-1 whitespace-pre-line">{current.monthlyNote}</p>
+            ) : null}
+            <p className="mt-1">{SHOP_MONTHLY_COPY[language].honest}</p>
+          </section>
         ) : null}
 
         {product.options.length > 0 && !isGone ? (
@@ -275,8 +297,8 @@ const ProductDetails = ({
                     <span className="min-w-0 flex-1 text-sm font-medium break-words text-zinc-950">
                       {item.name}
                     </span>
-                    <span className="shrink-0 text-sm font-bold text-zinc-950 tabular-nums">
-                      {formatShopPrice(item.price, language)}
+                    <span className="max-w-[55%] shrink-0 text-right text-sm font-bold text-zinc-950 tabular-nums">
+                      <ProductPrice language={language} product={item} />
                     </span>
                   </button>
                 </li>

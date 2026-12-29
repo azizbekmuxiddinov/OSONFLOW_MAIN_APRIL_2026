@@ -116,6 +116,10 @@
     line-height: 1.4;
   }
 
+  .order-print section + section {
+    break-before: page;
+  }
+
   .order-print header {
     display: flex;
     align-items: baseline;

@@ -1,6 +1,7 @@
 import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
 import { dayInTashkent, prizesLeft } from "./offers"
+import { priceNow } from "./sale"
 import { isAvailable } from "./shop"
 import { getShopSettings } from "./shopStore"
 import { productsOnSale } from "./shopWindow"
@@ -92,7 +93,7 @@ export const offerParts = async (ctx: Ctx, offer: Doc<"siteOffers">) => {
   return {
     product:
       product?.organizationId === offer.organizationId && product.isActive
-        ? product
+        ? priceNow(product)
         : null,
     promo: promo?.organizationId === offer.organizationId ? promo : null,
   }

@@ -115,7 +115,9 @@ export const DraftRow = ({
                   : "font-medium"
               )}
             >
-              {note}
+              {!draft.problem && needs === "price" && draft.priceNote
+                ? `Write the price. The post says “${draft.priceNote}”`
+                : note}
             </p>
           ) : draft.priceText ? (
             <p className="text-[0.8125rem] leading-snug text-muted-foreground">

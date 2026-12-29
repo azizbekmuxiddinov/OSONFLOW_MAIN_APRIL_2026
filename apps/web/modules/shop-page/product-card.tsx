@@ -7,11 +7,14 @@ import {
   formatShopPrice,
   SHOP_CART_COPY,
   SHOP_COPY,
+  SHOP_MONTHLY_COPY,
+  smallestMonthly,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
 
 import type { ShopPageProduct } from "./data"
 import { Photo } from "./photo"
+import { PriceTag } from "./price-tag"
 import { Stepper } from "./stepper"
 import { MAX_OF_ONE, type ShopCart } from "./use-shop-cart"
 
@@ -123,6 +126,7 @@ export const ProductCard = ({
   const hasSizes = product.options.length > 0
   const quantity = hasSizes ? 0 : cart.quantityOf(product.id)
   const canBuy = canOrder && product.available
+  const monthly = smallestMonthly(product.monthly)
 
   const buy = !canBuy ? null : quantity > 0 ? (
     <Stepper
@@ -197,13 +201,21 @@ export const ProductCard = ({
           {product.name}
         </button>
         <p className="shop-card-price">
-          {formatShopPrice(product.price, language)}
+          <PriceTag language={language} product={product} />
           {!product.available || product.left ? (
             <span>
               {product.available ? copy.left(product.left!) : copy.soldOut}
             </span>
           ) : null}
         </p>
+        {monthly && product.available ? (
+          <p className="shop-card-monthly">
+            {SHOP_MONTHLY_COPY[language].from(
+              formatShopPrice(monthly.perMonth, language),
+              monthly.months
+            )}
+          </p>
+        ) : null}
       </div>
       {isBoard ? (
         <>

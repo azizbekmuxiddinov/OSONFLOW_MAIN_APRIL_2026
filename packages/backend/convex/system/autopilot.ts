@@ -41,6 +41,7 @@ import {
   resolveProduct,
   type Quote,
 } from "../lib/shop"
+import { priceNow } from "../lib/sale"
 import { getShopSettings, listContactOrders } from "../lib/shopStore"
 import { supportAgent } from "./ai/agents/supportAgent"
 import { getCurrentIntegrationId } from "./broadcasts"
@@ -847,7 +848,7 @@ export const tellWaiting = internalMutation({
             kind: "back_in_stock",
             name: contact.name,
             product: label,
-            price: product.price,
+            price: priceNow(product).price,
           }),
       })
 

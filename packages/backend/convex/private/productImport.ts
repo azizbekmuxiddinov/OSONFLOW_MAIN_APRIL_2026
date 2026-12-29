@@ -3,7 +3,7 @@ import { ConvexError, v } from "convex/values"
 import { z } from "zod"
 import { internal } from "../_generated/api"
 import type { Doc } from "../_generated/dataModel"
-import { action } from "../_generated/server"
+import { action, type ActionCtx } from "../_generated/server"
 import { fetchPost, fetchPostPicture } from "../lib/instagramApi"
 import { getOpenAIChatModelFromSecretValue } from "../lib/openai"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
@@ -63,8 +63,122 @@ const isJpeg = (data: ArrayBuffer) => {
 
 /**
  * Proposes products for a few photos at a time. Nothing is saved here: the
- * owner checks every row, and adds them the way any product is added.
+ * owner checks every one, and adds them the way any product is added.
  */
+export const readPhotosForOrganization = async (
+  ctx: ActionCtx,
+  orgId: string,
+  photos: { data: ArrayBuffer; caption?: string }[]
+): Promise<ProductDraft[]> => {
+  if (
+    photos.length === 0 ||
+    photos.length > PHOTOS_PER_CALL ||
+    photos.some(
+      ({ data }) =>
+        data.byteLength < 100 ||
+        data.byteLength > MAX_READ_BYTES ||
+        !isJpeg(data)
+    )
+  ) {
+    throw invalid("Those photos couldn't be opened. Try others.")
+  }
+
+  const isAllowed = await ctx.runMutation(
+    internal.system.productImport.takeAllowance,
+    { organizationId: orgId, photos: photos.length }
+  )
+
+  if (!isAllowed) {
+    throw new ConvexError({
+      code: "RATE_LIMITED",
+      message:
+        "That's 100 photos today, the most we read in a day. Go on tomorrow, or add products by hand.",
+    })
+  }
+
+  const [language, plugin] = await Promise.all([
+    ctx.runQuery(internal.system.productImport.getShopLanguage, {
+      organizationId: orgId,
+    }),
+    ctx.runQuery(internal.system.plugins.getByOrganizationIdAndService, {
+      organizationId: orgId,
+      service: "openai_realtime",
+    }) as Promise<{ secretValue?: string } | null>,
+  ])
+  const captions = photos.map(({ caption }) => clean(caption ?? "", 600))
+  const { object } = await generateObject({
+    model: getOpenAIChatModelFromSecretValue(
+      plugin?.secretValue,
+      PHOTO_MODEL
+    ),
+    schema: productsSchema,
+    maxOutputTokens: 220 * photos.length + 100,
+    temperature: 0,
+    system: instructions(language),
+    messages: [
+      {
+        role: "user",
+        content: photos.flatMap(({ data }, index) => [
+          {
+            type: "text" as const,
+            text: captions[index]
+              ? `Photo ${index + 1}. Its caption: «${captions[index]}»`
+              : `Photo ${index + 1}. No caption.`,
+          },
+          {
+            type: "image" as const,
+            image: new Uint8Array(data),
+            mediaType: "image/jpeg",
+          },
+        ]),
+      },
+    ],
+  }).catch((error: unknown) => {
+    console.error("Product photos could not be read", error)
+    throw new ConvexError({
+      code: "READ_FAILED",
+      message: "The photos couldn't be read this time. Try again.",
+    })
+  })
+
+  const used = new Set<number>()
+
+  return object.products.flatMap((product) => {
+    const shown = product.photos
+      .map((number) => number - 1)
+      .filter(
+        (index) => index in photos && !used.has(index) && used.add(index)
+      )
+    const name = sentence(clean(product.name, 120))
+
+    if (shown.length === 0 || !name) {
+      return []
+    }
+
+    const priceText = clean(product.price_text ?? "", 60)
+    const caption = shown.map((index) => captions[index]).join(" ")
+    const price =
+      product.price_from === "photo" ||
+      (product.price_from === "caption" && isWrittenIn(priceText, caption))
+        ? readPrice(priceText)
+        : undefined
+
+    return [
+      {
+        photos: shown,
+        name,
+        description: sentence(clean(product.description, 300)),
+        ...(price ? { price, priceText } : {}),
+        sizes: Array.from(
+          new Set(
+            product.sizes.map((size) => clean(size, 40)).filter(Boolean)
+          )
+        ).slice(0, 30),
+      },
+    ]
+  })
+}
+
 export const readPhotos = action({
   args: {
     photos: v.array(
@@ -73,115 +187,8 @@ export const readPhotos = action({
   },
   handler: async (ctx, args): Promise<ProductDraft[]> => {
     const { orgId } = await requireOrganizationIdentity(ctx)
-    const { photos } = args
 
-    if (
-      photos.length === 0 ||
-      photos.length > PHOTOS_PER_CALL ||
-      photos.some(
-        ({ data }) =>
-          data.byteLength < 100 ||
-          data.byteLength > MAX_READ_BYTES ||
-          !isJpeg(data)
-      )
-    ) {
-      throw invalid("Those photos couldn't be opened. Try others.")
-    }
-
-    const isAllowed = await ctx.runMutation(
-      internal.system.productImport.takeAllowance,
-      { organizationId: orgId, photos: photos.length }
-    )
-
-    if (!isAllowed) {
-      throw new ConvexError({
-        code: "RATE_LIMITED",
-        message:
-          "That's 100 photos today, the most we read in a day. Go on tomorrow, or add products by hand.",
-      })
-    }
-
-    const [language, plugin] = await Promise.all([
-      ctx.runQuery(internal.system.productImport.getShopLanguage, {
-        organizationId: orgId,
-      }),
-      ctx.runQuery(internal.system.plugins.getByOrganizationIdAndService, {
-        organizationId: orgId,
-        service: "openai_realtime",
-      }) as Promise<{ secretValue?: string } | null>,
-    ])
-    const captions = photos.map(({ caption }) => clean(caption ?? "", 600))
-    const { object } = await generateObject({
-      model: getOpenAIChatModelFromSecretValue(
-        plugin?.secretValue,
-        PHOTO_MODEL
-      ),
-      schema: productsSchema,
-      maxOutputTokens: 220 * photos.length + 100,
-      temperature: 0,
-      system: instructions(language),
-      messages: [
-        {
-          role: "user",
-          content: photos.flatMap(({ data }, index) => [
-            {
-              type: "text" as const,
-              text: captions[index]
-                ? `Photo ${index + 1}. Its caption: «${captions[index]}»`
-                : `Photo ${index + 1}. No caption.`,
-            },
-            {
-              type: "image" as const,
-              image: new Uint8Array(data),
-              mediaType: "image/jpeg",
-            },
-          ]),
-        },
-      ],
-    }).catch((error: unknown) => {
-      console.error("Product photos could not be read", error)
-      throw new ConvexError({
-        code: "READ_FAILED",
-        message: "The photos couldn't be read this time. Try again.",
-      })
-    })
-
-    const used = new Set<number>()
-
-    return object.products.flatMap((product) => {
-      const shown = product.photos
-        .map((number) => number - 1)
-        .filter(
-          (index) => index in photos && !used.has(index) && used.add(index)
-        )
-      const name = sentence(clean(product.name, 120))
-
-      if (shown.length === 0 || !name) {
-        return []
-      }
-
-      const priceText = clean(product.price_text ?? "", 60)
-      const caption = shown.map((index) => captions[index]).join(" ")
-      const price =
-        product.price_from === "photo" ||
-        (product.price_from === "caption" && isWrittenIn(priceText, caption))
-          ? readPrice(priceText)
-          : undefined
-
-      return [
-        {
-          photos: shown,
-          name,
-          description: sentence(clean(product.description, 300)),
-          ...(price ? { price, priceText } : {}),
-          sizes: Array.from(
-            new Set(
-              product.sizes.map((size) => clean(size, 40)).filter(Boolean)
-            )
-          ).slice(0, 30),
-        },
-      ]
-    })
+    return await readPhotosForOrganization(ctx, orgId, args.photos)
   },
 })
 

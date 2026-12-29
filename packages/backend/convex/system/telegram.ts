@@ -18,6 +18,7 @@ import {
 import { widgetGreeting } from "../lib/widgetGreeting"
 import { checkRateLimit } from "../lib/rateLimits"
 import { carryBroadcastIntoThread } from "../lib/broadcastContext"
+import { carryChannelVisit, telegramVisitor } from "../lib/channelHooks"
 import {
   VOICE_NOTE_PLACEHOLDER,
   downloadTelegramAudio,
@@ -633,6 +634,11 @@ export const getOrCreateTelegramConversation = internalMutation({
     })
 
     await carryBroadcastIntoThread(ctx, { contactSessionId, threadId })
+    await carryChannelVisit(ctx, {
+      organizationId: integration.organizationId,
+      visitor: telegramVisitor(args.integrationId, args.chatId),
+      threadId,
+    })
 
     await ctx.db.patch(telegramContact._id, {
       activeConversationId: conversationId,
@@ -729,6 +735,38 @@ export const handleIncomingUpdate: any = internalAction({
           : null
 
       return url ? shopKeyboard(url, language) : undefined
+    }
+
+    // The button under a post in the shop's channel: straight to the product.
+    if (text?.startsWith("/start p_")) {
+      const card = await ctx.runMutation(
+        internal.system.channelPosts.openInChat,
+        {
+          organizationId: integrationForUpdate.organizationId,
+          integrationId: args.integrationId,
+          chatId: chatIdString,
+          start: text.slice("/start ".length).trim(),
+          languageCode: message?.from?.language_code,
+        }
+      )
+
+      if (card) {
+        if (card.photo) {
+          await sendTelegramPhoto({
+            botToken: integrationForUpdate.botToken,
+            chatId: chatIdString,
+            photo: card.photo,
+          })
+        }
+
+        await sendTelegramMessage({
+          botToken: integrationForUpdate.botToken,
+          chatId: chatIdString,
+          text: card.text,
+        })
+
+        return { handled: true }
+      }
     }
 
     if (text?.startsWith("/start")) {

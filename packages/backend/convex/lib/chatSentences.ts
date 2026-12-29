@@ -4,6 +4,8 @@ import {
   detectOrderUpdateLanguage,
   type OrderUpdateLanguage,
 } from "./orderUpdates"
+import type { MonthlyPrice, MonthlyTerms } from "./monthly"
+import { lastSaleDay } from "./sale"
 import { describeLine, groupDigits, type ChatLine, type Quote } from "./shop"
 
 /**
@@ -13,7 +15,7 @@ import { describeLine, groupDigits, type ChatLine, type Quote } from "./shop"
  * word them itself it mixed up services, prices, weekdays and years.
  */
 
-type Speech = { language: OrderUpdateLanguage; isCyrillicUzbek: boolean }
+export type Speech = { language: OrderUpdateLanguage; isCyrillicUzbek: boolean }
 
 /** Null for a language there are no sentences in: the assistant words it then. */
 export const speechOf = (chat: ChatLine[]): Speech | null => {
@@ -113,6 +115,168 @@ export const dayIn = (speech: Speech, day: string) => {
   const text = `${dateIn(speech.language, day)} (${WEEKDAYS[speech.language][weekdayOf(day) - 1]})`
 
   return speech.isCyrillicUzbek ? toCyrillic(text) : text
+}
+
+/** "890 000 so'm o'rniga 690 000 so'm, 5-yanvargacha" */
+export const salePriceIn = (
+  speech: Speech,
+  sale: { price: number; regularPrice: number; saleEndsAt?: number }
+) =>
+  say(
+    speech,
+    {
+      uz: `{was} o'rniga {now}${sale.saleEndsAt ? ", {day}gacha" : ""}`,
+      ru: `{now} вместо {was}${sale.saleEndsAt ? ", до {day} включительно" : ""}`,
+      en: `{now} instead of {was}${sale.saleEndsAt ? ", until {day}" : ""}`,
+    },
+    {
+      was: moneyIn(speech, sale.regularPrice),
+      now: moneyIn(speech, sale.price),
+      day: sale.saleEndsAt
+        ? dateOnly(speech, lastSaleDay(sale.saleEndsAt))
+        : "",
+    }
+  )
+
+/** "What's on sale?" answered whole. */
+export const saleListIn = (
+  speech: Speech,
+  products: Array<{
+    name: string
+    price: number
+    regularPrice: number
+    saleEndsAt?: number
+  }>
+) =>
+  [
+    say(
+      speech,
+      products.length
+        ? {
+            uz: "Hozir chegirmada:",
+            ru: "Сейчас со скидкой:",
+            en: "On sale now:",
+          }
+        : {
+            uz: "Chegirmadagi mahsulotlar hozircha tugagan.",
+            ru: "Товары со скидкой сейчас закончились.",
+            en: "Everything on sale is sold out for now.",
+          }
+    ),
+    ...products.map(
+      (product) => `- ${product.name}: ${salePriceIn(speech, product)}`
+    ),
+  ].join("\n")
+
+/**
+ * Paying monthly on the shop's own terms. Never a promise: every answer says
+ * that a person of the shop agrees it.
+ */
+export const monthlySentences = (speech: Speech) => {
+  const line = ({ months, perMonth }: MonthlyPrice) =>
+    say(
+      speech,
+      {
+        uz: "{months} oy: oyiga {perMonth} (jami {total})",
+        ru: "{months} мес.: {perMonth} в месяц (всего {total})",
+        en: "{months} months: {perMonth} a month ({total} in all)",
+      },
+      {
+        months: String(months),
+        perMonth: moneyIn(speech, perMonth),
+        total: moneyIn(speech, perMonth * months),
+      }
+    )
+  const lead = say(speech, {
+    uz: "Do'kon muddatli to'lashni taklif qiladi.",
+    ru: "Магазин предлагает оплату по месяцам.",
+    en: "The shop offers paying monthly.",
+  })
+  const close = say(speech, {
+    uz: "Bu bo'yicha do'kon xodimi siz bilan alohida kelishadi, shu chatda tasdiqlanmaydi.",
+    ru: "Это с вами отдельно согласует сотрудник магазина, в чате это не подтверждается.",
+    en: "A person from the shop agrees this with you separately; it is not confirmed in this chat.",
+  })
+  const from = (minOrder: number | undefined) =>
+    minOrder
+      ? say(
+          speech,
+          {
+            uz: "Muddatli to'lash {min} va undan qimmat xaridlar uchun.",
+            ru: "Оплата по месяцам доступна для покупок от {min}.",
+            en: "Paying monthly is for purchases from {min}.",
+          },
+          { min: moneyIn(speech, minOrder) }
+        )
+      : ""
+  const write = (parts: string[]) => parts.filter(Boolean).join("\n")
+
+  return {
+    /** What these goods would cost monthly. */
+    prices: (
+      goods: { name: string; cash: number; prices: MonthlyPrice[] },
+      terms: MonthlyTerms
+    ) =>
+      write([
+        say(
+          speech,
+          {
+            uz: "{name}: naqd narxi {cash}.",
+            ru: "{name}: цена наличными {cash}.",
+            en: "{name}: {cash} in cash.",
+          },
+          { name: goods.name, cash: moneyIn(speech, goods.cash) }
+        ),
+        ...(goods.prices.length
+          ? [
+              say(speech, {
+                uz: "Muddatli to'lasangiz:",
+                ru: "Если платить по месяцам:",
+                en: "Paying monthly:",
+              }),
+              ...goods.prices.map(line),
+            ]
+          : [from(terms.minOrder)]),
+        ...(goods.prices.length ? [terms.note ?? "", close] : []),
+      ]),
+    /** "Will I get it?", "is it a loan?": only a person can answer that. */
+    approval: (terms: MonthlyTerms) =>
+      write([
+        say(speech, {
+          uz: "Buni shu chatda tasdiqlab bera olmayman: muddatli to'lashning shartlari va qanday rasmiylashtirilishini do'kon xodimi aytadi.",
+          ru: "Подтвердить это в чате нельзя: условия оплаты по месяцам и то, как она оформляется, скажет сотрудник магазина.",
+          en: "This can't be confirmed in the chat: a person from the shop will tell you the terms of paying monthly and how it is arranged.",
+        }),
+        terms.note ?? "",
+        say(speech, {
+          uz: "Buyurtma qoldirsangiz, u siz bilan bog'lanadi.",
+          ru: "Оставьте заказ, и он с вами свяжется.",
+          en: "Leave an order and they will contact you.",
+        }),
+      ]),
+    /** Asked in general, with no product named. */
+    terms: (terms: MonthlyTerms) =>
+      write([
+        lead,
+        say(
+          speech,
+          {
+            uz: "Muddatlar: {months} oy.",
+            ru: "Сроки: {months} мес.",
+            en: "Over {months} months.",
+          },
+          { months: terms.plans.map(({ months }) => months).join(", ") }
+        ),
+        from(terms.minOrder),
+        terms.note ?? "",
+        close,
+        say(speech, {
+          uz: "Qaysi mahsulot uchun hisoblab beray?",
+          ru: "Для какого товара посчитать?",
+          en: "Which product shall I work it out for?",
+        }),
+      ]),
+  }
 }
 
 type Slot = { service: string; start: number; minutes: number; price?: number }
@@ -229,14 +393,14 @@ export const orderSentences = (speech: Speech) => ({
     quote: Quote,
     phone: string,
     address: string,
-    { offerFrom, suggestion }: AskYesExtras = {}
+    { offerFrom, suggestion, monthlyAsk, priceMoved }: AskYesExtras = {}
   ) =>
     say(
       speech,
       {
-        uz: `Buyurtmangiz:\n{lines}\n${quote.discount === undefined ? "" : "Chegirma ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Keshbek: -{bonus}\n" : ""}Yetkazib berish: ${quote.deliveryFee ? "{delivery}" : "bepul"}\nJami: {total}, to'lov naqd, yetkazib berilganda.\nManzil: {address}\nTelefon: {phone}\n${suggestion ? "Bunga {extra} ham mos keladi ({extraPrice}). Kerak bo'lsa, yozing.\n" : ""}${offerFrom ? `Sizda {balance} keshbek bor. ${offerFrom === quote.bonusUsed ? "Uni ishlatsangiz" : "Shu buyurtmada {bonus} ishlatsangiz"}, {withBonus} to'laysiz.\nKeshbek bilan rasmiylashtiraymi?` : "Tasdiqlaysizmi?"}`,
-        ru: `Ваш заказ:\n{lines}\n${quote.discount === undefined ? "" : "Скидка ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Кэшбэк: -{bonus}\n" : ""}Доставка: ${quote.deliveryFee ? "{delivery}" : "бесплатно"}\nИтого: {total}, оплата наличными при получении.\nАдрес: {address}\nТелефон: {phone}\n${suggestion ? "К этому подойдёт {extra} ({extraPrice}). Если нужно, напишите.\n" : ""}${offerFrom ? `У вас есть кэшбэк: {balance}. ${offerFrom === quote.bonusUsed ? "С ним" : "На этот заказ можно потратить {bonus}, тогда"} к оплате будет {withBonus}.\nОформить с кэшбэком?` : "Оформляем?"}`,
-        en: `Your order:\n{lines}\n${quote.discount === undefined ? "" : "Discount ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Cashback: -{bonus}\n" : ""}Delivery: ${quote.deliveryFee ? "{delivery}" : "free"}\nTotal: {total}, cash on delivery.\nAddress: {address}\nPhone: {phone}\n${suggestion ? "{extra} goes well with this ({extraPrice}). If you'd like it, just say so.\n" : ""}${offerFrom ? `You have {balance} of cashback. ${offerFrom === quote.bonusUsed ? "With it" : "You can use {bonus} on this order, and then"} you pay {withBonus}.\nShall I place it with the cashback?` : "Shall I place it?"}`,
+        uz: `${priceMoved ? "Hozirgina narx o'zgardi, yangi jami quyida.\n" : ""}Buyurtmangiz:\n{lines}\n${quote.discount === undefined ? "" : "Chegirma ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Keshbek: -{bonus}\n" : ""}Yetkazib berish: ${quote.deliveryFee ? "{delivery}" : "bepul"}\n${monthlyAsk ? "Jami naqd narxi: {total}.\nSiz muddatli to'lashni so'radingiz: {months} oy, oyiga {perMonth}. Buni do'kon xodimi siz bilan alohida kelishadi." : "Jami: {total}, to'lov naqd, yetkazib berilganda."}\nManzil: {address}\nTelefon: {phone}\n${suggestion ? "Bunga {extra} ham mos keladi ({extraPrice}). Kerak bo'lsa, yozing.\n" : ""}${offerFrom ? `Sizda {balance} keshbek bor. ${offerFrom === quote.bonusUsed ? "Uni ishlatsangiz" : "Shu buyurtmada {bonus} ishlatsangiz"}, {withBonus} to'laysiz.\nKeshbek bilan rasmiylashtiraymi?` : "Tasdiqlaysizmi?"}`,
+        ru: `${priceMoved ? "Цена только что изменилась, новая сумма ниже.\n" : ""}Ваш заказ:\n{lines}\n${quote.discount === undefined ? "" : "Скидка ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Кэшбэк: -{bonus}\n" : ""}Доставка: ${quote.deliveryFee ? "{delivery}" : "бесплатно"}\n${monthlyAsk ? "Итого наличными: {total}.\nВы просите оплату по месяцам: {months} мес. по {perMonth}. Это с вами отдельно согласует сотрудник магазина." : "Итого: {total}, оплата наличными при получении."}\nАдрес: {address}\nТелефон: {phone}\n${suggestion ? "К этому подойдёт {extra} ({extraPrice}). Если нужно, напишите.\n" : ""}${offerFrom ? `У вас есть кэшбэк: {balance}. ${offerFrom === quote.bonusUsed ? "С ним" : "На этот заказ можно потратить {bonus}, тогда"} к оплате будет {withBonus}.\nОформить с кэшбэком?` : "Оформляем?"}`,
+        en: `${priceMoved ? "The price has just changed, the new total is below.\n" : ""}Your order:\n{lines}\n${quote.discount === undefined ? "" : "Discount ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Cashback: -{bonus}\n" : ""}Delivery: ${quote.deliveryFee ? "{delivery}" : "free"}\n${monthlyAsk ? "Total in cash: {total}.\nYou asked to pay monthly: {months} months, {perMonth} a month. A person from the shop agrees this with you separately." : "Total: {total}, cash on delivery."}\nAddress: {address}\nPhone: {phone}\n${suggestion ? "{extra} goes well with this ({extraPrice}). If you'd like it, just say so.\n" : ""}${offerFrom ? `You have {balance} of cashback. ${offerFrom === quote.bonusUsed ? "With it" : "You can use {bonus} on this order, and then"} you pay {withBonus}.\nShall I place it with the cashback?` : "Shall I place it?"}`,
       },
       {
         lines: quote.lines
@@ -259,6 +423,8 @@ export const orderSentences = (speech: Speech) => ({
         balance: moneyIn(speech, offerFrom ?? 0),
         bonus: moneyIn(speech, quote.bonusUsed ?? 0),
         withBonus: moneyIn(speech, quote.total),
+        months: String(monthlyAsk?.months ?? ""),
+        perMonth: moneyIn(speech, monthlyAsk?.perMonth ?? 0),
       }
     ),
   /** Asked together with the address, before there is a total to agree to. */
@@ -275,20 +441,30 @@ export const orderSentences = (speech: Speech) => ({
   placed: (
     number: number,
     total: number,
-    { bonusUsed, bonusToEarn }: { bonusUsed?: number; bonusToEarn?: number } = {}
+    {
+      bonusUsed,
+      bonusToEarn,
+      monthlyAsk,
+    }: {
+      bonusUsed?: number
+      bonusToEarn?: number
+      monthlyAsk?: MonthlyPrice
+    } = {}
   ) =>
     say(
       speech,
       {
-        uz: `Buyurtmangiz qabul qilindi. Raqami: {number}. Jami {total}, to'lov naqd, yetkazib berilganda.${bonusUsed ? " {used} keshbekdan to'landi." : ""}${bonusToEarn ? " Buyurtma yetkazib berilgach, sizga {earn} keshbek qo'shiladi." : ""}`,
-        ru: `Ваш заказ принят. Номер: {number}. Итого {total}, оплата наличными при получении.${bonusUsed ? " Кэшбэком оплачено {used}." : ""}${bonusToEarn ? " После доставки вам начислим {earn} кэшбэка." : ""}`,
-        en: `Your order is accepted. Number: {number}. Total {total}, cash on delivery.${bonusUsed ? " {used} was paid with cashback." : ""}${bonusToEarn ? " Once it is delivered, you get {earn} of cashback." : ""}`,
+        uz: `Buyurtmangiz qabul qilindi. Raqami: {number}. ${monthlyAsk ? "Jami naqd narxi {total}. Muddatli to'lash ({months} oy, oyiga {perMonth}) hali tasdiqlanmagan, do'kon xodimi siz bilan bog'lanib kelishadi." : "Jami {total}, to'lov naqd, yetkazib berilganda."}${bonusUsed ? " {used} keshbekdan to'landi." : ""}${bonusToEarn ? " Buyurtma yetkazib berilgach, sizga {earn} keshbek qo'shiladi." : ""}`,
+        ru: `Ваш заказ принят. Номер: {number}. ${monthlyAsk ? "Итого наличными {total}. Оплата по месяцам ({months} мес. по {perMonth}) пока не подтверждена, сотрудник магазина свяжется с вами и всё согласует." : "Итого {total}, оплата наличными при получении."}${bonusUsed ? " Кэшбэком оплачено {used}." : ""}${bonusToEarn ? " После доставки вам начислим {earn} кэшбэка." : ""}`,
+        en: `Your order is accepted. Number: {number}. ${monthlyAsk ? "Total in cash {total}. Paying monthly ({months} months, {perMonth} a month) is not confirmed yet: a person from the shop will contact you to agree it." : "Total {total}, cash on delivery."}${bonusUsed ? " {used} was paid with cashback." : ""}${bonusToEarn ? " Once it is delivered, you get {earn} of cashback." : ""}`,
       },
       {
         number: String(number),
         total: moneyIn(speech, total),
         used: moneyIn(speech, bonusUsed ?? 0),
         earn: moneyIn(speech, bonusToEarn ?? 0),
+        months: String(monthlyAsk?.months ?? ""),
+        perMonth: moneyIn(speech, monthlyAsk?.perMonth ?? 0),
       }
     ),
 })
@@ -296,6 +472,10 @@ export const orderSentences = (speech: Speech) => ({
 type AskYesExtras = {
   offerFrom?: number
   suggestion?: { name: string; price: number }
+  /** They asked to pay monthly; the total above it stays the cash one. */
+  monthlyAsk?: MonthlyPrice
+  /** They had just agreed to another total, and the price moved by itself. */
+  priceMoved?: boolean
 }
 
 /** How cashback works here, and what this customer has if they may know it. */
@@ -334,9 +514,7 @@ export const bonusSentences = (speech: Speech) => {
             },
         {
           balance: moneyIn(speech, bonus.balance),
-          day: bonus.endsAt
-            ? dateOnly(speech, dayOf(bonus.endsAt))
-            : "",
+          day: bonus.endsAt ? dateOnly(speech, dayOf(bonus.endsAt)) : "",
         }
       )} ${terms(bonus)}`,
     /** The same words for every number, whether it has a balance or not. */

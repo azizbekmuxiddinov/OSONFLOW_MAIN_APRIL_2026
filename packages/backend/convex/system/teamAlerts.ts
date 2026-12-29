@@ -14,7 +14,10 @@ import {
   type ConversationChannel,
 } from "../lib/conversationChannel"
 import { checkRateLimit } from "../lib/rateLimits"
-import { describeLine, groupDigits } from "../lib/shop"
+import { readMembership } from "../lib/ownerBotAccess"
+import { orderCard } from "../lib/ownerBotCards"
+import { ownerCopy } from "../lib/ownerBotCopy"
+import { listChatShops, shopNameIn } from "../lib/ownerBotStore"
 import {
   DEFAULT_TEAM_ALERTS,
   callTeamBot,
@@ -33,6 +36,12 @@ import {
 import { updateConversationStatusForOrganization } from "../private/conversations"
 import { sendOperatorMessageForOrganization } from "../private/messages"
 import { supportAgent } from "./ai/agents/supportAgent"
+import {
+  answerOwnerMessage,
+  handleOwnerTap,
+  runOwnerCommand,
+  type OwnerMessage,
+} from "./ownerBot"
 
 /**
  * Team alerts in Telegram: the handoffs, waiting customers, unhappy customers
@@ -72,12 +81,9 @@ type TelegramUser = {
   language_code?: string
 }
 
-type TeamBotMessage = {
-  message_id: number
-  text?: string
+type TeamBotMessage = OwnerMessage & {
   chat: { id: number | string; type?: string }
   from?: TelegramUser
-  reply_to_message?: { message_id: number }
 }
 
 type TeamBotUpdate = {
@@ -87,7 +93,10 @@ type TeamBotUpdate = {
     id: string
     data?: string
     from?: TelegramUser
-    message?: { message_id: number; chat: { id: number | string } }
+    message?: {
+      message_id: number
+      chat: { id: number | string; type?: string }
+    }
   }
 }
 
@@ -122,6 +131,37 @@ export const listLinksForAlert = internalQuery({
         (link.alerts[args.preference] ?? DEFAULT_TEAM_ALERTS[args.preference])
       )
     })
+  },
+})
+
+/**
+ * What each person is shown on an order: the shop's name if they work in
+ * several.
+ */
+export const getShopNamesForAlert = internalQuery({
+  args: { organizationId: v.string(), chatIds: v.array(v.string()) },
+  handler: async (ctx, args): Promise<Record<string, string>> => {
+    const names: Record<string, string> = {}
+
+    for (const chatId of args.chatIds) {
+      const shops = await listChatShops(ctx, chatId)
+      const link = shops.find(
+        (shop) => shop.link.organizationId === args.organizationId
+      )?.link
+      const name =
+        link &&
+        shopNameIn(
+          shops,
+          args.organizationId,
+          ownerCopy(link.language).shopNumber
+        )
+
+      if (name) {
+        names[chatId] = name
+      }
+    }
+
+    return names
   },
 })
 
@@ -293,7 +333,8 @@ export const deliver = async (
     learnedAnswerId?: Id<"learnedAnswers">
     build: (
       copy: ReturnType<typeof teamCopy>,
-      language: TeamLanguage
+      language: TeamLanguage,
+      link: Doc<"teamTelegramLinks">
     ) => AlertMessage
   }
 ) => {
@@ -317,7 +358,7 @@ export const deliver = async (
   }> = []
 
   for (const link of links) {
-    const message = build(teamCopy(link.language), link.language)
+    const message = build(teamCopy(link.language), link.language, link)
     const messageId = await sendTeamMessage(token, {
       chatId: link.chatId,
       html: message.html,
@@ -533,58 +574,32 @@ export const alertOrder = internalAction({
       return
     }
 
+    const links: Doc<"teamTelegramLinks">[] = await ctx.runQuery(
+      (internal as any).system.teamAlerts.listLinksForAlert,
+      { organizationId: order.organizationId, preference: "order" }
+    )
+    const shopNames: Record<string, string> = await ctx.runQuery(
+      (internal as any).system.teamAlerts.getShopNamesForAlert,
+      {
+        organizationId: order.organizationId,
+        chatIds: links.map((link) => link.chatId),
+      }
+    )
+
     await deliver(ctx, {
       organizationId: order.organizationId,
       alertType: "order",
       preference: "order",
       conversationId: order.conversationId,
-      build: (copy, language) => {
-        const money = (value: number) =>
-          `${groupDigits(value)} ${language === "ru" ? "сум" : "so'm"}`
-
-        return {
-          html: [
-            order.status === "cancelled"
-              ? copy.orderCancelled(order.number, order.channel)
-              : copy.order(order.number, order.channel),
-            [
-              ...order.items.map(
-                (item) =>
-                  `${escapeTelegramHtml(describeLine(item))} — ${money(item.price * item.quantity)}`
-              ),
-              ...(order.promoCode && order.discount !== undefined
-                ? [
-                    copy.orderDiscount(
-                      escapeTelegramHtml(order.promoCode),
-                      money(order.discount)
-                    ),
-                  ]
-                : []),
-              ...(order.bonusUsed
-                ? [copy.orderBonus(money(order.bonusUsed))]
-                : []),
-              copy.orderDelivery(
-                order.deliveryFee ? money(order.deliveryFee) : null
-              ),
-              copy.orderTotal(money(order.total)),
-            ].join("\n"),
-            [order.customerName, order.phone, order.address, order.note]
-              .filter((value): value is string => Boolean(value))
-              .map(escapeTelegramHtml)
-              .join("\n"),
-            copy.replyHint,
-          ].join("\n\n"),
-          buttons: [
-            [
-              { text: copy.ordersButton, url: `${getDashboardUrl()}/orders` },
-              {
-                text: copy.openButton,
-                url: `${getDashboardUrl()}/conversations/${order.conversationId}`,
-              },
-            ],
-          ],
-        }
-      },
+      build: (_copy, language, link) =>
+        orderCard(order, {
+          language,
+          shopName: shopNames[link.chatId],
+          // Not looked up yet: the first tap finds out.
+          canManage: link.canManageShop !== false,
+          isNews: true,
+          now: Date.now(),
+        }),
     })
   },
 })
@@ -769,7 +784,11 @@ export const consumeLinkCode = internalMutation({
   handler: async (
     ctx,
     args
-  ): Promise<{ linked: boolean; language?: TeamLanguage }> => {
+  ): Promise<{
+    linked: boolean
+    language?: TeamLanguage
+    canManageShop?: boolean
+  }> => {
     const pending = await ctx.db
       .query("teamTelegramLinkCodes")
       .withIndex("by_code", (q) => q.eq("code", args.code))
@@ -802,6 +821,9 @@ export const consumeLinkCode = internalMutation({
         telegramUsername: args.telegramUsername,
         telegramName: args.telegramName,
         language: pending.language,
+        // Connecting again is not a way around what an admin switched off.
+        canManageShop: existing.canManageShop ?? pending.canManageShop,
+        shopName: pending.shopName ?? existing.shopName,
         isPaused: false,
         updatedAt: now,
       })
@@ -814,13 +836,19 @@ export const consumeLinkCode = internalMutation({
         telegramUsername: args.telegramUsername,
         telegramName: args.telegramName,
         language: pending.language,
+        canManageShop: pending.canManageShop,
+        shopName: pending.shopName,
         alerts: DEFAULT_TEAM_ALERTS,
         createdAt: now,
         updatedAt: now,
       })
     }
 
-    return { linked: true, language: pending.language }
+    return {
+      linked: true,
+      language: pending.language,
+      canManageShop: existing?.canManageShop ?? pending.canManageShop,
+    }
   },
 })
 
@@ -953,6 +981,15 @@ export const handleUpdate = internalAction({
 
     const update = args.update as TeamBotUpdate
 
+    if (
+      typeof update.update_id === "number" &&
+      !(await ctx.runMutation(internal.system.ownerBot.claimUpdate, {
+        updateId: update.update_id,
+      }))
+    ) {
+      return
+    }
+
     if (update.callback_query) {
       await handleCallback(ctx, token, update.callback_query)
       return
@@ -967,9 +1004,11 @@ export const handleUpdate = internalAction({
     }
 
     const chatId = String(message.chat.id)
-    const limit = await checkRateLimit(ctx, "teamTelegramMessageByChat", {
-      key: chatId,
-    })
+    const limit = await checkRateLimit(
+      ctx,
+      message.photo ? "teamTelegramPhotoByChat" : "teamTelegramMessageByChat",
+      { key: chatId }
+    )
 
     if (!limit.ok) {
       return
@@ -990,6 +1029,11 @@ export const handleUpdate = internalAction({
     }
     const copy = teamCopy(fallbackLanguage)
     const text = message.text?.trim() ?? ""
+    const scheduleMenu = async () => {
+      await ctx.scheduler.runAfter(0, internal.system.ownerBot.refreshMenu, {
+        chatId,
+      })
+    }
 
     if (text.startsWith("/start")) {
       const code = text.split(/\s+/)[1]
@@ -1011,10 +1055,13 @@ export const handleUpdate = internalAction({
       const language: TeamLanguage = result.language ?? fallbackLanguage
 
       await say(
-        result.linked
-          ? teamCopy(language).linked
-          : teamCopy(language).linkExpired
+        !result.linked
+          ? teamCopy(language).linkExpired
+          : result.canManageShop
+            ? `${teamCopy(language).linked}\n\n${ownerCopy(language).linkedMore}`
+            : teamCopy(language).linked
       )
+      await scheduleMenu()
       return
     }
 
@@ -1032,6 +1079,11 @@ export const handleUpdate = internalAction({
       return
     }
 
+    if (await runOwnerCommand(ctx, token, chatId, text)) {
+      await scheduleMenu()
+      return
+    }
+
     const repliedTo = message.reply_to_message?.message_id
     const mapping: Doc<"teamTelegramMessages"> | null = repliedTo
       ? await ctx.runQuery(
@@ -1041,7 +1093,20 @@ export const handleUpdate = internalAction({
       : null
 
     if (!mapping) {
-      await say(copy.notAReply)
+      if (
+        !(await answerOwnerMessage(
+          ctx,
+          token,
+          chatId,
+          message,
+          fallbackLanguage
+        ))
+      ) {
+        await say(
+          `${copy.notAReply}\n\n${ownerCopy(fallbackLanguage).menu.help}: /help`
+        )
+      }
+      await scheduleMenu()
       return
     }
 
@@ -1055,14 +1120,20 @@ export const handleUpdate = internalAction({
     )
     const replyCopy = teamCopy(link?.language ?? fallbackLanguage)
 
+    // A message from a shop they are no longer connected to, or no longer in.
+    if (!link || !(await isStillOnTeam(ctx, link))) {
+      await say(ownerCopy(link?.language ?? fallbackLanguage).removed)
+      return
+    }
+
     if (mapping.learnedAnswerId) {
       const saved = await ctx
         .runAction((internal as any).system.learning.approveFromTelegram, {
           learnedAnswerId: mapping.learnedAnswerId,
           organizationId: mapping.organizationId,
           answer: text,
-          userId: link?.userId,
-          userName: link?.userName,
+          userId: link.userId,
+          userName: link.userName,
         })
         .catch((error: unknown) => {
           console.error("Saving an answer from Telegram failed", error)
@@ -1102,12 +1173,35 @@ export const handleUpdate = internalAction({
   },
 })
 
+/** Unlinks someone who has left. When it cannot be checked, nothing changes. */
+const isStillOnTeam = async (ctx: any, link: Doc<"teamTelegramLinks">) => {
+  const { role } = await readMembership(link.organizationId, link.userId)
+
+  if (role === "none") {
+    await ctx.runMutation((internal as any).system.ownerBot.removeMember, {
+      organizationId: link.organizationId,
+      userId: link.userId,
+    })
+  }
+
+  return role !== "none"
+}
+
 const handleCallback = async (
   ctx: any,
   token: string,
   query: NonNullable<TeamBotUpdate["callback_query"]>
 ) => {
-  const chatId = query.message ? String(query.message.chat.id) : null
+  const chatId =
+    query.message?.chat.type === "private" &&
+    String(query.from?.id) === String(query.message.chat.id)
+      ? String(query.message.chat.id)
+      : null
+  const answer = async (text?: string) =>
+    await callTeamBot(token, "answerCallbackQuery", {
+      callback_query_id: query.id,
+      ...(text ? { text: truncateText(text, 200) } : {}),
+    })
   const mapping: Doc<"teamTelegramMessages"> | null =
     chatId && query.message
       ? await ctx.runQuery(
@@ -1128,7 +1222,25 @@ const handleCallback = async (
   )
   let toast: string | undefined
 
-  if (chatId && mapping && link) {
+  if (chatId) {
+    const limit = await checkRateLimit(ctx, "teamTelegramTapByChat", {
+      key: chatId,
+    })
+
+    if (!limit.ok) {
+      await answer(ownerCopy(links[0]?.language ?? "uz").slowDown)
+      return
+    }
+  }
+
+  if (chatId && links.length > 0 && query.data?.includes(":")) {
+    toast = await handleOwnerTap(ctx, token, {
+      chatId,
+      messageId: query.message!.message_id,
+      data: query.data,
+      language: links[0]!.language,
+    })
+  } else if (chatId && mapping && link && (await isStillOnTeam(ctx, link))) {
     if (query.data === "resolve" && mapping.conversationId) {
       const result = await ctx.runMutation(
         (internal as any).system.teamAlerts.resolveFromTelegram,
@@ -1178,10 +1290,7 @@ const handleCallback = async (
     }
   }
 
-  await callTeamBot(token, "answerCallbackQuery", {
-    callback_query_id: query.id,
-    ...(toast ? { text: toast } : {}),
-  })
+  await answer(toast)
 }
 
 /**
@@ -1195,6 +1304,8 @@ export const storeLinkCode = internalMutation({
     userId: v.string(),
     userName: v.string(),
     language: v.union(v.literal("en"), v.literal("uz"), v.literal("ru")),
+    canManageShop: v.optional(v.boolean()),
+    shopName: v.optional(v.string()),
     expiresAt: v.number(),
   },
   handler: async (ctx, args) => {

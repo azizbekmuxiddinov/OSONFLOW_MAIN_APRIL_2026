@@ -1,4 +1,5 @@
 import { Behavior, Type } from "@google/genai"
+import type { MonthlyTerms } from "./monthly"
 import { deliveryFeeFor, formatSom, type DeliveryRules } from "./shop"
 
 /**
@@ -23,6 +24,8 @@ export const SCREEN_NOTE = "[SCREEN]"
 export type VoiceSelling = {
   productCount: number
   delivery: DeliveryRules & { deliveryNote?: string }
+  /** Only for a shop that offers paying monthly. */
+  monthly?: MonthlyTerms
 }
 
 /** Written once in the shape both providers build theirs from. */
@@ -161,6 +164,7 @@ export const geminiVoiceShopTools = () =>
 export const buildVoiceShopGuidance = ({
   productCount,
   delivery,
+  monthly,
 }: VoiceSelling) => {
   const { deliveryFee, freeDeliveryFrom, deliveryNote } = delivery
   const rules = [
@@ -185,5 +189,9 @@ The customer sees a screen while you talk, and you can sell this shop's products
 - You cannot place an order, only their tap can. Never say an order is accepted until a ${SCREEN_NOTE} message says it was placed.
 - Messages that start with ${SCREEN_NOTE} come from the app, not from the customer: they tell you what was tapped. React to them naturally and never read them out.
 - When you are given a sentence to say, say it word for word, once.
-- To change or cancel an order that was already placed, ask them to write in the chat.`
+- To change or cancel an order that was already placed, ask them to write in the chat.${
+    monthly
+      ? `\n- The shop offers paying monthly over ${monthly.plans.map(({ months }) => months).join(", ")} months${monthly.minOrder ? ` for purchases from ${formatSom(monthly.minOrder)}` : ""}.${monthly.note ? ` In the shop's words: ${monthly.note}` : ""} Never say a sum, promise it, approve it or call it a loan or credit: a person of the shop agrees it with them, and the chat can work out the sums.`
+      : ""
+  }`
 }

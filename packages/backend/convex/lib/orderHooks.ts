@@ -1,6 +1,7 @@
 import type { Id } from "../_generated/dataModel"
 import type { MutationCtx } from "../_generated/server"
 import { autopilotOrderPlaced, autopilotStockChanged } from "./autopilotHooks"
+import { channelOrderPlaced, channelProductChanged } from "./channelHooks"
 import { commentOrderPlaced } from "./commentHooks"
 import { courierOrderChanged } from "./courierHooks"
 import { earningsOrderChanged } from "./earningsHooks"
@@ -40,6 +41,7 @@ export const afterOrderPlaced = async (
     autopilotOrderPlaced,
     offerOrderPlaced,
     commentOrderPlaced,
+    channelOrderPlaced,
   ]) {
     // Read again each time: an earlier hook may have claimed the order.
     const order = await ctx.db.get(orderId)
@@ -57,4 +59,5 @@ export const afterStockChanged = async (
   productId: Id<"products">
 ) => {
   await autopilotStockChanged(ctx, productId)
+  await channelProductChanged(ctx, productId)
 }

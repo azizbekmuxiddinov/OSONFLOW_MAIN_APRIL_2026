@@ -687,6 +687,27 @@ export default defineSchema({
     freeDeliveryFrom: v.optional(v.number()),
     /** Where and how fast they deliver, in the owner's words. */
     deliveryNote: v.optional(v.string()),
+    /** Paying monthly, on the owner's own terms; see lib/monthly.ts. */
+    monthly: v.optional(
+      v.object({
+        isOn: v.boolean(),
+        plans: v.array(v.object({ months: v.number(), markup: v.number() })),
+        minOrder: v.optional(v.number()),
+        note: v.optional(v.string()),
+      })
+    ),
+    /** When a sale last started or ended: chats may still quote its price. */
+    lastSaleAt: v.optional(v.number()),
+    /** Normal prices raised in the last days, so no sale can start on them. */
+    raisedPrices: v.optional(
+      v.array(
+        v.object({
+          productId: v.id("products"),
+          price: v.number(),
+          at: v.number(),
+        })
+      )
+    ),
     updatedAt: v.number(),
   }).index("by_organization_id", ["organizationId"]),
   // Codes a customer types in the chat to pay less. `key` is the code folded to
@@ -746,6 +767,13 @@ export default defineSchema({
     phone: v.string(),
     address: v.string(),
     note: v.optional(v.string()),
+    /**
+     * The customer asked to pay monthly. Only a request for the team to agree
+     * with them: `total` stays the cash total.
+     */
+    monthlyAsk: v.optional(
+      v.object({ months: v.number(), perMonth: v.number() })
+    ),
     channel: followUpChannelValidator,
     conversationId: v.id("conversations"),
     contactSessionId: v.id("contactSessions"),
@@ -769,6 +797,7 @@ export default defineSchema({
     .index("by_customer_id", ["customerId", "createdAt"])
     .index("by_organization_id_and_number", ["organizationId", "number"])
     .index("by_organization_id_and_status", ["organizationId", "status"])
+    .index("by_courier_id_and_status", ["courierId", "status"])
     .index("by_organization_id_and_created_at", ["organizationId", "createdAt"])
     .index("by_contact_session_id", ["contactSessionId"])
     .index("by_promo_code_id_and_phone", ["promoCodeId", "phone"])
@@ -1777,6 +1806,10 @@ export default defineSchema({
     language: teamLanguageValidator,
     alerts: teamAlertPreferencesValidator,
     isPaused: v.optional(v.boolean()),
+    /** May run orders and products from Telegram. Unset: not looked up yet. */
+    canManageShop: v.optional(v.boolean()),
+    /** The business's name, for a person who works in several. */
+    shopName: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -1791,6 +1824,8 @@ export default defineSchema({
     userId: v.string(),
     userName: v.string(),
     language: teamLanguageValidator,
+    canManageShop: v.optional(v.boolean()),
+    shopName: v.optional(v.string()),
     expiresAt: v.number(),
     createdAt: v.number(),
   })

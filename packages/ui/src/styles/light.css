@@ -1,0 +1,20 @@
+/* The ground under a public page: `components/light-shell.tsx`. The browser's
+   own differences evened out, and nothing of the dashboard's. */
+@import "tailwindcss/preflight";
+
+html {
+  background: #ffffff;
+  color-scheme: light;
+  font-size: 17px;
+}
+
+html.dark {
+  background: #121019;
+  color-scheme: dark;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}

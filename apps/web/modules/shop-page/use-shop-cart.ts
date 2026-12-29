@@ -25,9 +25,14 @@ type Memory = {
   promoCode?: string
   details: { name: string; phone: string; address: string; note: string }
   hasOrders?: boolean
+  /** The last post in the shop's channel whose button was pressed here. */
+  from?: { code: string; at: number }
 }
 
 export const MAX_OF_ONE = 100
+
+/** Later than this they came back by themselves. */
+const FROM_POST_MS = 7 * 24 * 60 * 60 * 1000
 
 export const makeSecret = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) =>
@@ -171,6 +176,15 @@ export const useShopCart = (organizationId: string) => {
       },
       setPromoCode: (promoCode: string | undefined) =>
         change(() => ({ promoCode })),
+      setFrom: (code: string) =>
+        change(() => ({ from: { code, at: Date.now() } })),
+      cameFrom: () => {
+        const { from } = latest.current
+
+        return from && from.at > Date.now() - FROM_POST_MS
+          ? from.code
+          : undefined
+      },
       setDetails: (details: Partial<Memory["details"]>) =>
         change((current) => ({
           details: { ...current.details, ...details },

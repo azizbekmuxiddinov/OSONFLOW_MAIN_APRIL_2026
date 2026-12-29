@@ -35,8 +35,12 @@ const run = async (slug: string, request: CartRequest) => {
           phone: request.phone,
           address: request.address,
           note: request.note,
+          ...(request.monthlyMonths
+            ? { monthlyMonths: request.monthlyMonths }
+            : {}),
           language: request.language,
           website: request.website,
+          ...(request.from ? { from: request.from } : {}),
         })
       : await fetchMutation(functions.review, {
           ...cart,

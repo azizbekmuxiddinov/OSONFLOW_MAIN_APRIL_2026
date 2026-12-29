@@ -10,13 +10,20 @@ import { Button } from "@workspace/ui/components/button"
 import { PostPicker } from "@/modules/comments/ui/components/post-picker"
 import "@/modules/comments/ui/styles/comments.css"
 
+import { ChannelSource } from "./channel-source"
+
 /** Where the photos come from: this phone or computer, or the shop's Instagram. */
 export const PhotoSource = ({
   room,
   isFirst,
+  isChannel,
   onFiles,
   onPosts,
+  onChannel,
 }: {
+  /** Opens on the channel instead of the photos. */
+  isChannel: boolean
+  onChannel: (name: string) => void
   room: number
   isFirst: boolean
   onFiles: (files: File[]) => void
@@ -26,7 +33,17 @@ export const PhotoSource = ({
   const input = useRef<HTMLInputElement>(null)
   const [isOver, setIsOver] = useState(false)
   const [isPicking, setIsPicking] = useState(false)
+  const [isNaming, setIsNaming] = useState(isChannel)
   const [chosen, setChosen] = useState<string[]>([])
+
+  if (isNaming) {
+    return (
+      <ChannelSource
+        onBack={isChannel ? undefined : () => setIsNaming(false)}
+        onRead={onChannel}
+      />
+    )
+  }
 
   if (isPicking) {
     return (
@@ -114,15 +131,24 @@ export const PhotoSource = ({
         ref={input}
         type="file"
       />
-      {instagram?.integration?.isEnabled ? (
+      <div className="flex flex-wrap gap-2">
+        {instagram?.integration?.isEnabled ? (
+          <Button
+            onClick={() => setIsPicking(true)}
+            type="button"
+            variant="secondary"
+          >
+            Choose from Instagram posts
+          </Button>
+        ) : null}
         <Button
-          onClick={() => setIsPicking(true)}
+          onClick={() => setIsNaming(true)}
           type="button"
           variant="secondary"
         >
-          Choose from Instagram posts
+          Read a Telegram channel
         </Button>
-      ) : null}
+      </div>
     </div>
   )
 }

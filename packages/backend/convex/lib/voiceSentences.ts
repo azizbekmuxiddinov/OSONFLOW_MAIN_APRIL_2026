@@ -1,4 +1,6 @@
+import { dateIn } from "./bookingMessages"
 import type { OrderUpdateLanguage } from "./orderUpdates"
+import { lastSaleDay } from "./sale"
 import type { Quote } from "./shop"
 
 /**
@@ -174,6 +176,23 @@ export const voiceSentences = (language: SpokenLanguage) => {
   const number = (value: number) => numberInWords(value, language)
 
   return {
+    salePrice: (sale: {
+      price: number
+      regularPrice: number
+      saleEndsAt?: number
+    }) => {
+      const was = money(sale.regularPrice)
+      const now = money(sale.price)
+      const day = sale.saleEndsAt
+        ? dateIn(language, lastSaleDay(sale.saleEndsAt))
+        : ""
+
+      return pick({
+        uz: `${was} o'rniga ${now}${day ? `, ${day}gacha` : ""}`,
+        ru: `${now} вместо ${was}${day ? `, до ${day} включительно` : ""}`,
+        en: `${now} instead of ${was}${day ? `, until ${day}` : ""}`,
+      })
+    },
     basket: (quote: Quote) => {
       const lines =
         quote.lines.length > LINES_ALOUD

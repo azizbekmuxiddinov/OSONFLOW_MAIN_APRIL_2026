@@ -11,12 +11,6 @@
   gap: 1rem;
 }
 
-@media (min-width: 56rem) {
-  .shop-top {
-    grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr);
-  }
-}
-
 .shop-sales,
 .shop-queue {
   display: flex;
@@ -41,7 +35,12 @@
   color: #fff;
 }
 
+/* One line under the sales: what to do next, not a second box beside them. */
 .shop-queue {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding-block: 1.125rem;
   background: var(--card);
 }
 
@@ -59,7 +58,7 @@
 }
 
 .shop-queue .shop-figure {
-  font-size: 4rem;
+  font-size: 2.25rem;
 }
 
 .shop-figure-unit {

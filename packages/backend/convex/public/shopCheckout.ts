@@ -180,7 +180,11 @@ export const place = mutation({
     phone: v.string(),
     address: v.string(),
     note: v.optional(v.string()),
+    /** They ask the shop to let them pay over this many months. */
+    monthlyMonths: v.optional(v.number()),
     language: languageValidator,
+    /** The post in the shop's Telegram channel that led here. */
+    from: v.optional(v.string()),
     /** A field no person can see. Only a script fills it in. */
     website: v.optional(v.string()),
   },
@@ -283,8 +287,10 @@ export const place = mutation({
         details,
         promoCode,
         useBonus: Boolean(result.quote.bonusUsed),
+        monthlyMonths: args.monthlyMonths,
         language: args.language,
         slug: page.slug,
+        fromPost: args.from?.slice(0, 16),
       })
     } catch (error) {
       // Thrown rather than returned, so that nothing written for an order that
@@ -373,6 +379,7 @@ export const orders = query({
       subtotal: order.subtotal,
       discount: order.discount ?? 0,
       bonusUsed: order.bonusUsed ?? 0,
+      monthlyAsk: order.monthlyAsk ?? null,
       deliveryFee: order.deliveryFee,
       total: order.total,
       address: order.address,

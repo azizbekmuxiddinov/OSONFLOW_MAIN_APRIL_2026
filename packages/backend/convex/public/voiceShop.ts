@@ -8,6 +8,7 @@ import {
   type QueryCtx,
 } from "../_generated/server"
 import { enforceRateLimit } from "../lib/rateLimits"
+import { priceNow } from "../lib/sale"
 import { normalizePhone } from "../lib/shop"
 import { listContactOrders } from "../lib/shopStore"
 import { toShopItem, type ShopItem } from "../lib/shopWindow"
@@ -242,7 +243,7 @@ export const getCall = query({
           name: item.name,
           option: item.option ?? null,
           quantity: item.quantity,
-          price: product?.price ?? 0,
+          price: product ? priceNow(product).price : 0,
           imageUrl: product?.imageStorageId
             ? await ctx.storage.getUrl(product.imageStorageId)
             : null,

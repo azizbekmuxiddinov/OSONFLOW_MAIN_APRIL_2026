@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
+import { readStartParameter } from "@workspace/backend/lib/channelPost"
 import { SHOP_COPY } from "@workspace/ui/lib/shop-window"
 
 import { DEFAULT_WIDGET_SCRIPT_URL } from "@/modules/integrations/constants"
@@ -34,14 +35,17 @@ const load = async ({ params, searchParams }: Props) => {
     // An earlier address. Not a permanent redirect: browsers keep those, and
     // the owner may go back to the old one.
     const kept = new URLSearchParams()
-    for (const key of ["p", "lang"]) {
+    for (const key of ["p", "lang", "from", "tgWebAppStartParam"]) {
       const value = one(query[key])
       if (value) kept.set(key, value)
     }
     redirect(`/shop/${page.slug}${kept.size ? `?${kept}` : ""}`)
   }
 
-  const productId = one(query.p)
+  // A post in the shop's channel opens the shop inside Telegram this way.
+  const productId =
+    one(query.p) ??
+    readStartParameter(one(query.tgWebAppStartParam))?.productId
   const [language, list, opened] = await Promise.all([
     shopPageLanguage(one(query.lang), page.language),
     loadShopProducts(slug),

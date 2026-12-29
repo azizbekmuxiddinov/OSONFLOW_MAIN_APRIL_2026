@@ -49,6 +49,127 @@ export const formatShopPrice = (value: number, language: ShopLanguage) =>
     language === "ru" ? "сум" : "so'm"
   }`
 
+const MONTHS: Record<ShopLanguage, string[]> = {
+  uz: "yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr".split(
+    " "
+  ),
+  ru: "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(
+    " "
+  ),
+  en: "January February March April May June July August September October November December".split(
+    " "
+  ),
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000
+
+/** "5-yanvargacha": the last day of a sale, which ends at the midnight after. */
+export const saleUntil = (endsAt: number, language: ShopLanguage) => {
+  const last = new Date(endsAt - 1 + TASHKENT_OFFSET_MS)
+  const day = last.getUTCDate()
+  const month = MONTHS[language][last.getUTCMonth()]
+
+  return {
+    uz: `${day}-${month}gacha`,
+    ru: `до ${day} ${month}`,
+    en: `until ${day} ${month}`,
+  }[language]
+}
+
+/**
+ * The price to show, with the one before the sale and its last day. A page left
+ * open past that day must not go on promising a price nobody can get.
+ */
+export const shopPrice = (
+  product: {
+    price: number
+    regularPrice?: number | null
+    saleEndsAt?: number | null
+  },
+  language: ShopLanguage,
+  now = Date.now()
+): { price: number; was: number | null; until: string | null } => {
+  const { price, regularPrice, saleEndsAt } = product
+
+  return !regularPrice
+    ? { price, was: null, until: null }
+    : saleEndsAt && saleEndsAt <= now
+      ? { price: regularPrice, was: null, until: null }
+      : {
+          price,
+          was: regularPrice,
+          until: saleEndsAt ? saleUntil(saleEndsAt, language) : null,
+        }
+}
+
+export type MonthlyPrice = { months: number; perMonth: number }
+
+/** What paying monthly is called and what it is not, wherever it is shown. */
+export const SHOP_MONTHLY_COPY: Record<
+  ShopLanguage,
+  {
+    title: string
+    from: (price: string, months: number) => string
+    line: (months: number) => string
+    each: (price: string) => string
+    /** It is the shop's own arrangement, and nothing is approved here. */
+    honest: string
+    howToPay: string
+    cash: string
+    choice: (months: number, price: string) => string
+    asked: (cash: string) => string
+    before: string
+  }
+> = {
+  uz: {
+    title: "Muddatli to'lash",
+    from: (price, months) => `oyiga ${price}dan, ${months} oy`,
+    line: (months) => `${months} oy`,
+    each: (price) => `oyiga ${price}`,
+    honest: "Shartlarini do'kon xodimi siz bilan alohida kelishadi.",
+    howToPay: "Qanday to'laysiz?",
+    cash: "Naqd, yetkazilganda",
+    choice: (months, price) => `${months} oy, oyiga ${price}`,
+    asked: (cash) =>
+      `Bu so'rov xolos: do'kon xodimi siz bilan bog'lanib kelishadi. Naqd narxi ${cash}.`,
+    before: "Avvalgi narxi",
+  },
+  ru: {
+    title: "Оплата по месяцам",
+    from: (price, months) => `от ${price} в месяц, ${months} мес.`,
+    line: (months) => `${months} мес.`,
+    each: (price) => `${price} в месяц`,
+    honest: "Условия с вами отдельно согласует сотрудник магазина.",
+    howToPay: "Как хотите платить?",
+    cash: "Наличными при получении",
+    choice: (months, price) => `${months} мес. по ${price}`,
+    asked: (cash) =>
+      `Это только запрос: сотрудник магазина свяжется с вами и согласует условия. Цена наличными ${cash}.`,
+    before: "Прежняя цена",
+  },
+  en: {
+    title: "Paying monthly",
+    from: (price, months) => `from ${price} a month, ${months} months`,
+    line: (months) => `${months} months`,
+    each: (price) => `${price} a month`,
+    honest: "A person from the shop agrees the terms with you separately.",
+    howToPay: "How would you like to pay?",
+    cash: "In cash when it arrives",
+    choice: (months, price) => `${months} months, ${price} a month`,
+    asked: (cash) =>
+      `This is only a request: a person from the shop will contact you to agree it. The cash price is ${cash}.`,
+    before: "Price before",
+  },
+}
+
+/** The smallest payment there is, to show beside a price. */
+export const smallestMonthly = (prices: readonly MonthlyPrice[] | undefined) =>
+  (prices ?? []).reduce<MonthlyPrice | null>(
+    (best, item) => (!best || item.perMonth < best.perMonth ? item : best),
+    null
+  )
+
 type ShopCopy = {
   products: string
   search: string

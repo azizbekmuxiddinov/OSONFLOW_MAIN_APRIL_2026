@@ -13,10 +13,10 @@ export const MAX_BULK_ORDERS = 50
 const EXPORT_LIMIT = 2000
 
 /** Apart enough that a full batch stays under Telegram's limit per bot. */
-const UPDATE_SPACING_MS = 100
+export const UPDATE_SPACING_MS = 100
 
 /** Every order asked for, all of this business, or an error and no change. */
-const getOwnedMany = async (ctx: MutationCtx, orderIds: Id<"orders">[]) => {
+export const getOwnedMany = async (ctx: MutationCtx, orderIds: Id<"orders">[]) => {
   const { orgId } = await requireOrganizationIdentity(ctx)
   const unique = Array.from(new Set(orderIds))
 

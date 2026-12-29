@@ -25,6 +25,8 @@ export type ExportedOrder = {
   bonusEarned?: number
   deliveryFee: number
   total: number
+  /** Their name, as it is now. */
+  courier?: string
 }
 
 /** "2026-12-23 14:05" in local time: a date in Excel, whatever its language. */
@@ -67,6 +69,7 @@ export const buildOrdersCsv = (
       "Total",
       "Cashback given",
       "Ordered from",
+      "Courier",
     ].map(t),
     ...orders.map((order) => [
       order.number,
@@ -89,6 +92,7 @@ export const buildOrdersCsv = (
       order.total,
       order.bonusEarned ?? 0,
       t(CHANNEL_LABELS[order.channel]),
+      oneLine(order.courier ?? ""),
     ]),
   ]
 

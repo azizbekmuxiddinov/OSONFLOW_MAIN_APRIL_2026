@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQuery } from "convex/react"
 import { toast } from "sonner"
 
@@ -29,16 +29,46 @@ import { ProductPhoto } from "@/modules/shop/ui/components/shop-parts"
 
 import { usePhotoImport } from "../../hooks/use-photo-import"
 import { needsOf } from "../../lib/drafts"
+import { ChannelSummary } from "./channel-summary"
 import { DraftRow } from "./draft-row"
 import { PhotoSource } from "./photo-source"
 
+/**
+ * What to open with. A channel that is named is read at once; "waiting" are the
+ * new posts of it that were found while nobody was looking.
+ */
+export type ImportStart =
+  | { from: "photos" }
+  | { from: "channel"; channel?: string }
+  | { from: "waiting"; channel: string }
+
 /** Photos in at the top, a list to check, and one button to add it all. */
-export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
+export const ImportSheet = ({
+  start = { from: "photos" },
+  onClose,
+}: {
+  start?: ImportStart
+  onClose: () => void
+}) => {
   const shop = useQuery(api.private.products.getShop, {})
   const work = usePhotoImport()
   const [isLeaving, setIsLeaving] = useState(false)
 
   const { drafts, left, progress, problem } = work
+  const isChannel = start.from !== "photos"
+
+  const hasStarted = useRef(false)
+  useEffect(() => {
+    if (hasStarted.current || start.from === "photos" || !start.channel) {
+      return
+    }
+
+    hasStarted.current = true
+    void (start.from === "waiting"
+      ? work.addWaiting(start.channel)
+      : work.addChannel(start.channel))
+  })
+
   const needs = needsOf(
     drafts,
     (shop?.products ?? []).map((product) => product.name)
@@ -49,7 +79,7 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
     work.photos.find((photo) => photo.id === id)?.url
 
   const close = () => {
-    if (drafts.length || progress) {
+    if (drafts.length || progress || work.isReadingChannel) {
       setIsLeaving(true)
     } else {
       onClose()
@@ -73,11 +103,12 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
       <SheetContent className="gap-0 p-0 sm:max-w-[560px]!" side="right">
         <SheetHeader className="px-5 pt-5 pb-3">
           <SheetTitle className="text-[1.1875rem] tracking-[-0.02em]">
-            Add from photos
+            {isChannel ? "Add from your Telegram channel" : "Add from photos"}
           </SheetTitle>
           <SheetDescription>
-            We write the name and description. The price is taken only if it is
-            written on the photo or in the post.
+            {isChannel
+              ? "Check each one before you add it. The price is taken only where the post says it plainly."
+              : "We write the name and description. The price is taken only if it is written on the photo or in the post."}
           </SheetDescription>
         </SheetHeader>
 
@@ -109,7 +140,21 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
               </ul>
             ) : null}
 
-            {progress ? (
+            {work.isReadingChannel ? (
+              <p
+                aria-live="polite"
+                className="flex items-center gap-2.5 py-3 text-sm"
+              >
+                <Spinner className="size-4" />
+                <span>
+                  {!progress
+                    ? "Reading the posts"
+                    : progress.done < progress.total
+                      ? `Getting the photos: ${progress.done} of ${progress.total}`
+                      : "Looking at the photos"}
+                </span>
+              </p>
+            ) : progress ? (
               <p
                 aria-live="polite"
                 className="flex items-center gap-2.5 py-3 text-sm"
@@ -123,6 +168,24 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
                       : `Looking at ${progress.total} photos`}
                 </span>
               </p>
+            ) : null}
+
+            {work.channelNote ? (
+              <p className="text-sm leading-relaxed text-destructive">
+                {work.channelNote}
+              </p>
+            ) : null}
+
+            {work.channel && !work.isReadingChannel ? (
+              <ChannelSummary
+                hasDrafts={drafts.length > 0}
+                onOlder={
+                  work.isSaving
+                    ? undefined
+                    : () => void work.addChannel(work.channel!.channel)
+                }
+                work={work.channel}
+              />
             ) : null}
 
             {left.length && !progress ? (
@@ -178,8 +241,14 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
               </p>
             ) : null}
 
-            {progress || work.isSaving || work.room <= 0 ? null : (
+            {progress ||
+            work.isReadingChannel ||
+            work.isSaving ||
+            work.room <= 0 ||
+            (isChannel && (work.channel || drafts.length > 0)) ? null : (
               <PhotoSource
+                isChannel={isChannel}
+                onChannel={(name) => void work.addChannel(name)}
                 isFirst={work.photos.length === 0}
                 onFiles={(files) => void work.addFiles(files)}
                 onPosts={(ids) => void work.addPosts(ids)}
@@ -199,7 +268,10 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
             <div className="flex items-center gap-2">
               <Button
                 disabled={
-                  work.isSaving || progress !== null || ready.length === 0
+                  work.isSaving ||
+                  work.isReadingChannel ||
+                  progress !== null ||
+                  ready.length === 0
                 }
                 type="submit"
               >
@@ -226,7 +298,9 @@ export const ImportSheet = ({ onClose }: { onClose: () => void }) => {
             <AlertDialogHeader>
               <AlertDialogTitle>Leave without adding them?</AlertDialogTitle>
               <AlertDialogDescription>
-                What was read from the photos is not kept.
+                {isChannel
+                  ? "The channel can be read again any time."
+                  : "What was read from the photos is not kept."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

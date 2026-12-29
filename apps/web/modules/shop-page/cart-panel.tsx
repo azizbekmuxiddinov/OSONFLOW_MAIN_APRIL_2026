@@ -8,6 +8,7 @@ import {
   formatShopPrice,
   SHOP_CART_COPY,
   SHOP_COPY,
+  SHOP_MONTHLY_COPY,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
 
@@ -80,6 +81,7 @@ export const CartPanel = ({
   // The second tap of a quick double comes before React has drawn anything.
   const isSending = useRef(false)
   const [useBonus, setUseBonus] = useState(false)
+  const [months, setMonths] = useState<number | null>(null)
   const initData = telegram?.initData
 
   const lines = useMemo(
@@ -176,6 +178,9 @@ export const CartPanel = ({
   const isPricing =
     !isFresh && couldNotPrice !== content && (Boolean(promoCode) || useBonus)
   const bonusUsed = quote?.bonusUsed ?? 0
+  const monthlyWords = SHOP_MONTHLY_COPY[language]
+  const monthly = priced?.review.monthly ?? []
+  const asked = monthly.find((item) => item.months === months)
   const canUseBonus = priced?.review.bonus?.canUse ?? 0
   const problems = new Map(
     review?.lines.flatMap((line) =>
@@ -272,9 +277,11 @@ export const CartPanel = ({
         lines,
         promoCode,
         useBonus,
+        ...(asked ? { monthlyMonths: asked.months } : {}),
         key: checkout.current.key,
         agreedTotal: total,
         language,
+        from: cart.cameFrom(),
         website:
           formRef.current?.querySelector<HTMLInputElement>('[name="website"]')
             ?.value ?? "",
@@ -591,7 +598,35 @@ export const CartPanel = ({
                 {words.bonusBack(price(review.bonus.toEarn))}
               </p>
             ) : null}
-            {telegram ? <p className="shop-note">{words.payment}</p> : null}
+            {telegram && !asked ? (
+              <p className="shop-note">{words.payment}</p>
+            ) : null}
+
+            {monthly.length > 0 ? (
+              <fieldset className="shop-pay">
+                <legend>{monthlyWords.howToPay}</legend>
+                {[null, ...monthly].map((item) => (
+                  <label className="shop-bonus" key={item?.months ?? 0}>
+                    <input
+                      checked={
+                        (item?.months ?? null) === (asked?.months ?? null)
+                      }
+                      name="pay"
+                      onChange={() => setMonths(item?.months ?? null)}
+                      type="radio"
+                    />
+                    {item
+                      ? monthlyWords.choice(item.months, price(item.perMonth))
+                      : monthlyWords.cash}
+                  </label>
+                ))}
+                {asked ? (
+                  <p className="shop-note" role="status">
+                    {monthlyWords.asked(price(total))}
+                  </p>
+                ) : null}
+              </fieldset>
+            ) : null}
 
             <fieldset className="shop-fields">
               <legend>{words.details}</legend>
@@ -689,7 +724,7 @@ export const CartPanel = ({
             >
               {isOrdering ? words.ordering : words.orderFor(price(total))}
             </button>
-            <p className="shop-note">{words.payment}</p>
+            {asked ? null : <p className="shop-note">{words.payment}</p>}
           </div>
         </form>
       )}

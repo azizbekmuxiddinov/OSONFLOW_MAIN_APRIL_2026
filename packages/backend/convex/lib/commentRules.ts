@@ -1,4 +1,6 @@
+import { salePriceIn } from "./chatSentences"
 import { detectOrderUpdateLanguage } from "./orderUpdates"
+import { isDiscounted } from "./sale"
 import {
   groupDigits,
   isAvailable,
@@ -220,8 +222,18 @@ export const productMessage = (
     .map((option) => option.name)
   const shown = options.slice(0, MAX_OPTIONS_SHOWN).join(", ")
 
+  const price = isDiscounted(product)
+    ? salePriceIn(
+        {
+          language: speech === "uzCyrillic" ? "uz" : speech,
+          isCyrillicUzbek: speech === "uzCyrillic",
+        },
+        product
+      )
+    : `${groupDigits(product.price)} ${say.sum}`
+
   return [
-    `${say.hello} ${product.name}: ${groupDigits(product.price)} ${say.sum}.`,
+    `${say.hello} ${product.name}: ${price}.`,
     ...(options.length
       ? [
           `${say.have}: ${shown}${options.length > MAX_OPTIONS_SHOWN ? "…" : "."}`,

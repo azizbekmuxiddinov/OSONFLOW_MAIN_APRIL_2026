@@ -161,6 +161,19 @@ http.route({
     }
 
     switch (event.type) {
+      // Their Telegram stops getting this business's customers right away.
+      case "organizationMembership.deleted": {
+        const { organization, public_user_data: person } = event.data
+
+        if (organization?.id && person?.user_id) {
+          await ctx.runMutation(internal.system.ownerBot.removeMember, {
+            organizationId: organization.id,
+            userId: person.user_id,
+          })
+        }
+
+        break
+      }
       case "subscription.updated": {
         const subscriptions = event.data as {
           status: string

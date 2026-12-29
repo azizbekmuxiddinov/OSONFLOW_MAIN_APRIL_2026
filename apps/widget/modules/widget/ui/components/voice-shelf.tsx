@@ -1,10 +1,9 @@
 import { CheckIcon } from "lucide-react"
-import { formatShopPrice } from "@workspace/ui/lib/shop-window"
 import { cn } from "@workspace/ui/lib/utils"
 import { useShopCopy } from "../../hooks/use-shop"
 import type { VoiceShop, VoiceShopView } from "../../hooks/use-voice-shop"
 import { useWidgetWords } from "../../hooks/use-widget-words"
-import { ProductPhoto } from "./product-parts"
+import { ProductPhoto, ProductPrice } from "./product-parts"
 
 type ShelfProduct = VoiceShopView["shelf"][number]
 
@@ -113,7 +112,7 @@ const NameAndPrice = ({ product }: { product: ShelfProduct }) => {
       </span>
       <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
         <span className="text-[17px] font-bold text-zinc-950 tabular-nums">
-          {formatShopPrice(product.price, language)}
+          <ProductPrice language={language} product={product} />
         </span>
         {!product.available || product.left ? (
           <span className="text-[13px] text-zinc-600">

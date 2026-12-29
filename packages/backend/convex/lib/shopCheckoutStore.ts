@@ -11,6 +11,8 @@ import {
   quoteOrder,
   type Quote,
 } from "./shop"
+import { activeMonthly, monthlyPrices, type MonthlyPrice } from "./monthly"
+import { priceNow } from "./sale"
 import { MAX_CART_LINES, type CartLine } from "./shopCheckout"
 import { getShopSettings } from "./shopStore"
 import { toShopItem, type ShopItem } from "./shopWindow"
@@ -233,6 +235,8 @@ export type CartReview = {
   promoIssue: PromoIssue | null
   /** Null when this shop gives no cashback. */
   bonus: { canUse: number; toEarn: number } | null
+  /** Ways to pay the goods monthly, on the shop's own terms. */
+  monthly: MonthlyPrice[]
   suggestions: ShopItem[]
 }
 
@@ -246,7 +250,9 @@ const readLine = async (
   const id = ctx.db.normalizeId("products", line.id)
   const found = id ? await ctx.db.get(id) : null
   const product =
-    found?.organizationId === organizationId && found.isActive ? found : null
+    found?.organizationId === organizationId && found.isActive
+      ? priceNow(found)
+      : null
   const row: CartReviewLine = {
     id: line.id,
     option: line.option ?? null,
@@ -340,6 +346,7 @@ export const reviewCart = async (
     quote: null,
     promoIssue: null,
     bonus: null,
+    monthly: [],
     suggestions: await suggestionsFor(ctx, organizationId, products),
   }
   const requested = orderLines(review)
@@ -348,11 +355,8 @@ export const reviewCart = async (
     return review
   }
 
-  const priced = quoteOrder(
-    Array.from(products.values()),
-    requested,
-    await getShopSettings(ctx, organizationId)
-  )
+  const settings = await getShopSettings(ctx, organizationId)
+  const priced = quoteOrder(Array.from(products.values()), requested, settings)
 
   if ("problems" in priced) {
     return review
@@ -397,6 +401,11 @@ export const reviewCart = async (
       toEarn: shareOf(paidForGoods(review.quote), loyalty.percent),
     }
   }
+
+  review.monthly = monthlyPrices(
+    activeMonthly(settings.monthly),
+    review.quote.total - review.quote.deliveryFee
+  )
 
   return review
 }

@@ -22,6 +22,7 @@ import {
   subscribeInstagramAccountWebhooks,
 } from "../lib/instagramApi"
 import { rateLimiter } from "../lib/rateLimits"
+import { priceNow } from "../lib/sale"
 import { getShopSettings } from "../lib/shopStore"
 
 /**
@@ -58,7 +59,9 @@ const isOwnComment = (
 const productOf = async (ctx: MutationCtx, rule: Doc<"commentRules">) => {
   const product = rule.productId ? await ctx.db.get(rule.productId) : null
 
-  return product?.organizationId === rule.organizationId ? product : null
+  return product?.organizationId === rule.organizationId
+    ? priceNow(product)
+    : null
 }
 
 export const begin = internalMutation({

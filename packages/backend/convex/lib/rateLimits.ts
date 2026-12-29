@@ -229,6 +229,22 @@ const rateLimits = {
   },
   // Each photo costs the owner a little: enough for a whole catalogue in a few
   // days, not for a script left running.
+  // Pages of a Telegram channel, and the photos of the products found on them.
+  channelReadByOrg: {
+    kind: "fixed window",
+    rate: 40,
+    period: HOUR,
+  },
+  channelPhotoByOrg: {
+    kind: "fixed window",
+    rate: 400,
+    period: HOUR,
+  },
+  channelPostByOrg: {
+    kind: "fixed window",
+    rate: 60,
+    period: 24 * HOUR,
+  },
   productPhotoReadByOrg: {
     kind: "fixed window",
     rate: 100,
@@ -305,6 +321,20 @@ const rateLimits = {
     period: MINUTE,
     capacity: 10,
   },
+  // Working through a list of orders is a few quick taps in a row.
+  teamTelegramTapByChat: {
+    kind: "token bucket",
+    rate: 60,
+    period: MINUTE,
+    capacity: 20,
+  },
+  // An album arrives as ten messages at once.
+  teamTelegramPhotoByChat: {
+    kind: "token bucket",
+    rate: 20,
+    period: MINUTE,
+    capacity: 20,
+  },
   // An offer is noted once or twice per visit. Past the limit it is simply not
   // counted, so the numbers can run low but never high.
   siteOfferNoteByVisitor: {
@@ -327,6 +357,19 @@ const rateLimits = {
   siteOfferSpinByOrg: {
     kind: "fixed window",
     rate: 200,
+    period: HOUR,
+  },
+  // A courier's page looks for news every minute, and taps kept while there
+  // was no network arrive all at once.
+  courierPageByCourier: {
+    kind: "token bucket",
+    rate: 40,
+    period: MINUTE,
+    capacity: 60,
+  },
+  courierLinkByOrg: {
+    kind: "fixed window",
+    rate: 60,
     period: HOUR,
   },
   learnedAnswerApproveByUser: {

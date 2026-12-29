@@ -50,4 +50,13 @@ crons.daily(
   {}
 )
 
+// Shops that let us read their Telegram channel for new products, or post one
+// product a day to it. Only those due are looked up.
+crons.cron(
+  "telegram channels",
+  "*/15 * * * *",
+  internal.system.channelPosts.tick,
+  {}
+)
+
 export default crons

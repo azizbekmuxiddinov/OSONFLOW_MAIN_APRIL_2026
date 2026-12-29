@@ -9,6 +9,8 @@ import {
   type MutationCtx,
 } from "../_generated/server"
 import { extractAgentMessageText } from "../lib/agentMessageText"
+import { getTellCustomer } from "../lib/courierStore"
+import { courierSentence } from "../lib/courierTexts"
 import { bonusSentences } from "../lib/chatSentences"
 import {
   detectOrderUpdateLanguage,
@@ -135,8 +137,15 @@ export const begin = internalMutation({
       settings[update.kind].texts[language],
       order
     )
-    const text =
-      update.kind === "delivered" && order.bonusEarned
+    const courier =
+      update.kind === "sent" &&
+      order.courierId &&
+      (await getTellCustomer(ctx, order.organizationId))
+        ? await ctx.db.get(order.courierId)
+        : null
+    const text = courier
+      ? `${message} ${courierSentence(language, courier)}`
+      : update.kind === "delivered" && order.bonusEarned
         ? `${message} ${bonusSentences({ language, isCyrillicUzbek: false }).earned(order.bonusEarned)}`
         : message
 

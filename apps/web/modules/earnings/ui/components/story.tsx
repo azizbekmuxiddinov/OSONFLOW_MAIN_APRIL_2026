@@ -52,6 +52,7 @@ const REASONS: Record<Reason, string> = {
   offer: "Offer on your website",
   comment: "Reply to an Instagram comment",
   broadcast: "Your broadcast",
+  channel: "Post in your Telegram channel",
 }
 
 const ordersLabel = (orders: number) =>
