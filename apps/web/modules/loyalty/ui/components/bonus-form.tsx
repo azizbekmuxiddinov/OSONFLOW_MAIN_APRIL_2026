@@ -1,5 +1,6 @@
 "use client"
 
+import type * as React from "react"
 import { useRef, useState } from "react"
 import { useMutation } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
@@ -105,6 +106,11 @@ export const BonusForm = ({ settings }: { settings: BonusSettings | null }) => {
         min={MIN_PERCENT}
         onChange={(event) => setPercent(Number(event.target.value))}
         step={1}
+        style={
+          {
+            "--fill": `${((percent - MIN_PERCENT) / (MAX_PERCENT - MIN_PERCENT)) * 100}%`,
+          } as React.CSSProperties
+        }
         type="range"
         value={percent}
       />
@@ -164,8 +170,9 @@ export const BonusForm = ({ settings }: { settings: BonusSettings | null }) => {
         </Select>
         {days ? (
           <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
-            Every new order starts the days over. For cashback customers already
-            have, the days start today.
+            {days === settings?.expiresAfterDays
+              ? "Every new order starts the days over."
+              : "Every new order starts the days over. For cashback customers already have, the days start today."}
           </p>
         ) : null}
       </div>

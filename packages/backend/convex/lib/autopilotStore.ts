@@ -2,7 +2,11 @@ import { saveMessage } from "@convex-dev/agent"
 import { components, internal } from "../_generated/api"
 import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
-import { ONE_MESSAGE_PER_MS, reminderTime, WON_WITHIN_MS } from "./autopilotRules"
+import {
+  ONE_MESSAGE_PER_MS,
+  reminderTime,
+  WON_WITHIN_MS,
+} from "./autopilotRules"
 import {
   AUTOPILOT_LANGUAGES,
   DEFAULT_AUTOPILOT_TEXTS,

@@ -97,7 +97,7 @@ export const WheelWinners = ({ offerId }: { offerId: Id<"siteOffers"> }) => {
                       )
                     }
                   />
-                  <span>Handed over</span>
+                  <span>Gift handed over</span>
                 </label>
               ) : null}
             </div>

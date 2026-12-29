@@ -9,6 +9,7 @@ import {
   type MutationCtx,
 } from "../_generated/server"
 import { extractAgentMessageText } from "../lib/agentMessageText"
+import { bonusSentences } from "../lib/chatSentences"
 import {
   detectOrderUpdateLanguage,
   languageOfCode,
@@ -130,7 +131,14 @@ export const begin = internalMutation({
 
     const { conversation, session, channelContactId } = reach
     const language = await customerLanguage(ctx, conversation, session)
-    const text = renderOrderUpdate(settings[update.kind].texts[language], order)
+    const message = renderOrderUpdate(
+      settings[update.kind].texts[language],
+      order
+    )
+    const text =
+      update.kind === "delivered" && order.bonusEarned
+        ? `${message} ${bonusSentences({ language, isCyrillicUzbek: false }).earned(order.bonusEarned)}`
+        : message
 
     if (!channelContactId) {
       await writeInChat(ctx, conversation._id, text)

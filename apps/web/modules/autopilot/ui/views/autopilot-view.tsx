@@ -83,7 +83,11 @@ export const AutopilotView = () => {
     <ConsolePage width="narrow">
       <div className="report flex flex-col gap-4">
         <PageBar
-          hint="Writes to customers first when a sale was about to be lost. Everything is off until you switch it on."
+          hint={
+            isAllOff
+              ? "Writes to customers first when a sale was about to be lost. Everything is off until you switch it on."
+              : "Writes to customers first when a sale was about to be lost."
+          }
           title="Autopilot"
         />
 

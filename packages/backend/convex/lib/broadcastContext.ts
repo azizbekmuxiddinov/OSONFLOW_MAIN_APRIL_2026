@@ -2,6 +2,7 @@ import { saveMessage } from "@convex-dev/agent"
 import { components } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import type { MutationCtx } from "../_generated/server"
+import { carryAutopilotIntoThread } from "./autopilotStore"
 
 /** A broadcast older than this is not what the customer is answering. */
 const BROADCAST_CONTEXT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000
@@ -37,6 +38,7 @@ export const carryBroadcastIntoThread = async (
   )
 
   if (!latest?.text) {
+    await carryAutopilotIntoThread(ctx, { contactSessionId, threadId })
     return
   }
 

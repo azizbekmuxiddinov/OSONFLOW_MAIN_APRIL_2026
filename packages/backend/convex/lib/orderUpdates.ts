@@ -165,7 +165,12 @@ const languageOfLine = (
     words.filter((word) => word.length >= 6 && UZBEK_ENDING.test(word)).length
 
   if (cyrillic >= latin) {
-    if (/[ўқғҳ]/i.test(text) || uzbek > 0) {
+    // Russian writes these two the same way, so in Cyrillic they prove nothing.
+    const shared = words.filter(
+      (word) => word === "kvartal" || word === "telefon"
+    ).length
+
+    if (/[ўқғҳ]/i.test(text) || uzbek > shared) {
       return { language: "uz", weight: 2 }
     }
 

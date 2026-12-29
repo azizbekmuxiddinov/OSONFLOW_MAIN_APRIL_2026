@@ -52,7 +52,8 @@ sizes: the sizes or colours to choose from, only if they are written there. A ra
 const clean = (value: string, length: number) =>
   value.replace(/\s+/g, " ").trim().slice(0, length)
 
-const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+const sentence = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1)
 
 const isJpeg = (data: ArrayBuffer) => {
   const [first, second] = new Uint8Array(data, 0, 2)

@@ -67,9 +67,7 @@ export const getPage = query({
         getShopSettings(ctx, orgId),
         ctx.db
           .query("widgetSettings")
-          .withIndex("by_organization_id", (q) =>
-            q.eq("organizationId", orgId)
-          )
+          .withIndex("by_organization_id", (q) => q.eq("organizationId", orgId))
           .first(),
         ctx.db
           .query("commentReplies")
@@ -211,7 +209,8 @@ const cleanRule = async (
   }
 
   const message = input.message?.trim() || undefined
-  const publicReply = input.publicReply?.replace(/\s+/g, " ").trim() || undefined
+  const publicReply =
+    input.publicReply?.replace(/\s+/g, " ").trim() || undefined
 
   if (!product && !message) {
     throw invalid("Choose a product or write the message.")

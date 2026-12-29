@@ -44,6 +44,7 @@ const WORDS = {
     declined: "Xo'p, buyurtma berilmadi.",
     soldOut: "Afsuski, {product} tugagan.",
     ordersOff: "Hozircha bu yerda buyurtma qabul qilinmayapti.",
+    personHelps: "Xodimimiz shu yerda yordam beradi.",
     needPerson:
       "Buyurtmani hozir rasmiylashtirib bo'lmadi. Xodimimiz shu yerda yordam beradi.",
     chooseOneOf: "Iltimos, birini tanlang: {options}.",
@@ -88,6 +89,7 @@ const WORDS = {
     declined: "Хорошо, заказ не оформлен.",
     soldOut: "К сожалению, {product} закончился.",
     ordersOff: "Сейчас заказы здесь не принимаются.",
+    personHelps: "Наш сотрудник поможет вам прямо здесь.",
     needPerson:
       "Сейчас не получилось оформить заказ. Наш сотрудник поможет вам прямо здесь.",
     chooseOneOf: "Пожалуйста, выберите одно из: {options}.",
@@ -134,6 +136,7 @@ const WORDS = {
     declined: "All right, no order was placed.",
     soldOut: "Sorry, {product} is sold out.",
     ordersOff: "Orders are not being taken here right now.",
+    personHelps: "A person from our team will help you here.",
     needPerson:
       "The order could not be placed right now. A person from our team will help you here.",
     chooseOneOf: "Please choose one of: {options}.",

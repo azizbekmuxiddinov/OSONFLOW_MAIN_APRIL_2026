@@ -7,7 +7,7 @@ import {
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
 
-import type { ShopOrder } from "./cart-api"
+import type { PlacedOrder, ShopOrder } from "./cart-api"
 import { Panel } from "./panel"
 import { useMainButton, type TelegramApp } from "./telegram"
 
@@ -114,7 +114,7 @@ export const OrdersPanel = ({
 }: {
   orders: ShopOrder[]
   /** Set only just after ordering. */
-  placed: { number: number; isRepeat: boolean } | null
+  placed: PlacedOrder | null
   language: ShopLanguage
   telegram: TelegramApp | null
   buttonColors: { color: string; text: string }
@@ -131,11 +131,7 @@ export const OrdersPanel = ({
       : words.accepted(placed.number)
     : words.yourOrders
 
-  useMainButton(
-    telegram,
-    { text: words.done, run: onClose },
-    buttonColors
-  )
+  useMainButton(telegram, { text: words.done, run: onClose }, buttonColors)
 
   return (
     <Panel
@@ -151,7 +147,13 @@ export const OrdersPanel = ({
             {title}
           </p>
         ) : null}
-        {placed ? <p className="shop-order-hint">{words.acceptedHint}</p> : null}
+        {placed ? (
+          <p className="shop-order-hint">
+            {placed.bonusToEarn > 0
+              ? `${words.acceptedHint} ${words.bonusBack(formatShopPrice(placed.bonusToEarn, language))}.`
+              : words.acceptedHint}
+          </p>
+        ) : null}
         {shown.map((order) => (
           <section key={order.number}>
             {placed ? null : <h3>{words.orderNumber(order.number)}</h3>}

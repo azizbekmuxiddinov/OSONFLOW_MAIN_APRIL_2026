@@ -50,7 +50,7 @@ const WHEN_LABELS: Record<OfferWhen, string> = {
   leaving: "When they are about to leave",
   seconds: "After some time on the page",
   scroll: "When they have scrolled most of the page",
-  return: "When they come back another day",
+  return: "When they come back to your website",
 }
 
 const Part = ({

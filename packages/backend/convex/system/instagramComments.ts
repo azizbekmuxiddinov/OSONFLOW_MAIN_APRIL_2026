@@ -7,7 +7,12 @@ import {
   internalQuery,
   type MutationCtx,
 } from "../_generated/server"
-import { directMessage, fitDirect, pickRule, speechOfComment } from "../lib/commentRules"
+import {
+  directMessage,
+  fitDirect,
+  pickRule,
+  speechOfComment,
+} from "../lib/commentRules"
 import {
   NO_ANSWER,
   fetchPost,

@@ -40,7 +40,12 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react"
-import { useConvex, useMutation, usePaginatedQuery } from "convex/react"
+import {
+  useConvex,
+  useMutation,
+  usePaginatedQuery,
+  useQuery,
+} from "convex/react"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -187,6 +192,15 @@ export const AIConversationsPanel = () => {
     api.private.aiConversations.getMany,
     { searchQuery: normalizedSearchQuery || undefined },
     { initialNumItems: 12 }
+  )
+
+  const conversationIds = useMemo(
+    () => conversations.results.map((conversation) => conversation._id),
+    [conversations.results]
+  )
+  const orderNumbers = useQuery(
+    api.private.voiceShop.getOrderNumbers,
+    conversationIds.length > 0 ? { conversationIds } : "skip"
   )
 
   const summary = useMemo(() => {
@@ -552,6 +566,16 @@ export const AIConversationsPanel = () => {
                                             : "Live"}
                                         </span>
                                       </span>
+                                      {orderNumbers?.[conversation._id]
+                                        ?.length ? (
+                                        <span className="flex h-5 items-center rounded-full bg-muted px-2 text-[0.66rem] font-medium text-foreground tabular-nums">
+                                          {`Order ${orderNumbers[
+                                            conversation._id
+                                          ]!.map((number) => `№${number}`).join(
+                                            ", "
+                                          )}`}
+                                        </span>
+                                      ) : null}
                                       {unreadCount > 0 ? (
                                         <span className="console-numeral flex h-5 items-center rounded-full bg-[var(--ask)] px-2 text-[0.66rem] text-[#15122b]!">
                                           {unreadCount > 99

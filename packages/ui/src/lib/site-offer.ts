@@ -213,9 +213,11 @@ export const mountSiteOffer = (
 
     if (code?.code) {
       const terms = codeTerms(code, language, Boolean(win))
+      const value = el("p", "big", [prizeLabel(code, language)])
+      value.toggleAttribute("data-sum", code.kind === "fixed")
 
       return dialog("card discount", [
-        el("p", "big", [prizeLabel(code, language)]),
+        value,
         headline("title", win ? words.ready : offer.title || words.discount),
         text,
         codeRow(code.code),
@@ -307,6 +309,7 @@ export const mountSiteOffer = (
   const resultOf = (won: OfferWin, phone: string) => {
     const result = headline("title big", prizeLabel(won, language))
     result.tabIndex = -1
+    result.toggleAttribute("data-sum", won.kind === "fixed")
     result.toggleAttribute("data-long", result.textContent!.length > 12)
 
     const parts =

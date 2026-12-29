@@ -508,6 +508,11 @@ input:focus-visible + .shop-chip {
   outline-offset: 3px;
 }
 
+/* Its name is on the frame above already; this one is only for screen readers. */
+.shop-shelf li[data-plain] .shop-card-name {
+  font-size: 0;
+}
+
 .shop-card-price {
   display: flex;
   flex-wrap: wrap;
@@ -585,6 +590,16 @@ li[data-muted] :is(.shop-card-name, .shop-card-price) {
 
 .shop-board .shop-card-text {
   padding-top: 0;
+}
+
+.shop-board li:not([data-plain]) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.shop-board .shop-photo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 12px;
 }
 
 .shop-board .shop-card-name {
@@ -676,6 +691,7 @@ li[data-muted] :is(.shop-card-name, .shop-card-price) {
 }
 
 .shop-bar p {
+  text-wrap: balance;
   font-size: 0.875rem;
 }
 

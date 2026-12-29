@@ -395,6 +395,14 @@ export const buildShopTools = (
         )?.total
 
         if (!quote && !((args.confirmed || saidYes) && repeatedTotal)) {
+          for (const { product } of items) {
+            await ctx.runMutation((internal as any).system.earnings.noteWanted, {
+              organizationId,
+              threadId: ctx.threadId,
+              product,
+            })
+          }
+
           return `The order cannot be placed yet:\n- ${(priced as { problems: string[] }).problems.join("\n- ")}`
         }
 

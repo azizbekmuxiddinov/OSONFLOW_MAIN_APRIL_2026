@@ -39,6 +39,7 @@ import {
   InspectorToggleRow,
 } from "./inspector-sections"
 import { VariableInput } from "./variable-input"
+import "../styles/workflow-shop.css"
 
 type EditorProps<T> = {
   data: T
@@ -310,8 +311,8 @@ const ORDER_FIELDS: Record<
   { label: string; question: string }
 > = {
   size: { label: "Size or variant", question: "Which one do you need?" },
-  amount: { label: "Amount", question: "How many do you need?" },
-  name: { label: "Name", question: "What is your name?" },
+  amount: { label: "How many", question: "How many do you need?" },
+  name: { label: "Their name", question: "What is your name?" },
   phone: { label: "Phone", question: "What is your phone number?" },
   address: { label: "Address", question: "Where should we deliver it?" },
 }

@@ -54,7 +54,7 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     ru: "Сгорело",
   },
   "You still owe customers": {
-    uz: "Mijozlardan hali qarzingiz",
+    uz: "Mijozlarga hali qarzingiz",
     ru: "Вы ещё должны клиентам",
   },
   "You never pay it out in cash. It comes off their next orders.": {
@@ -96,6 +96,10 @@ export const translations: Record<string, { uz: string; ru: string }> = {
   "When unused cashback ends": {
     uz: "Ishlatilmagan keshbek qachon tugaydi",
     ru: "Когда сгорает неиспользованный кэшбэк",
+  },
+  "Every new order starts the days over.": {
+    uz: "Har bir yangi buyurtma kunlarni qaytadan boshlaydi.",
+    ru: "С каждым новым заказом дни считаются заново.",
   },
   "It never ends": {
     uz: "Hech qachon tugamaydi",
@@ -189,14 +193,8 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Berilgan keshbek",
     ru: "Начислено кэшбэка",
   },
-  "Added by your team": {
-    uz: "Jamoangiz qo'shgan",
-    ru: "Добавила ваша команда",
-  },
-  "Taken away by your team": {
-    uz: "Jamoangiz ayirgan",
-    ru: "Списала ваша команда",
-  },
+  "Added by hand": { uz: "Qo'lda qo'shilgan", ru: "Добавлено вручную" },
+  "Taken away by hand": { uz: "Qo'lda ayirilgan", ru: "Списано вручную" },
   "Take away": {
     uz: "Ayirish",
     ru: "Списать",
@@ -259,14 +257,14 @@ export const patterns: [pattern: string, uz: string, ru: string][] = [
     "{0} {0:клиент вернулся|клиента вернулись|клиентов вернулись} и {0:потратил|потратили|потратили} кэшбэк",
   ],
   [
-    "On 1 order they paid {x} in cash on top of it.",
-    "1 ta buyurtmada ular ustiga {0} naqd to'lashdi.",
-    "В 1 заказе они доплатили {0} наличными.",
+    "1 order was partly paid with it and brings {x} in cash.",
+    "Qisman keshbek bilan to'langan 1 ta buyurtma {0} naqd pul keltiradi.",
+    "Частично оплачен кэшбэком 1 заказ, наличными он приносит {0}.",
   ],
   [
-    "On {n} orders they paid {x} in cash on top of it.",
-    "{0} ta buyurtmada ular ustiga {1} naqd to'lashdi.",
-    "В {0} заказах они доплатили {1} наличными.",
+    "{n} orders were partly paid with it and bring {x} in cash.",
+    "Qisman keshbek bilan to'langan {0} ta buyurtma {1} naqd pul keltiradi.",
+    "Заказов, частично оплаченных кэшбэком: {0}. Наличными они приносят {1}.",
   ],
   [
     "Paid with it on {n} orders",
@@ -275,12 +273,12 @@ export const patterns: [pattern: string, uz: string, ru: string][] = [
   ],
   [
     "A customer who buys for {x} gets {x} for next time.",
-    "{0} lik xarid qilgan mijoz keyingi safar uchun {1} oladi.",
+    "{0}lik xarid qilgan mijoz keyingi safar uchun {1} oladi.",
     "Клиент, который купил на {0}, получает {1} на следующий раз.",
   ],
   [
     "On an order for {x} you still get at least {x} in cash. Delivery is always paid in cash.",
-    "{0} lik buyurtmada siz baribir kamida {1} naqd olasiz. Yetkazib berish doim naqd to'lanadi.",
+    "{0}lik buyurtmada siz baribir kamida {1} naqd olasiz. Yetkazib berish doim naqd to'lanadi.",
     "С заказа на {0} вы всё равно получите не меньше {1} наличными. Доставка всегда оплачивается наличными.",
   ],
   [

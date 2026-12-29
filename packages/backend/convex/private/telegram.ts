@@ -234,11 +234,15 @@ export const disconnect = action({
         "setChatMenuButton",
         menuButtonBody(null)
       )
-      await ctx.runMutation(internal.system.shopCheckout.saveMenuState, {
-        organizationId,
-        menuButton: null,
-      })
     }
+
+    // The next bot may be another one, not set up in @BotFather yet.
+    await ctx.runMutation(internal.system.shopCheckout.saveMenuState, {
+      organizationId,
+      menuButton: null,
+      menuError: null,
+      hasDirectLink: false,
+    })
 
     try {
       await fetch(telegramApiUrl(integration.botToken, "deleteWebhook"), {

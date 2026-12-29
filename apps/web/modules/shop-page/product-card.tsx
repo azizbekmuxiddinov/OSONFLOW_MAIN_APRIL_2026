@@ -164,8 +164,13 @@ export const ProductCard = ({
     <li
       data-lead={isLead ? "" : undefined}
       data-muted={product.available ? undefined : ""}
+      data-plain={product.imageUrl ? undefined : ""}
     >
-      {isBoard ? null : (
+      {isBoard ? (
+        product.imageUrl ? (
+          <Photo sizes="4rem" url={product.imageUrl} />
+        ) : null
+      ) : (
         <div className="shop-card-photo">
           <Photo
             isFirst={isFirst}

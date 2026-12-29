@@ -10,6 +10,8 @@ import { Button } from "@workspace/ui/components/button"
 import { useMoney } from "@/modules/shop/lib/money"
 import "@/modules/shop/ui/styles/orders.css"
 
+import { keepAmounts } from "../../lib/example"
+
 type Won = NonNullable<FunctionReturnType<typeof api.private.autopilot.getWon>>
 
 /** What came back, and the latest one the way it really happened. */
@@ -33,7 +35,7 @@ export const Comeback = ({ won }: { won: Won }) => {
         </p>
       </div>
       <div className="order-chat mt-3" translate="no">
-        <p data-from="shop">{latest.text}</p>
+        <p data-from="shop">{keepAmounts(latest.text)}</p>
         {latest.reply ? <p data-from="customer">{latest.reply}</p> : null}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

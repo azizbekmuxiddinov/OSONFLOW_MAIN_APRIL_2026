@@ -28,7 +28,7 @@ import {
   type WaitingMode,
   type WorkflowDefinition,
 } from "../lib/workflowEngine"
-import { ORDER_PREFIX, usablePhone } from "../lib/workflowOrder"
+import { MAX_PHONE_TRIES, ORDER_PREFIX, usablePhone } from "../lib/workflowOrder"
 import { PICK_PREFIX, type StepReply } from "../lib/workflowProducts"
 import { shopWords } from "../lib/workflowShopWords"
 import { readSplitPaths } from "../lib/workflowSplit"
@@ -51,8 +51,6 @@ const OPEN_AFTER_WAIT_MS = 3 * 24 * 60 * 60 * 1000
 
 const MAX_TRACE_EVENTS = 80
 const MAX_COMPONENT_DEPTH = 5
-/** After this many replies with no number in them, a person takes over. */
-const MAX_PHONE_TRIES = 3
 
 type TraceLevel =
   | "info"
@@ -2099,7 +2097,7 @@ export const handleUserMessage = internalMutation({
       messageId: userMessageId,
     })
 
-    const leaveToPerson = async (reason: "noAnswerYet" | "needPerson") => {
+    const leaveToPerson = async (reason: "noAnswerYet" | "personHelps") => {
       await saveAssistantMessage(
         ctx,
         conversation.threadId,
@@ -2200,7 +2198,7 @@ export const handleUserMessage = internalMutation({
         const tries = Number(baseVariables.__phoneTries ?? 0) + 1
 
         if (tries >= MAX_PHONE_TRIES) {
-          return await leaveToPerson("needPerson")
+          return await leaveToPerson("personHelps")
         }
 
         await saveAssistantMessage(

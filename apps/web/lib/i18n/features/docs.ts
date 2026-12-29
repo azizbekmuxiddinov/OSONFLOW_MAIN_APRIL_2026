@@ -361,9 +361,9 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     ru: "Он в настройках виджета.",
   },
   "Switch the voice on": { uz: "Ovozni yoqing", ru: "Включите голос" },
-  "The preview turns into the voice screen.": {
-    uz: "Namuna ovozli ekranga aylanadi.",
-    ru: "Предпросмотр станет голосовым экраном.",
+  "Under it, choose the voice your customers will hear.": {
+    uz: "Pastida mijozlaringiz eshitadigan ovozni tanlang.",
+    ru: "Ниже выберите голос, который услышат клиенты.",
   },
   "Your widget now takes calls instead of typed messages.": {
     uz: "Endi vidjet yozma xabar o'rniga qo'ng'iroq qabul qiladi.",

@@ -75,7 +75,8 @@ export const turnedItDown = (texts: string[]) =>
 
 const ASKS_TO_HEAR =
   /(xabar ber|xabar kil|xabar yubor|habar ber|aytib koy|aytib yubor|aytvor|eslatib|yozib yubor|yozvor|soobsh|napishite kogda|napishi kogda|napomni|uvedom|dayte znat|day znat|let me knov|notify|tell me vhen|message me)/
-const ASKS_NOT_TO = /(bermang|kilmang|kerak emas|kerakmas|ne nado|ne nujno|dont|do not)/
+const ASKS_NOT_TO =
+  /(bermang|kilmang|kerak emas|kerakmas|ne nado|ne nujno|dont|do not)/
 
 /**
  * A clear yes to hearing when this product is back: they asked for it

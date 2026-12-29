@@ -550,7 +550,7 @@ export const FLOW_TEMPLATES: FlowTemplate[] = [
         "back",
         message(
           say({
-            uz: "{{product}} ni hozir buyurtma berasizmi?",
+            uz: "{{product}}: hozir buyurtma berasizmi?",
             ru: "Оформим {{product}} сейчас?",
             en: "Shall we order {{product}} now?",
           })

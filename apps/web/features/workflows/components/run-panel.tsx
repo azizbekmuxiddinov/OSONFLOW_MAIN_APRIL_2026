@@ -27,7 +27,10 @@ import {
   getSetEntries,
 } from "@workspace/backend/lib/workflowEngine"
 import type { StepTurn } from "@workspace/backend/lib/workflowProducts"
-import { usablePhone } from "@workspace/backend/lib/workflowOrder"
+import {
+  MAX_PHONE_TRIES,
+  usablePhone,
+} from "@workspace/backend/lib/workflowOrder"
 import { shopWords } from "@workspace/backend/lib/workflowShopWords"
 import { readSplitPaths } from "@workspace/backend/lib/workflowSplit"
 import {
@@ -2787,21 +2790,35 @@ const RunPanel = ({
         { id: createId("usr"), kind: "user", text },
       ]
       const nextTrace = [...trace]
+      const tries = Number(variables.__phoneTries ?? 0) + 1
+      const givesUp = tries >= MAX_PHONE_TRIES
       nextBubbles.push({
         id: createId("msg"),
         kind: "assistant",
-        text: escapeHtml(shopWords(languageOf(nextBubbles))("wrongPhone")),
+        text: escapeHtml(
+          shopWords(languageOf(nextBubbles))(
+            givesUp ? "personHelps" : "wrongPhone"
+          )
+        ),
         nodeId: pendingNodeId,
       })
       pushTrace(nextTrace, {
         level: "warn",
         nodeId: pendingNodeId,
-        title: "Not a phone number, so it was asked again",
+        title: givesUp
+          ? "Handoff to human"
+          : "Not a phone number, so it was asked again",
         detail: text,
       })
       setBubbles(nextBubbles)
       setTrace(nextTrace)
+      setVariables({ ...variables, __phoneTries: String(tries) })
       setDraftInput("")
+      if (givesUp) {
+        setStatus("ended")
+        setPendingNodeId(null)
+        setWaitingMode(null)
+      }
       return
     }
 

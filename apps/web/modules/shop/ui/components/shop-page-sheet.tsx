@@ -107,8 +107,7 @@ export const ShopPageSheet = ({
             Shop page
           </SheetTitle>
           <SheetDescription>
-            Anyone with the link sees the products you have on sale and can
-            order them in chat.
+            Anyone with the link sees the products you have on sale.
           </SheetDescription>
         </SheetHeader>
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit}>

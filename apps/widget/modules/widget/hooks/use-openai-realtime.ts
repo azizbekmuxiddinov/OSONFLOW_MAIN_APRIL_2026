@@ -389,7 +389,10 @@ export const useOpenAIRealtime = () => {
       return
     }
 
-    if (event.type === "response.audio.done") {
+    if (
+      event.type === "response.output_audio.done" ||
+      event.type === "response.audio.done"
+    ) {
       setIsSpeaking(false)
       return
     }
@@ -402,7 +405,13 @@ export const useOpenAIRealtime = () => {
       return
     }
 
-    if (event.type === "response.audio_transcript.done" && event.transcript) {
+    // The first name is today's, the second the one from before the API left
+    // beta.
+    if (
+      (event.type === "response.output_audio_transcript.done" ||
+        event.type === "response.audio_transcript.done") &&
+      event.transcript
+    ) {
       appendTranscript({ role: "assistant", text: event.transcript })
     }
   }

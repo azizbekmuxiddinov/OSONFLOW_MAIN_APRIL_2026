@@ -51,7 +51,7 @@ const useResults = () => {
 
   return (offer: Offer) => {
     if (!offer.seen && !offer.phones && !offer.orders) {
-      return [offer.isActive ? "Nobody has seen it yet" : "Not shown yet"]
+      return offer.isActive ? ["Nobody has seen it yet"] : []
     }
 
     return [
@@ -94,7 +94,7 @@ const OfferRow = ({
   const note = hasEnded
     ? `Ended on ${dayLabel(lastDay, today)}`
     : !offer.isActive
-      ? "Switched off"
+      ? "It is switched off"
       : offer.problem
         ? PROBLEMS[offer.problem]
         : firstDay && firstDay > today
@@ -120,14 +120,16 @@ const OfferRow = ({
               {titleOf(offer, language)}
             </button>
           </h2>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed tabular-nums">
-            {results.map((result, index) => (
-              <span key={result}>
-                {index ? " · " : ""}
-                <span>{result}</span>
-              </span>
-            ))}
-          </p>
+          {results.length ? (
+            <p className="mt-2 text-[0.9375rem] leading-relaxed tabular-nums">
+              {results.map((result, index) => (
+                <span key={result}>
+                  {index ? " · " : ""}
+                  <span>{result}</span>
+                </span>
+              ))}
+            </p>
+          ) : null}
           <p
             className={
               offer.isActive && offer.problem && !hasEnded

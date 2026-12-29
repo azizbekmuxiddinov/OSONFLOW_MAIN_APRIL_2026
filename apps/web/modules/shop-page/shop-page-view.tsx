@@ -27,12 +27,7 @@ import type { ShopPage, ShopPageProduct, ShopProductList } from "./data"
 import { accentStyle, shopColors } from "./look"
 import { ProductCard } from "./product-card"
 import { ProductPanel } from "./product-panel"
-import {
-  attempt,
-  useBackButton,
-  useMainButton,
-  useTelegram,
-} from "./telegram"
+import { attempt, useBackButton, useMainButton, useTelegram } from "./telegram"
 import { useShopCart } from "./use-shop-cart"
 import "./shop-page.css"
 
@@ -74,8 +69,10 @@ export const ShopPageView = ({
   const telegram = useTelegram()
   const cart = useShopCart(page.organizationId)
   const chosenLanguage = params.get("lang")
-  const telegramLanguage =
-    telegram?.initDataUnsafe.user?.language_code?.slice(0, 2)
+  const telegramLanguage = telegram?.initDataUnsafe.user?.language_code?.slice(
+    0,
+    2
+  )
   const language = isShopLanguage(chosenLanguage)
     ? chosenLanguage
     : isShopLanguage(telegramLanguage)
@@ -261,7 +258,8 @@ export const ShopPageView = ({
   const [placed, setPlaced] = useState<PlacedOrder | null>(null)
   const initData = telegram?.initData
   const { token, hasOrders } = cart
-  const mayHaveOrders = Boolean(token) && (Boolean(hasOrders) || Boolean(initData))
+  const mayHaveOrders =
+    Boolean(token) && (Boolean(hasOrders) || Boolean(initData))
 
   const loadOrders = useCallback(() => {
     if (!mayHaveOrders) return
@@ -383,8 +381,10 @@ export const ShopPageView = ({
           )
       : null
 
-  // Without a single photo a wall of empty frames says less than a price list.
-  const isBoard = first.products.every((product) => !product.imageUrl)
+  // Mostly without photos, a wall of empty frames says less than a price list.
+  const isBoard =
+    first.products.filter((product) => product.imageUrl).length * 2 <
+    first.products.length
   const hasSearch =
     first.cursor !== null || first.products.length >= SEARCH_FROM
   const leadId =
@@ -499,9 +499,7 @@ export const ShopPageView = ({
             type="button"
           >
             <span>
-              {current
-                ? words.orderNumber(current.number)
-                : words.yourOrders}
+              {current ? words.orderNumber(current.number) : words.yourOrders}
             </span>
             {current ? <b>{words.status[current.status]}</b> : null}
             <ChevronRightIcon aria-hidden size={18} />

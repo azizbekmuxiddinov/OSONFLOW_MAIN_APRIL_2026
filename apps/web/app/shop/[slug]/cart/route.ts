@@ -23,6 +23,7 @@ const run = async (slug: string, request: CartRequest) => {
     ...proof,
     lines: request.lines,
     ...(request.promoCode ? { promoCode: request.promoCode } : {}),
+    ...(request.useBonus ? { useBonus: true } : {}),
   }
   const result =
     request.action === "place"
@@ -37,7 +38,10 @@ const run = async (slug: string, request: CartRequest) => {
           language: request.language,
           website: request.website,
         })
-      : await fetchMutation(functions.review, cart)
+      : await fetchMutation(functions.review, {
+          ...cart,
+          ...(request.phone ? { phone: request.phone } : {}),
+        })
 
   if (!("review" in result)) {
     return result

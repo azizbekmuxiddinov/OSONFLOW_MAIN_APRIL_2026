@@ -133,11 +133,10 @@ export const queueComments = async (
     const integration = accounts.get(accountId)
 
     if (integration) {
-      await ctx.scheduler.runAfter(
-        0,
-        internal.system.instagramComments.begin,
-        { integrationId: integration._id, comment }
-      )
+      await ctx.scheduler.runAfter(0, internal.system.instagramComments.begin, {
+        integrationId: integration._id,
+        comment,
+      })
     }
   }
 

@@ -892,14 +892,22 @@ function compile([pattern, uz, ru]: PatternSpec): CompiledPattern {
   return { regex: new RegExp(`^${source}$`), tokens, anchor, uz, ru }
 }
 
-const COMPILED = PATTERNS.map(compile)
+const fixedLength = ([pattern]: PatternSpec) =>
+  pattern.replace(/\{[ndx]\}/g, "").length
+
+// The most specific rule first: "{n} orders for {x}" would otherwise swallow
+// "{n} orders for {x} came while you were closed" and leave half in English.
+const COMPILED = [...PATTERNS]
+  .sort((left, right) => fixedLength(right) - fixedLength(left))
+  .map(compile)
 
 function fillTemplate(template: string, captures: string[]) {
   return template.replace(
     /\{(\d+)(?::([^}]+))?\}/g,
     (_whole, index: string, forms?: string) => {
       const value = captures[Number(index)] ?? ""
-      if (!forms) return value
+      // A sum such as "1 563 000" must not break across two lines.
+      if (!forms) return value.replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0")
       const options = forms.split("|")
       const count = Number(value.replace(/[^\d]/g, ""))
       return options[ruPluralIndex(count)] ?? options[options.length - 1] ?? ""

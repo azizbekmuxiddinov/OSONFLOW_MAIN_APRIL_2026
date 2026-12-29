@@ -140,7 +140,6 @@ export type WidgetWords = {
   priceChanged: (price: string) => string
   orderRefused: string
   orderPlaced: (number: number) => string
-  callEnded: string
   callAgain: string
   notFinished: string
   continueInChat: string
@@ -261,7 +260,6 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
       `The price has changed. The new total is ${price}. Press again if you agree.`,
     orderRefused: "The order was not placed. Check your basket and try again.",
     orderPlaced: (number) => `Order №${number} is accepted`,
-    callEnded: "Call ended",
     callAgain: "Call again",
     notFinished: "Your order isn't finished yet",
     continueInChat: "Continue in chat",
@@ -380,7 +378,6 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
     orderRefused:
       "Buyurtma berilmadi. Savatni tekshirib, qayta urinib ko'ring.",
     orderPlaced: (number) => `№${number} buyurtma qabul qilindi`,
-    callEnded: "Qo'ng'iroq tugadi",
     callAgain: "Yana qo'ng'iroq qilish",
     notFinished: "Buyurtma hali tugallanmagan",
     continueInChat: "Chatda davom etish",
@@ -505,7 +502,6 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
       `Цена изменилась. Новый итог: ${price}. Если согласны, нажмите ещё раз.`,
     orderRefused: "Заказ не оформлен. Проверьте корзину и попробуйте ещё раз.",
     orderPlaced: (number) => `Заказ №${number} принят`,
-    callEnded: "Звонок завершён",
     callAgain: "Позвонить ещё раз",
     notFinished: "Заказ ещё не оформлен",
     continueInChat: "Продолжить в чате",

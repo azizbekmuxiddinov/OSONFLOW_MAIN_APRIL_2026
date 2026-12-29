@@ -8,7 +8,7 @@ import type { api } from "@workspace/backend/_generated/api"
 import { productLabel } from "@workspace/backend/lib/autopilotTexts"
 
 import { ReportSection } from "@/modules/dashboard/ui/components/report"
-import { useMoney } from "@/modules/shop/lib/money"
+import { formatPhone, useMoney } from "@/modules/shop/lib/money"
 
 import { reminderLabel } from "../../lib/labels"
 
@@ -46,8 +46,10 @@ export const LeftBehindSection = ({
                 className="shop-row-open text-[0.9375rem] font-semibold"
                 href={`/conversations/${quote.conversationId}`}
               >
-                {quote.customerName ? (
-                  <span translate="no">{quote.customerName}</span>
+                {quote.customerName || quote.phone ? (
+                  <span className="tabular-nums" translate="no">
+                    {quote.customerName || formatPhone(quote.phone ?? "")}
+                  </span>
                 ) : (
                   "No name given"
                 )}

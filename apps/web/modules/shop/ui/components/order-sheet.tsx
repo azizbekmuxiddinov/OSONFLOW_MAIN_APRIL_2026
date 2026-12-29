@@ -192,7 +192,13 @@ export const OrderSheet = ({
               {formatDistanceToNow(order.createdAt, { addSuffix: true })}
             </span>
             {" · "}
-            <span>{CHANNEL_LABELS[order.channel]}</span>
+            <span>
+              {order.source === "shop_page"
+                ? "Shop page"
+                : order.source === "telegram_app"
+                  ? "Shop in Telegram"
+                  : CHANNEL_LABELS[order.channel]}
+            </span>
           </SheetDescription>
         </SheetHeader>
 

@@ -30,8 +30,22 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Chatingizni e'lon qilingan workflow boshqaryapti, shuning uchun qo'ng'iroqda sotilmaydi.",
     ru: "Вашим чатом управляет опубликованный workflow, поэтому в звонках продаж нет.",
   },
+  "Ordered in this call": {
+    uz: "Shu qo'ng'iroqda buyurtma qilingan",
+    ru: "Заказано в этом звонке",
+  },
+  "Left in the basket, not ordered": {
+    uz: "Savatda qolgan, buyurtma qilinmagan",
+    ru: "Осталось в корзине, не заказано",
+  },
+  "Products shown": {
+    uz: "Ko'rsatilgan mahsulotlar",
+    ru: "Показанные товары",
+  },
   "See workflows": { uz: "Workflowlarni ko'rish", ru: "Открыть workflow" },
 }
 
 /** Phrases with a value baked in; see the placeholders in dashboard-patterns.ts. */
-export const patterns: [pattern: string, uz: string, ru: string][] = []
+export const patterns: [pattern: string, uz: string, ru: string][] = [
+  ["Order №{x}", "Buyurtma №{0}", "Заказ №{0}"],
+]

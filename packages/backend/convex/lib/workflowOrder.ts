@@ -118,6 +118,9 @@ export const readOrderDetail = (data: JsonRecord, detail: OrderDetail) => {
   }
 }
 
+/** After this many replies with no number in them, a person takes over. */
+export const MAX_PHONE_TRIES = 3
+
 /** A number somebody could really call, or null. */
 export const usablePhone = (text: string) => {
   const phone = normalizePhone(text)
@@ -155,7 +158,7 @@ const usableAmount = (text: string) => {
 }
 
 const CALLS_IT_OFF =
-  /^(bekor( kil\w*)?|kerak emas|kerakmas|otmen\w*|ne nado|ne nujno|cancel|stop)$/
+  /^((yo ?k|net|no) )?(yo ?k|net|no|bekor( kil\w*)?|kerak emas|kerakmas|hozir emas|keyinrok|[xh]ohlamayman|otmen\w*|ne nado|ne nujno|ne [xh]ochu|peredumal\w*|potom|cancel|stop|not nov)( rahmat| raxmat| spasibo| thanks| thank you)?$/
 
 /** How many are left of what was chosen; undefined when nobody counts. */
 const leftOf = (product: SellableProduct, size?: string) =>
@@ -197,13 +200,10 @@ const start = (input: OrderInput): OrderState => {
     productId: chosen?._id,
     ...(isFirst && chosen?.options?.length && known("size")
       ? {
-          size:
-            chooseOption(inStock(chosen), known("size"), []) ?? undefined,
+          size: chooseOption(inStock(chosen), known("size"), []) ?? undefined,
         }
       : {}),
-    ...(isFirst
-      ? { amount: usableAmount(known("amount")) ?? undefined }
-      : {}),
+    ...(isFirst ? { amount: usableAmount(known("amount")) ?? undefined } : {}),
     name: usableName(known("name")) ?? undefined,
     phone: usablePhone(known("phone")) ?? undefined,
     address: usableAddress(known("address")) ?? undefined,
@@ -310,12 +310,15 @@ const proceed = async (
   const label = state.size ? `${product.name} (${state.size})` : product.name
 
   if (state.amount && left !== undefined && state.amount > left) {
-    return ask(
-      "amount",
-      words("onlyLeft", { product: label, left }),
-      [],
-      { ...state, amount: undefined }
-    )
+    return ask("amount", words("onlyLeft", { product: label, left }), [], {
+      ...state,
+      amount: undefined,
+    })
+  }
+
+  // With one left there is nothing to choose.
+  if (!state.amount && left === 1) {
+    return await proceed(input, { ...state, amount: 1 })
   }
 
   if (!state.amount) {

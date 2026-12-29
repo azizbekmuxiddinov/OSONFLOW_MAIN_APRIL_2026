@@ -165,7 +165,7 @@ export const VoiceShelf = ({
   return (
     // On a short screen the photo becomes a thumbnail, so the sizes stay in
     // reach without scrolling.
-    <div className="[container-type:size] min-h-0 flex-1">
+    <div className="[container-type:size] min-h-44 flex-1">
       <ul
         className="flex h-full snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         // A new answer starts at its best match, not where the last was left.

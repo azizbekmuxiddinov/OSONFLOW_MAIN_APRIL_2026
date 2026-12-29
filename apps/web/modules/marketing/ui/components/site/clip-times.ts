@@ -6,9 +6,9 @@ export const CLIP_TIMES = {
     ru: { wide: [0, 5.2, 12.6], phone: [0, 5.2, 12.6] },
   },
   alerts: {
-    en: { wide: [0, 4.9, 7.3], phone: [0, 4.9, 7.3] },
-    uz: { wide: [0, 5.0, 7.3], phone: [0, 5.0, 7.3] },
-    ru: { wide: [0, 4.9, 7.2], phone: [0, 4.9, 7.2] },
+    en: { wide: [0, 4.3, 8.1], phone: [0, 5.2, 10.5] },
+    uz: { wide: [0, 4.3, 8.1], phone: [0, 5.2, 10.5] },
+    ru: { wide: [0, 4.3, 8.1], phone: [0, 5.2, 10.5] },
   },
   answers: {
     en: { wide: [0, 3.6, 7.6], phone: [0, 3.1, 7.1] },
@@ -31,9 +31,9 @@ export const CLIP_TIMES = {
     ru: { wide: [0, 2.5, 4.7], phone: [0, 2.5, 4.7] },
   },
   followups: {
-    en: { wide: [0, 3.5, 5.9], phone: [0, 3.5, 5.9] },
-    uz: { wide: [0, 3.5, 5.9], phone: [0, 3.5, 5.9] },
-    ru: { wide: [0, 3.5, 6.1], phone: [0, 3.5, 6.1] },
+    en: { wide: [0, 3.2, 6.9], phone: [0, 4.2, 7.8] },
+    uz: { wide: [0, 3.1, 6.8], phone: [0, 4.2, 7.8] },
+    ru: { wide: [0, 3.1, 7.1], phone: [0, 4.2, 8.1] },
   },
   inbox: {
     en: { wide: [0, 4.2, 10.2], phone: [0, 3.9, 9.8] },
@@ -120,9 +120,9 @@ export const CLIP_TIMES = {
     },
   },
   voiceon: {
-    en: { wide: [0, 4.0, 8.1], phone: [0, 4.0, 8.1] },
-    uz: { wide: [0, 3.6, 7.7], phone: [0, 3.6, 7.7] },
-    ru: { wide: [0, 3.6, 7.7], phone: [0, 3.6, 7.7] },
+    en: { wide: [0, 3.4, 9.1], phone: [0, 3.6, 9.3] },
+    uz: { wide: [0, 3.4, 9.0], phone: [0, 3.5, 9.2] },
+    ru: { wide: [0, 3.4, 9.1], phone: [0, 3.5, 9.3] },
   },
   widget: {
     en: { wide: [0, 3.6, 10.2], phone: [0, 5.1, 9.8] },

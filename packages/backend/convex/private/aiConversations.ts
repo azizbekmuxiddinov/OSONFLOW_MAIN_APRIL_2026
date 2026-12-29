@@ -443,7 +443,15 @@ export const remove = mutation({
       )
       .collect()
 
+    const shopping = await ctx.db
+      .query("voiceShopCalls")
+      .withIndex("by_conversation_id", (q) =>
+        q.eq("conversationId", args.conversationId)
+      )
+      .take(200)
+
     await Promise.all([
+      ...shopping.map((call) => ctx.db.delete(call._id)),
       ...messages.map((message) => ctx.db.delete(message._id)),
       ...insights.map((insight) => ctx.db.delete(insight._id)),
     ])

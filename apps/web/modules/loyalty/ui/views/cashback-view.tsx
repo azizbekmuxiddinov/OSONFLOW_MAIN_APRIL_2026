@@ -63,8 +63,8 @@ const Results = ({
           </p>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
             {totals.paidOrders === 1
-              ? `On 1 order they paid ${money(totals.paidOrdersTotal)} in cash on top of it.`
-              : `On ${totals.paidOrders} orders they paid ${money(totals.paidOrdersTotal)} in cash on top of it.`}
+              ? `1 order was partly paid with it and brings ${money(totals.paidOrdersTotal)} in cash.`
+              : `${totals.paidOrders} orders were partly paid with it and bring ${money(totals.paidOrdersTotal)} in cash.`}
           </p>
         </>
       ) : (
@@ -158,7 +158,7 @@ export const CashbackView = () => {
   const settings = data?.settings ?? null
 
   return (
-    <ConsolePage>
+    <ConsolePage width="narrow">
       <div className="report bonus-column">
         <PageBar
           hint={

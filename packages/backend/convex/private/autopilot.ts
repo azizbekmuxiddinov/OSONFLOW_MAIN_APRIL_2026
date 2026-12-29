@@ -95,8 +95,12 @@ export const getSetup = query({
       pickExample(ctx, orgId),
       ctx.db
         .query("promoCodes")
-        .withIndex("by_organization_id_and_is_active", (q) =>
-          q.eq("organizationId", orgId).eq("isActive", true)
+        // A code won on the website's wheel is one person's own.
+        .withIndex("by_organization_id_and_from_offer_id_and_is_active", (q) =>
+          q
+            .eq("organizationId", orgId)
+            .eq("fromOfferId", undefined)
+            .eq("isActive", true)
         )
         .take(MAX_PROMO_CODES),
       getCurrentIntegrationId(ctx, orgId, "telegram"),
@@ -242,6 +246,7 @@ export const getLeftBehind = query({
           customerName: session
             ? (await describeContact(ctx, session)).name
             : "",
+          phone: quote.phone,
           items: quote.items,
           total: quote.total,
           quotedAt: quote.quotedAt,
@@ -418,7 +423,7 @@ export const save = mutation({
       throw new ConvexError({ code: "NOT_FOUND", message: "Code not found" })
     }
 
-    if (promo && !isLiveCode(promo, Date.now())) {
+    if (promo && (promo.fromOfferId || !isLiveCode(promo, Date.now()))) {
       throw invalid("This code no longer works. Choose another one.")
     }
 

@@ -56,7 +56,10 @@ const firstNameOfSession = (session: Doc<"contactSessions"> | null) => {
     return undefined
   }
 
-  return session.name.trim().split(/\s+/)[0] || undefined
+  // Somebody who only left a phone number is named by it.
+  return /^\+\d/.test(session.name.trim())
+    ? undefined
+    : session.name.trim().split(/\s+/)[0] || undefined
 }
 
 export const getFollowUpContext = internalQuery({
@@ -68,27 +71,40 @@ export const getFollowUpContext = internalQuery({
       return null
     }
 
-    const [session, settings, existing, subscription] = await Promise.all([
-      ctx.db.get(conversation.contactSessionId),
-      ctx.db
-        .query("followUpSettings")
-        .withIndex("by_organization_id", (q) =>
-          q.eq("organizationId", conversation.organizationId)
-        )
-        .unique(),
-      ctx.db
-        .query("followUps")
-        .withIndex("by_conversation_id", (q) =>
-          q.eq("conversationId", args.conversationId)
-        )
-        .first(),
-      ctx.db
-        .query("subscriptions")
-        .withIndex("by_organization_id", (q) =>
-          q.eq("organizationId", conversation.organizationId)
-        )
-        .unique(),
-    ])
+    const [session, settings, existing, subscription, quote] =
+      await Promise.all([
+        ctx.db.get(conversation.contactSessionId),
+        ctx.db
+          .query("followUpSettings")
+          .withIndex("by_organization_id", (q) =>
+            q.eq("organizationId", conversation.organizationId)
+          )
+          .unique(),
+        ctx.db
+          .query("followUps")
+          .withIndex("by_conversation_id", (q) =>
+            q.eq("conversationId", args.conversationId)
+          )
+          .first(),
+        ctx.db
+          .query("subscriptions")
+          .withIndex("by_organization_id", (q) =>
+            q.eq("organizationId", conversation.organizationId)
+          )
+          .unique(),
+        ctx.db
+          .query("autopilotQuotes")
+          .withIndex("by_conversation_id", (q) =>
+            q.eq("conversationId", args.conversationId)
+          )
+          .order("desc")
+          .first(),
+      ])
+    // The reminder about an unfinished order says more than a general check-in,
+    // so a customer who gets one is not written to twice.
+    const hasOrderReminder =
+      (quote?.status === "open" && (quote.remindAt ?? 0) > Date.now()) ||
+      (quote?.remindedAt ?? 0) > (conversation.lastCustomerMessageAt ?? 0)
     const messages = await supportAgent.listMessages(ctx, {
       threadId: conversation.threadId,
       excludeToolMessages: true,
@@ -100,7 +116,7 @@ export const getFollowUpContext = internalQuery({
       channel: getContactChannel(session),
       firstName: firstNameOfSession(session),
       settings,
-      alreadyFollowedUp: existing !== null,
+      alreadyFollowedUp: existing !== null || hasOrderReminder,
       hasActiveSubscription: subscription?.status === "active",
       lines: messages.page
         .map((message: any) => ({
@@ -154,7 +170,10 @@ const writeFollowUp = async (
       system: FOLLOW_UP_PROMPT,
       prompt: `Conversation so far:\n${transcript}\n\nThe assistant's last message (write in this language):\n${truncate(lastAssistantMessage.text, 600)}`,
     })
-    const text = result.text?.trim().replace(/^["“«]|["”»]$/g, "").trim()
+    const text = result.text
+      ?.trim()
+      .replace(/^["“«]|["”»]$/g, "")
+      .trim()
 
     return text || null
   } catch (error) {

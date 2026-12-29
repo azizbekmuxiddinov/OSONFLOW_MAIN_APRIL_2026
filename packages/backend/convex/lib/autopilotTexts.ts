@@ -147,10 +147,7 @@ export const checkAutopilotText = (
  * Fills the blanks. A customer who gave no name leaves no gap behind: the
  * comma that followed it goes too, and the sentence starts with a capital.
  */
-const fill = (
-  text: string,
-  values: Partial<Record<Blank, string>>
-): string => {
+const fill = (text: string, values: Partial<Record<Blank, string>>): string => {
   const name = values.name?.trim().split(/\s+/)[0] ?? ""
   // The name goes in first, so tidying up never touches a product's own name.
   let filled = text.replace(BLANK, (blank, word: string) =>
@@ -229,8 +226,7 @@ const EXTRA: Record<
   ru: {
     updated: (previous) => `Сумма обновилась, раньше было ${previous}.`,
     used: (code) => `Ваш промокод ${code} уже учтён.`,
-    offer: (code, total) =>
-      `Напишите промокод ${code}, и выйдет ${total}.`,
+    offer: (code, total) => `Напишите промокод ${code}, и выйдет ${total}.`,
     code: (code, off, from, until) =>
       `Напишите при заказе промокод ${code}: скидка ${off}${from ? ` на заказы от ${from}` : ""}${until ? `, до ${until}` : ""}.`,
   },
@@ -291,7 +287,9 @@ export const autopilotMessage = (
           ? [
               extra.code(
                 offer.code,
-                offer.kind === "percent" ? `${offer.value}%` : money(offer.value),
+                offer.kind === "percent"
+                  ? `${offer.value}%`
+                  : money(offer.value),
                 offer.minOrder ? money(offer.minOrder) : undefined,
                 // `endsAt` is the first moment it no longer works.
                 offer.endsAt !== undefined

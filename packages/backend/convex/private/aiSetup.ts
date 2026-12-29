@@ -730,6 +730,10 @@ const workflowNodeSchema = z.object({
     "setVariable",
     "agent",
     "kbSearch",
+    "products",
+    "order",
+    "wait",
+    "split",
     "end",
   ]),
   label: z.string(),
@@ -851,6 +855,8 @@ export const generateWorkflowDraft = action({
         "- edge `source` and `target` must be ids of nodes you returned.",
         "",
         "Node meanings: `message` says something; `capture` asks a question and stores the reply in `variable`; `buttons` offers fixed choices; `condition` branches on a variable; `setVariable` stores a value; `agent` hands a step to the AI with `instructions`; `kbSearch` looks the answer up in the knowledge base; `end` finishes.",
+        "Shop steps: `products` shows products of the shop as cards with prices, after the words in `text`; put {{variable}} with what the customer wants in `value`, or leave it null for the newest ones. The choice is kept in {{product}} and {{price}}. `order` takes the whole order for {{product}} by itself (size, amount, name, phone, address, total, agreement), so never ask for those with other steps. `wait` pauses, with `value` like \"2 hours\" or \"1 days\", 7 days at most. `split` sends an equal share of customers down each path named in `options` (2 to 4), to compare wordings; it needs an edge per option like `buttons`.",
+        "Edges out of a shop step set `branch`: products \"chosen\" and \"none\"; order \"ordered\", \"declined\" and \"soldOut\"; wait \"time\" and \"wrote\" (the customer wrote before the time was up). Wire all of them.",
         "",
         "Prefer capture + condition over an agent step when the outcome must be identical every time - that is the whole point of a workflow.",
         "To put a captured answer back into a message, wrap its name in double braces: {{orderNumber}}. Single braces are printed literally and are always a bug.",
@@ -869,7 +875,11 @@ export const generateWorkflowDraft = action({
 
     const variableNames = new Set(
       object.nodes
-        .flatMap((node) => [node.variable, node.conditionVariable])
+        .flatMap((node) => [
+          node.variable,
+          node.conditionVariable,
+          ...(node.type === "products" ? ["product", "price"] : []),
+        ])
         .map((name) => (name ?? "").trim())
         .filter(Boolean)
     )
@@ -944,6 +954,42 @@ export const generateWorkflowDraft = action({
             outputVariable: text(node.variable) || "kbAnswer",
             sendAsMessage: true,
           }
+        case "products": {
+          const wanted = text(node.value)
+          const query = variableNames.has(wanted) ? `{{${wanted}}}` : wanted
+          return {
+            label: "Products",
+            source: query ? "search" : "newest",
+            query,
+            text: text(node.text),
+            productVariable: "product",
+            priceVariable: "price",
+          }
+        }
+        case "order":
+          return { label: "Take an order", product: "{{product}}" }
+        case "wait": {
+          const [, amount, unit] =
+            /(\d+)\s*(minute|hour|day)/i.exec(text(node.value)) ?? []
+          return {
+            label: "Wait",
+            amount: Number(amount ?? 1),
+            unit: `${(unit ?? "day").toLowerCase()}s`,
+          }
+        }
+        case "split": {
+          const paths = buttonsFor(node)
+          return {
+            label: "Split",
+            paths: paths.map((path, index) => ({
+              id: path.id,
+              name: path.label,
+              percent:
+                Math.floor(100 / paths.length) +
+                (index < 100 % paths.length ? 1 : 0),
+            })),
+          }
+        }
         case "end":
           return {
             label: "End",
@@ -986,6 +1032,8 @@ export const generateWorkflowDraft = action({
           // Keep the deepest placement so a node that is also reachable by a
           // short path still sits after everything that leads into it.
           if ((depth.get(id) ?? -1) >= at) continue
+          // A flow may lead back to an earlier step, which has no deepest place.
+          if (at > object.nodes.length) continue
           depth.set(id, at)
 
           for (const child of children.get(id) ?? []) {
@@ -1035,7 +1083,7 @@ export const generateWorkflowDraft = action({
     const portByLabel = new Map<string, string>()
 
     for (const node of object.nodes) {
-      if (node.type !== "buttons") continue
+      if (node.type !== "buttons" && node.type !== "split") continue
 
       for (const button of buttonsFor(node)) {
         portByLabel.set(
@@ -1046,7 +1094,9 @@ export const generateWorkflowDraft = action({
     }
 
     const buttonNodeIds = new Set(
-      object.nodes.filter((node) => node.type === "buttons").map((node) => node.id)
+      object.nodes
+        .filter((node) => node.type === "buttons" || node.type === "split")
+        .map((node) => node.id)
     )
 
     const handleFor = (source: string, branch: string) => {

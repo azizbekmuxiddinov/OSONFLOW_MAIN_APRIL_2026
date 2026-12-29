@@ -560,6 +560,9 @@ export const alertOrder = internalAction({
                     ),
                   ]
                 : []),
+              ...(order.bonusUsed
+                ? [copy.orderBonus(money(order.bonusUsed))]
+                : []),
               copy.orderDelivery(
                 order.deliveryFee ? money(order.deliveryFee) : null
               ),

@@ -48,9 +48,12 @@ export const getForConversation = query({
       )
       .first()
     const orders = await Promise.all(
-      calls
-        .flatMap((call) => call.orders)
-        .map(async ({ orderId }) => await ctx.db.get(orderId))
+      // Asking twice for the same thing gives the same order back.
+      Array.from(
+        new Set(
+          calls.flatMap((call) => call.orders.map(({ orderId }) => orderId))
+        )
+      ).map(async (orderId) => await ctx.db.get(orderId))
     )
     const seen = await Promise.all(
       Array.from(new Set(calls.flatMap((call) => call.seen)))
@@ -110,7 +113,7 @@ export const getOrderNumbers = query({
         .filter((call) => call.organizationId === orgId)
         .flatMap((call) => call.orders.map((order) => order.number))
 
-      if (own.length) numbers[conversationId] = own
+      if (own.length) numbers[conversationId] = Array.from(new Set(own))
     }
 
     return numbers

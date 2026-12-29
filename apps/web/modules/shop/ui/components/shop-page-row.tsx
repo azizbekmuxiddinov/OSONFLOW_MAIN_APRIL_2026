@@ -15,6 +15,7 @@ import { errorText } from "../../lib/money"
 import { shopPageLink } from "../../lib/shop-page-link"
 import { ShopPageSheet } from "./shop-page-sheet"
 import { ShopQrSheet } from "./shop-qr-sheet"
+import { ShopSelling } from "./shop-selling"
 
 /** The public page with every product: on or off, its address, its QR code. */
 export const ShopPageRow = () => {
@@ -110,6 +111,7 @@ export const ShopPageRow = () => {
             {page ? "Change address" : "Open a shop page"}
           </Button>
         </div>
+        {page?.isPublished ? <ShopSelling /> : null}
       </section>
 
       {open === "settings" ? (

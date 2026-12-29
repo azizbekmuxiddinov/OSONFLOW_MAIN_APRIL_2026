@@ -136,9 +136,14 @@ export const customerTypedCode = (code: string, chat: ChatLine[]) => {
 const CODE_TALK =
   /promo|промо|купон|kupon|coupon|скидк|chegirma|чегирма|discount|(?<!\p{L})(?:kod|код|code)/iu
 
+/** A code won on the website, K7M4-QX9P, with or without its dash. */
+const WON_CODE =
+  /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}]{4}[-–][\p{L}\p{N}]{4}|(?=\p{L}*\d)[\p{L}\p{N}]{8})(?![\p{L}\p{N}])/u
+
 /** An answer about somebody's code must not be saved for the next customer. */
 export const mentionsPromoCode = (text: string, keys: string[]) =>
-  keys.length > 0 && (CODE_TALK.test(text) || textHasKey(text, keys))
+  keys.length > 0 &&
+  (CODE_TALK.test(text) || WON_CODE.test(text) || textHasKey(text, keys))
 
 /* ── whether it can be used ─────────────────────────────────────────────── */
 

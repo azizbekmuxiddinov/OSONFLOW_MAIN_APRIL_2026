@@ -14,7 +14,8 @@ import {
   ConsolePage,
   ConsoleSearch,
 } from "@/modules/dashboard/ui/components/console"
-import { ProductImport } from "@/modules/product-import/ui/components/product-import"
+import { ImportSheet } from "@/modules/product-import/ui/components/import-sheet"
+import { ProductImportButton } from "@/modules/product-import/ui/components/product-import"
 import { PageBar, ReportQuiet } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
@@ -175,9 +176,11 @@ const SellingBar = ({
 
 const ProductsEmpty = ({
   onAdd,
+  onImport,
   onPaste,
 }: {
   onAdd: () => void
+  onImport: () => void
   onPaste: () => void
 }) => (
   <section className="report-panel grid items-center gap-10 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
@@ -194,6 +197,7 @@ const ProductsEmpty = ({
           <PlusIcon data-icon="inline-start" />
           Add your first product
         </Button>
+        <ProductImportButton onClick={onImport} size="lg" />
         <Button onClick={onPaste} size="lg" variant="secondary">
           Paste a list
         </Button>
@@ -215,6 +219,7 @@ export const ProductsView = () => {
   const [search, setSearch] = useState("")
   const [editing, setEditing] = useState<ShopProduct | "new" | null>(null)
   const [isPasting, setIsPasting] = useState(false)
+  const [isImporting, setIsImporting] = useState(false)
   const [isEditingDelivery, setIsEditingDelivery] = useState(false)
 
   const wanted = search.trim().toLowerCase()
@@ -238,7 +243,7 @@ export const ProductsView = () => {
           actions={
             hasProducts ? (
               <>
-                <ProductImport />
+                <ProductImportButton onClick={() => setIsImporting(true)} />
                 <Button onClick={() => setIsPasting(true)} variant="secondary">
                   <ClipboardPasteIcon data-icon="inline-start" />
                   Paste a list
@@ -262,6 +267,7 @@ export const ProductsView = () => {
         ) : !hasProducts ? (
           <ProductsEmpty
             onAdd={() => setEditing("new")}
+            onImport={() => setIsImporting(true)}
             onPaste={() => setIsPasting(true)}
           />
         ) : (
@@ -311,6 +317,9 @@ export const ProductsView = () => {
           onClose={() => setEditing(null)}
           product={editing === "new" ? null : editing}
         />
+      ) : null}
+      {isImporting ? (
+        <ImportSheet onClose={() => setIsImporting(false)} />
       ) : null}
       {isPasting ? <PasteSheet onClose={() => setIsPasting(false)} /> : null}
       {isEditingDelivery && shop ? (

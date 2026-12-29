@@ -119,8 +119,11 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
 [data-busy] .main, [data-busy] .field { opacity: .45; cursor: default; }
 .result { display: flex; flex-direction: column; gap: 10px; animation: in .45s cubic-bezier(.16, 1, .3, 1) both; }
 .result .label { margin: 0; color: var(--soft); }
+.big[data-sum] { white-space: nowrap; }
+.discount .big[data-sum] { font-size: 32px; letter-spacing: -.045em; }
 .sheet .big { margin-bottom: 8px; font-size: 64px; font-weight: 780; letter-spacing: -.06em; line-height: .95; }
-.sheet .big[data-long] { font-size: 40px; letter-spacing: -.045em; line-height: 1.02; }
+.sheet .big[data-sum] { font-size: 46px; }
+.sheet .big[data-long], .sheet .big[data-sum][data-long] { font-size: 40px; letter-spacing: -.045em; line-height: 1.02; }
 .result .main { margin-top: 12px; }
 .sheet .code { min-height: 56px; border-radius: 15px; }
 .sheet .code-value { font-size: 21px; }
@@ -140,7 +143,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-h
   .words { gap: 6px; }
   .sheet .text { font-size: 15px; }
   .sheet .big { font-size: 52px; }
-  .sheet .big[data-long] { font-size: 32px; }
+  .sheet .big[data-sum] { font-size: 42px; }
+  .sheet .big[data-long], .sheet .big[data-sum][data-long] { font-size: 32px; }
 }
 @media (max-width: 680px) and (max-height: 620px) { .stage { height: 150px; } }
 [data-calm] *, [data-calm] { transition: none !important; animation: none !important; }

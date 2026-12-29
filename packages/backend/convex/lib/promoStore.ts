@@ -23,12 +23,23 @@ export const listLivePromoKeys = async (
   const now = Date.now()
   const active = await ctx.db
     .query("promoCodes")
-    .withIndex("by_organization_id_and_is_active", (q) =>
-      q.eq("organizationId", organizationId).eq("isActive", true)
+    .withIndex("by_organization_id_and_from_offer_id_and_is_active", (q) =>
+      q
+        .eq("organizationId", organizationId)
+        .eq("fromOfferId", undefined)
+        .eq("isActive", true)
     )
     .take(MAX_PROMO_CODES)
+  // Codes won on the website can run into thousands. One is enough to say that
+  // there are some; `mentionsPromoCode` knows the rest by their shape.
+  const won = await ctx.db
+    .query("promoCodes")
+    .withIndex("by_organization_id_and_from_offer_id_and_is_active", (q) =>
+      q.eq("organizationId", organizationId).gt("fromOfferId", undefined)
+    )
+    .first()
 
-  return active
+  return [...active, ...(won ? [won] : [])]
     .filter(
       (promo) =>
         promo.endsAt === undefined || promo.endsAt > now - ENDED_GRACE_MS

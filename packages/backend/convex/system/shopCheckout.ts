@@ -589,6 +589,9 @@ export const applyMenuButton = async (
     ...(result.ok
       ? {
           menuButton: target ? { botId: state.bot.id, url: target.url } : null,
+          ...(state.applied && state.applied.botId !== state.bot.id
+            ? { hasDirectLink: false }
+            : {}),
         }
       : {}),
   })

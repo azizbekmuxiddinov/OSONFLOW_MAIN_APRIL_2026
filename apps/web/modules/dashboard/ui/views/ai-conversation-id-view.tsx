@@ -32,6 +32,7 @@ import {
   AI_CONVERSATION_PROVIDER_LABELS,
 } from "../../constants"
 import { CustomerAvatar } from "../components/customer-avatar"
+import { VoiceCallOutcome } from "../components/voice-call-outcome"
 
 const toValidDate = (timestamp: number | undefined) => {
   if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
@@ -316,6 +317,7 @@ export const AIConversationIdView = ({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-4 sm:py-4 lg:px-5">
+          <VoiceCallOutcome conversationId={conversationId} />
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:gap-4">
             {transcriptItems.length > 0 ? (
               transcriptItems.map(({ dayLabel, message }) => (

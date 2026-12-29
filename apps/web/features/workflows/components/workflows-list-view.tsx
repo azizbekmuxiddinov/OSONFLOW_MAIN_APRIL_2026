@@ -50,6 +50,8 @@ import "@/modules/dashboard/ui/styles/report.css"
 import { readableError } from "../lib/readable-error"
 import "../styles/workflows-list.css"
 import { CreateWithAiDialog } from "./create-with-ai-dialog"
+import { OtherWaysToStart } from "./new-workflow-view"
+import { ReadyMadeFlows } from "./ready-made-flows"
 
 type WorkflowRow = {
   id: Id<"workflows">
@@ -215,6 +217,8 @@ export const WorkflowsListView = () => {
                 />
                 {newWorkflowButton}
               </>
+            ) : workflows ? (
+              <OtherWaysToStart />
             ) : null
           }
           hint="Conversations you plan step by step: greet the visitor, offer buttons, collect details, hand over to your team. The published one answers every new chat in your widget."
@@ -224,37 +228,12 @@ export const WorkflowsListView = () => {
         {workflows === undefined ? (
           <SkeletonRows count={4} />
         ) : rows.length === 0 ? (
-          <section className="report-panel flex flex-col items-start gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="workflows-medallion size-9" aria-hidden>
-                <WorkflowIcon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">
-                  Answer common questions with a flow you design
-                </p>
-                <p className="mt-1 max-w-[62ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
-                  Describe what should happen and the AI drafts the steps, or
-                  start from a blank canvas.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Button asChild size="sm" variant="outline">
-                <Link href="/workflows/new">
-                  <PlusIcon data-icon="inline-start" />
-                  Blank canvas
-                </Link>
-              </Button>
-              <CreateWithAiDialog
-                trigger={
-                  <Button size="sm">
-                    <SparklesIcon data-icon="inline-start" />
-                    Describe it, AI drafts it
-                  </Button>
-                }
-              />
-            </div>
+          <section className="report-panel overflow-hidden">
+            <p className="border-b border-[var(--console-hairline-soft)] px-5 py-3.5 text-[0.8125rem] text-muted-foreground">
+              Start from a ready-made flow and change anything you like.
+              Customers see nothing until you publish it.
+            </p>
+            <ReadyMadeFlows />
           </section>
         ) : (
           <section className="report-panel overflow-hidden">

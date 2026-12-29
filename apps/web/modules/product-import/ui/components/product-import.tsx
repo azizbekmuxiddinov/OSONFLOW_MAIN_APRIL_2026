@@ -1,25 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import type * as React from "react"
 import { ImagesIcon } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 
-import "@/modules/shop/ui/styles/shop.css"
-
-import { ImportSheet } from "./import-sheet"
-
-/** "Add from photos": the button on Products, and the sheet it opens. */
-export const ProductImport = ({ size }: { size?: "default" | "lg" }) => {
-  const [isOpen, setIsOpen] = useState(false)
-
-  return (
-    <>
-      <Button onClick={() => setIsOpen(true)} size={size} variant="secondary">
-        <ImagesIcon data-icon="inline-start" />
-        Add from photos
-      </Button>
-      {isOpen ? <ImportSheet onClose={() => setIsOpen(false)} /> : null}
-    </>
-  )
-}
+/**
+ * "Add from photos". The page keeps the sheet it opens: the first product added
+ * replaces the empty page, and would take a sheet living in there with it.
+ */
+export const ProductImportButton = ({
+  onClick,
+  size,
+}: Pick<React.ComponentProps<typeof Button>, "onClick" | "size">) => (
+  <Button onClick={onClick} size={size} variant="secondary">
+    <ImagesIcon data-icon="inline-start" />
+    Add from photos
+  </Button>
+)

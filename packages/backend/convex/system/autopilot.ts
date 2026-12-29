@@ -379,10 +379,7 @@ const priceAgain = async (
   for (const { productId } of quote.items) {
     const product = await ctx.db.get(productId)
 
-    if (
-      !product?.isActive ||
-      product.organizationId !== quote.organizationId
-    ) {
+    if (!product?.isActive || product.organizationId !== quote.organizationId) {
       return null
     }
 

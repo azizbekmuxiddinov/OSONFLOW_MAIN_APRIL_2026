@@ -116,7 +116,8 @@ export const pickRule = <T extends CommentRuleMatch & { createdAt: number }>(
 
 export type CommentSpeech = "uz" | "uzCyrillic" | "ru" | "en"
 
-const UZBEK_CYRILLIC = /[ўқғҳ]|(^| )(нарх|нечпул|неча|канча|борми|керак|канака)/i
+const UZBEK_CYRILLIC =
+  /[ўқғҳ]|(^| )(нарх|нечпул|неча|канча|борми|керак|канака)/i
 const RUSSIAN_LATIN =
   /(^| )(skol?ko|skoka|[ct]?sena|cena|poche?m|pochom|stoimost)( |$)/
 
@@ -177,8 +178,7 @@ const SENTENCES: Record<CommentSpeech, Sentences> = {
     askOption: "Қайси бири керак? Буюртмани шу ерда қабул қиламиз.",
     askOrder: "Буюртма берасизми? Шу ерга ёзинг.",
     askQuestion: "Саволингиз бўлса, шу ерга ёзинг.",
-    soldOut: (name) =>
-      `${name} ҳозирча тугаган. Шунга ўхшашини кўрсатайликми?`,
+    soldOut: (name) => `${name} ҳозирча тугаган. Шунга ўхшашини кўрсатайликми?`,
   },
   ru: {
     hello: "Здравствуйте!",
@@ -196,7 +196,8 @@ const SENTENCES: Record<CommentSpeech, Sentences> = {
     askOption: "Which one would you like? You can order right here.",
     askOrder: "Would you like to order? Just write here.",
     askQuestion: "If you have a question, just write here.",
-    soldOut: (name) => `${name} is sold out for now. Shall we show you something similar?`,
+    soldOut: (name) =>
+      `${name} is sold out for now. Shall we show you something similar?`,
   },
 }
 

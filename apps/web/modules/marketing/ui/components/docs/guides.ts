@@ -108,7 +108,7 @@ export const GUIDES = {
     { title: "Open Voice", body: "It is in the Widget settings." },
     {
       title: "Switch the voice on",
-      body: "The preview turns into the voice screen.",
+      body: "Under it, choose the voice your customers will hear.",
     },
     {
       title: "Publish",

@@ -28,8 +28,8 @@ const entryLabel = ({ kind, orderNumber }: Entry) =>
     earned_undone: `Taken back, order №${orderNumber} changed`,
     used: `Used on order №${orderNumber}`,
     used_returned: `Returned, order №${orderNumber} cancelled`,
-    added: "Added by your team",
-    removed: "Taken away by your team",
+    added: "Added by hand",
+    removed: "Taken away by hand",
     ended: "Ended unused",
   })[kind]
 

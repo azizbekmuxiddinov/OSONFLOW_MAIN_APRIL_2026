@@ -38,11 +38,9 @@ export const isBelowMinimum = (
   example: Example | null,
   code: OfferedCode | undefined
 ) =>
-  code?.minOrder !== undefined &&
-  (example ?? SAMPLE).subtotal < code.minOrder
+  code?.minOrder !== undefined && (example ?? SAMPLE).subtotal < code.minOrder
 
-/** The very message a customer would get, filled with this shop's product. */
-export const exampleMessage = (
+const fillExample = (
   kind: AutopilotKind,
   language: AutopilotLanguage,
   text: string,
@@ -80,3 +78,13 @@ export const exampleMessage = (
       })
   }
 }
+
+/** An amount never breaks across lines, however narrow the bubble. */
+export const keepAmounts = (text: string) =>
+  text
+    .replace(/(\d) (?=\d{3}(?!\d))/g, "$1\u00a0")
+    .replace(/(\d) (?=so'm|сум)/g, "$1\u00a0")
+
+/** The very message a customer would get, filled with this shop's product. */
+export const exampleMessage = (...args: Parameters<typeof fillExample>) =>
+  keepAmounts(fillExample(...args))

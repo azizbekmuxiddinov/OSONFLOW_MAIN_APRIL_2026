@@ -14,11 +14,7 @@ import type { ShopPage, ShopPageProduct } from "./data"
 import { Panel } from "./panel"
 import { Photo } from "./photo"
 import { Stepper } from "./stepper"
-import {
-  attempt,
-  useMainButton,
-  type TelegramApp,
-} from "./telegram"
+import { attempt, useMainButton, type TelegramApp } from "./telegram"
 import { MAX_OF_ONE, type ShopCart } from "./use-shop-cart"
 
 /** One product: its photo, its sizes and a way into the cart. */
@@ -163,9 +159,7 @@ export const ProductPanel = ({
                     name="option"
                     onChange={() => {
                       setPicked(option.name)
-                      attempt(() =>
-                        telegram?.HapticFeedback.selectionChanged()
-                      )
+                      attempt(() => telegram?.HapticFeedback.selectionChanged())
                     }}
                     type="radio"
                   />

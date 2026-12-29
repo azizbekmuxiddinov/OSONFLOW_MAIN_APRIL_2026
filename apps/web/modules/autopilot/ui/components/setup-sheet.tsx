@@ -185,8 +185,7 @@ const SetupForm = ({
   const { language: dashboardLanguage } = useLanguage()
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
-  const [language, setLanguage] =
-    useState<AutopilotLanguage>(dashboardLanguage)
+  const [language, setLanguage] = useState<AutopilotLanguage>(dashboardLanguage)
   const [texts, setTexts] = useState(current.texts)
   const [delayHours, setDelayHours] = useState<number>(
     "delayHours" in current ? current.delayHours : DEFAULT_DELAY_HOURS
@@ -421,7 +420,7 @@ const SetupForm = ({
             ? "Saving…"
             : current.enabled || needsTelegram
               ? "Save"
-              : "Switch it on"}
+              : "Switch on"}
         </Button>
         {current.enabled || needsTelegram ? (
           <Button onClick={onClose} type="button" variant="ghost">

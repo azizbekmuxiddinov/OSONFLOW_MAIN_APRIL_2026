@@ -50,6 +50,10 @@
   line-height: 1.45;
 }
 
+.inspector-section-empty + .inspector-field {
+  margin-top: 14px;
+}
+
 .shop-product-list {
   max-height: 336px;
   margin: 10px -8px 0;

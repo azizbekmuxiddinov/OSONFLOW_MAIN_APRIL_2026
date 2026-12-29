@@ -1,7 +1,7 @@
-import { WorkflowBuilderView } from "@/features/workflows/components/workflow-builder-view"
+import { NewWorkflowView } from "@/features/workflows/components/new-workflow-view"
 
 const Page = () => {
-  return <WorkflowBuilderView />
+  return <NewWorkflowView />
 }
 
 export default Page

@@ -52,10 +52,13 @@ const HundredPeople = ({ prizes }: { prizes: PrizeDraft[] }) => {
         </p>
       )}
       <p className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">
-        {atMost > 0
-          ? `If every so'm prize is won and used, that is ${money(atMost)} off in all.`
-          : "When a prize runs out it leaves the wheel by itself."}
+        When a prize runs out it leaves the wheel by itself.
       </p>
+      {atMost > 0 ? (
+        <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">
+          {`If every so'm prize is won and used, that is ${money(atMost)} off in all.`}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -150,14 +153,11 @@ const PrizeRow = ({
               value={prize.value}
             />
           </FormField>
-          <FormField
-            hint="Leave it empty if any order will do."
-            id={id("min")}
-            label="Works on orders from"
-          >
+          <FormField id={id("min")} label="Works on orders from">
             <NumberInput
               id={id("min")}
               onChange={(minOrder) => onChange({ minOrder })}
+              placeholder="Any order"
               suffix="so'm"
               value={prize.minOrder}
             />
@@ -179,11 +179,7 @@ const PrizeRow = ({
         </div>
       </FormField>
 
-      <FormField
-        hint="After that nobody can win it any more."
-        id={id("limit")}
-        label="How many you give away in all"
-      >
+      <FormField id={id("limit")} label="How many you give away in all">
         <NumberInput
           className="w-24"
           id={id("limit")}

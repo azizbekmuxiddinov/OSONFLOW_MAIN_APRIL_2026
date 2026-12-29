@@ -58,6 +58,12 @@ const EMPTY_TEXT: Record<OrderStatus, string> = {
   cancelled: "No order has been cancelled.",
 }
 
+/** Orders from the chat are the usual ones and need no word. */
+const ORIGIN: Partial<Record<NonNullable<Order["source"]>, string>> = {
+  shop_page: "Shop page",
+  telegram_app: "Shop in Telegram",
+}
+
 const OrderRow = ({
   order,
   onOpen,
@@ -106,6 +112,11 @@ const OrderRow = ({
           <p className="mt-0.5 text-xs text-muted-foreground">
             {formatDistanceToNow(order.createdAt, { addSuffix: true })}
           </p>
+          {order.source && ORIGIN[order.source] ? (
+            <p className="text-xs text-muted-foreground">
+              {ORIGIN[order.source]}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -265,7 +276,7 @@ export const OrdersView = () => {
               />
             ) : null
           }
-          hint="What your assistant sold in the chat. Customers pay in cash when it arrives."
+          hint="Orders from your chats and your shop page. Customers pay in cash when it arrives."
           title="Orders"
         />
 
