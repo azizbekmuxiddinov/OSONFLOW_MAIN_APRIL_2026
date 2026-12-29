@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 
 import {
   LegalDocument,
@@ -136,7 +137,7 @@ const sections: LegalSection[] = [
           and for telling your own customers how their conversations are
           handled. Where we process personal data on your behalf, we do so as
           your processor and on your instructions, as described in our{" "}
-          <a href="/privacy">Privacy Policy</a>.
+          <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </>
     ),
@@ -226,7 +227,7 @@ const sections: LegalSection[] = [
           You can export your data before you close the account. After closure
           we keep it for 90 days so it can be restored if you change your mind,
           and then delete it as described in our{" "}
-          <a href="/privacy">Privacy Policy</a>.
+          <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </>
     ),

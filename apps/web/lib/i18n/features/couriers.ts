@@ -310,7 +310,6 @@ export const patterns: [pattern: string, uz: string, ru: string][] = [
     "{0} uchun havola. Unga yuboring: bugungi buyurtmalari ochiladi, ilova ham, parol ham kerak emas.",
     "Отправьте эту ссылку, её получает {0}. По ней откроются заказы на сегодня, без приложения и пароля.",
   ],
-  ["Order №{n}", "№{0} buyurtma", "Заказ №{0}"],
   [
     "Order №{n}, not delivered after all",
     "№{0} buyurtma, yetkazilmagan ekan",
