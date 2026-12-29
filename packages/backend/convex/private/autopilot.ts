@@ -165,7 +165,7 @@ const findReply = async (
         item._creationTime > message.at &&
         item._creationTime <= order.createdAt
     )
-    .at(-1)
+    .pop()
 
   return reply
     ? extractAgentMessageText(reply).trim().slice(0, 160) || null

@@ -479,10 +479,23 @@ const runVisitorMessageTurn = async (
   }
 
   if (enforceWidgetRateLimits) {
-    await enforceRateLimit(ctx, "widgetMessageBySession", {
-      key: `${conversation.organizationId}:${args.contactSessionId}`,
-      message: "You are sending messages too quickly. Please wait a moment.",
-    })
+    // Asked of the server: a button id on its own would let anyone past the
+    // tighter limit that guards the AI.
+    const isTap =
+      args.workflowButtonId !== undefined &&
+      (await ctx.runQuery(internal.system.workflowRuntime.isOfferingButton, {
+        conversationId: conversation._id,
+        buttonId: args.workflowButtonId,
+      }))
+
+    await enforceRateLimit(
+      ctx,
+      isTap ? "workflowTapBySession" : "widgetMessageBySession",
+      {
+        key: `${conversation.organizationId}:${args.contactSessionId}`,
+        message: "You are sending messages too quickly. Please wait a moment.",
+      }
+    )
     await enforceRateLimit(ctx, "widgetMessageByOrg", {
       key: conversation.organizationId,
       message:
@@ -578,10 +591,7 @@ const runVisitorMessageTurn = async (
     }
   )
 
-  const activeTools = filterAssistantToolsByIds(
-    configuredTools,
-    enabledToolIds
-  )
+  const activeTools = filterAssistantToolsByIds(configuredTools, enabledToolIds)
   // An answer keyed on text alone must never be replayed for a message that
   // also carried an image, and such an answer must not be cached either. The
   // same goes for a message that only means something next to the previous
@@ -717,7 +727,7 @@ const runVisitorMessageTurn = async (
         ctx,
         conversation.organizationId,
         enabledToolIds,
-      conversation.agentId
+        conversation.agentId
       )
 
       const legacyTools = {
@@ -753,10 +763,7 @@ const runVisitorMessageTurn = async (
                       : []),
                     ...(await buildModelImageParts(ctx, attachments)),
                   ]
-                : describeAttachmentsForModel(
-                    attachments.length,
-                    promptText
-                  ),
+                : describeAttachmentsForModel(attachments.length, promptText),
             },
           ]
         : args.prompt
@@ -766,42 +773,48 @@ const runVisitorMessageTurn = async (
       // it is being written instead of showing a typing dot for the whole
       // turn. The call still waits for the stream to finish, so everything
       // below sees a complete turn exactly as it did before.
-      const stream = await supportAgent.streamText(
-        ctx,
-        { threadId: args.threadId },
-        {
-          model: getOpenAIChatModelFromSecretValue(
-            openAISecretValue,
-            chatModel
-          ),
-          system: toolAwareSystemPrompt,
-          prompt: modelPrompt,
-          // Anchors the reply to the message saved above so the prompt
-          // override is used for this call only and never written back.
-          promptMessageId,
-          tools: {
-            ...chatTools,
-            ...(shop ? buildShopTools(conversation.organizationId, shop) : {}),
-            ...(canWait ? buildRestockTools(conversation.organizationId) : {}),
-            ...(booking
-              ? buildBookingTools(conversation.organizationId, booking)
-              : {}),
-          },
-        },
-        {
-          contextOptions: {
-            excludeToolMessages: true,
-          },
-          saveStreamDeltas: CHAT_STREAMING_OPTIONS,
-        }
-      ).catch(async (error) => {
-        await abortDanglingStreams(
+      const stream = await supportAgent
+        .streamText(
           ctx,
-          args.threadId,
-          "The reply could not be finished."
+          { threadId: args.threadId },
+          {
+            model: getOpenAIChatModelFromSecretValue(
+              openAISecretValue,
+              chatModel
+            ),
+            system: toolAwareSystemPrompt,
+            prompt: modelPrompt,
+            // Anchors the reply to the message saved above so the prompt
+            // override is used for this call only and never written back.
+            promptMessageId,
+            tools: {
+              ...chatTools,
+              ...(shop
+                ? buildShopTools(conversation.organizationId, shop)
+                : {}),
+              ...(canWait
+                ? buildRestockTools(conversation.organizationId)
+                : {}),
+              ...(booking
+                ? buildBookingTools(conversation.organizationId, booking)
+                : {}),
+            },
+          },
+          {
+            contextOptions: {
+              excludeToolMessages: true,
+            },
+            saveStreamDeltas: CHAT_STREAMING_OPTIONS,
+          }
         )
-        throw error
-      })
+        .catch(async (error) => {
+          await abortDanglingStreams(
+            ctx,
+            args.threadId,
+            "The reply could not be finished."
+          )
+          throw error
+        })
 
       // streamText hands back promises where generateText had values, so the
       // turn is settled here and read from a plain object below.
@@ -927,12 +940,9 @@ const runVisitorMessageTurn = async (
   })
 
   if (assistantReplyText) {
-    await ctx.runMutation(
-      internal.system.conversations.touchAssistantMessage,
-      {
-        conversationId: conversation._id,
-      }
-    )
+    await ctx.runMutation(internal.system.conversations.touchAssistantMessage, {
+      conversationId: conversation._id,
+    })
   }
 
   await ctx.scheduler.runAfter(

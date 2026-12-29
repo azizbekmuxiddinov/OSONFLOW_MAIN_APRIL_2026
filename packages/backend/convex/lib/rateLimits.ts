@@ -25,6 +25,13 @@ const rateLimits = {
     period: MINUTE,
     capacity: 4,
   },
+  // A tap on a button a workflow is offering. People answer these in a second.
+  workflowTapBySession: {
+    kind: "token bucket",
+    rate: 40,
+    period: MINUTE,
+    capacity: 12,
+  },
   widgetMessageByOrg: {
     kind: "token bucket",
     rate: 600,

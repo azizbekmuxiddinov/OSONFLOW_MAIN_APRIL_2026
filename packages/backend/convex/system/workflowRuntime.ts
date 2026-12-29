@@ -2,7 +2,7 @@ import { saveMessage } from "@convex-dev/agent"
 import { ConvexError, v } from "convex/values"
 import { components, internal } from "../_generated/api"
 import type { Doc, Id } from "../_generated/dataModel"
-import { internalMutation } from "../_generated/server"
+import { internalMutation, internalQuery } from "../_generated/server"
 import {
   MAX_STEPS_PER_TURN,
   asBoolean,
@@ -28,7 +28,11 @@ import {
   type WaitingMode,
   type WorkflowDefinition,
 } from "../lib/workflowEngine"
-import { MAX_PHONE_TRIES, ORDER_PREFIX, usablePhone } from "../lib/workflowOrder"
+import {
+  MAX_PHONE_TRIES,
+  ORDER_PREFIX,
+  usablePhone,
+} from "../lib/workflowOrder"
 import { PICK_PREFIX, type StepReply } from "../lib/workflowProducts"
 import { shopWords } from "../lib/workflowShopWords"
 import { readSplitPaths } from "../lib/workflowSplit"
@@ -213,6 +217,10 @@ export const clearWaitState = () => ({
   wait: undefined,
 })
 
+/** The chat reads Markdown, where a plain line break would join two lines. */
+const inLines = (message: string) =>
+  message.startsWith("```") ? message : message.replace(/\n/g, "  \n")
+
 export const patchSession = async (
   ctx: any,
   sessionId: Id<"workflowSessions">,
@@ -274,10 +282,7 @@ const markConversationResolvedByWorkflow = async (
 const richBlock = (kind: "card" | "carousel", payload: unknown) =>
   `\`\`\`osonflow-${kind}\n${JSON.stringify(payload)}\n\`\`\``
 
-const buildCardPayload = (
-  data: JsonRecord,
-  variables: RuntimeVariables
-) => {
+const buildCardPayload = (data: JsonRecord, variables: RuntimeVariables) => {
   const title = renderTemplate(stripHtml(asString(data.title)), variables)
   const description = renderTemplate(
     stripHtml(asString(data.description)),
@@ -914,7 +919,11 @@ export const executeFromNode = async (
 
         for (const message of turn.messages) {
           if (
-            await saveAssistantMessage(ctx, args.conversation.threadId, message)
+            await saveAssistantMessage(
+              ctx,
+              args.conversation.threadId,
+              inLines(message)
+            )
           ) {
             assistantMessagesSent += 1
           }
@@ -1147,7 +1156,11 @@ export const executeFromNode = async (
         )
 
         if (
-          await saveAssistantMessage(ctx, args.conversation.threadId, endMessage)
+          await saveAssistantMessage(
+            ctx,
+            args.conversation.threadId,
+            endMessage
+          )
         ) {
           assistantMessagesSent += 1
         }
@@ -2156,9 +2169,7 @@ export const handleUserMessage = internalMutation({
 
     const pendingInBlock = isBlockNodeType(asString(pendingNode?.type))
 
-    let shopReply:
-      | { state: unknown; reply: StepReply }
-      | undefined
+    let shopReply: { state: unknown; reply: StepReply } | undefined
 
     if (session.wait) {
       const { wait } = session
@@ -2181,9 +2192,7 @@ export const handleUserMessage = internalMutation({
         state: session.shopStep,
         reply: {
           text: prompt,
-          ...(args.workflowButtonId
-            ? { buttonId: args.workflowButtonId }
-            : {}),
+          ...(args.workflowButtonId ? { buttonId: args.workflowButtonId } : {}),
         },
       }
     } else if (waitingMode === "capture" || waitingMode === "ai_turn") {
@@ -2532,5 +2541,25 @@ export const continueAfterAction = internalMutation({
       handled: true,
       assistantMessagesSent: result.assistantMessagesSent,
     }
+  },
+})
+
+/** Whether this conversation's workflow is waiting for a tap on this button. */
+export const isOfferingButton = internalQuery({
+  args: { conversationId: v.id("conversations"), buttonId: v.string() },
+  handler: async (ctx, args): Promise<boolean> => {
+    const session = await ctx.db
+      .query("workflowSessions")
+      .withIndex("by_conversation_id", (q) =>
+        q.eq("conversationId", args.conversationId)
+      )
+      .unique()
+
+    return (
+      session?.status === "waiting" &&
+      (session.pendingButtons ?? []).some(
+        (button) => button.id === args.buttonId
+      )
+    )
   },
 })

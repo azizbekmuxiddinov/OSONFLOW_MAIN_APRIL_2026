@@ -335,11 +335,7 @@ export const patterns: [pattern: string, uz: string, ru: string][] = [
     "Bitta qadam ko'pi bilan {0} ta ko'rsata oladi.",
     "Один шаг показывает не больше {0}.",
   ],
-  [
-    "{n} came, {n} ordered",
-    "{0} keldi, {1} oldi",
-    "пришли {0}, купили {1}",
-  ],
+  ["{n} came, {n} ordered", "{0} keldi, {1} oldi", "пришли {0}, купили {1}"],
   [
     "{n} came, {n} reached the end",
     "{0} keldi, {1} tugatdi",

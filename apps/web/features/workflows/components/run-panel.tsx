@@ -491,7 +491,8 @@ const diffVars = (
 ): Record<string, string> | undefined => {
   const changed: Record<string, string> = {}
   for (const key of Object.keys(after)) {
-    if (before[key] !== after[key]) {
+    // Names with "__" are the run's own notes, not the author's answers.
+    if (before[key] !== after[key] && !key.startsWith("__")) {
       changed[key] = after[key] ?? ""
     }
   }

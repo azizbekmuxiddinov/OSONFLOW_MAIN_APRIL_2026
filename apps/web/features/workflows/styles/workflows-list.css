@@ -77,7 +77,8 @@
 .flow-drawing {
   display: block;
   width: 100%;
-  height: 9.5rem;
+  height: auto;
+  max-height: 9.5rem;
 }
 
 .flow-drawing-wire {
