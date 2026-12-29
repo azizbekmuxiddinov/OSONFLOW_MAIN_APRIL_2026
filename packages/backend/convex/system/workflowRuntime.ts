@@ -28,9 +28,31 @@ import {
   type WaitingMode,
   type WorkflowDefinition,
 } from "../lib/workflowEngine"
+import { ORDER_PREFIX, usablePhone } from "../lib/workflowOrder"
+import { PICK_PREFIX, type StepReply } from "../lib/workflowProducts"
+import { shopWords } from "../lib/workflowShopWords"
+import { readSplitPaths } from "../lib/workflowSplit"
+import {
+  finishSplits,
+  orderSplits,
+  takeSplitPath,
+} from "../lib/workflowSplitStore"
+import {
+  CUSTOMER_WROTE_PORT,
+  MAX_UNANSWERED_WAITS,
+  WAIT_OVER_PORT,
+  waitMs,
+} from "../lib/workflowWait"
+import { customerLanguage } from "./orderUpdates"
+import { runShopStep } from "./workflowShopSteps"
+
+/** A chat kept for a Wait stays open this long after the wait is over. */
+const OPEN_AFTER_WAIT_MS = 3 * 24 * 60 * 60 * 1000
 
 const MAX_TRACE_EVENTS = 80
 const MAX_COMPONENT_DEPTH = 5
+/** After this many replies with no number in them, a person takes over. */
+const MAX_PHONE_TRIES = 3
 
 type TraceLevel =
   | "info"
@@ -85,7 +107,7 @@ const getPublishedDefinition = (
  * The graph a session is currently inside. Inside a component this is the
  * child workflow, not the one the conversation started on.
  */
-const getActiveDefinition = async (
+export const getActiveDefinition = async (
   ctx: any,
   session: Doc<"workflowSessions">
 ): Promise<WorkflowDefinition | null> => {
@@ -175,7 +197,7 @@ const bindAttachments = async (
   })
 }
 
-const clearWaitState = () => ({
+export const clearWaitState = () => ({
   pendingNodeId: null as string | null,
   pendingButtons: [] as Array<{ id: string; label: string }>,
   waitingMode: undefined as WaitingMode | undefined,
@@ -189,9 +211,11 @@ const clearWaitState = () => ({
     | "tool"
     | "function"
     | undefined,
+  shopStep: undefined,
+  wait: undefined,
 })
 
-const patchSession = async (
+export const patchSession = async (
   ctx: any,
   sessionId: Id<"workflowSessions">,
   patch: Partial<Doc<"workflowSessions">>,
@@ -330,13 +354,22 @@ const formatImageMessage = (
   return `![${alt.replace(/[[\]]/g, "")}](${url})`
 }
 
+/** Our own sentences in the language this customer writes in. */
+const wordsFor = async (ctx: any, conversation: Doc<"conversations">) => {
+  const contact: Doc<"contactSessions"> | null = await ctx.db.get(
+    conversation.contactSessionId
+  )
+
+  return contact ? await customerLanguage(ctx, conversation, contact) : "uz"
+}
+
 type ExecuteResult = {
   handled: true
   assistantMessagesSent: number
   awaitingAi?: boolean
 }
 
-const executeFromNode = async (
+export const executeFromNode = async (
   ctx: any,
   args: {
     conversation: Doc<"conversations">
@@ -345,6 +378,8 @@ const executeFromNode = async (
     startNodeId: string | null
     startStepIndex?: number
     variables: RuntimeVariables
+    /** What the customer answered to the shop step this walk starts on. */
+    shopReply?: { state: unknown; reply: StepReply }
   }
 ): Promise<ExecuteResult> => {
   // The walk can move between workflows: a Component block pushes a frame and
@@ -376,6 +411,8 @@ const executeFromNode = async (
   }
   let lastNodeId: string | undefined = args.session.lastNodeId
   let reachedEnd = args.session.reachedEnd ?? false
+  let splits = args.session.splits
+  let shopReply = args.shopReply
 
   const record = (event: Omit<TraceEvent, "at"> & { at?: number }) => {
     traceBuffer = appendTrace(traceBuffer, event)
@@ -403,6 +440,7 @@ const executeFromNode = async (
       nodeVisits,
       lastNodeId,
       reachedEnd,
+      splits,
       updatedAt: Date.now(),
     })
   }
@@ -463,7 +501,7 @@ const executeFromNode = async (
       await saveAssistantMessage(
         ctx,
         args.conversation.threadId,
-        "This workflow stopped because it looped too many times. A human operator will review the conversation."
+        shopWords(await wordsFor(ctx, args.conversation))("noAnswerYet")
       )
       await flushPatch(
         {
@@ -544,14 +582,17 @@ const executeFromNode = async (
       currentStepIndex = 0
     }
 
-    countVisit(node.id)
-    record({
-      level: "step",
-      nodeId: node.id,
-      nodeType: type,
-      title: `Enter ${type || "step"}`,
-      detail: blockSteps ? `Block step ${currentStepIndex + 1}` : undefined,
-    })
+    // An answer goes back into the step that asked; it is not a new visit.
+    if (!shopReply) {
+      countVisit(node.id)
+      record({
+        level: "step",
+        nodeId: node.id,
+        nodeType: type,
+        title: `Enter ${type || "step"}`,
+        detail: blockSteps ? `Block step ${currentStepIndex + 1}` : undefined,
+      })
+    }
 
     switch (type) {
       case "start": {
@@ -856,6 +897,200 @@ const executeFromNode = async (
         return { handled: true, assistantMessagesSent }
       }
 
+      case "products":
+      case "order": {
+        const turn = await runShopStep(ctx, args.conversation, {
+          organizationId: args.conversation.organizationId,
+          type,
+          data,
+          variables,
+          language: await wordsFor(ctx, args.conversation),
+          wired: (edgesBySource.get(node.id) ?? []).map(
+            (edge) => edge.sourceHandle ?? ""
+          ),
+          ...shopReply,
+        })
+
+        shopReply = undefined
+        variables = turn.variables
+
+        for (const message of turn.messages) {
+          if (
+            await saveAssistantMessage(ctx, args.conversation.threadId, message)
+          ) {
+            assistantMessagesSent += 1
+          }
+        }
+
+        if (turn.ordered) {
+          await orderSplits(ctx, splits)
+        }
+
+        if (turn.needsPerson) {
+          await flushPatch(
+            {
+              status: "ended",
+              currentNodeId: node.id,
+              ...clearWaitState(),
+              variables,
+              endedAt: Date.now(),
+            },
+            {
+              level: "warn",
+              nodeId: node.id,
+              nodeType: type,
+              title: "Handoff to human",
+              detail: turn.note,
+            }
+          )
+          await ctx.runMutation(internal.system.conversations.escalate, {
+            threadId: args.conversation.threadId,
+          })
+          return { handled: true, assistantMessagesSent }
+        }
+
+        if (turn.waiting) {
+          const { buttons, state } = turn.waiting
+
+          await flushPatch(
+            {
+              status: "waiting",
+              currentNodeId: node.id,
+              pendingNodeId: node.id,
+              pendingButtons: buttons,
+              waitingMode: buttons.length > 0 ? "buttons" : "capture",
+              pendingCaptureKey: undefined,
+              pendingPrompt: undefined,
+              pendingAiNodeId: null,
+              shopStep: state,
+              variables,
+            },
+            {
+              level: "wait",
+              nodeId: node.id,
+              nodeType: type,
+              title:
+                type === "products"
+                  ? "Waiting for a product"
+                  : "Taking the order",
+              detail: turn.note,
+            }
+          )
+          return { handled: true, assistantMessagesSent }
+        }
+
+        record({
+          level: "branch",
+          nodeId: node.id,
+          nodeType: type,
+          title: `Branch → ${turn.exit}`,
+          detail: turn.note,
+        })
+        advanceVia(turn.exit ?? "")
+        break
+      }
+
+      case "wait": {
+        const unansweredWaits = args.session.unansweredWaits ?? 0
+
+        // A loop of waits must not keep writing to somebody who left.
+        if (unansweredWaits >= MAX_UNANSWERED_WAITS) {
+          record({
+            level: "warn",
+            nodeId: node.id,
+            nodeType: type,
+            title: "Stopped waiting",
+            detail: "The customer has not answered several times in a row.",
+          })
+          currentNodeId = null
+          currentStepIndex = 0
+          break
+        }
+
+        const startedAt = Date.now()
+        const until = startedAt + waitMs(data)
+        const contact: Doc<"contactSessions"> | null = await ctx.db.get(
+          args.conversation.contactSessionId
+        )
+        const openUntil = until + OPEN_AFTER_WAIT_MS
+
+        // Otherwise the chat has closed on the customer before the flow goes
+        // on, and nobody ever sees what it wrote.
+        if (contact && contact.expiresAt < openUntil) {
+          await ctx.db.patch(contact._id, { expiresAt: openUntil })
+        }
+
+        const jobId = await ctx.scheduler.runAt(
+          until,
+          internal.system.workflowWaits.wake,
+          { sessionId: args.session._id, until }
+        )
+        const overTarget = getNextNodeId(edgesBySource, node.id, WAIT_OVER_PORT)
+        const wroteTarget = getNextNodeId(
+          edgesBySource,
+          node.id,
+          CUSTOMER_WROTE_PORT
+        )
+
+        await flushPatch(
+          {
+            status: "waiting",
+            currentNodeId: node.id,
+            ...clearWaitState(),
+            pendingNodeId: node.id,
+            wait: {
+              nodeId: node.id,
+              startedAt,
+              until,
+              jobId,
+              ...(overTarget ? { overTarget } : {}),
+              ...(wroteTarget ? { wroteTarget } : {}),
+            },
+            variables,
+          },
+          {
+            level: "wait",
+            nodeId: node.id,
+            nodeType: type,
+            title: "Waiting",
+            detail: `Until ${new Date(until).toISOString()}`,
+          }
+        )
+        return { handled: true, assistantMessagesSent }
+      }
+
+      case "split": {
+        const taken = await takeSplitPath(ctx, {
+          organizationId: args.conversation.organizationId,
+          workflowId: activeWorkflowId,
+          splitId: blockStep?.id || node.id,
+          contactSessionId: args.conversation.contactSessionId,
+          paths: readSplitPaths(data),
+        })
+
+        if (!taken) {
+          record({
+            level: "warn",
+            nodeId: node.id,
+            nodeType: type,
+            title: "Split has no paths",
+          })
+          currentNodeId = null
+          currentStepIndex = 0
+          break
+        }
+
+        splits = Array.from(new Set([...(splits ?? []), taken.splitRowId]))
+        record({
+          level: "branch",
+          nodeId: node.id,
+          nodeType: type,
+          title: `Branch → ${taken.path.name || taken.path.id}`,
+        })
+        advanceVia(taken.path.id)
+        break
+      }
+
       case "callForward": {
         // The author's own words, or nothing: a canned English line would
         // land in the middle of an Uzbek or Russian conversation.
@@ -870,6 +1105,7 @@ const executeFromNode = async (
           assistantMessagesSent += 1
         }
 
+        await finishSplits(ctx, splits)
         await flushPatch(
           {
             status: "ended",
@@ -896,6 +1132,7 @@ const executeFromNode = async (
         // The one exit that counts as the flow completing; everything else
         // that stops a run is a drop-off as far as the heatmap is concerned.
         reachedEnd = true
+        await finishSplits(ctx, splits)
         // The goodbye is whatever the author wrote — `message`, or the
         // `description` older and AI-drafted End steps kept it in. Nothing is
         // sent when it is empty: an English "Conversation ended." used to
@@ -1314,7 +1551,7 @@ const executeFromNode = async (
         await saveAssistantMessage(
           ctx,
           args.conversation.threadId,
-          `This workflow reached an unsupported step (${type || "unknown"}). A human operator will continue from here.`
+          shopWords(await wordsFor(ctx, args.conversation))("noAnswerYet")
         )
         await flushPatch(
           {
@@ -1660,6 +1897,55 @@ export const continueAfterAi = internalMutation({
   },
 })
 
+/** Stops a Wait for good, with the reason in the run's history. */
+export const endWait = async (
+  ctx: any,
+  session: Doc<"workflowSessions">,
+  reason: string
+) => {
+  if (!session.wait) {
+    return
+  }
+
+  await ctx.scheduler.cancel(session.wait.jobId)
+  await patchSession(
+    ctx,
+    session._id,
+    { status: "ended", ...clearWaitState(), endedAt: Date.now() },
+    {
+      level: "info",
+      nodeId: session.wait.nodeId,
+      nodeType: "wait",
+      title: "Stopped waiting",
+      detail: reason,
+    }
+  )
+}
+
+/**
+ * A product card's button only says "Choose". The chat keeps the product's
+ * name instead, so the team can read what was chosen.
+ */
+const tappedProductName = async (
+  ctx: any,
+  conversation: Doc<"conversations">,
+  args: { prompt: string; workflowButtonId?: string }
+) => {
+  const productId = args.workflowButtonId?.startsWith(PICK_PREFIX)
+    ? ctx.db.normalizeId(
+        "products",
+        args.workflowButtonId.slice(PICK_PREFIX.length)
+      )
+    : null
+  const product: Doc<"products"> | null = productId
+    ? await ctx.db.get(productId)
+    : null
+
+  return product?.organizationId === conversation.organizationId
+    ? product.name
+    : args.prompt.trim()
+}
+
 export const handleUserMessage = internalMutation({
   args: {
     threadId: v.string(),
@@ -1690,6 +1976,36 @@ export const handleUserMessage = internalMutation({
 
     if (!session) {
       return { handled: false }
+    }
+
+    // A person has this chat now: the message is for them, and the flow must
+    // neither answer it nor start again from the top.
+    if (
+      conversation.status === "escalated" &&
+      conversation.source === "workflow"
+    ) {
+      const messageId = await saveUserMessage(
+        ctx,
+        conversation.threadId,
+        args.prompt.trim()
+      )
+      await bindAttachments(ctx, {
+        conversationId: conversation._id,
+        contactSessionId: args.contactSessionId,
+        attachmentIds: args.attachmentIds,
+        messageId,
+      })
+      await endWait(ctx, session, "A person took over")
+      await ctx.runMutation(
+        internal.system.conversations.touchCustomerMessage,
+        { conversationId: conversation._id, timestamp: Date.now() }
+      )
+      return { handled: true }
+    }
+
+    // The second of two quick taps on "Yes": the first one placed the order.
+    if (args.workflowButtonId?.startsWith(ORDER_PREFIX) && !session.shopStep) {
+      return { handled: true }
     }
 
     // A finished workflow conversation never falls through to the generic
@@ -1731,6 +2047,7 @@ export const handleUserMessage = internalMutation({
           status: "active",
           ...clearWaitState(),
           variables: {},
+          unansweredWaits: undefined,
           startedAt: restartedAt,
           endedAt: undefined,
         },
@@ -1766,7 +2083,7 @@ export const handleUserMessage = internalMutation({
     }
 
     const now = Date.now()
-    const prompt = args.prompt.trim()
+    const prompt = await tappedProductName(ctx, conversation, args)
     const waitingMode = session.waitingMode
     const pendingButtons = session.pendingButtons ?? []
 
@@ -1782,11 +2099,11 @@ export const handleUserMessage = internalMutation({
       messageId: userMessageId,
     })
 
-    if (session.status !== "waiting" || !session.pendingNodeId) {
+    const leaveToPerson = async (reason: "noAnswerYet" | "needPerson") => {
       await saveAssistantMessage(
         ctx,
         conversation.threadId,
-        "This workflow is not waiting for input yet. A human operator will review the conversation."
+        shopWords(await wordsFor(ctx, conversation))(reason)
       )
       await patchSession(ctx, session._id, {
         status: "ended",
@@ -1813,6 +2130,10 @@ export const handleUserMessage = internalMutation({
       return { handled: true }
     }
 
+    if (session.status !== "waiting" || !session.pendingNodeId) {
+      return await leaveToPerson("noAnswerYet")
+    }
+
     const baseVariables: RuntimeVariables = {
       ...((isRecord(session.variables)
         ? session.variables
@@ -1837,12 +2158,74 @@ export const handleUserMessage = internalMutation({
 
     const pendingInBlock = isBlockNodeType(asString(pendingNode?.type))
 
-    if (waitingMode === "capture" || waitingMode === "ai_turn") {
+    let shopReply:
+      | { state: unknown; reply: StepReply }
+      | undefined
+
+    if (session.wait) {
+      const { wait } = session
+
+      await ctx.scheduler.cancel(wait.jobId)
+      // Writing first is also a reason to carry on, so a flow with no path of
+      // its own for that goes on as if the time had passed.
+      nextNodeId = pendingNode
+        ? (getNextNodeId(
+            edgesBySource,
+            session.pendingNodeId,
+            CUSTOMER_WROTE_PORT
+          ) ??
+          getNextNodeId(edgesBySource, session.pendingNodeId, WAIT_OVER_PORT))
+        : (wait.wroteTarget ?? wait.overTarget ?? null)
+    } else if (session.shopStep) {
+      nextNodeId = session.pendingNodeId
+      nextStepIndex = session.pendingStepIndex ?? 0
+      shopReply = {
+        state: session.shopStep,
+        reply: {
+          text: prompt,
+          ...(args.workflowButtonId
+            ? { buttonId: args.workflowButtonId }
+            : {}),
+        },
+      }
+    } else if (waitingMode === "capture" || waitingMode === "ai_turn") {
       const key =
         session.pendingCaptureKey?.trim() || getCaptureVariableKey(pendingData)
+      const phone =
+        waitingMode === "capture" && pendingData.expects === "phone"
+          ? usablePhone(prompt)
+          : undefined
+
+      if (phone === null) {
+        const tries = Number(baseVariables.__phoneTries ?? 0) + 1
+
+        if (tries >= MAX_PHONE_TRIES) {
+          return await leaveToPerson("needPerson")
+        }
+
+        await saveAssistantMessage(
+          ctx,
+          conversation.threadId,
+          shopWords(await wordsFor(ctx, conversation))("wrongPhone")
+        )
+        await patchSession(ctx, session._id, {
+          variables: { ...baseVariables, __phoneTries: String(tries) },
+        })
+        await ctx.runMutation(
+          internal.system.conversations.touchCustomerMessage,
+          { conversationId: conversation._id, timestamp: now }
+        )
+        await ctx.runMutation(
+          internal.system.conversations.touchAssistantMessage,
+          { conversationId: conversation._id, timestamp: now }
+        )
+        return { handled: true }
+      }
+
       variables = {
         ...baseVariables,
-        [key]: prompt,
+        [key]: phone ?? prompt,
+        ...(phone ? { __phoneTries: "0" } : {}),
         ...(waitingMode === "ai_turn" ? { __aiTurnReady: "1" } : {}),
       }
 
@@ -1865,7 +2248,9 @@ export const handleUserMessage = internalMutation({
         await saveAssistantMessage(
           ctx,
           conversation.threadId,
-          `Please choose one of: ${choices.map((c) => c.label).join(", ")}.`
+          shopWords(await wordsFor(ctx, conversation))("chooseOneOf", {
+            options: choices.map((choice) => choice.label).join(", "),
+          })
         )
         await ctx.runMutation(
           internal.system.conversations.touchCustomerMessage,
@@ -1951,7 +2336,9 @@ export const handleUserMessage = internalMutation({
         await saveAssistantMessage(
           ctx,
           conversation.threadId,
-          `Please choose one of: ${pendingButtons.map((button) => button.label).join(", ")}.`
+          shopWords(await wordsFor(ctx, conversation))("chooseOneOf", {
+            options: pendingButtons.map((button) => button.label).join(", "),
+          })
         )
         await ctx.runMutation(
           internal.system.conversations.touchCustomerMessage,
@@ -1986,6 +2373,7 @@ export const handleUserMessage = internalMutation({
     await patchSession(ctx, session._id, {
       status: "active",
       ...clearWaitState(),
+      unansweredWaits: undefined,
       variables,
     })
 
@@ -1997,6 +2385,7 @@ export const handleUserMessage = internalMutation({
       startNodeId: nextNodeId,
       startStepIndex: nextStepIndex,
       variables,
+      shopReply,
     })
 
     await ctx.runMutation(internal.system.conversations.touchCustomerMessage, {

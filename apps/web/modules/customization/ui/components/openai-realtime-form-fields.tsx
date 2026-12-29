@@ -185,7 +185,7 @@ export const OpenAIRealtimeFormFields = ({
           )}
         />
 
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-3">
           <FormField
             control={form.control}
             name="openaiRealtimeSettings.model"
@@ -278,7 +278,7 @@ export const OpenAIRealtimeFormFields = ({
           )}
         />
 
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-3">
           <FormField
             control={form.control}
             name="geminiLiveSettings.model"

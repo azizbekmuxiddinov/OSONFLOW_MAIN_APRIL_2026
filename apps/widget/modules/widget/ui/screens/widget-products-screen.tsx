@@ -27,6 +27,12 @@ import { WidgetFooter } from "../components/widget-footer"
 const PAGE_SIZE = 24
 const SEARCH_DELAY_MS = 250
 
+const GOES_WITH_TITLE = {
+  uz: "Bunga mos keladi",
+  ru: "К этому подойдёт",
+  en: "Goes well with this",
+} as const
+
 const headerButtonClassName =
   "size-9 rounded-full text-zinc-600 hover:bg-zinc-100"
 
@@ -92,10 +98,12 @@ const ProductCard = ({
 
 const ProductDetails = ({
   product: opened,
+  onOpen,
   onBack,
   onClose,
 }: {
   product: WidgetProduct
+  onOpen: (product: WidgetProduct) => void
   onBack: () => void
   onClose: () => void
 }) => {
@@ -242,6 +250,39 @@ const ProductDetails = ({
           <p className="mt-4 text-sm leading-relaxed break-words whitespace-pre-line text-zinc-700">
             {product.description}
           </p>
+        ) : null}
+
+        {product.goesWith?.length && !isGone ? (
+          <section className="mt-6">
+            <h2 className="text-[13px] text-zinc-600">
+              {GOES_WITH_TITLE[language]}
+            </h2>
+            <ul className="mt-1.5">
+              {product.goesWith.map((item) => (
+                <li key={item.id}>
+                  <button
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-[12px] py-2 text-left outline-none hover:bg-zinc-50 focus-visible:bg-zinc-100"
+                    onClick={() => onOpen(item)}
+                    type="button"
+                  >
+                    {item.imageUrl ? (
+                      <ProductPhoto
+                        className="size-11 shrink-0"
+                        faded={false}
+                        url={item.imageUrl}
+                      />
+                    ) : null}
+                    <span className="min-w-0 flex-1 text-sm font-medium break-words text-zinc-950">
+                      {item.name}
+                    </span>
+                    <span className="shrink-0 text-sm font-bold text-zinc-950 tabular-nums">
+                      {formatShopPrice(item.price, language)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </article>
 
@@ -393,6 +434,7 @@ export const WidgetProductsScreen = () => {
             key={selected.id}
             onBack={closeDetails}
             onClose={close}
+            onOpen={setSelected}
             product={selected}
           />
         ) : null}

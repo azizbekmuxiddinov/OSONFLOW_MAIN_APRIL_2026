@@ -1,11 +1,22 @@
 import { ConvexError, v } from "convex/values"
+import { internal } from "../_generated/api"
 import {
+  action,
   mutation,
   query,
   type MutationCtx,
   type QueryCtx,
 } from "../_generated/server"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
+import {
+  getCheckoutSettings,
+  getTelegramIntegration,
+  saveCheckoutSettings,
+  sellsInChat,
+} from "../lib/shopCheckoutStore"
+import { getShopSettings } from "../lib/shopStore"
+import { applyMenuButton, scheduleMenuSync } from "../system/shopCheckout"
+import { callTelegram } from "../system/telegram"
 import {
   addressProblem,
   MAX_ADDRESSES,
@@ -140,6 +151,8 @@ export const save = mutation({
     } else {
       await ctx.db.insert("shopPages", { organizationId: orgId, ...fields })
     }
+
+    await scheduleMenuSync(ctx, orgId)
   },
 })
 
@@ -162,5 +175,118 @@ export const setPublished = mutation({
       publishedAt: page.publishedAt ?? (args.isPublished ? now : undefined),
       updatedAt: now,
     })
+
+    await scheduleMenuSync(ctx, orgId)
+  },
+})
+
+/* ── ordering on the page, and the page inside Telegram ─────────────────── */
+
+export const getSelling = query({
+  args: {},
+  handler: async (ctx) => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    const [settings, shop, integration, inChat] = await Promise.all([
+      getCheckoutSettings(ctx, orgId),
+      getShopSettings(ctx, orgId),
+      getTelegramIntegration(ctx, orgId),
+      sellsInChat(ctx, orgId),
+    ])
+    const isConnected =
+      integration?.isEnabled === true && integration.status === "connected"
+
+    return {
+      /** Off everywhere: the owner has stopped taking orders altogether. */
+      takesOrders: shop.takesOrders,
+      ordersOnPage: shop.takesOrders && (settings?.ordersOnPage ?? inChat),
+      telegram: {
+        isConnected,
+        botUsername: isConnected ? (integration.botUsername ?? null) : null,
+        isOn: settings?.telegramShop ?? false,
+        /** The bot's button really is the shop now, by Telegram's own answer. */
+        isApplied:
+          isConnected && settings?.menuButton?.botId === integration.botId,
+        error: settings?.menuError ?? null,
+        hasDirectLink: settings?.hasDirectLink ?? false,
+        url: settings?.menuButton?.url ?? null,
+      },
+    }
+  },
+})
+
+export const setOrdersOnPage = mutation({
+  args: { isOn: v.boolean() },
+  handler: async (ctx, args) => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    await saveCheckoutSettings(ctx, orgId, { ordersOnPage: args.isOn })
+  },
+})
+
+/** Saved only once Telegram has agreed, so the switch never claims too much. */
+export const setTelegramShop = action({
+  args: { isOn: v.boolean() },
+  handler: async (ctx, args): Promise<void> => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    const functions = internal.system.shopCheckout
+    const state = await ctx.runQuery(functions.getMenuState, {
+      organizationId: orgId,
+    })
+
+    if (args.isOn && !state.bot) {
+      throw invalid("Connect your Telegram bot first.")
+    }
+
+    if (args.isOn && !state.page) {
+      throw invalid("Open your shop page first.")
+    }
+
+    await ctx.runMutation(functions.saveMenuState, {
+      organizationId: orgId,
+      telegramShop: args.isOn,
+    })
+
+    const problem = await applyMenuButton(ctx, orgId, { isForced: true })
+
+    if (problem) {
+      await ctx.runMutation(functions.saveMenuState, {
+        organizationId: orgId,
+        telegramShop: state.wanted,
+      })
+      throw invalid(
+        args.isOn
+          ? "Telegram didn't accept the shop button. Try again in a minute, or connect the bot again."
+          : "Telegram didn't take the button away. Try again in a minute."
+      )
+    }
+  },
+})
+
+/**
+ * Whether t.me/<bot>?startapp opens the shop. Only the owner can allow that, in
+ * @BotFather, so this asks Telegram whether they have.
+ */
+export const checkDirectLink = action({
+  args: {},
+  handler: async (ctx): Promise<boolean> => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    const functions = internal.system.shopCheckout
+    const { bot } = await ctx.runQuery(functions.getMenuState, {
+      organizationId: orgId,
+    })
+    const me = bot
+      ? await callTelegram<{ has_main_web_app?: boolean }>(bot.token, "getMe")
+      : null
+
+    if (!me?.ok) {
+      throw invalid("Telegram could not be reached. Try again in a minute.")
+    }
+
+    const hasDirectLink = me.result.has_main_web_app === true
+    await ctx.runMutation(functions.saveMenuState, {
+      organizationId: orgId,
+      hasDirectLink,
+    })
+
+    return hasDirectLink
   },
 })

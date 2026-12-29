@@ -5,7 +5,15 @@ import { promoKeys } from "../lib/promos"
 import { checkRateLimit, rateLimiter } from "../lib/rateLimits"
 import { quoteOrder, type Quote } from "../lib/shop"
 import { getShopSettings } from "../lib/shopStore"
-import { activeProducts, conversationOf, findRepeat, orderFields } from "./shop"
+import { bonusOnQuote, type QuoteBonus } from "../lib/loyaltyStore"
+import {
+  activeProducts,
+  conversationOf,
+  findRepeat,
+  orderFields,
+  suggestionFor,
+  type Suggestion,
+} from "./shop"
 
 export type PromoQuoteResult =
   | { problems: string[] }
@@ -17,6 +25,9 @@ export type PromoQuoteResult =
       /** Why the code was not applied; the quote is then the full price. */
       codeProblem?: string
       shown: { total: number; turn: number; promoCode?: string } | null
+      suggestion?: Suggestion
+      /** What cashback they can use on `quote`. Only asked for with a phone. */
+      bonus?: QuoteBonus
     }
 
 /**
@@ -37,8 +48,9 @@ export const quote = internalMutation({
       return { problems: ["This chat was not found."] }
     }
 
+    const products = await activeProducts(ctx, args.organizationId)
     const priced = quoteOrder(
-      await activeProducts(ctx, args.organizationId),
+      products,
       args.items,
       await getShopSettings(ctx, args.organizationId)
     )
@@ -69,6 +81,33 @@ export const quote = internalMutation({
     }
 
     const shown = conversation.promoQuote ?? null
+    const answer = async (
+      quote: Quote,
+      codeProblem?: string
+    ): Promise<PromoQuoteResult> => {
+      const suggestion = await suggestionFor(
+        ctx,
+        products,
+        quote.lines,
+        conversation._id
+      )
+      const bonus = args.phone
+        ? await bonusOnQuote(ctx, {
+            organizationId: args.organizationId,
+            contactSessionId: conversation.contactSessionId,
+            phone: args.phone,
+            quote,
+          })
+        : null
+
+      return {
+        quote,
+        ...(codeProblem ? { codeProblem } : {}),
+        shown,
+        ...(suggestion ? { suggestion } : {}),
+        ...(bonus ? { bonus } : {}),
+      }
+    }
     const limits = [
       {
         name: "promoWrongCodeByContact" as const,
@@ -80,12 +119,10 @@ export const quote = internalMutation({
     // Checked before the code is looked up, or a right guess would still show.
     for (const { name, key } of limits) {
       if (!(await rateLimiter.check(ctx, name, { key })).ok) {
-        return {
-          quote: priced.quote,
-          codeProblem:
-            "Too many wrong promo codes were tried, so codes cannot be checked for up to an hour.",
-          shown,
-        }
+        return await answer(
+          priced.quote,
+          "Too many wrong promo codes were tried, so codes cannot be checked for up to an hour."
+        )
       }
     }
 
@@ -98,7 +135,7 @@ export const quote = internalMutation({
     })
 
     if ("quote" in applied) {
-      return { quote: applied.quote, shown }
+      return await answer(applied.quote)
     }
 
     if (applied.isUnknown) {
@@ -107,7 +144,7 @@ export const quote = internalMutation({
       }
     }
 
-    return { quote: priced.quote, codeProblem: applied.problem, shown }
+    return await answer(priced.quote, applied.problem)
   },
 })
 

@@ -9,6 +9,13 @@ import { escalateConversation } from "../system/ai/tools/escalateConversation"
 import { resolveConversation } from "../system/ai/tools/resolveConversation"
 import { search } from "../system/ai/tools/search"
 import {
+  RESTOCK_TOOL_NAMES,
+  buildRestockGuidance,
+  buildRestockTools,
+  loadCanWait,
+  restockFingerprint,
+} from "../system/ai/tools/autopilotTools"
+import {
   BOOKING_TOOL_NAMES,
   bookingFingerprint,
   buildBookingGuidance,
@@ -203,6 +210,7 @@ export const generateChannelReply = async (
     threadId: args.threadId,
     enabledToolIds: args.enabledToolIds,
   })
+  const canWait = await loadCanWait(ctx, args.organizationId, shop)
   const booking = await loadBookingChatContext(ctx, {
     organizationId: args.organizationId,
     threadId: args.threadId,
@@ -211,10 +219,12 @@ export const generateChannelReply = async (
   const toolsFingerprint =
     buildChatToolsFingerprint(activeTools) +
     shopFingerprint(shop) +
+    restockFingerprint(canWait) +
     bookingFingerprint(booking)
   const liveToolNames = [
     ...getLiveChatToolNames(activeTools),
     ...SHOP_TOOL_NAMES,
+    ...RESTOCK_TOOL_NAMES,
     ...BOOKING_TOOL_NAMES,
   ]
 
@@ -292,6 +302,7 @@ export const generateChannelReply = async (
   const toolAwareSystemPrompt = [
     buildToolAwareSystemPrompt(args.systemPrompt, activeTools),
     shop ? buildShopGuidance(shop, Date.now()) : null,
+    canWait ? buildRestockGuidance() : null,
     booking ? buildBookingGuidance(booking, Date.now()) : null,
     answerInLanguage(args.text),
   ]
@@ -313,6 +324,7 @@ export const generateChannelReply = async (
       tools: {
         ...chatTools,
         ...(shop ? buildShopTools(args.organizationId, shop) : {}),
+        ...(canWait ? buildRestockTools(args.organizationId) : {}),
         ...(booking ? buildBookingTools(args.organizationId, booking) : {}),
       },
     },

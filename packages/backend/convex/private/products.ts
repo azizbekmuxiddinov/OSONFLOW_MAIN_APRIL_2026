@@ -8,6 +8,7 @@ import {
 } from "../_generated/server"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
 import { enforceRateLimit } from "../lib/rateLimits"
+import { MAX_GOES_WITH } from "../lib/loyalty"
 import {
   MAX_PRICE,
   MAX_PRODUCT_OPTIONS,
@@ -88,6 +89,24 @@ const cleanProduct = (input: {
     stock: options.length ? undefined : checkStock(input.stock),
     options: options.length ? options : undefined,
   }
+}
+
+/** The chosen products, all of this shop and none of them the product itself. */
+const cleanGoesWith = (
+  ids: Id<"products">[] | undefined,
+  products: Doc<"products">[],
+  self?: Id<"products">
+) => {
+  const own = new Set(products.map((product) => product._id))
+  const chosen = Array.from(new Set(ids)).filter(
+    (id) => own.has(id) && id !== self
+  )
+
+  if (chosen.length > MAX_GOES_WITH) {
+    throw invalid("Choose up to 3 products that go well with this one.")
+  }
+
+  return chosen.length ? chosen : undefined
 }
 
 const assertNameIsFree = (
@@ -198,6 +217,7 @@ export const getShop = query({
             stock: product.stock,
             options: product.options,
             isActive: product.isActive,
+            goesWith: product.goesWith,
             imageUrl: product.imageStorageId
               ? await ctx.storage.getUrl(product.imageStorageId)
               : null,
@@ -221,7 +241,11 @@ export const generateImageUploadUrl = mutation({
 })
 
 export const create = mutation({
-  args: { ...productFields, imageStorageId: v.optional(v.id("_storage")) },
+  args: {
+    ...productFields,
+    imageStorageId: v.optional(v.id("_storage")),
+    goesWith: v.optional(v.array(v.id("products"))),
+  },
   handler: async (ctx, args) => {
     const { orgId } = await requireOrganizationIdentity(ctx)
     const product = cleanProduct(args)
@@ -242,6 +266,7 @@ export const create = mutation({
     return await ctx.db.insert("products", {
       organizationId: orgId,
       ...product,
+      goesWith: cleanGoesWith(args.goesWith, existing),
       imageStorageId: args.imageStorageId,
       isActive: true,
       createdAt: now,
@@ -256,16 +281,16 @@ export const update = mutation({
     ...productFields,
     /** Unset keeps the photo, null removes it. */
     imageStorageId: v.optional(v.union(v.id("_storage"), v.null())),
+    /** Unset keeps what goes well with it, an empty list clears it. */
+    goesWith: v.optional(v.array(v.id("products"))),
   },
   handler: async (ctx, args) => {
     const { organizationId, product } = await getOwned(ctx, args.productId)
     const next = cleanProduct(args)
 
-    assertNameIsFree(
-      await listProducts(ctx, organizationId),
-      next.name,
-      product._id
-    )
+    const products = await listProducts(ctx, organizationId)
+
+    assertNameIsFree(products, next.name, product._id)
 
     if (args.imageStorageId) {
       await claimImage(ctx, organizationId, args.imageStorageId)
@@ -279,6 +304,9 @@ export const update = mutation({
       ...next,
       ...(args.imageStorageId !== undefined
         ? { imageStorageId: args.imageStorageId ?? undefined }
+        : {}),
+      ...(args.goesWith !== undefined
+        ? { goesWith: cleanGoesWith(args.goesWith, products, product._id) }
         : {}),
       updatedAt: Date.now(),
     })

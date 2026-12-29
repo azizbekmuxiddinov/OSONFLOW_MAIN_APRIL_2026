@@ -86,6 +86,8 @@ const voiceCallSettingsValidator = v.object({
   customGoodbyePhrases: v.optional(v.array(v.string())),
   idleTimeoutSeconds: v.optional(v.number()),
   maxDurationSeconds: v.optional(v.number()),
+  /** Unset is on: the shop sells in calls whenever it sells in chats. */
+  sellDuringCalls: v.optional(v.boolean()),
 })
 
 const aiVoiceConversationProviderValidator = v.union(
@@ -451,6 +453,8 @@ const teamAlertPreferencesValidator = v.object({
   upset: v.boolean(),
   lead: v.boolean(),
   digest: v.boolean(),
+  /** The evening summary. Unset means off: it is asked for, never assumed. */
+  daily: v.optional(v.boolean()),
 })
 
 /** Where a customer can be written to first: a messaging app, not a website. */
@@ -686,9 +690,16 @@ export default defineSchema({
     soldTotal: v.number(),
     createdAt: v.number(),
     updatedAt: v.number(),
+    /** Won on a website offer's wheel: one person's, not the owner's. */
+    fromOfferId: v.optional(v.id("siteOffers")),
   })
     .index("by_organization_id_and_key", ["organizationId", "key"])
-    .index("by_organization_id_and_is_active", ["organizationId", "isActive"]),
+    .index("by_organization_id_and_is_active", ["organizationId", "isActive"])
+    .index("by_organization_id_and_from_offer_id_and_is_active", [
+      "organizationId",
+      "fromOfferId",
+      "isActive",
+    ]),
   // Paid in cash on delivery, so "delivered" also means paid. Lines keep the
   // name and price they were sold at; later edits to a product leave them be.
   orders: defineTable({
@@ -1421,6 +1432,24 @@ export default defineSchema({
      * the difference between a healthy node and a drop-off on the heatmap.
      */
     reachedEnd: v.optional(v.boolean()),
+    /** Where a Products or Take an order step is while it asks its questions. */
+    shopStep: v.optional(v.any()),
+    /** A Wait step that is running. Cleared the moment anything else happens. */
+    wait: v.optional(
+      v.object({
+        nodeId: v.string(),
+        startedAt: v.number(),
+        until: v.number(),
+        jobId: v.id("_scheduled_functions"),
+        /** Where its two paths led, in case a new version drops the step. */
+        overTarget: v.optional(v.string()),
+        wroteTarget: v.optional(v.string()),
+      })
+    ),
+    /** Waits that ran out since the customer last wrote. */
+    unansweredWaits: v.optional(v.number()),
+    /** Split steps this conversation went through, to note what came of it. */
+    splits: v.optional(v.array(v.id("workflowSplits"))),
     variables: v.any(),
     startedAt: v.number(),
     updatedAt: v.number(),

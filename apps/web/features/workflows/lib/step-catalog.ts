@@ -47,10 +47,20 @@ export const STEP_GROUPS: StepGroup[] = [
     ],
   },
   {
+    id: "shop",
+    label: "Sell",
+    steps: [
+      step("products", "talk", "Show products from your shop to choose from."),
+      step("order", "listen", "Collect the details and place the order."),
+    ],
+  },
+  {
     id: "logic",
     label: "Decide what happens next",
     steps: [
       step("condition", "logic", "Go a different way when something is true."),
+      step("wait", "logic", "Carry on later, or as soon as they write."),
+      step("split", "logic", "Try two or more ways and see which sells."),
       step("setVariable", "logic", "Remember a value for later."),
       step("component", "logic", "Run another workflow and come back."),
       step("end", "logic", "End the conversation."),
@@ -103,6 +113,13 @@ export const STEP_WORDS: Partial<Record<NodeType, string>> = {
     "variable save remember o'zgaruvchi saqlash переменная сохранить",
   component: "reuse subflow another flow boshqa jarayon другой сценарий",
   end: "finish stop close bye tugatish yakun завершить закончить стоп",
+  products:
+    "shop catalogue goods price list buy mahsulot tovar do'kon katalog narx sotish товар товары магазин каталог цена купить продажа",
+  order:
+    "buy checkout purchase cart size phone address delivery buyurtma zakaz sotib olish savat yetkazish заказ оформить купить корзина доставка",
+  wait: "pause delay timer later remind sleep kutish keyin eslatma taymer пауза ждать позже напомнить таймер задержка",
+  split:
+    "ab test a/b compare experiment random percent sinov solishtirish foiz qaysi yaxshi тест сравнить эксперимент процент случайно",
   callForward:
     "person human handoff transfer team operator support odam xodim jamoa operator человек сотрудник команда оператор передать",
   playbook: "ai task gpt vazifa ии задача",
@@ -153,6 +170,11 @@ export const PALETTE_MODES: Array<{
 
 export const PALETTE_GROUPS: StepGroup[] = [
   {
+    id: "shop",
+    label: "Sell",
+    steps: pick("products", "order"),
+  },
+  {
     id: "tools",
     label: "Tools",
     steps: pick("api", "function", "integration", "mcp"),
@@ -163,6 +185,8 @@ export const PALETTE_GROUPS: StepGroup[] = [
     steps: pick(
       "setVariable",
       "condition",
+      "wait",
+      "split",
       "operator",
       "javascript",
       "component",

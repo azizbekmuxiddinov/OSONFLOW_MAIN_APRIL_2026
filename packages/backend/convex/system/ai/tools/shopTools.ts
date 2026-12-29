@@ -28,11 +28,20 @@ import {
   type RequestedLine,
 } from "../../../lib/shop"
 import {
+  bonusSentences,
   orderSentences,
   sendThis,
   speechOf,
 } from "../../../lib/chatSentences"
+import {
+  applyBonus,
+  customerAskedForBonus,
+  customerRefusesBonus,
+  mentionsBonus,
+} from "../../../lib/loyalty"
+import type { ContactBonus } from "../../../lib/loyaltyStore"
 import type { PromoQuoteResult } from "../../promos"
+import type { Suggestion } from "../../shop"
 import { supportAgent } from "../agents/supportAgent"
 
 /**
@@ -44,13 +53,18 @@ import { supportAgent } from "../agents/supportAgent"
 export const FIND_PRODUCTS_TOOL = "find_products"
 export const PLACE_ORDER_TOOL = "place_order"
 export const CANCEL_ORDER_TOOL = "cancel_order"
+export const CHECK_CASHBACK_TOOL = "check_cashback"
 
 /** Prices and stock move, so an answer that used one of these is never reused. */
 export const SHOP_TOOL_NAMES = [
   FIND_PRODUCTS_TOOL,
   PLACE_ORDER_TOOL,
   CANCEL_ORDER_TOOL,
+  CHECK_CASHBACK_TOOL,
 ]
+
+/** An identical order this soon is the same one again; see system/shop.ts. */
+const REPEAT_WINDOW_MS = 30 * 60 * 1000
 
 type ShopOrder = {
   number: number
@@ -74,6 +88,8 @@ export type ShopChatContext = {
   orders: ShopOrder[]
   /** Never shown to the model: only whether there are any, and the cache. */
   promoKeys: string[]
+  /** Only for a business that gives cashback. Never the amount: a tool says it. */
+  cashback?: { percent: number; hasBalance: boolean }
 }
 
 export const loadShopChatContext = async (
@@ -99,7 +115,7 @@ export const loadShopChatContext = async (
  */
 export const shopFingerprint = (shop: ShopChatContext | null) =>
   shop
-    ? `|shop@${shop.settings.updatedAt}${shop.promoKeys.length ? "+codes" : ""}`
+    ? `|shop@${shop.settings.updatedAt}${shop.promoKeys.length ? "+codes" : ""}${shop.cashback ? `+back${shop.cashback.percent}` : ""}`
     : ""
 
 /** A message whose answer belongs to this customer alone, so it is never reused. */
@@ -145,13 +161,31 @@ export const placeOrderSchema = z.object({
     ),
 })
 
-/** Only a shop that has promo codes pays for the extra field. */
-const placeOrderWithCodeSchema = placeOrderSchema.extend({
+const promoCodeField = {
   promo_code: z
     .string()
     .optional()
     .describe("A promo code the customer typed, exactly as they typed it"),
-})
+}
+
+const useCashbackField = {
+  use_cashback: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only after the customer said whether to pay with their cashback: true for yes, false for no"
+    ),
+}
+
+const fullOrderSchema = placeOrderSchema
+  .extend(promoCodeField)
+  .extend(useCashbackField)
+
+/** Only a shop that has promo codes or cashback pays for the extra fields. */
+const orderSchemaFor = (shop: ShopChatContext) =>
+  placeOrderSchema
+    .extend(shop.promoKeys.length ? promoCodeField : {})
+    .extend(shop.cashback?.hasBalance ? useCashbackField : {})
 
 export const loadChat = async (
   ctx: any,
@@ -181,12 +215,21 @@ export const loadChat = async (
 const showQuote = (
   quote: Quote,
   lead: string,
-  customer: { chat: ChatLine[]; phone: string; address: string }
+  customer: { chat: ChatLine[]; phone: string; address: string },
+  extras: {
+    /** Their whole balance, when paying with cashback is still a question. */
+    offerFrom?: number
+    suggestion?: Suggestion
+  } = {}
 ) => {
   const speech = speechOf(customer.chat)
 
   if (speech) {
-    return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Ask the customer to confirm.${sendThis(orderSentences(speech).askYes(quote, customer.phone, customer.address))}`
+    return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Ask the customer to confirm.${sendThis(orderSentences(speech).askYes(quote, customer.phone, customer.address, extras))}`
+  }
+
+  if (extras.offerFrom || extras.suggestion) {
+    return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, delivery, their address and phone${extras.suggestion ? `, mention once that ${extras.suggestion.name} (${formatSom(extras.suggestion.price)}) goes well with this` : ""}${extras.offerFrom ? `, say they have ${formatSom(extras.offerFrom)} of cashback and that with ${formatSom(quote.bonusUsed ?? 0)} of it they pay ${formatSom(quote.total)}, and ask whether to place the order with the cashback.` : `, and the total written in full digits (${formatSom(quote.total)}), and ask them to confirm.`} Payment is in cash on delivery.`
   }
 
   return `${lead}\n\n${describeQuote(quote)}\n\nThe order is NOT placed yet. Show the customer the items, ${quote.discount === undefined ? "" : "the discount, "}delivery and the total written in full digits (${formatSom(quote.total)}), with their address and phone, and ask them to confirm. Payment is in cash on delivery.`
@@ -203,21 +246,25 @@ export const buildShopTools = (
         "Look up the shop's products: prices, sizes or variants, how many are left, photos.",
       inputSchema: productQuerySchema,
       execute: async (ctx, args): Promise<string> =>
-        await ctx.runQuery((internal as any).system.shop.findProducts, {
+        // Said here, where it is about to go wrong: knowing the balance, the
+        // assistant took it off the price itself and forgot the delivery.
+        `${await ctx.runQuery((internal as any).system.shop.findProducts, {
           organizationId,
           query: args.query,
           withPhotos,
-        }),
+        })}${
+          shop.cashback?.hasBalance
+            ? `\n\nIf the customer is ordering, your next step is ${PLACE_ORDER_TOOL} with confirmed: false. Never write a total or a price with cashback that it did not give you.`
+            : ""
+        }`,
     }),
     [PLACE_ORDER_TOOL]: createTool({
       description:
         "Get the exact total for an order (confirmed: false), or place it once the customer has agreed (confirmed: true).",
-      inputSchema: shop.promoKeys.length
-        ? placeOrderWithCodeSchema
-        : placeOrderSchema,
+      inputSchema: orderSchemaFor(shop),
       execute: async (
         ctx,
-        args: z.infer<typeof placeOrderWithCodeSchema>
+        args: z.infer<typeof fullOrderSchema>
       ): Promise<string> => {
         if (!ctx.threadId) {
           return "Missing thread ID"
@@ -256,6 +303,9 @@ export const buildShopTools = (
               organizationId,
               items,
               threadId: ctx.threadId,
+              ...(typedPhone && shop.cashback?.hasBalance
+                ? { phone: typedPhone }
+                : {}),
             })
 
         if ("alreadyPlaced" in priced) {
@@ -265,10 +315,49 @@ export const buildShopTools = (
             : `These products are already ordered as number ${number}, total ${formatSom(total)}, without this promo code. Nothing was changed, and the code was not checked. If the customer wants to try the code, offer to cancel that order and place it again with the code.`
         }
 
-        const quote = "quote" in priced ? priced.quote : null
+        const fullQuote = "quote" in priced ? priced.quote : null
+        let quote = fullQuote
+        const suggestion =
+          "quote" in priced ? priced.suggestion : undefined
+        const noteTalk = async (said: {
+          offeredBonus?: boolean
+          declinedBonus?: boolean
+          suggestedProductId?: string
+        }) => {
+          await ctx.runMutation((internal as any).system.loyalty.noteOrderTalk, {
+            organizationId,
+            threadId: ctx.threadId,
+            ...said,
+          })
+        }
         const codeProblem = "quote" in priced ? priced.codeProblem : undefined
         const shown = ("quote" in priced && priced.shown) || null
-        const usesCodes = Boolean(promoCode || shown)
+        // The very order just placed, asked for again: placing it says so, and
+        // the cashback left over is not offered for it.
+        const isRepeat = shop.orders.some(
+          (order) =>
+            order.status === "new" &&
+            Date.now() - order.createdAt < REPEAT_WINDOW_MS &&
+            order.items.length === fullQuote?.lines.length &&
+            order.items.every((item) =>
+              fullQuote.lines.some(
+                (line) =>
+                  line.name === item.name &&
+                  line.option === item.option &&
+                  line.quantity === item.quantity
+              )
+            )
+        )
+        const bonus =
+          shop.cashback?.hasBalance &&
+          !isRepeat &&
+          "quote" in priced &&
+          priced.bonus?.canUse
+            ? priced.bonus
+            : null
+        // More than one total is about in this chat, so a yes has to be to the
+        // last one handed over.
+        const usesCodes = Boolean(promoCode || shown || bonus)
         const remember = async (next: Quote) => {
           if (usesCodes) {
             await ctx.runMutation(
@@ -333,7 +422,69 @@ export const buildShopTools = (
             await remember(quote)
           }
 
-          return `${quote ? `${problemLead}Prices so far:\n${describeQuote(quote)}\n\n` : ""}The order is NOT placed yet. Still needed from the customer: ${missing.join(" and ")}. Ask for it; never fill it in yourself.`
+          if (suggestion) {
+            await noteTalk({ suggestedProductId: suggestion.productId })
+          }
+
+          const speech = speechOf(chat)
+
+          return `${quote ? `${problemLead}Prices so far:\n${describeQuote(quote)}\n\n` : ""}The order is NOT placed yet. Still needed from the customer: ${missing.join(" and ")}. Ask for it; never fill it in yourself.${
+            suggestion
+              ? speech
+                ? `\n\nThen end that same message with exactly this, changing no word, name or digit. If they do not want it, never bring it up again:\n${orderSentences(speech).suggest(suggestion)}`
+                : `\n\nIn the same message offer to add ${suggestion.name} (${formatSom(suggestion.price)}). If they do not want it, never bring it up again.`
+              : ""
+          }`
+        }
+
+        let offerFrom: number | undefined
+
+        if (quote && bonus) {
+          const talk: { offeredBonus: boolean; declinedBonus: boolean } =
+            await ctx.runQuery((internal as any).system.loyalty.readOrderTalk, {
+              organizationId,
+              threadId: ctx.threadId,
+            })
+          const lastLine = chat[chat.length - 1]
+          const refuses =
+            customerRefusesBonus(chat, talk.offeredBonus) ||
+            (talk.offeredBonus && args.use_cashback === false && !saidYes)
+          const isDeclined =
+            refuses ||
+            (talk.declinedBonus &&
+              !(lastLine?.role === "user" && mentionsBonus(lastLine.text)))
+
+          if (isDeclined !== talk.declinedBonus) {
+            await noteTalk({ declinedBonus: isDeclined })
+          }
+
+          if (!isDeclined) {
+            quote = applyBonus(quote, bonus.canUse)
+
+            // The assistant alone cannot say yes for them, so until they have
+            // been asked, or asked for it themselves, it is put as a question.
+            if (
+              args.use_cashback !== true ||
+              !(talk.offeredBonus || customerAskedForBonus(chat))
+            ) {
+              offerFrom = bonus.balance
+            }
+          }
+        }
+
+        const show = async (next: Quote, lead: string) => {
+          await remember(next)
+
+          if (offerFrom || suggestion) {
+            await noteTalk({
+              ...(offerFrom ? { offeredBonus: true } : {}),
+              ...(suggestion
+                ? { suggestedProductId: suggestion.productId }
+                : {}),
+            })
+          }
+
+          return showQuote(next, lead, customer, { offerFrom, suggestion })
         }
 
         const customer = { chat, phone: phone!, address }
@@ -346,13 +497,11 @@ export const buildShopTools = (
           (saidYes && customerSawTotal(agreedTotal, lastExchange(chat)))
 
         if (quote && (!isConfirmed || codeProblem)) {
-          await remember(quote)
-          return showQuote(
+          return await show(
             quote,
             codeProblem
               ? `${problemLead}The exact price without it:`
-              : "The exact price:",
-            customer
+              : "The exact price:"
           )
         }
 
@@ -366,13 +515,11 @@ export const buildShopTools = (
             : customerSawTotal(agreedTotal, chat)
 
         if (quote && !hasAgreed) {
-          await remember(quote)
-          return showQuote(
+          return await show(
             quote,
             shown?.promoCode && !promoCode && shown.total !== quote.total
               ? `The customer was last shown ${formatSom(shown.total)} with the promo code ${shown.promoCode}. ${shop.promoKeys.length ? "This is the price without it. If they still want the code, call again with promo_code." : "That code no longer works. Tell the customer that. The price without it:"}`
-              : "The customer has not been shown this total yet, so they cannot have agreed to it.",
-            customer
+              : "The customer has not been shown this total yet, so they cannot have agreed to it."
           )
         }
 
@@ -390,6 +537,7 @@ export const buildShopTools = (
             address: address.slice(0, 300),
             note: args.note?.trim().slice(0, 500) || undefined,
             ...(promoCode ? { promoCode } : {}),
+            ...(quote?.bonusUsed ? { useBonus: true } : {}),
           }
         )
 
@@ -397,7 +545,7 @@ export const buildShopTools = (
 
         switch (result.status) {
           case "placed":
-            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, cash on delivery. Tell the customer it is accepted, with the order number.${sendThis(speech && orderSentences(speech).placed(result.number, result.total))}`
+            return `Order placed. Number ${result.number}, total ${formatSom(result.total)}, cash on delivery. Tell the customer it is accepted, with the order number.${sendThis(speech && orderSentences(speech).placed(result.number, result.total, result))}${!speech && result.bonusToEarn ? ` Once it is delivered they get ${formatSom(result.bonusToEarn)} of cashback.` : ""}`
           case "duplicate":
             return `This order was already placed as number ${result.number}. Nothing new was created. Tell the customer their order is accepted.`
           case "changed":
@@ -414,6 +562,43 @@ export const buildShopTools = (
         }
       },
     }),
+  }
+
+  if (shop.cashback) {
+    tools[CHECK_CASHBACK_TOOL] = createTool({
+      description:
+        "What to answer about cashback: how it works and how much this customer has.",
+      inputSchema: z.object({}),
+      execute: async (ctx): Promise<string> => {
+        if (!ctx.threadId) {
+          return "Missing thread ID"
+        }
+
+        const chat = await loadChat(ctx, ctx.threadId)
+        const phone = phoneGiven(chat)
+        const bonus: ContactBonus | null = await ctx.runQuery(
+          (internal as any).system.loyalty.forContact,
+          {
+            organizationId,
+            threadId: ctx.threadId,
+            ...(phone ? { phone } : {}),
+          }
+        )
+        const speech = speechOf(chat)
+
+        if (!bonus) {
+          return "This business gives no cashback."
+        }
+
+        const terms = `${bonus.percent}% of every delivered order comes back as cashback and can pay for up to ${bonus.maxShare}% of the products in the next order.`
+
+        if (!bonus.isProven) {
+          return `A cashback amount is only told in the chat where an order of theirs was already delivered. Never say whether a phone number has any. ${terms}${sendThis(speech && bonusSentences(speech).unproven(bonus))}`
+        }
+
+        return `They have ${formatSom(bonus.balance)} of cashback. ${terms} Do not work out what an order would cost with it.${sendThis(speech && bonusSentences(speech).balance(bonus))}`
+      },
+    })
   }
 
   if (shop.orders.some((order) => order.status === "new")) {
@@ -499,6 +684,14 @@ You can sell this shop's products in this chat (${shop.productCount} on the list
 - When they agree, call **${PLACE_ORDER_TOOL}** again with the same details and confirmed: true. An order exists only after that call says it is placed: never tell a customer it is accepted before.${
     shop.promoKeys.length
       ? `\n- If the customer types a promo code, pass it in promo_code on every **${PLACE_ORDER_TOOL}** call and tell them what comes back. It can only be checked together with an order. Never bring up, suggest or guess a code, and if they ask for one, say they can type it here if they have it.`
+      : ""
+  }${
+    shop.cashback
+      ? `\n- Delivered orders give cashback for the next one. For anything about cashback call **${CHECK_CASHBACK_TOOL}**; never name an amount yourself.${
+          shop.cashback.hasBalance
+            ? ` Never take cashback off a price yourself: only **${PLACE_ORDER_TOOL}** works out that total, and offers the cashback too. Their answer to that offer goes in use_cashback; a no is only to the cashback, and the order goes on.`
+            : ""
+        }`
       : ""
   }${
     orders.length

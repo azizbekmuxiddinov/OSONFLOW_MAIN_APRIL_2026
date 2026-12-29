@@ -102,6 +102,12 @@ const WEEKDAYS: Record<OrderUpdateLanguage, string[]> = {
 const moneyIn = (speech: Speech, value: number) =>
   `${groupDigits(value)} ${speech.language === "ru" ? "сум" : speech.isCyrillicUzbek ? "сўм" : "so'm"}`
 
+const dateOnly = (speech: Speech, day: string) => {
+  const text = dateIn(speech.language, day)
+
+  return speech.isCyrillicUzbek ? toCyrillic(text) : text
+}
+
 /** "25-dekabr (juma)" */
 export const dayIn = (speech: Speech, day: string) => {
   const text = `${dateIn(speech.language, day)} (${WEEKDAYS[speech.language][weekdayOf(day) - 1]})`
@@ -214,13 +220,23 @@ export const freeTimesSentence = (
   )
 
 export const orderSentences = (speech: Speech) => ({
-  askYes: (quote: Quote, phone: string, address: string) =>
+  /**
+   * With `offerFrom`, their whole cashback balance, the cashback in the quote is
+   * still only an offer: the full total stands above it, and the one question
+   * at the end is about the total with cashback.
+   */
+  askYes: (
+    quote: Quote,
+    phone: string,
+    address: string,
+    { offerFrom, suggestion }: AskYesExtras = {}
+  ) =>
     say(
       speech,
       {
-        uz: `Buyurtmangiz:\n{lines}\n${quote.discount === undefined ? "" : "Chegirma ({code}): -{discount}\n"}Yetkazib berish: ${quote.deliveryFee ? "{delivery}" : "bepul"}\nJami: {total}, to'lov naqd, yetkazib berilganda.\nManzil: {address}\nTelefon: {phone}\nTasdiqlaysizmi?`,
-        ru: `Ваш заказ:\n{lines}\n${quote.discount === undefined ? "" : "Скидка ({code}): -{discount}\n"}Доставка: ${quote.deliveryFee ? "{delivery}" : "бесплатно"}\nИтого: {total}, оплата наличными при получении.\nАдрес: {address}\nТелефон: {phone}\nОформляем?`,
-        en: `Your order:\n{lines}\n${quote.discount === undefined ? "" : "Discount ({code}): -{discount}\n"}Delivery: ${quote.deliveryFee ? "{delivery}" : "free"}\nTotal: {total}, cash on delivery.\nAddress: {address}\nPhone: {phone}\nShall I place it?`,
+        uz: `Buyurtmangiz:\n{lines}\n${quote.discount === undefined ? "" : "Chegirma ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Keshbek: -{bonus}\n" : ""}Yetkazib berish: ${quote.deliveryFee ? "{delivery}" : "bepul"}\nJami: {total}, to'lov naqd, yetkazib berilganda.\nManzil: {address}\nTelefon: {phone}\n${suggestion ? "Bunga {extra} ham mos keladi ({extraPrice}). Kerak bo'lsa, yozing.\n" : ""}${offerFrom ? `Sizda {balance} keshbek bor. ${offerFrom === quote.bonusUsed ? "Uni ishlatsangiz" : "Shu buyurtmada {bonus} ishlatsangiz"}, {withBonus} to'laysiz.\nKeshbek bilan rasmiylashtiraymi?` : "Tasdiqlaysizmi?"}`,
+        ru: `Ваш заказ:\n{lines}\n${quote.discount === undefined ? "" : "Скидка ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Кэшбэк: -{bonus}\n" : ""}Доставка: ${quote.deliveryFee ? "{delivery}" : "бесплатно"}\nИтого: {total}, оплата наличными при получении.\nАдрес: {address}\nТелефон: {phone}\n${suggestion ? "К этому подойдёт {extra} ({extraPrice}). Если нужно, напишите.\n" : ""}${offerFrom ? `У вас есть кэшбэк: {balance}. ${offerFrom === quote.bonusUsed ? "С ним" : "На этот заказ можно потратить {bonus}, тогда"} к оплате будет {withBonus}.\nОформить с кэшбэком?` : "Оформляем?"}`,
+        en: `Your order:\n{lines}\n${quote.discount === undefined ? "" : "Discount ({code}): -{discount}\n"}${quote.bonusUsed && !offerFrom ? "Cashback: -{bonus}\n" : ""}Delivery: ${quote.deliveryFee ? "{delivery}" : "free"}\nTotal: {total}, cash on delivery.\nAddress: {address}\nPhone: {phone}\n${suggestion ? "{extra} goes well with this ({extraPrice}). If you'd like it, just say so.\n" : ""}${offerFrom ? `You have {balance} of cashback. ${offerFrom === quote.bonusUsed ? "With it" : "You can use {bonus} on this order, and then"} you pay {withBonus}.\nShall I place it with the cashback?` : "Shall I place it?"}`,
       },
       {
         lines: quote.lines
@@ -232,22 +248,116 @@ export const orderSentences = (speech: Speech) => ({
         code: quote.promoCode ?? "",
         discount: moneyIn(speech, quote.discount ?? 0),
         delivery: moneyIn(speech, quote.deliveryFee),
-        total: moneyIn(speech, quote.total),
+        total: moneyIn(
+          speech,
+          quote.total + (offerFrom ? (quote.bonusUsed ?? 0) : 0)
+        ),
         address,
         phone,
+        extra: suggestion?.name ?? "",
+        extraPrice: moneyIn(speech, suggestion?.price ?? 0),
+        balance: moneyIn(speech, offerFrom ?? 0),
+        bonus: moneyIn(speech, quote.bonusUsed ?? 0),
+        withBonus: moneyIn(speech, quote.total),
       }
     ),
-  placed: (number: number, total: number) =>
+  /** Asked together with the address, before there is a total to agree to. */
+  suggest: (suggestion: { name: string; price: number }) =>
     say(
       speech,
       {
-        uz: "Buyurtmangiz qabul qilindi. Raqami: {number}. Jami {total}, to'lov naqd, yetkazib berilganda.",
-        ru: "Ваш заказ принят. Номер: {number}. Итого {total}, оплата наличными при получении.",
-        en: "Your order is accepted. Number: {number}. Total {total}, cash on delivery.",
+        uz: "Bunga {extra} ham mos keladi, narxi {price}. Qo'shaymi?",
+        ru: "К этому подойдёт {extra}, цена {price}. Добавить?",
+        en: "{extra} goes well with this, {price}. Shall I add it?",
       },
-      { number: String(number), total: moneyIn(speech, total) }
+      { extra: suggestion.name, price: moneyIn(speech, suggestion.price) }
+    ),
+  placed: (
+    number: number,
+    total: number,
+    { bonusUsed, bonusToEarn }: { bonusUsed?: number; bonusToEarn?: number } = {}
+  ) =>
+    say(
+      speech,
+      {
+        uz: `Buyurtmangiz qabul qilindi. Raqami: {number}. Jami {total}, to'lov naqd, yetkazib berilganda.${bonusUsed ? " {used} keshbekdan to'landi." : ""}${bonusToEarn ? " Buyurtma yetkazib berilgach, sizga {earn} keshbek qo'shiladi." : ""}`,
+        ru: `Ваш заказ принят. Номер: {number}. Итого {total}, оплата наличными при получении.${bonusUsed ? " Кэшбэком оплачено {used}." : ""}${bonusToEarn ? " После доставки вам начислим {earn} кэшбэка." : ""}`,
+        en: `Your order is accepted. Number: {number}. Total {total}, cash on delivery.${bonusUsed ? " {used} was paid with cashback." : ""}${bonusToEarn ? " Once it is delivered, you get {earn} of cashback." : ""}`,
+      },
+      {
+        number: String(number),
+        total: moneyIn(speech, total),
+        used: moneyIn(speech, bonusUsed ?? 0),
+        earn: moneyIn(speech, bonusToEarn ?? 0),
+      }
     ),
 })
+
+type AskYesExtras = {
+  offerFrom?: number
+  suggestion?: { name: string; price: number }
+}
+
+/** How cashback works here, and what this customer has if they may know it. */
+export const bonusSentences = (speech: Speech) => {
+  const terms = (bonus: { percent: number; maxShare: number }) =>
+    say(
+      speech,
+      {
+        uz: `Har bir yetkazib berilgan buyurtmadan {percent}% keshbek qaytadi. ${bonus.maxShare < 100 ? "U bilan keyingi buyurtmadagi mahsulotlarning {share}% gacha qismini to'lash mumkin." : "U bilan keyingi buyurtmadagi mahsulotlar uchun to'lash mumkin."}`,
+        ru: `С каждого доставленного заказа возвращается {percent}% кэшбэка. ${bonus.maxShare < 100 ? "Им можно оплатить до {share}% стоимости товаров в следующем заказе." : "Им можно оплатить товары в следующем заказе."}`,
+        en: `Every delivered order gives {percent}% back as cashback. ${bonus.maxShare < 100 ? "It can pay for up to {share}% of the products in your next order." : "It can pay for the products in your next order."}`,
+      },
+      { percent: String(bonus.percent), share: String(bonus.maxShare) }
+    )
+
+  return {
+    terms,
+    balance: (bonus: {
+      percent: number
+      maxShare: number
+      balance: number
+      endsAt?: number
+    }) =>
+      `${say(
+        speech,
+        bonus.balance
+          ? {
+              uz: `Sizda {balance} keshbek bor.${bonus.endsAt ? " Uni {day}gacha ishlatishingiz mumkin." : ""}`,
+              ru: `У вас есть кэшбэк: {balance}.${bonus.endsAt ? " Его можно потратить до {day}." : ""}`,
+              en: `You have {balance} of cashback.${bonus.endsAt ? " You can use it until {day}." : ""}`,
+            }
+          : {
+              uz: "Hozircha sizda keshbek yo'q.",
+              ru: "Пока у вас нет кэшбэка.",
+              en: "You have no cashback yet.",
+            },
+        {
+          balance: moneyIn(speech, bonus.balance),
+          day: bonus.endsAt
+            ? dateOnly(speech, dayOf(bonus.endsAt))
+            : "",
+        }
+      )} ${terms(bonus)}`,
+    /** The same words for every number, whether it has a balance or not. */
+    unproven: (bonus: { percent: number; maxShare: number }) =>
+      `${say(speech, {
+        uz: "Keshbek miqdorini faqat avval buyurtmangiz yetkazib berilgan suhbatda ayta olaman.",
+        ru: "Сумму кэшбэка я могу назвать только в том чате, где вам уже доставляли заказ.",
+        en: "I can only tell a cashback amount in the chat where an order of yours was already delivered.",
+      })} ${terms(bonus)}`,
+    earned: (amount: number) =>
+      say(
+        speech,
+        {
+          uz: "Sizga {earn} keshbek qo'shildi, uni keyingi buyurtmada ishlatishingiz mumkin.",
+          ru: "Вам начислено {earn} кэшбэка, его можно потратить в следующем заказе.",
+          en: "You got {earn} of cashback to use on your next order.",
+        },
+        { earn: moneyIn(speech, amount) }
+      ),
+  }
+}
 
 /** How a finished sentence is handed to the assistant. */
 export const sendThis = (text: string | null | undefined) =>

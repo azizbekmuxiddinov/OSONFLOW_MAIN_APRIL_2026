@@ -38,6 +38,11 @@ const PATTERNS: PatternSpec[] = [
   ...shopCheckoutPatterns,
   // Relative time (date-fns formatDistance / formatDistanceToNow).
   ["{d} ago", "{0} oldin", "{0} назад"],
+  [
+    "{n} sent in the last 30 days, {n} wrote back.",
+    "So'nggi 30 kunda {0} ta yuborildi, {1} tasi javob yozdi.",
+    "За последние 30 дней отправлено {0}, ответили {1}.",
+  ],
   ["in {d}", "{0}dan keyin", "через {0}"],
   ["Active {d} ago", "{0} oldin faol bo'lgan", "Был активен {0} назад"],
   [

@@ -15,6 +15,7 @@ import { scheduleOrderUpdate } from "../lib/orderUpdateStore"
 import { paginateArray } from "../lib/paginateArray"
 import { takePromoUseAgain } from "../lib/promoStore"
 import { syncOrderCustomer } from "../lib/customerStore"
+import { promiseBonus } from "../lib/loyaltyStore"
 import { afterOrderChanged } from "../lib/orderHooks"
 import { normalizePhone, normalizeWords } from "../lib/shop"
 import { cancelOrder, moveStock } from "../lib/shopStore"
@@ -223,6 +224,8 @@ export const getForConversation = query({
       createdAt: order.createdAt,
       promoCode: order.promoCode,
       discount: order.discount,
+      bonusUsed: order.bonusUsed,
+      bonusEarned: order.bonusEarned,
     }))
   },
 })
@@ -248,6 +251,8 @@ export const setStatus = mutation({
       await takePromoUseAgain(ctx, order)
     }
 
+    // Fixes what it earns while it is still open, should this deliver it.
+    await promiseBonus(ctx, order)
     await ctx.db.patch(order._id, {
       status: args.status,
       cancelledBy: undefined,

@@ -1,0 +1,158 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Earnings.
+
+   Everything here is money Osonflow took in, so everything is ultramarine: at
+   full strength once it is delivered and paid, a lighter step of the same blue
+   while it is on the way. Both steps pass the dataviz ordinal check on the
+   light and the dark sheet. What the plan costs is ink, never a brand colour.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.earnings {
+  --earn-paid: #3a04ff;
+  --earn-coming: #a99bff;
+}
+
+.dark .earnings {
+  --earn-paid: #7466ff;
+  --earn-coming: #5a4bb8;
+}
+
+.earnings [data-part="paid"] {
+  background: var(--earn-paid);
+}
+
+.earnings [data-part="coming"] {
+  background: var(--earn-coming);
+}
+
+.earnings-sum {
+  container-type: inline-size;
+}
+
+.earnings-figure {
+  font-size: clamp(2.25rem, 12cqw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+
+/* ── the orders and the plan, on one scale ─────────────────────────────── */
+
+.earnings-bar {
+  display: flex;
+  gap: 2px;
+  height: 3.25rem;
+}
+
+.earnings-bar > span {
+  min-width: 3px;
+}
+
+.earnings-bar > span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.earnings-bar[data-kind="plan"] > span {
+  background: var(--foreground);
+}
+
+/* ── the story ─────────────────────────────────────────────────────────── */
+
+.earnings-chapter {
+  padding: 1.75rem 1.25rem;
+  border-top: 1px solid var(--report-rule);
+}
+
+.earnings-chapter:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 40rem) {
+  .earnings-chapter {
+    padding: 2.25rem 1.5rem;
+  }
+}
+
+.earnings-chapter > h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.earnings-track {
+  height: 0.5rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--report-track);
+}
+
+.earnings-track > span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 0 4px 4px 0;
+}
+
+/* The day round the clock: blue is what came in while the shop was closed. */
+.earnings-clock {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  height: 6.5rem;
+  border-bottom: 1px solid var(--report-rule-strong);
+}
+
+.earnings-clock > span {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+}
+
+.earnings-clock > span > span {
+  width: calc(100% - 2px);
+  max-width: 24px;
+}
+
+.earnings-clock > span > span:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.earnings-clock [data-part="working"] {
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+
+.earnings-clock [data-part="outside"] {
+  background: var(--earn-paid);
+}
+
+.earnings-key {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.earnings-key[data-part="working"] {
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+
+.earnings-key[data-part="outside"] {
+  background: var(--earn-paid);
+}
+
+.earnings-key[data-part="plan"] {
+  background: var(--foreground);
+}
+
+.earnings-how > summary {
+  width: fit-content;
+  cursor: pointer;
+  border-radius: 6px;
+  outline: none;
+}
+
+.earnings-how > summary:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
+}

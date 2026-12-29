@@ -26,6 +26,7 @@ const alertsValidator = v.object({
   upset: v.boolean(),
   lead: v.boolean(),
   digest: v.boolean(),
+  daily: v.optional(v.boolean()),
 })
 
 const displayNameOf = (identity: {

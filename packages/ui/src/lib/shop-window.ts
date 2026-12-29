@@ -111,7 +111,7 @@ export const SHOP_COPY: Record<ShopLanguage, ShopCopy> = {
     retry: "Try again",
     gone: "This product is no longer on sale.",
     cash: "Pay in cash when it arrives",
-    previewText: (shop) => `${shop}: see the products and order in chat.`,
+    previewText: (shop) => `${shop}: see the products and order.`,
     notFound: "This shop page isn't open",
     notFoundHint: "The shop may have closed it, or the address has a typo.",
     madeWith: "Made with Osonflow",
@@ -143,7 +143,7 @@ export const SHOP_COPY: Record<ShopLanguage, ShopCopy> = {
     gone: "Bu mahsulot endi sotuvda yo'q.",
     cash: "To'lov yetkazilganda naqd pulda",
     previewText: (shop) =>
-      `${shop}: mahsulotlarni ko'ring va chatda buyurtma bering.`,
+      `${shop}: mahsulotlarni ko'ring va buyurtma bering.`,
     notFound: "Bu do'kon sahifasi ochiq emas",
     notFoundHint: "Do'kon uni yopgan yoki manzilda xato bo'lishi mumkin.",
     madeWith: "Osonflow yordamida yaratilgan",
@@ -174,10 +174,348 @@ export const SHOP_COPY: Record<ShopLanguage, ShopCopy> = {
     retry: "Повторить",
     gone: "Этого товара больше нет в продаже.",
     cash: "Оплата наличными при получении",
-    previewText: (shop) => `${shop}: посмотрите товары и закажите в чате.`,
+    previewText: (shop) => `${shop}: посмотрите товары и закажите.`,
     notFound: "Эта страница магазина закрыта",
     notFoundHint: "Магазин мог её закрыть, или в адресе ошибка.",
     madeWith: "Сделано в Osonflow",
     language: "Язык",
+  },
+}
+
+/* ── the cart, on the shop page only ─────────────────────────────────────── */
+
+type OrderStatus = "new" | "sent" | "delivered" | "cancelled"
+
+type ShopCartCopy = {
+  cart: string
+  openCart: string
+  count: (count: number) => string
+  addToCart: string
+  addOne: (product: string) => string
+  removeOne: (product: string) => string
+  chooseOf: (product: string) => string
+  inCart: (count: number) => string
+  share: string
+  linkCopied: string
+  ask: string
+  askMessage: (product: string) => string
+  /** What delivery costs, said under the shop's name. */
+  delivery: (price: string) => string
+  deliveryFree: string
+  deliveryFreeFrom: (price: string) => string
+  moreForFree: (price: string) => string
+  payment: string
+  emptyCart: string
+  emptyCartHint: string
+  toProducts: string
+  gone: string
+  onlyLeft: (count: number) => string
+  choiceGone: string
+  takeLeft: (count: number) => string
+  remove: string
+  goesWith: string
+  havePromo: string
+  promo: string
+  apply: string
+  promoWorks: (code: string) => string
+  promoUnknown: string
+  promoEnded: string
+  promoUsed: string
+  promoUsedUp: string
+  promoMin: (price: string) => string
+  goods: string
+  discount: string
+  deliveryLine: string
+  free: string
+  total: string
+  details: string
+  name: string
+  phone: string
+  usePhone: string
+  address: string
+  addressHint: string
+  note: string
+  noteHint: string
+  missing: Record<"name" | "phone" | "address", string>
+  orderFor: (price: string) => string
+  ordering: string
+  changed: (price: string) => string
+  changedGone: string
+  busy: string
+  closed: string
+  expired: string
+  offline: string
+  accepted: (number: number) => string
+  alreadyAccepted: (number: number) => string
+  acceptedHint: string
+  done: string
+  yourOrders: string
+  /** A joiner keeps "1042-" and the word it belongs to on one line. */
+  orderNumber: (number: number) => string
+  status: Record<OrderStatus, string>
+  shopWrote: string
+  deliverTo: string
+  bonus: string
+  bonusUse: (amount: string) => string
+  bonusBack: (amount: string) => string
+}
+
+const RU_GOODS = ["товар", "товара", "товаров"] as const
+const ruGoods = (count: number) => {
+  const last = count % 10
+  const lastTwo = count % 100
+
+  return RU_GOODS[
+    last === 1 && lastTwo !== 11
+      ? 0
+      : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
+        ? 1
+        : 2
+  ]
+}
+
+export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
+  en: {
+    cart: "Cart",
+    openCart: "Open the cart",
+    count: (count) => (count === 1 ? "1 item" : `${count} items`),
+    addToCart: "Add to cart",
+    addOne: (product) => `Add ${product}`,
+    removeOne: (product) => `One less of ${product}`,
+    chooseOf: (product) => `Choose: ${product}`,
+    inCart: (count) => `${count} in your cart`,
+    share: "Share",
+    linkCopied: "Link copied",
+    ask: "Ask a question",
+    askMessage: (product) => `I have a question about: ${product}`,
+    delivery: (price) => `Delivery ${price}`,
+    deliveryFree: "Delivery is free",
+    deliveryFreeFrom: (price) => `free from ${price}`,
+    moreForFree: (price) => `${price} more and delivery is free`,
+    payment: "Pay in cash when it arrives",
+    emptyCart: "Your cart is empty",
+    emptyCartHint: "Pick something you like and it will wait for you here.",
+    toProducts: "See the products",
+    gone: "No longer on sale",
+    onlyLeft: (count) => `Only ${count} left`,
+    choiceGone: "This choice is gone",
+    takeLeft: (count) => `Take ${count}`,
+    remove: "Remove",
+    goesWith: "Goes well with this",
+    havePromo: "I have a promo code",
+    promo: "Promo code",
+    apply: "Apply",
+    promoWorks: (code) => `${code} is applied`,
+    promoUnknown: "There is no such code. Check the spelling.",
+    promoEnded: "This code has ended.",
+    promoUsed: "You have already used this code.",
+    promoUsedUp: "This code has been used up.",
+    promoMin: (price) => `This code works from ${price} of products.`,
+    goods: "Products",
+    discount: "Discount",
+    deliveryLine: "Delivery",
+    free: "free",
+    total: "Total",
+    details: "Where should we bring it?",
+    name: "Your name",
+    phone: "Phone",
+    usePhone: "Use my Telegram number",
+    address: "Address",
+    addressHint: "City, street, house, flat",
+    note: "Note",
+    noteHint: "Landmark, door code, good time to call",
+    missing: {
+      name: "Write your name.",
+      phone: "Write the full phone number, so the courier can call.",
+      address: "Write the full address.",
+    },
+    orderFor: (price) => `Order for ${price}`,
+    ordering: "Placing the order…",
+    changed: (price) =>
+      `The price has changed. The new total is ${price}. If that's fine, tap once more.`,
+    changedGone: "Something in your cart has just run out. Please check it.",
+    busy: "Too many orders in a short time. Try again in a while or write to us.",
+    closed: "The shop isn't taking orders here right now. Write to us.",
+    expired: "Close the shop and open it again in Telegram. Your cart will be kept.",
+    offline: "No connection. Your cart is kept, try again.",
+    accepted: (number) => `Order ${number} is accepted`,
+    alreadyAccepted: (number) => `Order ${number} was already accepted`,
+    acceptedHint: "Come back to this page to see where your order is.",
+    done: "Back to the shop",
+    yourOrders: "Your orders",
+    orderNumber: (number) => `Order ${number}`,
+    status: {
+      new: "Accepted",
+      sent: "On its way",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+    },
+    shopWrote: "The shop wrote",
+    deliverTo: "To",
+    bonus: "Cashback used",
+    bonusUse: (amount) => `Pay ${amount} with cashback`,
+    bonusBack: (amount) => `You'll get ${amount} back once it is delivered`,
+  },
+  uz: {
+    cart: "Savat",
+    openCart: "Savatni ochish",
+    count: (count) => `${count} ta`,
+    addToCart: "Savatga qo'shish",
+    addOne: (product) => `Savatga qo'shish: ${product}`,
+    removeOne: (product) => `Bittaga kamaytirish: ${product}`,
+    chooseOf: (product) => `Tanlang: ${product}`,
+    inCart: (count) => `Savatda ${count} ta`,
+    share: "Ulashish",
+    linkCopied: "Havola nusxalandi",
+    ask: "Savol berish",
+    askMessage: (product) => `Savolim bor: ${product}`,
+    delivery: (price) => `Yetkazib berish ${price}`,
+    deliveryFree: "Yetkazib berish bepul",
+    deliveryFreeFrom: (price) => `${price}dan bepul`,
+    moreForFree: (price) => `Yana ${price}lik xarid qilsangiz, yetkazib berish bepul`,
+    payment: "To'lov yetkazilganda naqd pulda",
+    emptyCart: "Savatingiz bo'sh",
+    emptyCartHint: "Yoqqan narsangizni tanlang, u shu yerda turadi.",
+    toProducts: "Mahsulotlarni ko'rish",
+    gone: "Endi sotuvda yo'q",
+    onlyLeft: (count) => `Faqat ${count} ta qoldi`,
+    choiceGone: "Tanlaganingiz tugagan",
+    takeLeft: (count) => `${count} ta olish`,
+    remove: "O'chirish",
+    goesWith: "Shu bilan yaxshi ketadi",
+    havePromo: "Promokodim bor",
+    promo: "Promokod",
+    apply: "Qo'llash",
+    promoWorks: (code) => `${code} qo'llandi`,
+    promoUnknown: "Bunday promokod yo'q. Yozilishini tekshiring.",
+    promoEnded: "Bu promokodning muddati tugagan.",
+    promoUsed: "Siz bu promokoddan foydalangansiz.",
+    promoUsedUp: "Bu promokod tugagan.",
+    promoMin: (price) => `Bu promokod ${price}lik xariddan boshlab ishlaydi.`,
+    goods: "Mahsulotlar",
+    discount: "Chegirma",
+    deliveryLine: "Yetkazib berish",
+    free: "bepul",
+    total: "Jami",
+    details: "Qayerga olib boramiz?",
+    name: "Ismingiz",
+    phone: "Telefon",
+    usePhone: "Telegramdagi raqamim",
+    address: "Manzil",
+    addressHint: "Shahar, ko'cha, uy, xonadon",
+    note: "Izoh",
+    noteHint: "Mo'ljal, domofon, qo'ng'iroq qilish vaqti",
+    missing: {
+      name: "Ismingizni yozing.",
+      phone: "Telefon raqamini to'liq yozing, kuryer qo'ng'iroq qiladi.",
+      address: "Manzilni to'liq yozing.",
+    },
+    orderFor: (price) => `${price}ga buyurtma berish`,
+    ordering: "Buyurtma yuborilmoqda…",
+    changed: (price) =>
+      `Narx o'zgardi. Yangi jami: ${price}. Rozi bo'lsangiz, yana bir marta bosing.`,
+    changedGone: "Savatdagi mahsulot hozirgina tugab qoldi. Tekshirib ko'ring.",
+    busy: "Qisqa vaqtda juda ko'p buyurtma berildi. Birozdan keyin urinib ko'ring yoki bizga yozing.",
+    closed: "Do'kon hozir bu yerda buyurtma olmayapti. Bizga yozing.",
+    expired: "Do'konni yopib, Telegramda qayta oching. Savatingiz saqlanib qoladi.",
+    offline: "Internet yo'q. Savatingiz saqlandi, qayta urinib ko'ring.",
+    accepted: (number) => `${number}-\u2060buyurtma qabul qilindi`,
+    alreadyAccepted: (number) => `${number}-\u2060buyurtma avvalroq qabul qilingan`,
+    acceptedHint: "Buyurtmangiz qayerdaligini shu sahifada ko'rasiz.",
+    done: "Do'konga qaytish",
+    yourOrders: "Buyurtmalaringiz",
+    orderNumber: (number) => `${number}-\u2060buyurtma`,
+    status: {
+      new: "Qabul qilindi",
+      sent: "Yo'lda",
+      delivered: "Yetkazildi",
+      cancelled: "Bekor qilindi",
+    },
+    shopWrote: "Do'kon yozdi",
+    deliverTo: "Manzil",
+    bonus: "Keshbekdan",
+    bonusUse: (amount) => `Keshbekdan ${amount} ishlatish`,
+    bonusBack: (amount) => `Yetkazilgach, ${amount} keshbek qaytadi`,
+  },
+  ru: {
+    cart: "Корзина",
+    openCart: "Открыть корзину",
+    count: (count) => `${count} ${ruGoods(count)}`,
+    addToCart: "В корзину",
+    addOne: (product) => `Добавить: ${product}`,
+    removeOne: (product) => `Убрать один: ${product}`,
+    chooseOf: (product) => `Выберите: ${product}`,
+    inCart: (count) => `В корзине: ${count}`,
+    share: "Поделиться",
+    linkCopied: "Ссылка скопирована",
+    ask: "Задать вопрос",
+    askMessage: (product) => `У меня вопрос о товаре: ${product}`,
+    delivery: (price) => `Доставка ${price}`,
+    deliveryFree: "Доставка бесплатно",
+    deliveryFreeFrom: (price) => `от ${price} бесплатно`,
+    moreForFree: (price) => `Ещё ${price}, и доставка бесплатно`,
+    payment: "Оплата наличными при получении",
+    emptyCart: "Корзина пуста",
+    emptyCartHint: "Выберите то, что понравилось, и оно будет ждать здесь.",
+    toProducts: "Смотреть товары",
+    gone: "Больше не продаётся",
+    onlyLeft: (count) => `Осталось только ${count}`,
+    choiceGone: "Этого варианта больше нет",
+    takeLeft: (count) => `Взять ${count}`,
+    remove: "Убрать",
+    goesWith: "К этому подойдёт",
+    havePromo: "У меня есть промокод",
+    promo: "Промокод",
+    apply: "Применить",
+    promoWorks: (code) => `${code} применён`,
+    promoUnknown: "Такого промокода нет. Проверьте, как он написан.",
+    promoEnded: "Срок промокода закончился.",
+    promoUsed: "Вы уже использовали этот промокод.",
+    promoUsedUp: "Этот промокод закончился.",
+    promoMin: (price) => `Промокод действует при покупке от ${price}.`,
+    goods: "Товары",
+    discount: "Скидка",
+    deliveryLine: "Доставка",
+    free: "бесплатно",
+    total: "Итого",
+    details: "Куда привезти?",
+    name: "Ваше имя",
+    phone: "Телефон",
+    usePhone: "Мой номер из Telegram",
+    address: "Адрес",
+    addressHint: "Город, улица, дом, квартира",
+    note: "Комментарий",
+    noteHint: "Ориентир, домофон, когда звонить",
+    missing: {
+      name: "Напишите ваше имя.",
+      phone: "Напишите номер полностью, чтобы курьер мог позвонить.",
+      address: "Напишите адрес полностью.",
+    },
+    orderFor: (price) => `Заказать за ${price}`,
+    ordering: "Отправляем заказ…",
+    changed: (price) =>
+      `Цена изменилась. Новая сумма: ${price}. Если всё верно, нажмите ещё раз.`,
+    changedGone: "Что-то из корзины только что закончилось. Проверьте её.",
+    busy: "Слишком много заказов за короткое время. Попробуйте позже или напишите нам.",
+    closed: "Магазин сейчас не принимает здесь заказы. Напишите нам.",
+    expired: "Закройте магазин и откройте его в Telegram снова. Корзина сохранится.",
+    offline: "Нет связи. Корзина сохранена, попробуйте ещё раз.",
+    accepted: (number) => `Заказ ${number} принят`,
+    alreadyAccepted: (number) => `Заказ ${number} уже был принят`,
+    acceptedHint: "Возвращайтесь на эту страницу, чтобы узнать, где заказ.",
+    done: "Вернуться в магазин",
+    yourOrders: "Ваши заказы",
+    orderNumber: (number) => `Заказ ${number}`,
+    status: {
+      new: "Принят",
+      sent: "В пути",
+      delivered: "Доставлен",
+      cancelled: "Отменён",
+    },
+    shopWrote: "Магазин написал",
+    deliverTo: "Адрес",
+    bonus: "Кешбэк",
+    bonusUse: (amount) => `Оплатить ${amount} кешбэком`,
+    bonusBack: (amount) => `После доставки вернём ${amount} кешбэком`,
   },
 }

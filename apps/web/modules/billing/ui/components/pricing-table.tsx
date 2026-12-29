@@ -7,7 +7,9 @@ import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { PRO_PRICE_USD, formatUsd } from "../../lib/price"
 import "../styles/plan-card.css"
+import { PlanReturn } from "./plan-return"
 
 type SubscriptionState = {
   isActive: boolean
@@ -86,7 +88,7 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
             label="Price"
             value={
               <>
-                {isPro ? "$29.99" : "$0"}
+                {isPro ? formatUsd(PRO_PRICE_USD) : "$0"}
                 <span className="ml-1.5 font-sans text-sm font-normal tracking-normal text-muted-foreground">
                   / month
                 </span>
@@ -105,6 +107,8 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
           <Cell label="Payments" value={isPro ? "Polar" : "No card"} />
         </dl>
       </section>
+
+      <PlanReturn isActive={subscription.isActive} />
 
       {isPastDue ? (
         <p className="report-panel px-4 py-3 text-[0.8125rem] text-[var(--console-critical)] sm:px-5">
@@ -130,7 +134,7 @@ export const PricingTable = ({ subscription }: PricingTableProps) => {
                 current={isPro}
                 name="Pro"
                 note="Billed through Polar. Cancel anytime."
-                price="$29.99"
+                price={formatUsd(PRO_PRICE_USD)}
               />
             </tr>
           </thead>

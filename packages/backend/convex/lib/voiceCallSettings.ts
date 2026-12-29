@@ -40,9 +40,13 @@ export type VoiceCallSettings = {
   customGoodbyePhrases?: string[]
   idleTimeoutSeconds?: number
   maxDurationSeconds?: number
+  /** Read where the shop is known; unset follows the shop. */
+  sellDuringCalls?: boolean
 }
 
-export const DEFAULT_VOICE_CALL_SETTINGS: Required<VoiceCallSettings> = {
+type CallLimits = Required<Omit<VoiceCallSettings, "sellDuringCalls">>
+
+export const DEFAULT_VOICE_CALL_SETTINGS: CallLimits = {
   autoEndOnGoodbye: true,
   customGoodbyePhrases: [],
   idleTimeoutSeconds: 120,
@@ -51,7 +55,7 @@ export const DEFAULT_VOICE_CALL_SETTINGS: Required<VoiceCallSettings> = {
 
 export const resolveVoiceCallSettings = (
   settings?: VoiceCallSettings | null
-): Required<VoiceCallSettings> => ({
+): CallLimits => ({
   autoEndOnGoodbye:
     settings?.autoEndOnGoodbye ?? DEFAULT_VOICE_CALL_SETTINGS.autoEndOnGoodbye,
   customGoodbyePhrases:

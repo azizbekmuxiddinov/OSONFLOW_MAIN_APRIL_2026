@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "dev": "vite --port 3002",
-        "build": "vite build",
+        "build": "vite build && vite build --mode offers",
         "typecheck": "tsc --noEmit"
     },
     "devDependencies": {

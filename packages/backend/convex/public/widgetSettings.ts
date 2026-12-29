@@ -18,6 +18,13 @@ export const getByOrganizationId = query({
       return null
     }
 
+    const offer = await ctx.db
+      .query("siteOffers")
+      .withIndex("by_organization_id_and_is_active", (q) =>
+        q.eq("organizationId", args.organizationId).eq("isActive", true)
+      )
+      .first()
+
     return {
       _id: widgetSettings._id,
       _creationTime: widgetSettings._creationTime,
@@ -42,6 +49,8 @@ export const getByOrganizationId = query({
       geminiLiveSettings: widgetSettings.geminiLiveSettings
         ? { enabled: widgetSettings.geminiLiveSettings.enabled }
         : undefined,
+      // The offers themselves are asked for only when there are any.
+      hasOffers: offer !== null,
     }
   },
 })

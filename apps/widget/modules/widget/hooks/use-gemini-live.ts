@@ -17,6 +17,7 @@ import {
 import { usePersistedVoiceConversation } from "./use-persisted-voice-conversation"
 import { useWidgetWords } from "./use-widget-words"
 import { useVoiceCallAutoEnd } from "./use-voice-call-auto-end"
+import { useVoiceShop } from "./use-voice-shop"
 import { VoiceEar } from "../lib/voice-ear"
 
 type TranscriptMessage =
@@ -163,6 +164,12 @@ export const useGeminiLive = () => {
     isSpeaking,
     settings: widgetSettings?.voiceCallSettings,
     onEndCall: () => endCallRef.current(),
+  })
+
+  const shop = useVoiceShop({
+    provider: "gemini_live",
+    onActivity: recordActivity,
+    tellVoice: (note) => sessionRef.current?.sendRealtimeInput({ text: note }),
   })
 
   // Words arrive in pieces that carry their own spaces: " до", "став", "ляете".
@@ -396,6 +403,16 @@ export const useGeminiLive = () => {
           }
         }
 
+        if (shop.isShopTool(functionCall.name)) {
+          return {
+            id: functionCall.id,
+            name: functionCall.name,
+            response: {
+              output: await shop.runTool(functionCall.name!, functionCall.args),
+            },
+          }
+        }
+
         if (!organizationId || !contactSessionId) {
           return {
             id: functionCall.id,
@@ -598,6 +615,7 @@ export const useGeminiLive = () => {
         agentId: agentId ?? undefined,
         language,
         backup,
+        canSell: true,
       }),
     })
     const { token, model, error } =
@@ -684,6 +702,7 @@ export const useGeminiLive = () => {
     setError(null)
     resetTranscriptState()
     addCallSeparator()
+    shop.begin()
 
     try {
       const token = await requestToken(false)
@@ -702,6 +721,7 @@ export const useGeminiLive = () => {
       setIsConnected(true)
       setIsConnecting(false)
       await startInputCapture(session)
+      shop.resume()
     } catch (err) {
       if (attempt !== attemptRef.current) return
       endCall()
@@ -722,6 +742,7 @@ export const useGeminiLive = () => {
     transcript,
     ears,
     error,
+    shop,
     startCall,
     endCall,
   }

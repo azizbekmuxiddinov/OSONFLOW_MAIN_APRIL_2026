@@ -142,6 +142,21 @@ const fetchInstagramProfile = async ({
   throw new ConvexError(lastError)
 }
 
+/** Messages may work while comments do not; the Comments page says which. */
+const noteComments = async (
+  ctx: { runMutation: (reference: any, args: any) => Promise<any> },
+  organizationId: string,
+  {
+    hasComments,
+    commentsError,
+  }: Awaited<ReturnType<typeof subscribeInstagramAccountWebhooks>>
+) =>
+  await ctx.runMutation(internal.system.instagramComments.noteSubscription, {
+    organizationId,
+    isSubscribed: hasComments,
+    error: commentsError,
+  })
+
 const finalizeInstagramConnection = async (
   ctx: { runMutation: (reference: any, args: any) => Promise<any> },
   {
@@ -197,7 +212,11 @@ const finalizeInstagramConnection = async (
   const webhookUrl = `${webhookBaseUrl}/instagram/webhook`
 
   try {
-    await subscribeInstagramAccountWebhooks(accessToken)
+    await noteComments(
+      ctx,
+      organizationId,
+      await subscribeInstagramAccountWebhooks(accessToken)
+    )
   } catch (error) {
     const setupError =
       error instanceof Error
@@ -641,7 +660,11 @@ export const resyncWebhooks = action({
     const webhookUrl = `${webhookBaseUrl}/instagram/webhook`
 
     try {
-      await subscribeInstagramAccountWebhooks(integration.accessToken)
+      await noteComments(
+        ctx,
+        organizationId,
+        await subscribeInstagramAccountWebhooks(integration.accessToken)
+      )
     } catch (error) {
       const setupError =
         error instanceof Error

@@ -21,6 +21,8 @@ export type ExportedOrder = {
   channel: keyof typeof CHANNEL_LABELS
   promoCode?: string
   discount?: number
+  bonusUsed?: number
+  bonusEarned?: number
   deliveryFee: number
   total: number
 }
@@ -60,8 +62,10 @@ export const buildOrdersCsv = (
       "Note",
       "Promo code",
       "Discount",
+      "Paid with cashback",
       "Delivery price",
       "Total",
+      "Cashback given",
       "Ordered from",
     ].map(t),
     ...orders.map((order) => [
@@ -80,8 +84,10 @@ export const buildOrdersCsv = (
       oneLine(order.note ?? ""),
       order.promoCode ?? "",
       order.discount ?? 0,
+      order.bonusUsed ?? 0,
       order.deliveryFee,
       order.total,
+      order.bonusEarned ?? 0,
       t(CHANNEL_LABELS[order.channel]),
     ]),
   ]

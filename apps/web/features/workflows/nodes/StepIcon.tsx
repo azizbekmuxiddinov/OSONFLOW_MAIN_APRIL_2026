@@ -63,6 +63,10 @@ export type IconName =
   | "split"
   | "pullOut"
   | "start"
+  | "products"
+  | "order"
+  | "wait"
+  | "paths"
 
 export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => {
   const common = {
@@ -523,6 +527,35 @@ export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => 
       return (
         <svg {...common}>
           <path d="M6 21V4M6 5h11l-2.5 4L17 13H6" />
+        </svg>
+      )
+    case "products":
+      return (
+        <svg {...common}>
+          <path d="M5.5 8h13l1 10.2A2.5 2.5 0 0 1 17 21H7a2.5 2.5 0 0 1-2.5-2.8L5.5 8Z" />
+          <path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4" />
+        </svg>
+      )
+    case "order":
+      return (
+        <svg {...common}>
+          <path d="M9 4H7.5A2.5 2.5 0 0 0 5 6.5v12A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-12A2.5 2.5 0 0 0 16.5 4H15" />
+          <rect x="9" y="2.5" width="6" height="3.5" rx="1.2" />
+          <path d="m9 13.5 2.2 2.2L15.5 11" />
+        </svg>
+      )
+    case "wait":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </svg>
+      )
+    case "paths":
+      return (
+        <svg {...common}>
+          <path d="M3.5 12h5c3.5 0 3.5-6 7-6H20M8.5 12c3.5 0 3.5 6 7 6H20" />
+          <path d="m17.5 3.5 2.5 2.5-2.5 2.5M17.5 15.5 20 18l-2.5 2.5" />
         </svg>
       )
     case "more":

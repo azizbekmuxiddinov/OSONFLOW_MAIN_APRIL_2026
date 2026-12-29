@@ -286,6 +286,7 @@ const pickVoiceCallSettings = (value: unknown) => {
     customGoodbyePhrases: phrases,
     idleTimeoutSeconds: pickNumber(value.idleTimeoutSeconds),
     maxDurationSeconds: pickNumber(value.maxDurationSeconds),
+    sellDuringCalls: pickBoolean(value.sellDuringCalls),
   })
 }
 

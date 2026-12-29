@@ -33,6 +33,10 @@ export const STEP_ICONS: Partial<Record<NodeType, IconName>> = {
   crew: 'crew',
   operator: 'operator',
   block: 'component',
+  products: 'products',
+  order: 'order',
+  wait: 'wait',
+  split: 'paths',
 };
 
 /**
@@ -72,6 +76,10 @@ export const STEP_LABELS: Record<NodeType, string> = {
   agent: 'Agent',
   crew: 'Crew',
   operator: 'Operator',
+  products: 'Products',
+  order: 'Take an order',
+  wait: 'Wait',
+  split: 'Split',
 };
 
 /** The library name for a step type, tolerating types saved by older builds. */
@@ -93,6 +101,8 @@ export const STEP_ACCENTS: Partial<Record<NodeType, string>> = {
   image: 'talk',
   card: 'talk',
   carousel: 'talk',
+  products: 'talk',
+  order: 'listen',
   buttons: 'listen',
   choice: 'listen',
   capture: 'listen',
@@ -102,6 +112,8 @@ export const STEP_ACCENTS: Partial<Record<NodeType, string>> = {
   component: 'logic',
   block: 'logic',
   end: 'logic',
+  wait: 'logic',
+  split: 'logic',
   callForward: 'logic',
   tool: 'dev',
   function: 'dev',

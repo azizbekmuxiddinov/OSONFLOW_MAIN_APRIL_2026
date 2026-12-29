@@ -26,6 +26,7 @@ import {
   toTeamLanguage,
   truncateText,
   type InlineButton,
+  type TeamAlertPreferences,
   type TeamAlertType,
   type TeamLanguage,
 } from "../lib/teamTelegram"
@@ -48,7 +49,8 @@ const alertPreferenceValidator = v.union(
   v.literal("upset"),
   v.literal("lead"),
   v.literal("order"),
-  v.literal("digest")
+  v.literal("digest"),
+  v.literal("daily")
 )
 
 const alertTypeValidator = v.union(
@@ -115,7 +117,10 @@ export const listLinksForAlert = internalQuery({
         return true
       }
 
-      return !link.isPaused && (link.alerts[args.preference] ?? true)
+      return (
+        !link.isPaused &&
+        (link.alerts[args.preference] ?? DEFAULT_TEAM_ALERTS[args.preference])
+      )
     })
   },
 })
@@ -282,7 +287,7 @@ export const deliver = async (
   }: {
     organizationId: string
     alertType: TeamAlertType
-    preference?: "handoff" | "waiting" | "upset" | "lead" | "order" | "digest"
+    preference?: keyof TeamAlertPreferences
     userId?: string
     conversationId?: Id<"conversations">
     learnedAnswerId?: Id<"learnedAnswers">

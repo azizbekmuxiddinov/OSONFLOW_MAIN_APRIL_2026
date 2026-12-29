@@ -99,6 +99,7 @@ import { api } from "@workspace/backend/_generated/api"
 
 import { OpenAIRealtimeFormFields } from "./openai-realtime-form-fields"
 import { VoiceCallSettingsFormFields } from "./voice-call-settings-form-fields"
+import { VoiceSellingFormFields } from "./voice-selling-form-fields"
 import { ThemeFormFields } from "./theme-form-fields"
 import { AppearanceFormFields } from "./appearance-form-fields"
 import { CopyFormFields } from "./copy-form-fields"
@@ -170,6 +171,7 @@ type WidgetSettingsSnapshot = Pick<
     customGoodbyePhrases?: string[]
     idleTimeoutSeconds?: number
     maxDurationSeconds?: number
+    sellDuringCalls?: boolean
   }
 }
 
@@ -428,6 +430,7 @@ const buildFormDefaultValues = (
       customGoodbyePhrases: (
         snapshot.voiceCallSettings?.customGoodbyePhrases ?? []
       ).join("\n"),
+      sellDuringCalls: snapshot.voiceCallSettings?.sellDuringCalls ?? true,
     },
     theme: defaultTheme,
     appearance: {
@@ -1110,6 +1113,7 @@ export const CustomizationForm = ({
           .split("\n")
           .map((phrase) => phrase.trim())
           .filter(Boolean),
+        sellDuringCalls: values.voiceCallSettings.sellDuringCalls ?? true,
       }
       return {
         agentId,
@@ -2060,6 +2064,10 @@ export const CustomizationForm = ({
                   <SettingsDivider />
 
                   <OpenAIRealtimeFormFields form={form} />
+
+                  <SettingsDivider />
+
+                  <VoiceSellingFormFields form={form} />
 
                   <SettingsDivider />
 

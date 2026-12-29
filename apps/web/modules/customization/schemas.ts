@@ -72,6 +72,7 @@ export const widgetSettingsSchema = z.object({
     idleTimeoutSeconds: z.coerce.number().min(0).max(3600),
     maxDurationSeconds: z.coerce.number().min(0).max(7200),
     customGoodbyePhrases: z.string(),
+    sellDuringCalls: z.boolean().optional(),
   }),
   theme: z.object({
     primaryColor: hexColorField,

@@ -6,7 +6,9 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "../_generated/server"
+import { makePrizeCode } from "../lib/offers"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
+import { findPromo } from "../lib/promoStore"
 import {
   cleanCode,
   isUsableCode,
@@ -34,7 +36,7 @@ const promoFields = {
 }
 
 /** A day ends when it ends in Uzbekistan, wherever the owner's browser is. */
-const endOfDay = (lastDay: string) => {
+export const endOfDay = (lastDay: string) => {
   const start = /^\d{4}-\d{2}-\d{2}$/.test(lastDay)
     ? Date.parse(`${lastDay}T00:00:00+05:00`)
     : NaN
@@ -137,16 +139,79 @@ const assertCodeIsFree = async (
   }
 }
 
+/** The owner's own codes; the ones visitors won are on Website offers. */
 const listPromos = async (
   ctx: QueryCtx | MutationCtx,
   organizationId: string
 ) =>
   await ctx.db
     .query("promoCodes")
-    .withIndex("by_organization_id_and_key", (q) =>
-      q.eq("organizationId", organizationId)
+    .withIndex("by_organization_id_and_from_offer_id_and_is_active", (q) =>
+      q.eq("organizationId", organizationId).eq("fromOfferId", undefined)
     )
     .take(MAX_PROMO_CODES)
+
+/**
+ * A code for one person, won on a website offer. It is an ordinary promo code
+ * to everything that takes orders. Only ever called for a prize the server
+ * itself has drawn.
+ */
+export const createWonCode = async (
+  ctx: MutationCtx,
+  prize: {
+    organizationId: string
+    offerId: Id<"siteOffers">
+    kind: "percent" | "fixed"
+    value: number
+    minOrder?: number
+    endsAt: number
+  }
+) => {
+  let code = makePrizeCode()
+
+  while (await findPromo(ctx, prize.organizationId, code)) {
+    code = makePrizeCode()
+  }
+
+  const now = Date.now()
+  const promoCodeId = await ctx.db.insert("promoCodes", {
+    organizationId: prize.organizationId,
+    fromOfferId: prize.offerId,
+    code,
+    key: promoKey(code),
+    kind: prize.kind,
+    value: prize.value,
+    ...(prize.minOrder ? { minOrder: prize.minOrder } : {}),
+    endsAt: prize.endsAt,
+    maxUses: 1,
+    oncePerCustomer: true,
+    isActive: true,
+    usedCount: 0,
+    soldTotal: 0,
+    createdAt: now,
+    updatedAt: now,
+  })
+
+  return { code, promoCodeId }
+}
+
+/** An ended prize nobody used is only clutter; a used one stays with its order. */
+export const retireWonCode = async (
+  ctx: MutationCtx,
+  promoCodeId: Id<"promoCodes">
+) => {
+  const promo = await ctx.db.get(promoCodeId)
+
+  if (!promo?.fromOfferId) {
+    return
+  }
+
+  if (promo.usedCount === 0) {
+    await ctx.db.delete(promo._id)
+  } else {
+    await ctx.db.patch(promo._id, { isActive: false, updatedAt: Date.now() })
+  }
+}
 
 const getOwned = async (ctx: MutationCtx, promoCodeId: Id<"promoCodes">) => {
   const { orgId } = await requireOrganizationIdentity(ctx)

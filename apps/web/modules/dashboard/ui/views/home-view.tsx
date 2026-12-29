@@ -30,6 +30,7 @@ import "../styles/report.css"
 import "../styles/home.css"
 import { CustomerAvatar } from "../components/customer-avatar"
 import { BookedToday } from "@/modules/bookings/ui/components/booked-today"
+import { EarnedLine } from "@/modules/earnings/ui/components/earned-line"
 import { SoldThisWeek } from "@/modules/shop/ui/components/sold-this-week"
 import { BadRatingsLine } from "@/modules/ratings/ui/components/bad-ratings-line"
 
@@ -357,6 +358,8 @@ export const HomeView = () => {
           </HomeWaiting>
         </HomeWeek>
       ) : null}
+
+      <EarnedLine />
 
       <BadRatingsLine />
 

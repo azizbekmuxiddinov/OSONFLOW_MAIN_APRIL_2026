@@ -11,6 +11,7 @@ import {
   questionIcon,
   sparklesIcon,
 } from "./icons"
+import { loadOffers, type OffersEngine } from "./offers-link"
 
 type WidgetPosition = "bottom-right" | "bottom-left"
 type WidgetLauncherIcon = "chat" | "sparkles" | "question"
@@ -104,6 +105,7 @@ const LAUNCHER_STYLE_ID = "echo-widget-launcher-styles"
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
 const LIVE_VOICE_LAUNCHER_LABEL = "Talk with us"
 const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
+const OFFERS_SCRIPT_PATH = "/widget-offers.js"
 
 ;(function () {
   let iframe: HTMLIFrameElement | null = null
@@ -132,6 +134,11 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
   let hasOpenedWidget = false
   let teaserName = ""
   let teaserAvatarUrl = ""
+  let offers: OffersEngine | null = null
+  let isLoadingOffers = false
+  let isOfferVisible = false
+  let latestOffers: unknown = null
+  let scriptNonce: string | undefined
 
   const launcherAppearance: Required<
     Pick<
@@ -343,7 +350,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     autoOpenTimer = window.setTimeout(() => {
       autoOpenTimer = null
 
-      if (isOpen) {
+      if (isOpen || isOfferVisible) {
         return
       }
 
@@ -701,6 +708,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     return (
       launcherAppearance.launcherPromptEnabled &&
       !launcherPromptDismissed &&
+      !isOfferVisible &&
       !isOpen &&
       !isLiveVoiceEnabled &&
       isLauncherReady &&
@@ -1497,6 +1505,65 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
     scheduleAutoOpen()
   }
 
+  /**
+   * Offers live in a file of their own, fetched the first time the widget says
+   * this shop has one on.
+   */
+  const receiveOffers = (payload: { offers?: unknown[] } | undefined) => {
+    latestOffers = payload
+
+    if (offers) {
+      offers.receive("site-offers", payload)
+      return
+    }
+
+    if (isLoadingOffers || !payload?.offers?.length) {
+      return
+    }
+
+    isLoadingOffers = true
+    loadOffers(
+      `${EMBED_CONFIG.WIDGET_URL}${OFFERS_SCRIPT_PATH}`,
+      scriptNonce,
+      (start) => {
+        // The widget was taken off the page while the file was on its way.
+        if (!isLoadingOffers) {
+          return
+        }
+
+        offers = start({
+          storageKey: `osonflow-offers:${organizationId}`,
+          post: (type, offerPayload) =>
+            iframe?.contentWindow?.postMessage(
+              { type, payload: offerPayload },
+              new URL(EMBED_CONFIG.WIDGET_URL).origin
+            ),
+          openChat: show,
+          isChatInUse: () => isOpen || hasOpenedWidget,
+          place: () => ({
+            side: position === "bottom-right" ? "right" : "left",
+            offsetX: launcherOffsetX,
+            offsetY:
+              launcherOffsetY +
+              launcherSize +
+              LAUNCHER_PROMPT_GAP +
+              LAUNCHER_PROMPT_GAP_EXTRA,
+            color: launcherAppearance.launcherColor,
+            sound: isNotificationSoundEnabled,
+          }),
+          setVisible: (isVisible) => {
+            isOfferVisible = isVisible
+
+            if (isVisible) {
+              dismissLauncherPrompt()
+            }
+          },
+        })
+        offers.receive("site-offers", latestOffers)
+      }
+    )
+  }
+
   const revealLauncher = () => {
     if (!button || isLauncherReady) {
       return
@@ -1523,6 +1590,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
 
   // Try to get the current script
   const currentScript = document.currentScript as HTMLScriptElement
+  scriptNonce = currentScript?.nonce || undefined
   if (currentScript) {
     organizationId = currentScript.getAttribute("data-organization-id")
     agentId = currentScript.getAttribute("data-agent-id")
@@ -1837,6 +1905,12 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
         syncLauncherBadge()
         break
       }
+      case "site-offers":
+        receiveOffers(payload)
+        break
+      case "offer-spin-result":
+        offers?.receive(type, payload)
+        break
       // "resize" is no longer honoured: the panel size is an organization
       // setting now, and older widget builds posted a fixed 640px that would
       // override it.
@@ -2064,6 +2138,7 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
       }
       hasOpenedWidget = true
       hideLauncherPrompt()
+      offers?.chatOpened()
 
       container.style.display = "block"
       syncContainerTransformOrigin()
@@ -2118,6 +2193,10 @@ const NOTIFICATION_SOUND_PATH = "/sounds/notification.mp3"
 
   function destroy() {
     window.removeEventListener("message", handleMessage)
+    offers?.destroy()
+    offers = null
+    isLoadingOffers = false
+    isOfferVisible = false
     if (container) {
       container.remove()
       container = null

@@ -1,9 +1,14 @@
 import { paginationOptsValidator } from "convex/server"
 import { v } from "convex/values"
-import type { Doc } from "../_generated/dataModel"
 import { query, type QueryCtx } from "../_generated/server"
 import { MAX_PRODUCTS } from "../lib/shop"
 import { getShopSettings } from "../lib/shopStore"
+import {
+  getTelegramIntegration,
+  ordersOnPage,
+  publishedPage,
+  sellsInChat,
+} from "../lib/shopCheckoutStore"
 import {
   cleanSearch,
   getProductOnSale,
@@ -69,27 +74,6 @@ const pageOfProducts = async (
   }
 }
 
-/**
- * Whether the assistant takes orders in this business's chat. A published
- * workflow runs the chat itself and does not sell.
- */
-const sellsInChat = async (ctx: QueryCtx, organizationId: string) => {
-  const settings = await getShopSettings(ctx, organizationId)
-
-  if (!settings.takesOrders) {
-    return false
-  }
-
-  const workflow = await ctx.db
-    .query("workflows")
-    .withIndex("by_organization_id_and_active", (q) =>
-      q.eq("organizationId", organizationId).eq("isActive", true)
-    )
-    .first()
-
-  return !workflow?.publishedDefinition
-}
-
 /* ── the widget ─────────────────────────────────────────────────────────── */
 
 /** The newest few for the widget's home screen; null when there is no shop. */
@@ -127,6 +111,21 @@ export const listProducts = query({
       : NOTHING,
 })
 
+/** What the owner paired with a product, as long as it can be bought. */
+const goesWellWith = async (
+  ctx: QueryCtx,
+  organizationId: string,
+  productId: string
+): Promise<ShopItem[]> => {
+  const id = ctx.db.normalizeId("products", productId)
+  const pairs = (id ? await ctx.db.get(id) : null)?.goesWith ?? []
+  const items = await Promise.all(
+    pairs.map((pair) => getProductOnSale(ctx, organizationId, pair))
+  )
+
+  return items.filter((item): item is ShopItem => item?.available === true)
+}
+
 export const getProduct = query({
   args: { organizationId: v.string(), productId: v.string() },
   handler: async (ctx, args) => {
@@ -136,36 +135,17 @@ export const getProduct = query({
       args.productId
     )
 
-    return product && (await sellsInChat(ctx, args.organizationId))
-      ? product
-      : null
+    if (!product || !(await sellsInChat(ctx, args.organizationId))) {
+      return null
+    }
+
+    const goesWith = await goesWellWith(ctx, args.organizationId, product.id)
+
+    return { ...product, ...(goesWith.length ? { goesWith } : {}) }
   },
 })
 
 /* ── the shop page ──────────────────────────────────────────────────────── */
-
-const publishedPage = async (
-  ctx: QueryCtx,
-  slug: string
-): Promise<Doc<"shopPages"> | null> => {
-  const address = await ctx.db
-    .query("shopAddresses")
-    .withIndex("by_slug", (q) => q.eq("slug", slug.toLowerCase()))
-    .unique()
-
-  if (!address) {
-    return null
-  }
-
-  const page = await ctx.db
-    .query("shopPages")
-    .withIndex("by_organization_id", (q) =>
-      q.eq("organizationId", address.organizationId)
-    )
-    .unique()
-
-  return page?.isPublished ? page : null
-}
 
 /**
  * Null when nobody has this address or its page is off; the two look the same
@@ -181,12 +161,8 @@ export const getPage = query({
       return null
     }
 
-    const telegram = await ctx.db
-      .query("telegramIntegrations")
-      .withIndex("by_organization_id", (q) =>
-        q.eq("organizationId", page.organizationId)
-      )
-      .first()
+    const telegram = await getTelegramIntegration(ctx, page.organizationId)
+    const settings = await getShopSettings(ctx, page.organizationId)
 
     const theme = (
       await resolveWidgetSettings(ctx, { organizationId: page.organizationId })
@@ -197,7 +173,15 @@ export const getPage = query({
       name: page.name,
       language: page.language,
       organizationId: page.organizationId,
+      /** In the chat, by the assistant. */
       takesOrders: await sellsInChat(ctx, page.organizationId),
+      /** On the page itself, from the cart. */
+      ordersHere: await ordersOnPage(ctx, page.organizationId),
+      delivery: {
+        fee: settings.deliveryFee ?? 0,
+        freeFrom: settings.freeDeliveryFrom ?? null,
+        note: settings.deliveryNote?.trim() || null,
+      },
       telegramBot:
         telegram?.isEnabled && telegram.status === "connected"
           ? (telegram.botUsername ?? null)

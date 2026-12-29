@@ -12,6 +12,7 @@ import {
 } from "../lib/voiceToolDeclarations"
 import { filterAssistantToolsByIds } from "../system/assistantTools/getChatTools"
 import type { VoiceCallSettings } from "../lib/voiceCallSettings"
+import type { VoiceSelling } from "../lib/voiceShopTools"
 import {
   GEMINI_ACCENT_INSTRUCTION,
   backupGeminiLiveModel,
@@ -37,16 +38,18 @@ type TokenActionResponse = {
 const openAIRealtimeInstructions = (
   prompt: string | undefined,
   tools: Doc<"assistantTools">[],
-  voiceCallSettings?: VoiceCallSettings
-) => buildVoiceToolInstructions(prompt, tools, voiceCallSettings)
+  voiceCallSettings?: VoiceCallSettings,
+  selling?: VoiceSelling | null
+) => buildVoiceToolInstructions(prompt, tools, voiceCallSettings, selling)
 
 const geminiLiveInstructions = (
   prompt: string | undefined,
   tools: Doc<"assistantTools">[],
-  voiceCallSettings?: VoiceCallSettings
+  voiceCallSettings?: VoiceCallSettings,
+  selling?: VoiceSelling | null
 ) =>
   [
-    buildVoiceToolInstructions(prompt, tools, voiceCallSettings),
+    buildVoiceToolInstructions(prompt, tools, voiceCallSettings, selling),
     GEMINI_ACCENT_INSTRUCTION,
   ]
     .filter(Boolean)
@@ -80,6 +83,21 @@ const defaultVoiceTools = (): Doc<"assistantTools">[] => [
   },
 ]
 
+/**
+ * Only for a widget that can show products: an older one, still open in
+ * somebody's browser, would call these tools and get nowhere.
+ */
+const loadSelling = async (
+  ctx: any,
+  args: { organizationId: string; agentId?: string; canSell?: boolean }
+): Promise<VoiceSelling | null> =>
+  args.canSell
+    ? await ctx.runQuery(internal.system.voiceShop.getSelling, {
+        organizationId: args.organizationId,
+        agentId: args.agentId,
+      })
+    : null
+
 const getProviderApiKey = async (
   ctx: any,
   organizationId: string,
@@ -103,6 +121,8 @@ export const createOpenAIRealtimeSession = action({
     organizationId: v.string(),
     contactSessionId: v.id("contactSessions"),
     agentId: v.optional(v.string()),
+    // The widget knows how to show products during the call.
+    canSell: v.optional(v.boolean()),
   },
   handler: async (
     ctx: any,
@@ -110,6 +130,7 @@ export const createOpenAIRealtimeSession = action({
       organizationId: string
       contactSessionId: string
       agentId?: string
+      canSell?: boolean
     }
   ): Promise<TokenActionResponse> => {
     const widgetSettings: any = await ctx.runQuery(
@@ -202,6 +223,7 @@ export const createOpenAIRealtimeSession = action({
     const voiceTools =
       agentVoiceTools.length > 0 ? agentVoiceTools : defaultVoiceTools()
     const voiceCallSettings = widgetSettings?.voiceCallSettings
+    const selling = await loadSelling(ctx, args)
 
     const response: Response = await fetch(
       "https://api.openai.com/v1/realtime/client_secrets",
@@ -218,9 +240,14 @@ export const createOpenAIRealtimeSession = action({
             instructions: openAIRealtimeInstructions(
               widgetSettings?.systemPrompt || widgetSettings?.greetMessage,
               voiceTools,
-              voiceCallSettings
+              voiceCallSettings,
+              selling
             ),
-            tools: buildOpenAIVoiceTools(voiceTools, voiceCallSettings),
+            tools: buildOpenAIVoiceTools(
+              voiceTools,
+              voiceCallSettings,
+              selling
+            ),
             tool_choice: "auto",
             audio: {
               output: {
@@ -258,6 +285,8 @@ export const createGeminiLiveToken = action({
     organizationId: v.string(),
     contactSessionId: v.id("contactSessions"),
     agentId: v.optional(v.string()),
+    // The widget knows how to show products during the call.
+    canSell: v.optional(v.boolean()),
     // The widget's language: "uz", "ru" or "en".
     language: v.optional(v.string()),
     // Google refused the call on the first model, so use the other one.
@@ -269,6 +298,7 @@ export const createGeminiLiveToken = action({
       organizationId: string
       contactSessionId: string
       agentId?: string
+      canSell?: boolean
       language?: string
       backup?: boolean
     }
@@ -367,6 +397,7 @@ export const createGeminiLiveToken = action({
       const voiceTools =
         agentVoiceTools.length > 0 ? agentVoiceTools : defaultVoiceTools()
       const voiceCallSettings = widgetSettings?.voiceCallSettings
+      const selling = await loadSelling(ctx, args)
       const ai = new GoogleGenAI({
         apiKey,
         httpOptions: { apiVersion: "v1alpha" },
@@ -384,7 +415,8 @@ export const createGeminiLiveToken = action({
               systemInstruction: geminiLiveInstructions(
                 widgetSettings?.systemPrompt || widgetSettings?.greetMessage,
                 voiceTools,
-                voiceCallSettings
+                voiceCallSettings,
+                selling
               ),
               speechConfig: {
                 voiceConfig: {
@@ -394,7 +426,11 @@ export const createGeminiLiveToken = action({
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
-              tools: buildGeminiVoiceTools(voiceTools, voiceCallSettings),
+              tools: buildGeminiVoiceTools(
+                voiceTools,
+                voiceCallSettings,
+                selling
+              ),
             },
           },
         },

@@ -27,6 +27,11 @@ import { exitMessages, runAgentTurn } from "../lib/workflowAgentTurn"
 import { buildToolArgs } from "../system/workflowToolSteps"
 import { OPENAI_CHAT_MODEL } from "../lib/openai"
 import { enforceRateLimit } from "../lib/rateLimits"
+import { detectOrderUpdateLanguage } from "../lib/orderUpdates"
+import {
+  isShopStepType,
+  previewShopStep as runPreviewShopStep,
+} from "../system/workflowShopSteps"
 
 const PRESENCE_STALE_MS = 45_000
 const PRESENCE_CLEANUP_MS = 5 * 60_000
@@ -1005,6 +1010,16 @@ export const removeWorkflowForOrganization = async (
     .collect()
 
   await Promise.all(presence.map((entry) => ctx.db.delete(entry._id)))
+
+  // Counts nobody can open any more; what is left of a huge one harms nothing.
+  const splits = await ctx.db
+    .query("workflowSplits")
+    .withIndex("by_split_and_contact", (q) =>
+      q.eq("workflowId", args.workflowId)
+    )
+    .take(2000)
+
+  await Promise.all(splits.map((split) => ctx.db.delete(split._id)))
   await ctx.db.delete(args.workflowId)
 
   return { deleted: true }
@@ -1535,5 +1550,53 @@ export const previewToolStep = action({
         error: error instanceof Error ? error.message : "Tool step failed.",
       }
     }
+  },
+})
+
+/**
+ * One turn of a Products or Take an order step for the builder's test run,
+ * through the same code the live chat uses. It reads the shop and writes
+ * nothing: a test never places an order or takes anything off the shelf.
+ */
+export const previewShopStep = query({
+  args: {
+    type: v.string(),
+    data: v.any(),
+    variables: v.any(),
+    wired: v.array(v.string()),
+    /** The last lines of the test chat, which decide the language. */
+    said: v.array(v.string()),
+    written: v.array(v.string()),
+    state: v.optional(v.any()),
+    reply: v.optional(
+      v.object({ text: v.string(), buttonId: v.optional(v.string()) })
+    ),
+  },
+  returns: v.any(),
+  handler: async (ctx, args) => {
+    const { organizationId } = await getOrganizationIdentity(ctx)
+
+    if (!isShopStepType(args.type)) {
+      throw new ConvexError({
+        code: "BAD_REQUEST",
+        message: "This step does not use the shop.",
+      })
+    }
+
+    return await runPreviewShopStep(ctx, {
+      organizationId,
+      type: args.type,
+      data: isRecord(args.data) ? args.data : {},
+      variables: (isRecord(args.variables)
+        ? args.variables
+        : {}) as RuntimeVariables,
+      language:
+        detectOrderUpdateLanguage(args.said.slice(0, 40)) ??
+        detectOrderUpdateLanguage(args.written.slice(0, 40)) ??
+        "uz",
+      wired: args.wired,
+      state: args.state,
+      reply: args.reply,
+    })
   },
 })

@@ -5,10 +5,13 @@ import {
   internalAction,
   internalMutation,
   internalQuery,
+  type MutationCtx,
 } from "../_generated/server"
+import type { Doc } from "../_generated/dataModel"
 import { SESSION_DURATION_MS } from "../constants"
 import { checkRateLimit } from "../lib/rateLimits"
 import { carryBroadcastIntoThread } from "../lib/broadcastContext"
+import { carryCommentsIntoThread, queueComments } from "../lib/commentHooks"
 import { supportAgent } from "./ai/agents/supportAgent"
 import { SUPPORT_AGENT_PROMPT } from "./ai/constants"
 import {
@@ -488,6 +491,17 @@ export const removeIntegration = internalMutation({
     }
 
     await ctx.db.delete(args.integrationId)
+
+    const delivery = await ctx.db
+      .query("commentDelivery")
+      .withIndex("by_organization_id", (q) =>
+        q.eq("organizationId", args.organizationId)
+      )
+      .unique()
+
+    if (delivery) {
+      await ctx.db.delete(delivery._id)
+    }
   },
 })
 
@@ -686,6 +700,15 @@ export const verifyWebhookToken = internalQuery({
   },
 })
 
+/** Comments go their own way; true when there is nothing else to read. */
+const isOnlyComments = async (
+  ctx: MutationCtx,
+  payload: InstagramWebhookPayload,
+  integration?: Doc<"instagramIntegrations">
+) =>
+  (await queueComments(ctx, payload, integration)) > 0 &&
+  extractMessagingEventsFromPayload(payload).length === 0
+
 export const receiveWebhook = internalMutation({
   args: {
     webhookSecret: v.string(),
@@ -701,6 +724,10 @@ export const receiveWebhook = internalMutation({
 
     if (!integration || !integration.isEnabled) {
       return { queued: false, reason: "integration_not_found" }
+    }
+
+    if (await isOnlyComments(ctx, args.payload, integration)) {
+      return { queued: true }
     }
 
     await ctx.db.patch(integration._id, {
@@ -727,6 +754,11 @@ export const receiveWebhookByPayload = internalMutation({
   },
   handler: async (ctx, args) => {
     const payload = args.payload as InstagramWebhookPayload
+
+    if (await isOnlyComments(ctx, payload)) {
+      return { queued: true }
+    }
+
     const integration = await resolveIntegrationForWebhook(ctx, payload)
 
     if (!integration) {
@@ -870,6 +902,13 @@ export const getOrCreateInstagramConversation = internalMutation({
       : null
 
     if (activeConversation && activeConversation.status !== "resolved") {
+      await carryCommentsIntoThread(ctx, {
+        integrationId: args.integrationId,
+        senderId: args.senderId,
+        contactSessionId,
+        threadId: activeConversation.threadId,
+      })
+
       return {
         integration,
         contactSessionId,
@@ -900,6 +939,12 @@ export const getOrCreateInstagramConversation = internalMutation({
     })
 
     await carryBroadcastIntoThread(ctx, { contactSessionId, threadId })
+    await carryCommentsIntoThread(ctx, {
+      integrationId: args.integrationId,
+      senderId: args.senderId,
+      contactSessionId,
+      threadId,
+    })
 
     await ctx.db.patch(instagramContact._id, {
       activeConversationId: conversationId,

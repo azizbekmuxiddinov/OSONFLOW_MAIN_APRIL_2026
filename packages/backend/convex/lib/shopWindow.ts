@@ -1,6 +1,11 @@
 import type { Doc } from "../_generated/dataModel"
 import type { QueryCtx } from "../_generated/server"
-import { isAvailable, normalizeWords, searchProducts } from "./shop"
+import {
+  isAvailable,
+  normalizeWords,
+  searchProducts,
+  type ShopProduct,
+} from "./shop"
 
 /**
  * The products as a customer may see them, in the widget and on the shop page.
@@ -76,10 +81,16 @@ export const getProductOnSale = async (
  * Search as it is typed: every word has to start a word of the product, in
  * either alphabet. Only when that finds nothing are looser matches offered.
  */
-export const searchShop = <T extends Doc<"products">>(
+export const searchShop = <
+  T extends {
+    name: string
+    description?: string | null
+    options?: Array<{ name: string }>
+  },
+>(
   products: T[],
   search: string
-) => {
+): T[] => {
   const words = normalizeWords(search).split(" ").filter(Boolean)
 
   if (words.length === 0) {
@@ -104,10 +115,11 @@ export const searchShop = <T extends Doc<"products">>(
   )
   const found = [...byName, ...byAll]
 
-  return (found.length ? found : searchProducts(products, search)).slice(
-    0,
-    MAX_SEARCH_RESULTS
-  ) as T[]
+  const loose = () =>
+    // Scored by their words alone.
+    searchProducts(products as unknown as ShopProduct[], search) as unknown[]
+
+  return (found.length ? found : (loose() as T[])).slice(0, MAX_SEARCH_RESULTS)
 }
 
 export const cleanSearch = (search?: string) =>

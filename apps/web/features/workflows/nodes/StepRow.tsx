@@ -24,19 +24,25 @@ import type {
   McpNodeData,
   NodeType,
   SetVariableNodeData,
+  SplitNodeData,
   ToolNodeData,
 } from '../lib/types';
+import type { SplitPathCount } from '../lib/shop-context';
+import { useWorkflowShop } from '../lib/shop-context';
 import {
+  CUSTOMER_EXIT_PORTS,
   ELSE_PORT,
   FAILURE_PORT,
   NO_MATCH_PORT,
   NO_REPLY_PORT,
   normalizeConditionPaths,
   normalizeSetEntries,
+  QUIET_EXIT_PORTS,
   stepPorts,
 } from '../lib/types';
 import Icon from './StepIcon';
 import NodeText from './NodeText';
+import ShopStepPreview, { isShopPreview } from './ShopStepPreview';
 import { stepLabel } from './nodeIcon';
 import SourceHandle from './SourceHandle';
 
@@ -127,7 +133,7 @@ const stepSummary = (step: BlockStep): string => {
 };
 
 /** Steps whose exits already say everything their summary would. */
-const EXITS_ARE_THE_SUMMARY = new Set<NodeType>(['buttons', 'choice', 'condition']);
+const EXITS_ARE_THE_SUMMARY = new Set<NodeType>(['buttons', 'choice', 'condition', 'split']);
 
 /** Steps whose exits are the customer's own words. */
 const CUSTOMER_EXITS = new Set<NodeType>(['buttons', 'choice', 'card', 'carousel']);
@@ -141,9 +147,29 @@ const FALLBACK_PORTS = new Set([NO_MATCH_PORT, NO_REPLY_PORT, ELSE_PORT]);
 const portKind = (type: NodeType, portId: string) => {
   if (portId === FAILURE_PORT) return 'error';
   if (portId === 'success') return 'ok';
-  if (FALLBACK_PORTS.has(portId)) return 'fallback';
+  if (FALLBACK_PORTS.has(portId) || QUIET_EXIT_PORTS.has(portId)) return 'fallback';
+  if (CUSTOMER_EXIT_PORTS.has(portId)) return 'customer';
   return CUSTOMER_EXITS.has(type) ? 'customer' : 'path';
 };
+
+/** How many customers a path gets, then how many it got and what they did. */
+const SplitShare = ({
+  percent,
+  count,
+  goal,
+}: {
+  percent: number;
+  count?: SplitPathCount;
+  goal: 'ordered' | 'finished';
+}) => (
+  <em className="split-share">
+    {!count
+      ? `${percent}%`
+      : goal === 'ordered'
+        ? `${count.taken} came, ${count.ordered} ordered`
+        : `${count.taken} came, ${count.finished} reached the end`}
+  </em>
+);
 
 const StepRow = ({
   step,
@@ -166,6 +192,7 @@ const StepRow = ({
   onSelect?: () => void;
 }) => {
   const startDrag = useStepDrag();
+  const { splits, splitGoal } = useWorkflowShop();
   const [arrival, setArrival] = useState(() => arrivalOf(step.id));
   // Only the last step can branch, so only it contributes ports.
   const ports = isLast ? stepPorts(step) : [];
@@ -192,7 +219,9 @@ const StepRow = ({
         <StepTile type={step.type} />
         <span className="block-step-copy">
           <span className="block-step-title">{title}</span>
-          {summary ? (
+          {isShopPreview(step) ? (
+            <ShopStepPreview step={step} />
+          ) : summary ? (
             <span className="block-step-summary">
               <NodeText text={summary} />
             </span>
@@ -235,6 +264,19 @@ const StepRow = ({
               <span>
                 <NodeText text={port.label} />
               </span>
+              {step.type === 'split' ? (
+                <SplitShare
+                  percent={
+                    (step.data as SplitNodeData).paths.find(
+                      (path) => path.id === port.id
+                    )?.percent ?? 0
+                  }
+                  count={splits
+                    .get(step.id)
+                    ?.paths.find((path) => path.pathId === port.id)}
+                  goal={splitGoal}
+                />
+              ) : null}
               {isStatic ? null : (
                 <SourceHandle
                   id={port.id}

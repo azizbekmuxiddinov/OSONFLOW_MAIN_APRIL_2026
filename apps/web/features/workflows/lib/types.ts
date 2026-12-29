@@ -1,3 +1,17 @@
+import {
+  DECLINED_PORT,
+  ORDERED_PORT,
+  SOLD_OUT_PORT,
+} from '@workspace/backend/lib/workflowOrder';
+import {
+  CHOSEN_PORT,
+  NOTHING_FOUND_PORT,
+} from '@workspace/backend/lib/workflowProducts';
+import {
+  CUSTOMER_WROTE_PORT,
+  WAIT_OVER_PORT,
+} from '@workspace/backend/lib/workflowWait';
+
 export const WORKFLOW_SCHEMA_VERSION = 1 as const;
 
 export type NodeType =
@@ -28,7 +42,11 @@ export type NodeType =
   | 'javascript'
   | 'kbSearch'
   | 'callForward'
-  | 'customAction';
+  | 'customAction'
+  | 'products'
+  | 'order'
+  | 'wait'
+  | 'split';
 
 export type ButtonOption = {
   id: string;
@@ -151,6 +169,8 @@ export type CaptureNodeData = NodeVisual & {
   label: 'Capture';
   variableKey: string;
   prompt?: string;
+  /** Set to 'phone', the question is asked again until a number fits. */
+  expects?: 'phone';
 };
 
 /** One `name = value` assignment inside a Set step. */
@@ -435,6 +455,55 @@ export type CallForwardNodeData = NodeVisual & {
   description?: string;
 };
 
+/** Shows products from the shop as cards and lets the customer choose one. */
+export type ProductsNodeData = NodeVisual & {
+  label: 'Products';
+  source: 'chosen' | 'search' | 'newest';
+  /** What to say above the cards. */
+  text: string;
+  /** Used when `source` is 'chosen'. */
+  productIds: string[];
+  /** Words to search by; {{variables}} are filled in. */
+  query: string;
+  /** Template with the most the customer will pay; empty means any price. */
+  maxPrice: string;
+  limit: number;
+  /** Empty means the words come from Osonflow, in the customer's language. */
+  buttonLabel: string;
+  offerNone: boolean;
+  noneLabel: string;
+  productVariable: string;
+  priceVariable: string;
+};
+
+export type OrderDetailName = 'size' | 'amount' | 'name' | 'phone' | 'address';
+
+/** Collects what an order needs and places it once the customer says yes. */
+export type OrderNodeData = NodeVisual & {
+  label: 'Take an order';
+  /** Template naming the product; ignored when `productId` is set. */
+  product: string;
+  productId?: string;
+  /** Only what the owner changed; everything else uses our own wording. */
+  details?: Partial<
+    Record<OrderDetailName, { question?: string; variable?: string }>
+  >;
+  promoCode: string;
+};
+
+export type WaitNodeData = NodeVisual & {
+  label: 'Wait';
+  amount: number;
+  unit: 'minutes' | 'hours' | 'days';
+};
+
+export type SplitNodeData = NodeVisual & {
+  label: 'Split';
+  paths: Array<{ id: string; name: string; percent: number }>;
+  /** Customers before this moment are left out of the numbers. */
+  countFrom?: number;
+};
+
 export type GenericNodeData = NodeVisual &
   AgentConfig & {
     label: string;
@@ -479,6 +548,10 @@ export type NodeData =
   | KbSearchNodeData
   | PlaybookNodeData
   | CallForwardNodeData
+  | ProductsNodeData
+  | OrderNodeData
+  | WaitNodeData
+  | SplitNodeData
   | GenericNodeData;
 
 export type WorkflowNode = {
@@ -533,6 +606,10 @@ export const isTerminalStepType = (type: NodeType) =>
   type === 'carousel' ||
   type === 'card' ||
   type === 'listen' ||
+  type === 'products' ||
+  type === 'order' ||
+  type === 'wait' ||
+  type === 'split' ||
   type === 'end' ||
   type === 'callForward';
 
@@ -582,6 +659,20 @@ export const fallbackPorts = (
   if (data.noReply) ports.push({ id: NO_REPLY_PORT, label: 'no reply' });
   return ports;
 };
+
+/** Exits that are the customer's own doing, tinted as theirs on the canvas. */
+export const CUSTOMER_EXIT_PORTS = new Set<string>([
+  CHOSEN_PORT,
+  ORDERED_PORT,
+  CUSTOMER_WROTE_PORT,
+]);
+
+/** Exits taken when things did not work out; drawn quietly. */
+export const QUIET_EXIT_PORTS = new Set<string>([
+  NOTHING_FOUND_PORT,
+  DECLINED_PORT,
+  SOLD_OUT_PORT,
+]);
 
 /** Node types that run an agent turn and can carry exit conditions. */
 export const isAgentStepType = (type: NodeType) =>
@@ -668,6 +759,27 @@ export const stepPorts = (step: BlockStep): Array<{ id: string; label: string }>
         ...fallbackPorts(data),
       ];
     }
+    case 'products':
+      return [
+        { id: CHOSEN_PORT, label: 'Chosen' },
+        { id: NOTHING_FOUND_PORT, label: 'Nothing found' },
+      ];
+    case 'order':
+      return [
+        { id: ORDERED_PORT, label: 'Ordered' },
+        { id: DECLINED_PORT, label: 'Changed their mind' },
+        { id: SOLD_OUT_PORT, label: 'Sold out' },
+      ];
+    case 'wait':
+      return [
+        { id: WAIT_OVER_PORT, label: 'The time is up' },
+        { id: CUSTOMER_WROTE_PORT, label: 'They wrote first' },
+      ];
+    case 'split':
+      return ((step.data as SplitNodeData).paths ?? []).map((path, index) => ({
+        id: path.id,
+        label: path.name.trim() || `Path ${index + 1}`,
+      }));
     case 'message': {
       const data = step.data as MessageNodeData;
       return data.waitForUserInput ? fallbackPorts(data) : [];

@@ -96,6 +96,14 @@ export const PackingList = ({
               <p>{order.address}</p>
               {order.note ? <p>{order.note}</p> : null}
             </div>
+            {/* The goods alone come to more, and the courier is asked why. */}
+            {order.bonusUsed ? (
+              <p style={{ marginTop: "2mm" }}>
+                <span>Paid with cashback</span>
+                {": "}
+                <span>{money(order.bonusUsed)}</span>
+              </p>
+            ) : null}
             <p style={{ marginTop: "2mm" }}>
               <span>Cash to collect</span>
               {": "}

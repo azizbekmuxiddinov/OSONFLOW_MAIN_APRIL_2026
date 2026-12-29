@@ -10,9 +10,13 @@ import type {
   JavascriptNodeData,
   NodeData,
   NodeType,
+  OrderNodeData,
+  ProductsNodeData,
   SetVariableNodeData,
   ToolNodeData,
 } from './types';
+
+import { ORDER_DETAIL_NAMES } from './shop-steps';
 
 export type WorkflowVariable = {
   name: string;
@@ -75,6 +79,24 @@ export const collectWorkflowVariables = (
         }
         case 'tool':
           add((step.data as ToolNodeData).outputVariable, `Result of "${named}"`);
+          break;
+        case 'products': {
+          const data = step.data as ProductsNodeData;
+          add(data.productVariable || 'product', `Chosen in "${named}"`);
+          add(data.priceVariable || 'price', `Chosen in "${named}"`);
+          break;
+        }
+        case 'order': {
+          const { details } = step.data as OrderNodeData;
+          for (const detail of ORDER_DETAIL_NAMES) {
+            add(details?.[detail]?.variable || detail, `Asked in "${named}"`);
+          }
+          add('orderNumber', `Set by "${named}"`);
+          add('orderTotal', `Set by "${named}"`);
+          break;
+        }
+        case 'wait':
+        case 'split':
           break;
         case 'javascript':
           // A snippet's outputs are the one set of variables the graph cannot

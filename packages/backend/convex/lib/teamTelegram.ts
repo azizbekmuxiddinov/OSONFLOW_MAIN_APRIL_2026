@@ -32,15 +32,18 @@ export type TeamAlertPreferences = {
   upset: boolean
   lead: boolean
   digest: boolean
+  /** The evening summary. Unset means off: it is asked for, never assumed. */
+  daily?: boolean
 }
 
-export const DEFAULT_TEAM_ALERTS: TeamAlertPreferences = {
+export const DEFAULT_TEAM_ALERTS: Required<TeamAlertPreferences> = {
   handoff: true,
   waiting: true,
   upset: true,
   lead: true,
   order: true,
   digest: true,
+  daily: false,
 }
 
 export const getTeamBotToken = () =>
@@ -270,6 +273,27 @@ export const teamCopy = (language: TeamLanguage) => {
         "Customers asked these and your assistant didn't know. Tap <b>Answer</b> to teach it:",
       question: (question: string, count: number) =>
         count > 1 ? `❓ “${question}” — asked ${count}×` : `❓ “${question}”`,
+      dailyTitle: "🌙 <b>Today with Osonflow</b>",
+      dailyOrders: (n: number, amount: string) =>
+        `Orders today: <b>${n}</b> for <b>${amount}</b>`,
+      dailyNoOrders: "No orders today.",
+      dailyWaiting: (n: number) => `Waiting for you now: <b>${n}</b>`,
+      dailyBookings: (n: number, first: string) =>
+        `Bookings tomorrow: <b>${n}</b>, the first at ${first}`,
+      dailyWanted: (name: string, people: number) =>
+        `💡 ${people} people asked for ${name} this week, but it's sold out. Time to restock?`,
+      dailySoldOut: (name: string, quantity: number) =>
+        `💡 ${name} is sold out. You sold ${quantity} of them in the last 30 days. Time to restock?`,
+      dailyUnsent: (n: number) =>
+        n === 1
+          ? "💡 1 order from before today hasn't been sent yet."
+          : `💡 ${n} orders from before today haven't been sent yet.`,
+      dailyQuestion: (question: string, times: number) =>
+        `💡 Customers asked ${times} times: “${question}” Your assistant didn't know the answer. Teach it once and it will.`,
+      dailyInboxButton: "Open chats",
+      dailyProductsButton: "Open products",
+      dailyTeachButton: "Teach the answer",
+      dailyEarningsButton: "See earnings",
     },
     uz: {
       linked:
@@ -334,6 +358,25 @@ export const teamCopy = (language: TeamLanguage) => {
         count > 1
           ? `❓ “${question}” — ${count} marta so'ralgan`
           : `❓ “${question}”`,
+      dailyTitle: "🌙 <b>Osonflow bilan bugungi kun</b>",
+      dailyOrders: (n: number, amount: string) =>
+        `Bugungi buyurtmalar: <b>${n} ta</b>, <b>${amount}</b>`,
+      dailyNoOrders: "Bugun buyurtma bo'lmadi.",
+      dailyWaiting: (n: number) => `Hozir sizni kutmoqda: <b>${n} ta mijoz</b>`,
+      dailyBookings: (n: number, first: string) =>
+        `Ertangi yozilishlar: <b>${n} ta</b>, birinchisi soat ${first} da`,
+      dailyWanted: (name: string, people: number) =>
+        `💡 Shu hafta ${people} kishi so'radi: ${name}. Lekin u tugagan. Yana olib kelasizmi?`,
+      dailySoldOut: (name: string, quantity: number) =>
+        `💡 ${name} tugadi. Oxirgi 30 kunda ${quantity} dona sotilgan. Yana olib kelasizmi?`,
+      dailyUnsent: (n: number) =>
+        `💡 Oldingi kunlardan ${n} ta buyurtma hali yuborilmagan.`,
+      dailyQuestion: (question: string, times: number) =>
+        `💡 Mijozlar ${times} marta so'radi: “${question}” Yordamchingiz javobni bilmadi. Bir marta o'rgatsangiz, keyin o'zi javob beradi.`,
+      dailyInboxButton: "Suhbatlarni ochish",
+      dailyProductsButton: "Mahsulotlarni ochish",
+      dailyTeachButton: "Javobni o'rgatish",
+      dailyEarningsButton: "Daromadni ko'rish",
     },
     ru: {
       linked:
@@ -398,6 +441,25 @@ export const teamCopy = (language: TeamLanguage) => {
         count > 1
           ? `❓ «${question}» — спросили ${count} раз`
           : `❓ «${question}»`,
+      dailyTitle: "🌙 <b>Сегодня с Osonflow</b>",
+      dailyOrders: (n: number, amount: string) =>
+        `Заказов сегодня: <b>${n}</b> на <b>${amount}</b>`,
+      dailyNoOrders: "Сегодня заказов не было.",
+      dailyWaiting: (n: number) => `Сейчас ждут вас: <b>${n}</b>`,
+      dailyBookings: (n: number, first: string) =>
+        `Записи на завтра: <b>${n}</b>, первая в ${first}`,
+      dailyWanted: (name: string, people: number) =>
+        `💡 ${name}: за неделю спросили ${people} чел., но товар закончился. Привезёте ещё?`,
+      dailySoldOut: (name: string, quantity: number) =>
+        `💡 ${name}: товар закончился. За 30 дней продали ${quantity} шт. Привезёте ещё?`,
+      dailyUnsent: (n: number) =>
+        `💡 Ещё не отправлены заказы прошлых дней: ${n}.`,
+      dailyQuestion: (question: string, times: number) =>
+        `💡 Сколько раз клиенты спросили «${question}»: ${times}. Ассистент не знал ответа. Научите его один раз, и дальше он ответит сам.`,
+      dailyInboxButton: "Открыть диалоги",
+      dailyProductsButton: "Открыть товары",
+      dailyTeachButton: "Научить ответу",
+      dailyEarningsButton: "Посмотреть доход",
     },
   }
 

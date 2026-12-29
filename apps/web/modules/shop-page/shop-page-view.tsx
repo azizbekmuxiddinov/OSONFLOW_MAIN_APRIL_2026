@@ -8,235 +8,57 @@ import {
   useState,
   type CSSProperties,
 } from "react"
+import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
-import { ImageIcon, SearchIcon, XIcon } from "lucide-react"
+import { ChevronRightIcon, SearchIcon } from "lucide-react"
 
+import { searchShop } from "@workspace/backend/lib/shopWindow"
 import {
   formatShopPrice,
+  isShopLanguage,
+  SHOP_CART_COPY,
   SHOP_COPY,
   SHOP_LANGUAGES,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
-import { getContrastingTextColor } from "@workspace/ui/lib/widget-customization"
 
+import { cartApi, type PlacedOrder, type ShopOrder } from "./cart-api"
 import type { ShopPage, ShopPageProduct, ShopProductList } from "./data"
+import { accentStyle, shopColors } from "./look"
+import { ProductCard } from "./product-card"
+import { ProductPanel } from "./product-panel"
+import {
+  attempt,
+  useBackButton,
+  useMainButton,
+  useTelegram,
+} from "./telegram"
+import { useShopCart } from "./use-shop-cart"
 import "./shop-page.css"
+
+// Fetched after the shelf is up: nobody checks out in the first second.
+const loadCartPanel = () => import("./cart-panel")
+const CartPanel = dynamic(() => loadCartPanel().then((m) => m.CartPanel), {
+  ssr: false,
+})
+const OrdersPanel = dynamic(
+  () => import("./orders-panel").then((m) => m.OrdersPanel),
+  { ssr: false }
+)
 
 const SEARCH_DELAY_MS = 300
 
 /** Fewer than this are all in view, so a search box would only be in the way. */
 const SEARCH_FROM = 8
 
-/** The business's chat colour; one that is not a plain hex colour is ignored. */
-const accentStyle = (color: string | null) => {
-  const accent = color && /^#[0-9a-f]{6}$/i.test(color) ? color : "#15122b"
-  const text = getContrastingTextColor(accent)
-  const channels = [1, 3, 5].map((at) => parseInt(accent.slice(at, at + 2), 16))
-  // A near-black button would vanish on the dark page.
-  const isDark = channels.every((channel) => channel < 0x50)
+const ORDER_NEWS_MS = 14 * 24 * 60 * 60 * 1000
 
-  return {
-    "--shop-accent": accent,
-    "--shop-accent-text": text,
-    "--shop-accent-on-dark": isDark ? "#ffffff" : accent,
-    "--shop-accent-on-dark-text": isDark ? "#111111" : text,
-  } as CSSProperties
-}
-
-const Photo = ({ url }: { url: string | null }) => {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-
-  return (
-    <span aria-hidden className="shop-page-photo">
-      {url && url !== failedUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          alt=""
-          decoding="async"
-          loading="lazy"
-          onError={() => setFailedUrl(url)}
-          ref={(image) => {
-            // It can fail before React is listening.
-            if (image?.complete && image.naturalWidth === 0) {
-              setFailedUrl(url)
-            }
-          }}
-          src={url}
-        />
-      ) : (
-        <ImageIcon size={26} strokeWidth={1.5} />
-      )}
-    </span>
-  )
-}
-
-const ProductDialog = ({
-  product,
-  page,
-  language,
-  widgetOrigin,
-  onClose,
-}: {
-  product: ShopPageProduct
-  page: ShopPage
-  language: ShopLanguage
-  widgetOrigin: string
-  onClose: () => void
-}) => {
-  const copy = SHOP_COPY[language]
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const optionsRef = useRef<HTMLFieldSetElement>(null)
-  const onSale = product.options.filter((option) => option.available)
-  const [picked, setPicked] = useState<string | null>(null)
-  const [askedToPick, setAskedToPick] = useState(false)
-  const chosen =
-    onSale.find((option) => option.name === picked) ??
-    (onSale.length === 1 ? onSale[0] : undefined)
-  const left = chosen ? chosen.left : product.left
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    if (dialog && !dialog.open) {
-      dialog.showModal()
-    }
-  }, [])
-
-  const chatLink = new URL(widgetOrigin)
-  chatLink.searchParams.set("organizationId", page.organizationId)
-  chatLink.searchParams.set("lang", language)
-
-  if (page.takesOrders) {
-    chatLink.searchParams.set("product", product.id)
-    if (chosen) chatLink.searchParams.set("option", chosen.name)
-  }
-
-  /** Stops the link until a size is chosen, and points at the sizes. */
-  const checkChoice = (event: React.MouseEvent) => {
-    if (page.takesOrders && product.options.length > 0 && !chosen) {
-      event.preventDefault()
-      setAskedToPick(true)
-      optionsRef.current
-        ?.querySelector<HTMLInputElement>("input:not(:disabled)")
-        ?.focus()
-    }
-  }
-
-  return (
-    <dialog
-      aria-labelledby="shop-product-name"
-      className="shop-page-dialog"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      onClick={(event) => {
-        // The dialog itself is only hit outside the sheet inside it.
-        if (event.target === event.currentTarget) onClose()
-      }}
-      ref={dialogRef}
-    >
-      <div
-        className="shop-page-sheet"
-        data-plain={product.imageUrl ? undefined : ""}
-      >
-        <button
-          aria-label={copy.close}
-          className="shop-page-close"
-          onClick={onClose}
-          type="button"
-        >
-          <XIcon size={20} />
-        </button>
-        {product.imageUrl ? (
-          <div
-            className="shop-page-sheet-photo"
-            data-muted={product.available ? undefined : ""}
-          >
-            <Photo url={product.imageUrl} />
-          </div>
-        ) : null}
-        <div className="shop-page-sheet-body">
-          <h2 id="shop-product-name">{product.name}</h2>
-          <p className="shop-page-sheet-price">
-            {formatShopPrice(product.price, language)}
-          </p>
-          {!product.available || left ? (
-            <p className="shop-page-note">
-              {product.available ? copy.left(left!) : copy.soldOut}
-            </p>
-          ) : null}
-
-          {product.options.length > 0 ? (
-            <fieldset ref={optionsRef}>
-              <legend data-alert={askedToPick && !chosen ? "" : undefined}>
-                {askedToPick && !chosen ? copy.chooseFirst : copy.choose}
-              </legend>
-              <div className="shop-page-options">
-                {product.options.map((option) => (
-                  <label key={option.name}>
-                    <input
-                      checked={option === chosen}
-                      disabled={!option.available}
-                      name="option"
-                      onChange={() => setPicked(option.name)}
-                      type="radio"
-                    />
-                    <span>
-                      {option.name}
-                      {option.available ? null : (
-                        <span className="sr-only">, {copy.soldOut}</span>
-                      )}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-
-          {product.description ? (
-            <p className="shop-page-description">{product.description}</p>
-          ) : null}
-        </div>
-
-        <div className="shop-page-actions">
-          {product.available || !page.takesOrders ? (
-            <>
-              <a
-                className="shop-page-button"
-                data-main=""
-                href={chatLink.toString()}
-                onClick={checkChoice}
-              >
-                {page.takesOrders ? copy.orderInChat : copy.writeToUs}
-              </a>
-              {page.takesOrders && page.telegramBot ? (
-                <a
-                  className="shop-page-button"
-                  href={`https://t.me/${page.telegramBot}?text=${encodeURIComponent(copy.orderMessage(product.name, chosen?.name))}`}
-                  onClick={checkChoice}
-                >
-                  {copy.orderInTelegram}
-                </a>
-              ) : null}
-              {page.takesOrders ? (
-                <p className="shop-page-note">{copy.cash}</p>
-              ) : null}
-            </>
-          ) : (
-            <button className="shop-page-button" disabled type="button">
-              {copy.soldOut}
-            </button>
-          )}
-        </div>
-      </div>
-    </dialog>
-  )
-}
+/** `p` is a product's own address; the other two are only this visitor's. */
+type PanelName = "p" | "cart" | "orders"
 
 export const ShopPageView = ({
   page,
-  language,
+  language: firstLanguage,
   first,
   opened,
   widgetOrigin,
@@ -248,8 +70,21 @@ export const ShopPageView = ({
   opened: ShopPageProduct | null
   widgetOrigin: string
 }) => {
-  const copy = SHOP_COPY[language]
   const params = useSearchParams()
+  const telegram = useTelegram()
+  const cart = useShopCart(page.organizationId)
+  const chosenLanguage = params.get("lang")
+  const telegramLanguage =
+    telegram?.initDataUnsafe.user?.language_code?.slice(0, 2)
+  const language = isShopLanguage(chosenLanguage)
+    ? chosenLanguage
+    : isShopLanguage(telegramLanguage)
+      ? telegramLanguage
+      : firstLanguage
+  const copy = SHOP_COPY[language]
+  const words = SHOP_CART_COPY[language]
+  const price = (value: number) => formatShopPrice(value, language)
+
   const [list, setList] = useState(first)
   const [searchText, setSearchText] = useState("")
   const [state, setState] = useState<"ready" | "loading" | "failed">("ready")
@@ -257,6 +92,27 @@ export const ShopPageView = ({
   const pushedRef = useRef(false)
   const search = searchText.trim()
   const [shownSearch, setShownSearch] = useState("")
+  // With every product already here, a search needs no internet at all.
+  const isWhole = first.cursor === null
+
+  const colors = useMemo(() => shopColors(page.color), [page.color])
+  const isNight = telegram?.colorScheme === "dark"
+  const buttonColors = {
+    color:
+      isNight && colors.isDark
+        ? "#ffffff"
+        : !isNight && colors.isLight
+          ? "#15122b"
+          : colors.accent,
+    text:
+      isNight && colors.isDark
+        ? "#111111"
+        : !isNight && colors.isLight
+          ? "#ffffff"
+          : colors.text,
+  }
+
+  /* ── products ────────────────────────────────────────────────────────── */
 
   const load = useCallback(
     async (query: string, cursor: string | null) => {
@@ -299,7 +155,7 @@ export const ShopPageView = ({
   )
 
   useEffect(() => {
-    if (search === shownSearch) {
+    if (isWhole || search === shownSearch) {
       return
     }
 
@@ -316,19 +172,31 @@ export const ShopPageView = ({
     }, SEARCH_DELAY_MS)
 
     return () => window.clearTimeout(timeout)
-  }, [first, load, search, shownSearch])
+  }, [first, isWhole, load, search, shownSearch])
+
+  const products = useMemo(
+    () =>
+      isWhole && search ? searchShop(first.products, search) : list.products,
+    [first.products, isWhole, list.products, search]
+  )
+  const activeSearch = isWhole ? search : shownSearch
+
+  /* ── what is open ────────────────────────────────────────────────────── */
 
   const openId = params.get("p")
+  const isCartOpen = params.has("cart") && page.ordersHere && cart.isReady
+  const isOrdersOpen = params.has("orders") && cart.isReady
   const [lastOpened, setLastOpened] = useState(opened)
   const openProduct = useMemo(
     () =>
       openId
-        ? (list.products.find((item) => item.id === openId) ??
-          [lastOpened, opened].find((item) => item?.id === openId) ??
-          null)
+        ? ([...list.products, ...first.products, lastOpened, opened].find(
+            (item) => item?.id === openId
+          ) ?? null)
         : null,
-    [lastOpened, list.products, openId, opened]
+    [first.products, lastOpened, list.products, openId, opened]
   )
+  const isAnyOpen = Boolean(openProduct) || isCartOpen || isOrdersOpen
 
   // Closed, by whichever way: the keyboard goes on from the same product.
   const lastOpenedId = lastOpened?.id
@@ -340,142 +208,360 @@ export const ShopPageView = ({
     }
   }, [lastOpenedId, openId])
 
-  const addressWith = (productId: string | null) => {
+  const addressWith = (change: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
-    if (productId) next.set("p", productId)
-    else next.delete("p")
+    for (const [name, value] of Object.entries(change)) {
+      if (value === null) next.delete(name)
+      else next.set(name, value)
+    }
     return `/shop/${page.slug}${next.size ? `?${next}` : ""}`
   }
 
-  // An open product is a step in the browser's history, so the phone's back
-  // button closes it instead of leaving the shop.
-  const openDialog = (product: ShopPageProduct) => {
-    setLastOpened(product)
-    pushedRef.current = true
-    window.history.pushState(null, "", addressWith(product.id))
+  // An open panel is a step in the browser's history, so the phone's back
+  // button closes it instead of leaving the shop. One panel replaces another.
+  const show = (panel: PanelName, value = "1") => {
+    const address = addressWith({
+      p: null,
+      cart: null,
+      orders: null,
+      [panel]: value,
+    })
+
+    if (isAnyOpen) {
+      window.history.replaceState(null, "", address)
+    } else {
+      pushedRef.current = true
+      window.history.pushState(null, "", address)
+    }
   }
 
-  const closeDialog = () => {
+  const closePanel = () => {
+    setPlaced(null)
+
     if (pushedRef.current) {
       pushedRef.current = false
       window.history.back()
     } else {
-      window.history.replaceState(null, "", addressWith(null))
+      window.history.replaceState(
+        null,
+        "",
+        addressWith({ p: null, cart: null, orders: null })
+      )
     }
   }
 
-  const chatHref = `${widgetOrigin}/?${new URLSearchParams({
-    organizationId: page.organizationId,
-    lang: language,
-  })}`
-  // Without a single photo a wall of empty frames says less than a list.
-  const isPlain = first.products.every((product) => !product.imageUrl)
+  const openDialog = (product: ShopPageProduct) => {
+    setLastOpened(product)
+    show("p", product.id)
+  }
+
+  /* ── this customer's orders ──────────────────────────────────────────── */
+
+  const [orders, setOrders] = useState<ShopOrder[]>([])
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null)
+  const initData = telegram?.initData
+  const { token, hasOrders } = cart
+  const mayHaveOrders = Boolean(token) && (Boolean(hasOrders) || Boolean(initData))
+
+  const loadOrders = useCallback(() => {
+    if (!mayHaveOrders) return
+
+    cartApi
+      .orders(page.slug, { token, initData })
+      .then(setOrders)
+      .catch(() => {
+        // They stay as last seen; the next look asks again.
+      })
+  }, [initData, mayHaveOrders, page.slug, token])
+
+  useEffect(() => {
+    loadOrders()
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadOrders()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  }, [isOrdersOpen, loadOrders])
+
+  const [openedAt] = useState(() => Date.now())
+  const current = orders.find(
+    (order) =>
+      (order.status === "new" || order.status === "sent") &&
+      order.createdAt > openedAt - ORDER_NEWS_MS
+  )
+
+  /* ── the cart ────────────────────────────────────────────────────────── */
+
+  const add = (product: ShopPageProduct, option?: string) => {
+    cart.setQuantity(product, option, cart.quantityOf(product.id, option) + 1)
+    attempt(() => telegram?.HapticFeedback.impactOccurred("light"))
+    void loadCartPanel()
+  }
+
+  const hasCart = page.ordersHere && cart.count > 0
+  const { fee, freeFrom, note } = page.delivery
+  const missingForFree = freeFrom !== null ? freeFrom - cart.subtotal : 0
+  const deliveryNow =
+    fee === 0 || (freeFrom !== null && missingForFree <= 0) ? 0 : fee
+
+  useEffect(() => {
+    // Back to a cart from last time: its sheet should open at once.
+    if (hasCart) void loadCartPanel()
+  }, [hasCart])
+
+  /* ── inside Telegram ─────────────────────────────────────────────────── */
+
+  useMainButton(
+    isAnyOpen ? null : telegram,
+    hasCart
+      ? {
+          text: `${words.cart} · ${price(cart.subtotal)}`,
+          run: () => show("cart"),
+        }
+      : null,
+    buttonColors
+  )
+  useBackButton(telegram, isAnyOpen ? closePanel : null)
+
+  useEffect(() => {
+    if (!telegram) return
+
+    const { bg_color: ground } = telegram.themeParams
+    attempt(() =>
+      telegram.setHeaderColor(
+        isNight && colors.isDark ? "#232030" : colors.accent
+      )
+    )
+    attempt(() => ground && telegram.setBackgroundColor(ground))
+    attempt(() => ground && telegram.setBottomBarColor(ground))
+  }, [colors, isNight, telegram])
+
+  useEffect(() => {
+    if (!telegram) return
+
+    attempt(() =>
+      hasCart
+        ? telegram.enableClosingConfirmation()
+        : telegram.disableClosingConfirmation()
+    )
+  }, [hasCart, telegram])
+
+  useEffect(() => {
+    if (!telegram) return
+
+    // A sheet scrolls; pulling it down must not put the whole shop away.
+    attempt(() =>
+      isAnyOpen
+        ? telegram.disableVerticalSwipes()
+        : telegram.enableVerticalSwipes()
+    )
+  }, [isAnyOpen, telegram])
+
+  const chatHref = (product?: ShopPageProduct, option?: string) => {
+    const link = new URL(widgetOrigin)
+    link.searchParams.set("organizationId", page.organizationId)
+    link.searchParams.set("lang", language)
+
+    if (product && page.takesOrders) {
+      link.searchParams.set("product", product.id)
+      if (option) link.searchParams.set("option", option)
+    }
+
+    return link.toString()
+  }
+
+  /** In Telegram a question goes to the bot, the chat they came from. */
+  const askInTelegram =
+    telegram && page.telegramBot
+      ? (text: string) =>
+          attempt(() =>
+            telegram.openTelegramLink(
+              `https://t.me/${page.telegramBot}?text=${encodeURIComponent(text)}`
+            )
+          )
+      : null
+
+  // Without a single photo a wall of empty frames says less than a price list.
+  const isBoard = first.products.every((product) => !product.imageUrl)
   const hasSearch =
     first.cursor !== null || first.products.length >= SEARCH_FROM
+  const leadId =
+    isBoard || activeSearch
+      ? null
+      : first.products.find((product) => product.imageUrl && product.available)
+          ?.id
+  const longest = Math.max(
+    ...page.name.split(/\s+/).map((word) => word.length),
+    // Two lines at most for a name of ordinary length.
+    Math.min(page.name.length, 14)
+  )
+  const theme = telegram?.themeParams
 
   return (
     <div
       className="shop-page"
+      data-scheme={telegram ? telegram.colorScheme : undefined}
+      data-telegram={telegram ? "" : undefined}
       lang={language}
-      style={accentStyle(page.color)}
+      style={
+        {
+          ...accentStyle(colors),
+          ...(theme?.bg_color ? { "--tg-ground": theme.bg_color } : {}),
+          ...(theme?.text_color ? { "--tg-ink": theme.text_color } : {}),
+          ...(theme?.secondary_bg_color
+            ? { "--tg-well": theme.secondary_bg_color }
+            : {}),
+        } as CSSProperties
+      }
       translate="no"
     >
-      <header className="shop-page-header">
-        <nav aria-label={copy.language} className="shop-page-languages">
-          {(Object.keys(SHOP_LANGUAGES) as ShopLanguage[]).map((item) => (
-            <a
-              aria-current={item === language ? "true" : undefined}
-              href={`/shop/${page.slug}?lang=${item}`}
-              hrefLang={item}
-              key={item}
-              lang={item}
-            >
-              {SHOP_LANGUAGES[item]}
-            </a>
-          ))}
-        </nav>
-        {page.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" className="shop-page-logo" src={page.logoUrl} />
-        ) : null}
-        <h1>{page.name}</h1>
-        <div className="shop-page-contact">
-          <a className="shop-page-button" href={chatHref}>
-            {copy.writeToUs}
-          </a>
-          {page.telegramBot ? (
-            <a
-              className="shop-page-button"
-              href={`https://t.me/${page.telegramBot}`}
-            >
-              Telegram
-            </a>
-          ) : null}
+      <header className="shop-sign">
+        <div>
+          <nav aria-label={copy.language} className="shop-languages">
+            {(Object.keys(SHOP_LANGUAGES) as ShopLanguage[]).map((item) => (
+              <a
+                aria-current={item === language ? "true" : undefined}
+                href={`/shop/${page.slug}?lang=${item}`}
+                hrefLang={item}
+                key={item}
+                lang={item}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey) return
+                  event.preventDefault()
+                  window.history.replaceState(
+                    null,
+                    "",
+                    addressWith({ lang: item })
+                  )
+                }}
+              >
+                {SHOP_LANGUAGES[item]}
+              </a>
+            ))}
+          </nav>
+          <div className="shop-name">
+            {page.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img alt="" src={page.logoUrl} />
+            ) : null}
+            <h1 style={{ "--letters": longest } as CSSProperties}>
+              {page.name}
+            </h1>
+          </div>
+          <div className="shop-facts">
+            {page.ordersHere || page.takesOrders ? (
+              <p>
+                {[
+                  fee === 0
+                    ? words.deliveryFree
+                    : `${words.delivery(price(fee))}${freeFrom !== null ? `, ${words.deliveryFreeFrom(price(freeFrom))}` : ""}`,
+                  note,
+                ]
+                  .filter(Boolean)
+                  .map((text) => text!.replace(/\.$/, ""))
+                  .join(". ")}
+                .
+              </p>
+            ) : null}
+            <div>
+              <a
+                className="shop-sign-link"
+                href={chatHref()}
+                onClick={(event) => {
+                  if (askInTelegram) {
+                    event.preventDefault()
+                    askInTelegram("")
+                  }
+                }}
+              >
+                {words.ask}
+              </a>
+              {page.telegramBot && !telegram ? (
+                <a
+                  className="shop-sign-link"
+                  href={`https://t.me/${page.telegramBot}`}
+                >
+                  Telegram
+                </a>
+              ) : null}
+            </div>
+          </div>
         </div>
       </header>
 
       <main id="main">
-        {hasSearch ? (
-          <label className="shop-page-search">
-            <SearchIcon aria-hidden size={18} />
-            <input
-              aria-label={copy.search}
-              autoComplete="off"
-              enterKeyHint="search"
-              maxLength={80}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder={copy.search}
-              type="search"
-              value={searchText}
-            />
-          </label>
+        {orders.length > 0 ? (
+          <button
+            className="shop-order-news"
+            onClick={() => show("orders")}
+            type="button"
+          >
+            <span>
+              {current
+                ? words.orderNumber(current.number)
+                : words.yourOrders}
+            </span>
+            {current ? <b>{words.status[current.status]}</b> : null}
+            <ChevronRightIcon aria-hidden size={18} />
+          </button>
         ) : null}
 
-        {list.products.length > 0 ? (
+        {hasSearch ? (
+          <div className="shop-search">
+            <label>
+              <SearchIcon aria-hidden size={18} />
+              <input
+                aria-label={copy.search}
+                autoComplete="off"
+                enterKeyHint="search"
+                maxLength={80}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder={copy.search}
+                type="search"
+                value={searchText}
+              />
+            </label>
+          </div>
+        ) : null}
+
+        {products.length > 0 ? (
           <ul
             aria-busy={state === "loading"}
             aria-label={copy.products}
-            className="shop-page-grid"
-            data-plain={isPlain ? "" : undefined}
+            className={isBoard ? "shop-board" : "shop-shelf"}
           >
-            {list.products.map((product) => (
-              <li
-                data-muted={product.available ? undefined : ""}
+            {products.map((product, index) => (
+              <ProductCard
+                canOrder={page.ordersHere && cart.isReady}
+                cart={cart}
+                isBoard={isBoard}
+                isFirst={index < 3}
+                isLead={product.id === leadId}
                 key={product.id}
-              >
-                {isPlain ? null : <Photo url={product.imageUrl} />}
-                <button
-                  id={`product-${product.id}`}
-                  onClick={() => openDialog(product)}
-                  type="button"
-                >
-                  {product.name}
-                </button>
-                <p className="shop-page-price">
-                  {formatShopPrice(product.price, language)}
-                </p>
-                {!product.available || product.left ? (
-                  <p className="shop-page-note">
-                    {product.available
-                      ? copy.left(product.left!)
-                      : copy.soldOut}
-                  </p>
-                ) : null}
-              </li>
+                language={language}
+                onAdd={(option) => add(product, option)}
+                onOpen={() => openDialog(product)}
+                onSetQuantity={(quantity) =>
+                  cart.setQuantity(product, undefined, quantity)
+                }
+                product={product}
+              />
             ))}
           </ul>
         ) : state === "failed" ? null : (
-          <div className="shop-page-empty" role="status">
-            <h2>{shownSearch ? copy.nothingFound : copy.empty}</h2>
-            <p>{shownSearch ? copy.tryAnother : copy.emptyHint}</p>
+          <div className="shop-empty" role="status">
+            <h2>{activeSearch ? copy.nothingFound : copy.empty}</h2>
+            <p>{activeSearch ? copy.tryAnother : copy.emptyHint}</p>
           </div>
         )}
 
         {state === "failed" ? (
-          <div className="shop-page-more" role="alert">
+          <div className="shop-more" role="alert">
             <p>{copy.failed}</p>
             <button
-              className="shop-page-button"
+              className="shop-button"
               onClick={() =>
                 void load(search, search === shownSearch ? list.cursor : null)
               }
@@ -485,9 +571,9 @@ export const ShopPageView = ({
             </button>
           </div>
         ) : list.cursor ? (
-          <div className="shop-page-more">
+          <div className="shop-more">
             <button
-              className="shop-page-button"
+              className="shop-button"
               disabled={state === "loading"}
               onClick={() => void load(shownSearch, list.cursor)}
               type="button"
@@ -498,18 +584,70 @@ export const ShopPageView = ({
         ) : null}
       </main>
 
-      <footer className="shop-page-footer">
+      <footer className="shop-footer">
         <a href="https://www.osonflow.uz">{copy.madeWith}</a>
       </footer>
 
-      {openProduct ? (
-        <ProductDialog
+      {hasCart ? (
+        <div className="shop-bar shop-in-page-main">
+          <p role="status">
+            {deliveryNow === 0
+              ? words.deliveryFree
+              : missingForFree > 0
+                ? words.moreForFree(price(missingForFree))
+                : words.delivery(price(deliveryNow))}
+          </p>
+          <button
+            aria-label={`${words.openCart}. ${words.count(cart.count)}, ${price(cart.subtotal)}`}
+            className="shop-button"
+            data-main=""
+            onClick={() => show("cart")}
+            type="button"
+          >
+            <span>{words.cart}</span>
+            <span>{words.count(cart.count)}</span>
+            <span>{price(cart.subtotal)}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {openProduct && cart.isReady ? (
+        <ProductPanel
+          buttonColors={buttonColors}
+          cart={cart}
+          chatHref={chatHref}
           key={openProduct.id}
           language={language}
-          onClose={closeDialog}
+          onAsk={askInTelegram}
+          onClose={closePanel}
           page={page}
           product={openProduct}
-          widgetOrigin={widgetOrigin}
+          telegram={telegram}
+        />
+      ) : null}
+      {isCartOpen ? (
+        <CartPanel
+          buttonColors={buttonColors}
+          cart={cart}
+          language={language}
+          onClose={closePanel}
+          onOpenProduct={openDialog}
+          onPlaced={(order) => {
+            setPlaced(order)
+            show("orders")
+          }}
+          page={page}
+          telegram={telegram}
+        />
+      ) : null}
+      {isOrdersOpen ? (
+        <OrdersPanel
+          buttonColors={buttonColors}
+          language={language}
+          onClose={closePanel}
+          orders={orders}
+          placed={placed}
+          telegram={telegram}
         />
       ) : null}
     </div>

@@ -10,7 +10,11 @@ import { SESSION_DURATION_MS } from "../constants"
 import { supportAgent } from "./ai/agents/supportAgent"
 import { SUPPORT_AGENT_PROMPT } from "./ai/constants"
 import { generateChannelReply, replyToChannelVoiceNote } from "../lib/chatReply"
-import { languageOfCode } from "../lib/orderUpdates"
+import {
+  detectOrderUpdateLanguage,
+  languageOfCode,
+  type OrderUpdateLanguage,
+} from "../lib/orderUpdates"
 import { widgetGreeting } from "../lib/widgetGreeting"
 import { checkRateLimit } from "../lib/rateLimits"
 import { carryBroadcastIntoThread } from "../lib/broadcastContext"
@@ -87,8 +91,38 @@ const getDisplayName = (from?: TelegramUser) => {
 const getSyntheticEmail = (chatId: string) =>
   `telegram-${chatId}@telegram.local`
 
-const telegramApiUrl = (botToken: string, method: string) =>
-  `https://api.telegram.org/bot${botToken}/${method}`
+/** `TELEGRAM_API_URL` is for a Bot API server of our own, or a test one. */
+export const telegramApiUrl = (botToken: string, method: string) =>
+  `${process.env.TELEGRAM_API_URL?.trim() || "https://api.telegram.org"}/bot${botToken}/${method}`
+
+/** One Bot API call, answered in Telegram's own words when it is refused. */
+export const callTelegram = async <T = unknown>(
+  botToken: string,
+  method: string,
+  body?: Record<string, unknown>
+): Promise<{ ok: true; result: T } | { ok: false; description: string }> => {
+  try {
+    const response = await fetch(telegramApiUrl(botToken, method), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    })
+    const answer = (await response.json()) as {
+      ok?: boolean
+      description?: string
+      result?: T
+    }
+
+    return response.ok && answer.ok
+      ? { ok: true, result: answer.result as T }
+      : {
+          ok: false,
+          description: (answer.description || response.statusText).slice(0, 200),
+        }
+  } catch {
+    return { ok: false, description: "Telegram could not be reached" }
+  }
+}
 
 const createTelegramSessionMetadata = ({
   userId,
@@ -132,22 +166,52 @@ const toTelegramHtml = (value: string) =>
     })
     .join("\n")
 
+const OPEN_SHOP = {
+  uz: "Do'konni ochish",
+  ru: "Открыть магазин",
+  en: "Open the shop",
+} as const
+
+/** A button under a message that opens the shop without leaving Telegram. */
+export const shopKeyboard = (
+  url: string,
+  language: OrderUpdateLanguage | null
+) => ({
+  inline_keyboard: [
+    [{ text: OPEN_SHOP[language ?? "uz"], web_app: { url } }],
+  ],
+})
+
+const PRICE = /\d\s?(?:so['‘’ʻ`]?m|сум|сўм)(?!\p{L})/iu
+/** Mid-order the customer has to answer, not go and look at something else. */
+const ORDERING =
+  /tasdiqla|qabul qilindi|manzil|telefon|тасдиқла|қабул қилинди|манзил|подтвер|оформля|принят|адрес|телефон|confirm|shall i|accepted|address|phone/iu
+
+/** The assistant has just shown something with a photo or a price. */
+export const isProductReply = (reply: { photos: string[]; text: string }) =>
+  (reply.photos.length > 0 || PRICE.test(reply.text)) &&
+  !ORDERING.test(reply.text)
+
 const sendTelegramMessage = async ({
   botToken,
   chatId,
   text,
   parseMode = "HTML",
+  keyboard,
 }: {
   botToken: string
   chatId: string
   text: string
   parseMode?: "HTML" | null
+  keyboard?: ReturnType<typeof shopKeyboard>
 }) => {
   const payload = {
     chat_id: chatId,
     text: parseMode === "HTML" ? toTelegramHtml(text) : text,
     parse_mode: parseMode ?? undefined,
     disable_web_page_preview: true,
+    // Left out of the second try, in case the button is what was refused.
+    ...(keyboard && parseMode ? { reply_markup: keyboard } : {}),
   }
   const response = await fetch(telegramApiUrl(botToken, "sendMessage"), {
     method: "POST",
@@ -654,6 +718,18 @@ export const handleIncomingUpdate: any = internalAction({
     }
 
     const chatIdString = String(chatId)
+    /** Null while the shop is not switched on here; groups refuse the button. */
+    const shopButton = async (language: OrderUpdateLanguage | null) => {
+      const url: string | null =
+        message?.chat?.type === "private"
+          ? await ctx.runQuery(
+              internal.system.shopCheckout.getTelegramShopUrl,
+              { organizationId: integrationForUpdate.organizationId }
+            )
+          : null
+
+      return url ? shopKeyboard(url, language) : undefined
+    }
 
     if (text?.startsWith("/start")) {
       const widgetSettings = await ctx.runQuery(
@@ -671,6 +747,10 @@ export const handleIncomingUpdate: any = internalAction({
         botToken: integrationForUpdate.botToken,
         chatId: chatIdString,
         text: greetMessage,
+        keyboard: await shopButton(
+          languageOfCode(message?.from?.language_code) ??
+            detectOrderUpdateLanguage([greetMessage])
+        ),
       })
 
       return { handled: true }
@@ -836,6 +916,11 @@ export const handleIncomingUpdate: any = internalAction({
           botToken: integration.botToken,
           chatId: chatIdString,
           text: reply.text,
+          keyboard: isProductReply(reply)
+            ? await shopButton(
+                detectOrderUpdateLanguage([reply.text, customerText])
+              )
+            : undefined,
         })
       }
     }

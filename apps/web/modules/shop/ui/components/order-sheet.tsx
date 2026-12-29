@@ -242,6 +242,14 @@ export const OrderSheet = ({
                 </dd>
               </div>
             ) : null}
+            {order.bonusUsed ? (
+              <div className="flex justify-between gap-4 text-muted-foreground">
+                <dt>Paid with cashback</dt>
+                <dd className="shrink-0 tabular-nums">
+                  {`−${money(order.bonusUsed)}`}
+                </dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-4 text-muted-foreground">
               <dt>Delivery</dt>
               <dd className="tabular-nums">
@@ -255,6 +263,11 @@ export const OrderSheet = ({
               </dd>
             </div>
           </dl>
+          {order.bonusEarned ? (
+            <p className="mt-2 text-[0.8125rem] text-muted-foreground">
+              {`The customer got ${money(order.bonusEarned)} of cashback for this order.`}
+            </p>
+          ) : null}
 
           <div className="mt-7 flex items-center justify-between">
             <h3 className="text-[0.9375rem] font-semibold">Deliver to</h3>

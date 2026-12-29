@@ -5,13 +5,11 @@ import { useAction, useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import {
   BellRingIcon,
-  CalendarDaysIcon,
   CheckIcon,
   ExternalLinkIcon,
   Loader2Icon,
   SendIcon,
   UnlinkIcon,
-  UsersIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -29,11 +27,8 @@ import { getConvexErrorMessage } from "@/lib/convex-error"
 import { useLanguage } from "@/lib/i18n/language-provider"
 import { ConsolePage, Pill } from "@/modules/dashboard/ui/components/console"
 import {
-  FigureStrip,
   PageBar,
-  ReportQuiet,
   ReportSection,
-  StripFigure,
 } from "@/modules/dashboard/ui/components/report"
 import "../styles/team-alerts.css"
 import { TeamAlertsSkeleton } from "@/modules/dashboard/ui/components/report-skeleton"
@@ -71,12 +66,22 @@ const ALERTS: { key: AlertKey; title: string; description: string }[] = [
     description: "What they want, when, and how to reach them.",
   },
   {
+    key: "daily",
+    title: "Evening summary",
+    description:
+      "Every day at 20:00: today's orders, who is waiting for you, tomorrow's bookings and one thing worth doing. Nothing on a quiet day.",
+  },
+  {
     key: "digest",
     title: "Weekly summary",
     description:
       "Every Monday at 9:00: your week in numbers, and the questions your assistant couldn't answer, ready to answer by reply.",
   },
 ]
+
+/** What someone gets before they have chosen. The evening summary is asked for. */
+const isOn = (key: AlertKey, alerts?: MyLink["alerts"]) =>
+  alerts?.[key] ?? key !== "daily"
 
 const LANGUAGES: { value: TeamLanguage; label: string }[] = [
   { value: "uz", label: "O'zbek" },
@@ -339,28 +344,74 @@ const AlertPreferences = ({ myLink }: { myLink: MyLink | null }) => {
     <ul>
       {ALERTS.map((alert) => (
         <li
-          className="flex items-start justify-between gap-4 border-t border-[var(--report-rule)] px-5 py-3"
+          className="border-t border-[var(--report-rule)] first:border-t-0"
           key={alert.key}
         >
-          <span>
-            <span className="block text-sm font-medium text-foreground">
-              {alert.title}
+          <label className="flex items-start justify-between gap-6 px-5 py-4 sm:px-6">
+            <span>
+              <span className="block text-[0.9375rem] font-medium text-foreground">
+                {alert.title}
+              </span>
+              <span className="mt-0.5 block max-w-[60ch] text-[0.8125rem] leading-relaxed text-muted-foreground">
+                {alert.description}
+              </span>
             </span>
-            <span className="mt-1 block max-w-[60ch] text-xs leading-relaxed text-muted-foreground">
-              {alert.description}
-            </span>
-          </span>
-          <Switch
-            checked={myLink?.alerts[alert.key] ?? true}
-            disabled={!myLink || myLink.isPaused}
-            onCheckedChange={(checked) => toggle(alert.key, checked)}
-          />
+            <Switch
+              checked={isOn(alert.key, myLink?.alerts)}
+              className="mt-0.5"
+              disabled={!myLink || myLink.isPaused}
+              onCheckedChange={(checked) => toggle(alert.key, checked)}
+            />
+          </label>
         </li>
       ))}
     </ul>
   )
 }
 
+/** Without the bot's token on the server nobody can connect yet. */
+const ServerSetup = () => (
+  <ol className="flex flex-col gap-3">
+    {SETUP_STEPS.map((step, index) => (
+      <li className="flex items-baseline gap-3" key={step}>
+        <span className="w-4 shrink-0 text-sm font-semibold text-[var(--brand-ink)] tabular-nums">
+          {index + 1}
+        </span>
+        <span className="text-sm leading-relaxed text-foreground/85">
+          {step}
+        </span>
+      </li>
+    ))}
+  </ol>
+)
+
+const Team = ({ team }: { team: State["team"] }) =>
+  team.length ? (
+    <ul>
+      {team.map((member) => (
+        <li
+          className="flex items-center justify-between gap-4 border-t border-[var(--report-rule)] px-5 py-3 text-[0.9375rem] first:border-t-0 sm:px-6"
+          key={member.id}
+        >
+          <span className="truncate text-foreground" translate="no">
+            {member.userName}
+          </span>
+          <span className="flex shrink-0 items-center gap-2 text-[0.8125rem] text-muted-foreground">
+            {member.telegramUsername ? (
+              <span translate="no">{`@${member.telegramUsername}`}</span>
+            ) : null}
+            {member.isPaused ? <Pill tone="warning">Paused</Pill> : null}
+          </span>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p className="px-5 pb-5 text-sm text-muted-foreground sm:px-6">
+      No one on your team is connected yet.
+    </p>
+  )
+
+/** One column, in the order somebody setting this up needs it. */
 export const TeamAlertsView = () => {
   const state = useQuery(api.private.teamAlerts.getState)
 
@@ -368,165 +419,67 @@ export const TeamAlertsView = () => {
     return <TeamAlertsSkeleton />
   }
 
-  const alertsOn = state.myLink
-    ? Object.values(state.myLink.alerts).filter(Boolean).length
-    : 0
-
   return (
-    <ConsolePage width="wide">
+    <ConsolePage width="narrow">
       <div className="report flex flex-col gap-4">
         <PageBar
           hint="Know the moment a customer needs a person, seems unhappy or leaves their contact details, and answer by replying to the alert."
-          meta={
-            state.myLink ? (
-              <Pill icon={CheckIcon} tone="positive">
-                Connected
-              </Pill>
-            ) : (
-              <Pill tone="neutral">Not connected</Pill>
-            )
-          }
           title="Telegram alerts"
         />
 
-        {/* Figures only once someone is connected: before that they are all blank. */}
-        {state.myLink || state.team.length > 0 ? (
-          <FigureStrip className="md:grid-cols-3">
-            <StripFigure
-              icon={UsersIcon}
-              label="Team members connected"
-              note="Each person connects their own Telegram"
-              tone="info"
-              value={state.team.length}
-            />
-            <StripFigure
-              icon={BellRingIcon}
-              label="Alerts you get"
-              note="Out of 5 kinds of alert"
-              tone="accent"
-              value={state.myLink ? `${alertsOn}/5` : "—"}
-            />
-            <StripFigure
-              icon={CalendarDaysIcon}
-              label="Weekly summary"
-              note="Every Monday at 9:00"
-              tone="positive"
-              value={
-                state.myLink ? (state.myLink.alerts.digest ? "On" : "Off") : "—"
-              }
-            />
-          </FigureStrip>
-        ) : null}
-
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22rem]">
-          <div className="flex min-w-0 flex-col gap-4">
-            {!state.isBotConfigured ? (
-              <ReportSection
-                lede="One setting on the server, done once for everyone."
-                title="Switch on Telegram alerts"
-              >
-                <ol className="flex flex-col gap-3">
-                  {SETUP_STEPS.map((step, index) => (
-                    <li className="flex items-start gap-3" key={step}>
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white">
-                        <span className="text-[0.7rem] font-semibold tabular-nums">
-                          {index + 1}
-                        </span>
-                      </span>
-                      <span className="pt-0.5 text-sm leading-snug text-foreground/85">
-                        {step}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </ReportSection>
-            ) : (
-              <ReportSection
-                lede="Alerts go to your own Telegram. Everyone on your team connects their own."
-                title="Your Telegram"
-              >
-                {state.myLink ? (
-                  <ConnectedPanel myLink={state.myLink} />
-                ) : (
-                  <ConnectPanel />
-                )}
-              </ReportSection>
-            )}
-
-            <ReportSection
-              flush
-              lede="People on your team who get alerts in Telegram."
-              title="Your team"
-            >
-              {state.team.length ? (
-                <ul className="pb-1">
-                  {state.team.map((member) => (
-                    <li
-                      className="flex items-center justify-between gap-4 border-t border-[var(--report-rule)] px-5 py-2.5 text-sm"
-                      key={member.id}
-                    >
-                      <span className="truncate text-foreground">
-                        {member.userName}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                        {member.telegramUsername
-                          ? `@${member.telegramUsername}`
-                          : null}
-                        {member.isPaused ? (
-                          <Pill tone="warning">Paused</Pill>
-                        ) : null}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-5 pb-5">
-                  <ReportQuiet icon={UsersIcon}>
-                    No one on your team is connected yet.
-                  </ReportQuiet>
-                </div>
-              )}
-            </ReportSection>
-
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-4">
-            <ReportSection
-              flush
-              lede="Choose what's worth a buzz in your pocket."
-              title="What to send you"
-            >
-              <AlertPreferences myLink={state.myLink} />
-            </ReportSection>
-
-          </div>
-
+        {state.isBotConfigured ? (
           <ReportSection
-            lede="What an alert looks like. Reply to it and the customer gets your answer."
-            title="Preview"
+            lede="Alerts go to your own Telegram. Everyone on your team connects their own."
+            title="Your Telegram"
           >
-            <AlertPreview />
+            {state.myLink ? (
+              <ConnectedPanel myLink={state.myLink} />
+            ) : (
+              <ConnectPanel />
+            )}
           </ReportSection>
-        </div>
+        ) : (
+          <ReportSection
+            lede="One setting on the server, done once for everyone."
+            title="Switch on Telegram alerts"
+          >
+            <ServerSetup />
+          </ReportSection>
+        )}
 
         <ReportSection
-          lede="Everything you can do without opening the dashboard."
-          title="How it works"
+          flush
+          lede="Choose what's worth a buzz in your pocket."
+          title="What to send you"
         >
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {HOW_IT_WORKS.map((line, index) => (
-              <li className="console-inset flex items-start gap-3 p-3.5" key={line}>
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] text-white">
-                  <span className="text-[0.7rem] font-semibold tabular-nums">
-                    {index + 1}
-                  </span>
-                </span>
-                <span className="text-sm leading-snug text-foreground/85">
-                  {line}
-                </span>
+          <AlertPreferences myLink={state.myLink} />
+        </ReportSection>
+
+        <ReportSection
+          lede="Reply to it and the customer gets your answer."
+          title="What an alert looks like"
+        >
+          <div className="max-w-[26rem]">
+            <AlertPreview />
+          </div>
+          <ul className="mt-6 flex flex-col gap-2.5">
+            {HOW_IT_WORKS.map((line) => (
+              <li
+                className="max-w-[62ch] text-sm leading-relaxed text-foreground/85"
+                key={line}
+              >
+                {line}
               </li>
             ))}
           </ul>
+        </ReportSection>
+
+        <ReportSection
+          flush
+          lede="People on your team who get alerts in Telegram."
+          title="Your team"
+        >
+          <Team team={state.team} />
         </ReportSection>
       </div>
     </ConsolePage>

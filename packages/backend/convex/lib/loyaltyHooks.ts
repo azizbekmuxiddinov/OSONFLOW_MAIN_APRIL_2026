@@ -1,5 +1,6 @@
 import type { Doc } from "../_generated/dataModel"
 import type { MutationCtx } from "../_generated/server"
+import { settleOrder } from "./loyaltyStore"
 
 /**
  * Called after every change to an order: placed, sent, delivered, cancelled,
@@ -7,6 +8,8 @@ import type { MutationCtx } from "../_generated/server"
  * running it twice changes nothing.
  */
 export const loyaltyOrderChanged = async (
-  _ctx: MutationCtx,
-  _order: Doc<"orders">
-) => {}
+  ctx: MutationCtx,
+  order: Doc<"orders">
+) => {
+  await settleOrder(ctx, order)
+}

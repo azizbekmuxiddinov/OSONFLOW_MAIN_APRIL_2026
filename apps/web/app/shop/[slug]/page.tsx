@@ -12,6 +12,7 @@ import {
   shopPhotoPath,
 } from "@/modules/shop-page/data"
 import { ShopPageView } from "@/modules/shop-page/shop-page-view"
+import { TELEGRAM_BOOT } from "@/modules/shop-page/telegram-boot"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -89,14 +90,17 @@ const Page = async (props: Props) => {
   const { page, language, list, opened } = await load(props)
 
   return (
-    <ShopPageView
-      first={list}
-      key={page.slug}
-      language={language}
-      opened={opened}
-      page={{ ...page, logoUrl: shopPhotoPath(page.logoUrl) }}
-      widgetOrigin={new URL(DEFAULT_WIDGET_SCRIPT_URL).origin}
-    />
+    <>
+      <script dangerouslySetInnerHTML={{ __html: TELEGRAM_BOOT }} />
+      <ShopPageView
+        first={list}
+        key={page.slug}
+        language={language}
+        opened={opened}
+        page={{ ...page, logoUrl: shopPhotoPath(page.logoUrl) }}
+        widgetOrigin={new URL(DEFAULT_WIDGET_SCRIPT_URL).origin}
+      />
+    </>
   )
 }
 

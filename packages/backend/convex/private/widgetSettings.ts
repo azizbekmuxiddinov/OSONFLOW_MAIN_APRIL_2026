@@ -140,6 +140,7 @@ const voiceCallSettingsValidator = v.object({
   customGoodbyePhrases: v.optional(v.array(v.string())),
   idleTimeoutSeconds: v.optional(v.number()),
   maxDurationSeconds: v.optional(v.number()),
+  sellDuringCalls: v.optional(v.boolean()),
 })
 
 const themeValidator = v.object({
@@ -399,6 +400,7 @@ export type WidgetSettingsSnapshot = {
     customGoodbyePhrases?: string[]
     idleTimeoutSeconds?: number
     maxDurationSeconds?: number
+    sellDuringCalls?: boolean
   }
   theme?: WidgetTheme
   appearance?: WidgetAppearance
@@ -952,6 +954,9 @@ const normalizeSnapshot = (
         snapshot.voiceCallSettings?.maxDurationSeconds ??
         fallback.voiceCallSettings?.maxDurationSeconds ??
         600,
+      sellDuringCalls:
+        snapshot.voiceCallSettings?.sellDuringCalls ??
+        fallback.voiceCallSettings?.sellDuringCalls,
     },
     theme: mergeTheme(fallback.theme, snapshot.theme),
     appearance: mergeAppearance(fallback.appearance, snapshot.appearance),

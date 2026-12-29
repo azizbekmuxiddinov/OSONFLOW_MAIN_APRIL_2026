@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     organizationId?: string
     contactSessionId?: string
     agentId?: string
+    canSell?: boolean
     language?: string
     backup?: boolean
   } | null
@@ -40,16 +41,21 @@ export async function POST(request: Request) {
 
   try {
     const convex = new ConvexHttpClient(convexUrl)
-    const result = await convex.action(
-      api.public.secrets.createGeminiLiveToken,
-      {
-        organizationId,
-        contactSessionId: contactSessionId as Id<"contactSessions">,
-        agentId,
-        language: body?.language,
-        backup: body?.backup,
-      }
-    )
+    const session = {
+      organizationId,
+      contactSessionId: contactSessionId as Id<"contactSessions">,
+      agentId,
+      language: body?.language,
+      backup: body?.backup,
+    }
+    const start = api.public.secrets.createGeminiLiveToken
+    // A backend from before selling in calls refuses the extra field; the call
+    // itself still has to work there.
+    const result = body?.canSell
+      ? await convex
+          .action(start, { ...session, canSell: true })
+          .catch(() => convex.action(start, session))
+      : await convex.action(start, session)
 
     return NextResponse.json(result.body, { status: result.status })
   } catch (error) {

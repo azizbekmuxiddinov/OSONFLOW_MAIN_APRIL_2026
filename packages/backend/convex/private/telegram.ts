@@ -3,6 +3,8 @@ import { getTelegramWebhookBaseUrl } from "../lib/webhookBaseUrl"
 import { ConvexError, v } from "convex/values"
 import { internal } from "../_generated/api"
 import { action, query } from "../_generated/server"
+import { menuButtonBody } from "../system/shopCheckout"
+import { callTelegram, telegramApiUrl } from "../system/telegram"
 
 type TelegramGetMeResponse = {
   ok: boolean
@@ -30,9 +32,6 @@ const getAuthContext = async (
     actorId: identity.subject as string | undefined,
   }
 }
-
-const telegramApiUrl = (botToken: string, method: string) =>
-  `https://api.telegram.org/bot${botToken}/${method}`
 
 const registerTelegramWebhook = async ({
   ctx,
@@ -189,7 +188,7 @@ export const connect = action({
       }
     )) as { integrationId: string; webhookSecret: string }
 
-    return await registerTelegramWebhook({
+    const result = await registerTelegramWebhook({
       ctx,
       integrationId,
       organizationId,
@@ -197,6 +196,15 @@ export const connect = action({
       webhookSecret,
       botUsername: getMe.result.username,
     })
+
+    // A new bot starts without the shop's button, if the owner has it on.
+    await ctx.scheduler.runAfter(
+      0,
+      internal.system.shopCheckout.syncMenuButton,
+      { organizationId }
+    )
+
+    return result
   },
 })
 
@@ -213,6 +221,23 @@ export const disconnect = action({
 
     if (!integration) {
       return { removed: false }
+    }
+
+    const { applied } = await ctx.runQuery(
+      internal.system.shopCheckout.getMenuState,
+      { organizationId }
+    )
+
+    if (applied) {
+      await callTelegram(
+        integration.botToken,
+        "setChatMenuButton",
+        menuButtonBody(null)
+      )
+      await ctx.runMutation(internal.system.shopCheckout.saveMenuState, {
+        organizationId,
+        menuButton: null,
+      })
     }
 
     try {

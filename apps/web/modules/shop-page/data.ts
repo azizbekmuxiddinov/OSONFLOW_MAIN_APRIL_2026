@@ -33,7 +33,7 @@ export const shopPhotoPath = (url: string | null) => {
   return id ? `/shop/photo/${id}` : null
 }
 
-const withPhotoPath = (product: ShopPageProduct): ShopPageProduct => ({
+export const withPhotoPath = (product: ShopPageProduct): ShopPageProduct => ({
   ...product,
   imageUrl: shopPhotoPath(product.imageUrl),
 })

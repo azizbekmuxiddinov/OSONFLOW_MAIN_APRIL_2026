@@ -1,11 +1,13 @@
 import { ConvexError, v } from "convex/values"
 import { mutation, MutationCtx, query, QueryCtx } from "../_generated/server"
-import { components, internal } from "../_generated/api"
-import { Doc, Id } from "../_generated/dataModel"
-import { saveMessage } from "@convex-dev/agent"
-import { supportAgent } from "../system/ai/agents/supportAgent"
+import { internal } from "../_generated/api"
+import { Id } from "../_generated/dataModel"
 import { noteCustomerWrote } from "../lib/customerStore"
 import { enforceRateLimit } from "../lib/rateLimits"
+import {
+  ensureLinkedConversation,
+  openVoiceConversation,
+} from "../lib/voiceConversations"
 
 const providerValidator = v.union(
   v.literal("openai_realtime"),
@@ -123,83 +125,6 @@ const getValidatedConversation = async (
   return conversation
 }
 
-const ensureEscalatedConversation = async (
-  ctx: MutationCtx,
-  conversation: Doc<"aiVoiceConversations">
-) => {
-  const existingConversation = conversation.linkedConversationId
-    ? await ctx.db.get(conversation.linkedConversationId)
-    : null
-
-  if (existingConversation) {
-    return {
-      conversationId: existingConversation._id,
-      wasCreated: false,
-      previousStatus: existingConversation.status,
-      threadId: existingConversation.threadId,
-    }
-  }
-
-  const { threadId } = await supportAgent.createThread(ctx, {
-    userId: conversation.organizationId,
-  })
-
-  const transcriptMessages = await ctx.db
-    .query("aiVoiceConversationMessages")
-    .withIndex("by_conversation_id", (q) =>
-      q.eq("conversationId", conversation._id)
-    )
-    .collect()
-
-  for (const message of transcriptMessages) {
-    await saveMessage(ctx, components.agent, {
-      threadId,
-      message: {
-        role: message.role,
-        content: message.text,
-      },
-    })
-  }
-
-  const linkedConversationId = await ctx.db.insert("conversations", {
-    contactSessionId: conversation.contactSessionId,
-    status: "escalated",
-    organizationId: conversation.organizationId,
-    threadId,
-    assignedToId: null,
-    assignedToName: null,
-    assignedAt: null,
-    contactLastReadAt: Date.now(),
-    lastCustomerMessageAt: null,
-    lastOperatorMessageAt: null,
-    unreadForContactCount: 0,
-    unreadForOperatorCount: 0,
-    escalatedAt: Date.now(),
-  })
-
-  await ctx.runMutation(
-    (internal as any).system.integrationWebhooks.dispatchEvent,
-    {
-      organizationId: conversation.organizationId,
-      eventType: "conversation.created",
-      payload: {
-        conversationId: linkedConversationId,
-        threadId,
-        contactSessionId: conversation.contactSessionId,
-        status: "escalated",
-        source: "ai_voice",
-      },
-    }
-  )
-
-  return {
-    conversationId: linkedConversationId,
-    wasCreated: true,
-    previousStatus: "unresolved" as const,
-    threadId,
-  }
-}
-
 export const create = mutation({
   args: {
     organizationId: v.string(),
@@ -221,40 +146,7 @@ export const create = mutation({
       contactSessionId: args.contactSessionId,
     })
 
-    const now = Date.now()
-    const existingConversations = await ctx.db
-      .query("aiVoiceConversations")
-      .withIndex("by_contact_session_id", (q) =>
-        q.eq("contactSessionId", args.contactSessionId)
-      )
-      .collect()
-
-    const existingConversation = existingConversations
-      .filter(
-        (conversation) =>
-          conversation.organizationId === args.organizationId &&
-          conversation.provider === args.provider
-      )
-      .sort((a, b) => b.lastActivityAt - a.lastActivityAt)[0]
-
-    if (existingConversation) {
-      await ctx.db.patch(existingConversation._id, {
-        lastActivityAt: now,
-        endedAt: undefined,
-      })
-
-      return existingConversation._id
-    }
-
-    return await ctx.db.insert("aiVoiceConversations", {
-      organizationId: args.organizationId,
-      contactSessionId: args.contactSessionId,
-      provider: args.provider,
-      status: "unresolved",
-      lastActivityAt: now,
-      operatorLastReadAt: now,
-      unreadForOperatorCount: 0,
-    })
+    return await openVoiceConversation(ctx, args)
   },
 })
 
@@ -341,9 +233,10 @@ export const escalateToHuman = mutation({
 
     const now = Date.now()
     const previousVoiceStatus = conversation.status ?? "unresolved"
-    const linkedConversation = await ensureEscalatedConversation(
+    const linkedConversation = await ensureLinkedConversation(
       ctx,
-      conversation
+      conversation,
+      { status: "escalated" }
     )
 
     if (

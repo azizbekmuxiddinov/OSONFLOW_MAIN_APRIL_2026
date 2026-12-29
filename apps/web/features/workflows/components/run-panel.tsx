@@ -18,8 +18,25 @@ import type { Edge, Node } from "reactflow"
 import { useAction, useConvex } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import { readableError } from "../lib/readable-error"
-import { untokenizeVariables } from "../lib/variable-tokens"
-import { isAgentStepType } from "../lib/types"
+import {
+  detectOrderUpdateLanguage,
+  type OrderUpdateLanguage,
+} from "@workspace/backend/lib/orderUpdates"
+import {
+  evaluateConditionPaths,
+  getSetEntries,
+} from "@workspace/backend/lib/workflowEngine"
+import type { StepTurn } from "@workspace/backend/lib/workflowProducts"
+import { usablePhone } from "@workspace/backend/lib/workflowOrder"
+import { shopWords } from "@workspace/backend/lib/workflowShopWords"
+import { readSplitPaths } from "@workspace/backend/lib/workflowSplit"
+import {
+  CUSTOMER_WROTE_PORT,
+  WAIT_OVER_PORT,
+} from "@workspace/backend/lib/workflowWait"
+import { escapeHtml, untokenizeVariables } from "../lib/variable-tokens"
+import { isAgentStepType, NO_MATCH_PORT } from "../lib/types"
+import { waitLength } from "../nodes/ShopStepPreview"
 import { stepLabel } from "../nodes/nodeIcon"
 import { dockMotion, sheetMotion } from "./canvas/surfaces"
 import type { Id } from "@workspace/backend/_generated/dataModel"
@@ -38,7 +55,6 @@ import type {
   CaptureNodeData,
   CardNodeData,
   ChoiceNodeData,
-  ConditionNodeData,
   GenericNodeData,
   ImageNodeData,
   KbSearchNodeData,
@@ -46,9 +62,10 @@ import type {
   NodeData,
   PromptNodeData,
   RuntimeVariables,
-  SetVariableNodeData,
+  ListenNodeData,
   NodeType,
   WaitingMode,
+  WaitNodeData,
 } from "../lib/types"
 
 /** One face of a Card step, or one entry of a Carousel. */
@@ -161,18 +178,30 @@ type RunPanelProps = {
 
 type RunnerIconName = "reset" | "close" | "copy" | "play" | "chevron" | "search"
 
+/** The test run also waits on the clock, which the live chat keeps elsewhere. */
+type RunWaitingMode = WaitingMode | "timer"
+
+type AsyncKind =
+  | "ai"
+  | "api"
+  | "javascript"
+  | "tool"
+  | "component"
+  | "function"
+  | "shop"
+
 type ExecuteState = {
   vars: RuntimeVariables
   bubbles: ChatBubble[]
   trace: TraceEvent[]
   nextButtons: ButtonOption[] | null
   waitingNodeId: string | null
-  waitingMode: WaitingMode | null
+  waitingMode: RunWaitingMode | null
   activeNodeId: string | null
   /** Set when the walk paused on a step the server has to run out of band. */
   asyncNode: {
     nodeId: string
-    kind: "ai" | "api" | "javascript" | "tool" | "component" | "function"
+    kind: AsyncKind
   } | null
   /** Step index inside the paused block; 0 for standalone nodes. */
   pausedStepIndex: number
@@ -400,48 +429,56 @@ const RunnerIcon = ({ name }: { name: RunnerIconName }) => {
   )
 }
 
-/** Mirrors compareNumbers in the published engine. */
-const compareNumbers = (
-  actual: string,
-  expected: string,
-  passes: (a: number, b: number) => boolean
-) => {
-  const left = Number.parseFloat(actual.replace(/[^0-9.eE+-]/g, ""))
-  const right = Number.parseFloat(expected.replace(/[^0-9.eE+-]/g, ""))
+/** The language our own sentences would be in, judged from this test chat. */
+const languageOf = (bubbles: ChatBubble[]): OrderUpdateLanguage => {
+  const linesOf = (kind: ChatBubble["kind"]) =>
+    bubbles
+      .filter((bubble) => bubble.kind === kind)
+      .map((bubble) => stripHtmlPreview(bubble.text))
+      .reverse()
 
-  if (!Number.isFinite(left) || !Number.isFinite(right)) {
-    return false
-  }
-
-  return passes(left, right)
+  return (
+    detectOrderUpdateLanguage(linesOf("user")) ??
+    detectOrderUpdateLanguage(linesOf("assistant")) ??
+    "uz"
+  )
 }
 
-const evaluateCondition = (
-  data: ConditionNodeData,
-  variables: RuntimeVariables
-) => {
-  const left = variables[data.key] ?? ""
-  const expected = data.value ?? ""
-  const hasValue = Boolean(left.trim())
+/** A message from the server as the transcript draws it. */
+const bubbleOf = (message: string, nodeId: string): ChatBubble => {
+  const carousel = /^```osonflow-carousel\n([\s\S]*)\n```$/.exec(message)?.[1]
 
-  switch (data.operator) {
-    case "not_equals":
-      return left !== expected
-    case "contains":
-      return left.toLowerCase().includes(expected.toLowerCase())
-    case "not_contains":
-      return !left.toLowerCase().includes(expected.toLowerCase())
-    case "greater_than":
-      return compareNumbers(left, expected, (a, b) => a > b)
-    case "less_than":
-      return compareNumbers(left, expected, (a, b) => a < b)
-    case "exists":
-      return hasValue
-    case "not_exists":
-      return !hasValue
-    case "equals":
-    default:
-      return left === expected
+  if (!carousel) {
+    return {
+      id: createId("msg"),
+      kind: "assistant",
+      text: escapeHtml(message).replace(/\n/g, "<br>"),
+      nodeId,
+    }
+  }
+
+  const { intro, cards } = JSON.parse(carousel) as {
+    intro: string
+    cards: Array<{
+      title: string
+      description: string
+      imageUrl: string
+      buttons: ButtonOption[]
+    }>
+  }
+
+  return {
+    id: createId("carousel"),
+    nodeId,
+    kind: "carousel",
+    text: intro,
+    cards: cards.map((card) => ({
+      id: card.buttons[0]?.id ?? createId("card"),
+      title: card.title,
+      text: escapeHtml(card.description),
+      imageUrl: card.imageUrl,
+      buttons: card.buttons,
+    })),
   }
 }
 
@@ -614,17 +651,23 @@ const RunPanel = ({
   )
   const [pendingNodeId, setPendingNodeId] = useState<string | null>(null)
   const [pendingStepIndex, setPendingStepIndex] = useState(0)
-  const [waitingMode, setWaitingMode] = useState<WaitingMode | null>(null)
+  const [waitingMode, setWaitingMode] = useState<RunWaitingMode | null>(null)
   const [draftInput, setDraftInput] = useState("")
   const [copied, setCopied] = useState(false)
   // Set while an AI step is generating server-side; keyed so a flow that loops
   // back onto the same AI block still re-triggers the effect.
   const [asyncRun, setAsyncRun] = useState<{
     nodeId: string
-    kind: "ai" | "api" | "javascript" | "tool" | "component" | "function"
+    kind: AsyncKind
     key: number
     stepIndex: number
+    /** An answer to a shop step that is already asking. */
+    answer?: { state: unknown; text: string; buttonId?: string }
   } | null>(null)
+  /** Where a Products or Take an order step is while it waits for an answer. */
+  const [shopState, setShopState] = useState<unknown>(null)
+  // Each run takes a split's next path, so the author gets to see them all.
+  const runCountRef = useRef(-1)
   const asyncRunKeyRef = useRef(0)
   const previewAiStep = useAction(api.private.workflows.previewAiStep)
   const previewAgentTurn = useAction(api.private.workflows.previewAgentTurn)
@@ -791,7 +834,7 @@ const RunPanel = ({
       const nextTrace = [...startTrace]
       let nextButtons: ButtonOption[] | null = null
       let waitingNodeId: string | null = null
-      let nextWaitingMode: WaitingMode | null = null
+      let nextWaitingMode: RunWaitingMode | null = null
       let asyncNode: ExecuteState["asyncNode"] = null
       let activeNodeId: string | null = startId
       let steps = startStep
@@ -952,6 +995,19 @@ const RunPanel = ({
                     : "")
                 : "Nothing was sent. Write something in this step.",
             })
+            if (data.waitForUserInput) {
+              waitingNodeId = node.id
+              nextWaitingMode = "capture"
+              pushTrace(nextTrace, {
+                level: "wait",
+                step: steps,
+                nodeId: node.id,
+                nodeType: stepType,
+                title: "Waiting for a reply",
+              })
+              currentId = null
+              break
+            }
             advance()
             break
           }
@@ -1019,39 +1075,102 @@ const RunPanel = ({
             break
           }
           case "setVariable": {
-            const data = stepData as SetVariableNodeData
-            const key = data.key || "variable"
-            const value = renderTemplate(data.value || "", vars)
-            vars = { ...vars, [key]: value }
-            pushTrace(nextTrace, {
-              level: "info",
-              step: steps,
-              nodeId: node.id,
-              nodeType: stepType,
-              title: `Set ${key}`,
-              detail: value || "(empty)",
-              varsChanged: diffVars(beforeVars, vars),
-            })
+            // Each value may use the ones written just above it.
+            for (const entry of getSetEntries(stepData)) {
+              vars = {
+                ...vars,
+                [entry.key]: renderTemplate(entry.value, vars),
+              }
+              pushTrace(nextTrace, {
+                level: "info",
+                step: steps,
+                nodeId: node.id,
+                nodeType: stepType,
+                title: `Set ${entry.key}`,
+                detail: vars[entry.key] || "(empty)",
+                varsChanged: diffVars(beforeVars, vars),
+              })
+            }
             advance()
             break
           }
           case "condition": {
-            const data = stepData as ConditionNodeData
-            const result = evaluateCondition(data, vars)
-            const handle = result ? "true" : "false"
+            const match = evaluateConditionPaths(stepData, vars)
             pushTrace(nextTrace, {
-              level: "branch",
+              level: match ? "branch" : "warn",
               step: steps,
               nodeId: node.id,
               nodeType: stepType,
-              title: `Branch → ${handle}`,
-              detail: `${data.key || "variable"} ${data.operator} ${
-                data.operator === "exists" || data.operator === "not_exists"
-                  ? ""
-                  : `"${data.value}"`
-              }`.trim(),
+              title: match ? `Branch → ${match.label}` : "No path matched",
+              detail: match
+                ? undefined
+                : "Add an else path to catch runs that match nothing.",
             })
-            advanceVia(handle)
+            if (match) {
+              advanceVia(match.handle)
+            } else {
+              currentId = null
+            }
+            break
+          }
+          case "listen": {
+            const data = stepData as ListenNodeData
+            waitingNodeId = node.id
+            nextWaitingMode = "capture"
+            pushTrace(nextTrace, {
+              level: "wait",
+              step: steps,
+              nodeId: node.id,
+              nodeType: stepType,
+              title: "Listening for a reply",
+              detail: `Stores into {{${data.variableKey || "last_utterance"}}}`,
+            })
+            currentId = null
+            break
+          }
+          case "products":
+          case "order": {
+            asyncNode = { nodeId: node.id, kind: "shop" }
+            activeNodeId = node.id
+            currentId = null
+            break
+          }
+          case "wait": {
+            waitingNodeId = node.id
+            nextWaitingMode = "timer"
+            pushTrace(nextTrace, {
+              level: "wait",
+              step: steps,
+              nodeId: node.id,
+              nodeType: stepType,
+              title: "Waiting",
+              detail: waitLength(stepData as WaitNodeData),
+            })
+            currentId = null
+            break
+          }
+          case "split": {
+            const paths = readSplitPaths(stepData).filter(
+              (path) => path.percent > 0
+            )
+            const path = paths[runCountRef.current % paths.length]
+            pushTrace(nextTrace, {
+              level: path ? "branch" : "warn",
+              step: steps,
+              nodeId: node.id,
+              nodeType: stepType,
+              title: path
+                ? `Branch → ${path.name || path.id}`
+                : "Split has no paths",
+              detail: path
+                ? "Every test run takes the next path, so you can see them all."
+                : undefined,
+            })
+            if (path) {
+              advanceVia(path.id)
+            } else {
+              currentId = null
+            }
             break
           }
           case "buttons": {
@@ -1340,6 +1459,8 @@ const RunPanel = ({
             currentId = null
             break
           }
+          case "integration":
+          case "mcp":
           case "tool": {
             const data = stepData as ToolNodeData
             asyncNode = { nodeId: node.id, kind: "tool" }
@@ -1463,9 +1584,7 @@ const RunPanel = ({
             nextBubbles.push({
               id: createId("msg"),
               kind: "assistant",
-              text: `This workflow reached an unsupported step (${
-                stepType ?? "unknown"
-              }). A human operator will continue from here.`,
+              text: shopWords(languageOf(nextBubbles))("noAnswerYet"),
               nodeId: node.id,
             })
             pushTrace(nextTrace, {
@@ -1522,6 +1641,7 @@ const RunPanel = ({
     setPendingNodeId(result.waitingNodeId)
     setPendingStepIndex(result.pausedStepIndex)
     setWaitingMode(result.waitingMode)
+    setShopState(null)
     setDraftInput("")
     asyncRunKeyRef.current += 1
     setAsyncRun(
@@ -1710,6 +1830,114 @@ const RunPanel = ({
             "Component failed",
             readableError(error, "Could not load component"),
             "I had trouble running a step. A human operator will continue from here."
+          )
+        }
+        return
+      }
+
+      if (asyncRun.kind === "shop") {
+        const { answer } = asyncRun
+        const linesOf = (kind: ChatBubble["kind"]) =>
+          bubbles
+            .filter((bubble) => bubble.kind === kind)
+            .map((bubble) => stripHtmlPreview(bubble.text))
+            .reverse()
+
+        try {
+          const turn = (await convex.query(
+            api.private.workflows.previewShopStep,
+            {
+              type: pausedType ?? "",
+              data: pausedData,
+              variables,
+              wired: (runGraphRef.current?.edges ?? edges)
+                .filter((edge) => edge.source === node.id)
+                .map((edge) => edge.sourceHandle ?? ""),
+              said: linesOf("user"),
+              written: linesOf("assistant"),
+              ...(answer
+                ? {
+                    state: answer.state,
+                    reply: {
+                      text: answer.text,
+                      ...(answer.buttonId ? { buttonId: answer.buttonId } : {}),
+                    },
+                  }
+                : {}),
+            }
+          )) as StepTurn
+
+          if (isStale()) {
+            return
+          }
+
+          const said = bubbles.at(-1)
+          const nextBubbles = [
+            ...(answer && turn.saidInstead && said?.kind === "user"
+              ? [...bubbles.slice(0, -1), { ...said, text: turn.saidInstead }]
+              : bubbles),
+            ...turn.messages.map((message) => bubbleOf(message, node.id)),
+          ]
+          const nextTrace = [...trace]
+          pushTrace(nextTrace, {
+            level: turn.waiting ? "wait" : turn.needsPerson ? "warn" : "branch",
+            nodeId: node.id,
+            nodeType: pausedType,
+            title: turn.waiting
+              ? pausedType === "products"
+                ? "Waiting for a product"
+                : "Taking the order"
+              : turn.needsPerson
+                ? "Handoff to human"
+                : `Branch → ${turn.exit}`,
+            detail: turn.note,
+            varsChanged: diffVars(variables, turn.variables),
+          })
+
+          if (turn.ordered) {
+            pushTrace(nextTrace, {
+              level: "info",
+              nodeId: node.id,
+              nodeType: pausedType,
+              title: "No real order was placed",
+              detail: "In a test run nothing is sold and no stock is taken.",
+            })
+          }
+
+          if (!turn.waiting && !turn.needsPerson) {
+            resume(turn.variables, nextBubbles, nextTrace, turn.exit)
+            return
+          }
+
+          setBubbles(nextBubbles)
+          setTrace(nextTrace)
+          setVariables(turn.variables)
+          setAsyncRun(null)
+          setShopState(turn.waiting?.state ?? null)
+          setPendingButtons(turn.waiting?.buttons ?? null)
+          setPendingNodeId(turn.waiting ? node.id : null)
+          setPendingStepIndex(asyncRun.stepIndex)
+          setWaitingMode(
+            !turn.waiting
+              ? null
+              : turn.waiting.buttons.length > 0
+                ? "buttons"
+                : "capture"
+          )
+          setStatus(turn.waiting ? "waiting" : "ended")
+          onActiveNodeChange?.({
+            activeNodeId: node.id,
+            waitingNodeId: turn.waiting ? node.id : null,
+          })
+        } catch (error) {
+          if (isStale()) {
+            return
+          }
+
+          fail(
+            "The shop did not answer",
+            readableError(error, "Could not read the shop"),
+            shopWords(languageOf(bubbles))("needPerson")
           )
         }
         return
@@ -2172,6 +2400,7 @@ const RunPanel = ({
       return
     }
 
+    runCountRef.current += 1
     applyResult(executeFrom(startNode.id, {}, [], []))
   }, [edges, executeFrom, freezeGraph, nodes, onActiveNodeChange])
 
@@ -2257,6 +2486,7 @@ const RunPanel = ({
     setPendingButtons(null)
     setPendingNodeId(null)
     setWaitingMode(null)
+    setShopState(null)
     setDraftInput("")
     setDockTab("trace")
     clearFrozenGraph()
@@ -2290,11 +2520,69 @@ const RunPanel = ({
     document.body.classList.add("dock-resizing")
   }
 
+  /** Hands an answer back to the shop step that asked for it. */
+  const answerShop = (text: string, buttonId?: string) => {
+    if (!pendingNodeId) return
+    const nextTrace = [...trace]
+    pushTrace(nextTrace, {
+      level: "input",
+      nodeId: pendingNodeId,
+      title: buttonId ? "User selected" : "Captured user text",
+      detail: text,
+    })
+    setBubbles([...bubbles, { id: createId("usr"), kind: "user", text }])
+    setTrace(nextTrace)
+    setPendingButtons(null)
+    setDraftInput("")
+    setStatus("running")
+    asyncRunKeyRef.current += 1
+    setAsyncRun({
+      nodeId: pendingNodeId,
+      kind: "shop",
+      key: asyncRunKeyRef.current,
+      stepIndex: pendingStepIndex,
+      answer: { state: shopState, text, buttonId },
+    })
+  }
+
+  /** A wait ends when its time is up, or the moment the customer writes. */
+  const endWait = (text?: string) => {
+    if (!pendingNodeId) return
+    const nextTrace = [...trace]
+    pushTrace(nextTrace, {
+      level: text ? "input" : "branch",
+      nodeId: pendingNodeId,
+      title: text ? "They wrote first" : "The time has passed",
+      detail: text,
+    })
+    applyResult(
+      executeFrom(
+        text
+          ? (getNextNodeId(pendingNodeId, CUSTOMER_WROTE_PORT) ??
+              getNextNodeId(pendingNodeId, WAIT_OVER_PORT))
+          : getNextNodeId(pendingNodeId, WAIT_OVER_PORT),
+        text
+          ? { ...variables, lastInput: text, lastUserMessage: text }
+          : variables,
+        text
+          ? [...bubbles, { id: createId("usr"), kind: "user", text }]
+          : bubbles,
+        nextTrace,
+        nextTrace.filter((event) => event.level === "step").length
+      )
+    )
+  }
+
   const handleButton = (buttonId: string) => {
     if (!pendingNodeId) return
     const button =
       pendingButtons?.find((entry) => entry.id === buttonId) ?? null
     const label = button?.label ?? buttonId
+
+    if (shopState) {
+      answerShop(label, buttonId)
+      return
+    }
 
     // An agent's quick replies are things the user says, not ports on the
     // node, so they re-enter the same agent turn instead of following an edge.
@@ -2374,25 +2662,67 @@ const RunPanel = ({
   const handleTextSubmit = (event?: FormEvent) => {
     event?.preventDefault()
     if (!pendingNodeId || !draftInput.trim()) return
-    if (
-      waitingMode !== "capture" &&
-      waitingMode !== "choice" &&
-      waitingMode !== "ai_turn"
-    )
-      return
-
     const text = draftInput.trim()
 
-    if (waitingMode === "choice") {
+    if (shopState) {
+      answerShop(text)
+      return
+    }
+
+    if (waitingMode === "timer") {
+      endWait(text)
+      return
+    }
+
+    if (waitingMode === "choice" || waitingMode === "buttons") {
       const match = pendingButtons?.find(
         (button) => button.label.trim().toLowerCase() === text.toLowerCase()
       )
       if (!match) {
+        const asked = pendingStepData(pendingNodeId, pendingStepIndex) as
+          | ButtonsNodeData
+          | undefined
+        const noMatchTarget =
+          waitingMode === "buttons" && asked?.noMatch === true
+            ? getNextNodeId(pendingNodeId, NO_MATCH_PORT)
+            : null
         const withUser: ChatBubble[] = [
           ...bubbles,
           { id: createId("usr"), kind: "user", text },
         ]
         const withTrace = [...trace]
+
+        if (noMatchTarget) {
+          pushTrace(withTrace, {
+            level: "input",
+            nodeId: pendingNodeId,
+            title: "User replied",
+            detail: text,
+          })
+          applyResult(
+            executeFrom(
+              noMatchTarget,
+              { ...variables, lastInput: text, lastUserMessage: text },
+              withUser,
+              withTrace,
+              withTrace.filter((event) => event.level === "step").length
+            )
+          )
+          return
+        }
+
+        withUser.push({
+          id: createId("msg"),
+          kind: "assistant",
+          text: escapeHtml(
+            shopWords(languageOf(withUser))("chooseOneOf", {
+              options: (pendingButtons ?? [])
+                .map((button) => button.label)
+                .join(", "),
+            })
+          ),
+          nodeId: pendingNodeId,
+        })
         pushTrace(withTrace, {
           level: "warn",
           nodeId: pendingNodeId,
@@ -2446,10 +2776,42 @@ const RunPanel = ({
     const data = pendingStepData(pendingNodeId, pendingStepIndex) as
       | CaptureNodeData
       | undefined
-    const key = data?.variableKey || "lastInput"
+    const phone =
+      waitingMode === "capture" && data && "expects" in data && data.expects
+        ? usablePhone(text)
+        : undefined
+
+    if (phone === null) {
+      const nextBubbles: ChatBubble[] = [
+        ...bubbles,
+        { id: createId("usr"), kind: "user", text },
+      ]
+      const nextTrace = [...trace]
+      nextBubbles.push({
+        id: createId("msg"),
+        kind: "assistant",
+        text: escapeHtml(shopWords(languageOf(nextBubbles))("wrongPhone")),
+        nodeId: pendingNodeId,
+      })
+      pushTrace(nextTrace, {
+        level: "warn",
+        nodeId: pendingNodeId,
+        title: "Not a phone number, so it was asked again",
+        detail: text,
+      })
+      setBubbles(nextBubbles)
+      setTrace(nextTrace)
+      setDraftInput("")
+      return
+    }
+
+    // A Message that waits keeps the reply where the live chat keeps it.
+    const key =
+      data?.variableKey ||
+      (data && "waitForUserInput" in data ? "last_utterance" : "lastInput")
     const nextVars: RuntimeVariables = {
       ...variables,
-      [key]: text,
+      [key]: phone ?? text,
       lastInput: text,
       lastUserMessage: text,
     }
@@ -2462,7 +2824,7 @@ const RunPanel = ({
       level: "info",
       nodeId: pendingNodeId,
       title: "Captured user text",
-      detail: `${key} = "${text}"`,
+      detail: `${key} = "${phone ?? text}"`,
       varsChanged: diffVars(variables, nextVars),
     })
 
@@ -2531,14 +2893,19 @@ const RunPanel = ({
     }
   }
 
-  const pendingButtonOwnerType = pendingNodeId
-    ? nodeMap.get(pendingNodeId)?.type
-    : null
-  const showTextInput =
-    status === "waiting" &&
-    (waitingMode === "capture" ||
-      waitingMode === "choice" ||
-      waitingMode === "ai_turn")
+  // Buttons already on a card are not repeated in a row, as in the live chat.
+  const cardButtonIds = new Set(
+    bubbles.flatMap((bubble) =>
+      [
+        ...(bubble.buttons ?? []),
+        ...(bubble.cards ?? []).flatMap((card) => card.buttons ?? []),
+      ].map((button) => button.id)
+    )
+  )
+  const rowButtons = (pendingButtons ?? []).filter(
+    (button) => !cardButtonIds.has(button.id)
+  )
+  const showTextInput = status === "waiting"
   const variableEntries = Object.entries(variables).filter(
     ([key]) => !key.startsWith("__")
   )
@@ -2548,11 +2915,13 @@ const RunPanel = ({
       : status === "waiting"
         ? waitingMode === "capture"
           ? "Waiting for reply"
-          : waitingMode === "choice"
-            ? "Waiting for choice"
-            : waitingMode === "ai_turn"
-              ? "Waiting for you to speak first"
-              : "Waiting for button"
+          : waitingMode === "timer"
+            ? "Waiting for the time to pass"
+            : waitingMode === "choice"
+              ? "Waiting for choice"
+              : waitingMode === "ai_turn"
+                ? "Waiting for you to speak first"
+                : "Waiting for button"
         : status === "ended"
           ? "Ended"
           : asyncRun
@@ -2562,11 +2931,13 @@ const RunPanel = ({
                 ? "Running code"
                 : asyncRun.kind === "tool"
                   ? "Running tool"
-                  : asyncRun.kind === "component"
-                    ? "Entering component"
-                    : asyncRun.kind === "function"
-                      ? "Running function"
-                      : "Generating"
+                  : asyncRun.kind === "shop"
+                    ? "Asking the shop"
+                    : asyncRun.kind === "component"
+                      ? "Entering component"
+                      : asyncRun.kind === "function"
+                        ? "Running function"
+                        : "Generating"
             : "Running"
 
   const stepsRun = trace.filter((event) => event.level === "step").length
@@ -2621,7 +2992,12 @@ const RunPanel = ({
                 key={button.id}
                 type="button"
                 onClick={() => handleButton(button.id)}
-                disabled={status !== "waiting" || pendingNodeId !== ownerNodeId}
+                disabled={
+                  status !== "waiting" ||
+                  !pendingButtons?.length ||
+                  // While ordering, another product can still be chosen.
+                  (pendingNodeId !== ownerNodeId && !shopState)
+                }
               >
                 {button.label}
               </button>
@@ -2661,11 +3037,16 @@ const RunPanel = ({
         <img src={item.text} alt={item.alt || "Workflow image"} />
       </div>
     ) : item.kind === "carousel" ? (
-      <CarouselRow key={item.id}>
-        {(item.cards ?? []).map((card, index) =>
-          renderCard(card, item.nodeId, index)
-        )}
-      </CarouselRow>
+      <Fragment key={item.id}>
+        {item.text ? (
+          <div className="chat-message message">{item.text}</div>
+        ) : null}
+        <CarouselRow>
+          {(item.cards ?? []).map((card, index) =>
+            renderCard(card, item.nodeId, index)
+          )}
+        </CarouselRow>
+      </Fragment>
     ) : (
       renderCard(
         {
@@ -2846,24 +3227,30 @@ const RunPanel = ({
                   </div>
                 )}
 
-                {!isRevealing &&
-                  pendingButtons &&
-                  pendingButtons.length > 0 &&
-                  pendingButtonOwnerType !== "card" &&
-                  pendingButtonOwnerType !== "carousel" && (
-                    <div className="chat-choice-list">
-                      {pendingButtons.map((button) => (
-                        <button
-                          key={button.id}
-                          className="chat-choice"
-                          onClick={() => handleButton(button.id)}
-                          disabled={status !== "waiting"}
-                        >
-                          {button.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                {!isRevealing && rowButtons.length > 0 && (
+                  <div className="chat-choice-list">
+                    {rowButtons.map((button) => (
+                      <button
+                        key={button.id}
+                        className="chat-choice"
+                        onClick={() => handleButton(button.id)}
+                        disabled={status !== "waiting"}
+                      >
+                        {button.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {!isRevealing && waitingMode === "timer" && (
+                  <button
+                    type="button"
+                    className="chat-skip-wait"
+                    onClick={() => endWait()}
+                  >
+                    Skip the wait
+                  </button>
+                )}
 
                 {status === "ended" && !isRevealing && (
                   <div className="chat-ended-divider">
@@ -2881,7 +3268,7 @@ const RunPanel = ({
                   value={draftInput ?? ""}
                   onChange={(event) => setDraftInput(event.target.value)}
                   placeholder={
-                    waitingMode === "capture"
+                    waitingMode === "capture" || waitingMode === "timer"
                       ? "Type a reply…"
                       : "Type a choice or tap a button…"
                   }

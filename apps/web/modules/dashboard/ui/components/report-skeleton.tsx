@@ -28,12 +28,14 @@ const Frame = ({
   label,
   children,
   className,
+  width = "wide",
 }: {
   label: string
   children: React.ReactNode
   className?: string
+  width?: "wide" | "narrow"
 }) => (
-  <ConsolePage width="wide">
+  <ConsolePage width={width}>
     <div
       aria-busy="true"
       className={cn("report flex flex-col gap-4", className)}
@@ -249,20 +251,14 @@ export const AnalyticsSkeleton = () => (
 
 /** Telegram alerts: three figures, then setup, switches and the preview. */
 export const TeamAlertsSkeleton = () => (
-  <Frame label="Loading Telegram alerts">
+  <Frame label="Loading Telegram alerts" width="narrow">
     <SkeletonHero />
-    <SkeletonFigures count={3} />
-    <div className="grid gap-4 lg:grid-cols-3">
-      <SkeletonSection>
-        <SkeletonRows avatar={false} count={3} trailing={0} />
-      </SkeletonSection>
-      <SkeletonSection>
-        <SkeletonRows avatar={false} count={4} />
-      </SkeletonSection>
-      <SkeletonSection>
-        <Skeleton className="h-48 w-full rounded-[10px]" />
-      </SkeletonSection>
-    </div>
+    <SkeletonSection>
+      <SkeletonRows avatar={false} count={3} trailing={0} />
+    </SkeletonSection>
+    <SkeletonSection>
+      <SkeletonRows avatar={false} count={7} />
+    </SkeletonSection>
   </Frame>
 )
 

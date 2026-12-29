@@ -382,5 +382,9 @@ export const isTerminalStepType = (type: string | undefined) =>
   type === "tool" ||
   type === "carousel" ||
   type === "card" ||
+  type === "products" ||
+  type === "order" ||
+  type === "wait" ||
+  type === "split" ||
   type === "end" ||
   type === "callForward"

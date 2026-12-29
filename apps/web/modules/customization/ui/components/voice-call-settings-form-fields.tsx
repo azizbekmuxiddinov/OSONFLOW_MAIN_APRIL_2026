@@ -74,7 +74,7 @@ export const VoiceCallSettingsFormFields = ({
         )}
       />
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3">
         <FormField
           control={form.control}
           name="voiceCallSettings.idleTimeoutSeconds"
@@ -88,7 +88,7 @@ export const VoiceCallSettingsFormFields = ({
                 value={String(field.value ?? 0)}
               >
                 <FormControl>
-                  <SelectTrigger className="mt-2.5 h-9 bg-background">
+                  <SelectTrigger className="mt-2.5 h-9 w-full min-w-0 overflow-hidden bg-background">
                     <SelectValue placeholder="Select idle timeout" />
                   </SelectTrigger>
                 </FormControl>
@@ -121,7 +121,7 @@ export const VoiceCallSettingsFormFields = ({
                 value={String(field.value ?? 0)}
               >
                 <FormControl>
-                  <SelectTrigger className="mt-2.5 h-9 bg-background">
+                  <SelectTrigger className="mt-2.5 h-9 w-full min-w-0 overflow-hidden bg-background">
                     <SelectValue placeholder="Select max duration" />
                   </SelectTrigger>
                 </FormControl>

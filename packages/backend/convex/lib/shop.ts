@@ -234,6 +234,8 @@ export type Quote = {
   /** Set together, only when a promo code was applied. */
   discount?: number
   promoCode?: string
+  /** Cashback the customer pays with, already taken off `total`. */
+  bonusUsed?: number
 }
 
 /**
@@ -393,6 +395,9 @@ export const describeQuote = (quote: Quote) =>
       : [
           `Discount with code ${quote.promoCode}: -${formatSom(quote.discount)}`,
         ]),
+    ...(quote.bonusUsed
+      ? [`Paid with cashback: -${formatSom(quote.bonusUsed)}`]
+      : []),
     `Delivery: ${quote.deliveryFee ? formatSom(quote.deliveryFee) : "free"}`,
     `Total: ${formatSom(quote.total)}`,
   ].join("\n")

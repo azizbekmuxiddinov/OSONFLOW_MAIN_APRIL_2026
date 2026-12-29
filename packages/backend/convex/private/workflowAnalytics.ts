@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values"
 import { query, type QueryCtx } from "../_generated/server"
 import type { Doc, Id } from "../_generated/dataModel"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
+import { countSplit, MAX_COUNTED_CUSTOMERS } from "../lib/workflowSplitStore"
 
 /**
  * How many runs one query reads. Sessions carry their execution trace and
@@ -63,6 +64,11 @@ const getRunOutcome = (session: Doc<"workflowSessions">, now: number): RunOutcom
 
   if (session.status === "ended") {
     return "abandoned"
+  }
+
+  // A Wait step is meant to be quiet, for days if the owner says so.
+  if (session.wait) {
+    return "live"
   }
 
   return now - session.updatedAt > STALE_RUN_MS ? "abandoned" : "live"
@@ -333,5 +339,38 @@ export const getSession = query({
       droppedSteps: Math.max(0, stepCount - tracedSteps),
       trace,
     }
+  },
+})
+
+/** A workflow with more Split steps than this is not one anybody can read. */
+const MAX_SPLITS = 12
+
+/** How many customers took each path of these Split steps, and what they did. */
+export const getSplitStats = query({
+  args: {
+    workflowId: v.id("workflows"),
+    splits: v.array(v.object({ id: v.string(), since: v.number() })),
+  },
+  handler: async (ctx, args) => {
+    const { orgId } = await requireOrganizationIdentity(ctx)
+    await assertWorkflowAccess(ctx, args.workflowId, orgId)
+
+    return await Promise.all(
+      args.splits.slice(0, MAX_SPLITS).map(async ({ id, since }) => {
+        const paths = await countSplit(ctx, {
+          workflowId: args.workflowId,
+          splitId: id,
+          since,
+        })
+        const taken = paths.reduce((sum, path) => sum + path.taken, 0)
+
+        return {
+          splitId: id,
+          paths,
+          /** Older customers exist beyond the ones counted. */
+          isCapped: taken >= MAX_COUNTED_CUSTOMERS,
+        }
+      })
+    )
   },
 })

@@ -14,6 +14,14 @@ import {
   takePromoUse,
 } from "../lib/promoStore"
 import { syncOrderCustomer } from "../lib/customerStore"
+import { applyBonus } from "../lib/loyalty"
+import {
+  bonusEarnedBy,
+  bonusOfContact,
+  bonusOnQuote,
+  promiseBonus,
+  type QuoteBonus,
+} from "../lib/loyaltyStore"
 import { afterOrderPlaced } from "../lib/orderHooks"
 import { checkRateLimit } from "../lib/rateLimits"
 import {
@@ -33,6 +41,7 @@ import {
   moveStock,
 } from "../lib/shopStore"
 import { scheduleTeamAlert } from "../lib/teamAlertHooks"
+import { forgetOrderTalk, getOrderTalk } from "./loyalty"
 
 /**
  * The shop as the assistant sees it: whether there is one, what is on the
@@ -127,8 +136,18 @@ export const getChatContext = internalQuery({
         ? await listContactOrders(ctx, conversation.contactSessionId, 3)
         : []
 
+    const bonus = conversation
+      ? await bonusOfContact(ctx, {
+          organizationId: args.organizationId,
+          contactSessionId: conversation.contactSessionId,
+        })
+      : null
+
     return {
       settings,
+      ...(bonus
+        ? { cashback: { percent: bonus.percent, hasBalance: bonus.balance > 0 } }
+        : {}),
       productCount: products.length,
       promoKeys: args.threadId
         ? await listLivePromoKeys(ctx, args.organizationId)
@@ -197,18 +216,74 @@ export const orderFields = {
   items: v.array(lineValidator),
 }
 
-/** Prices an order without placing it. */
+/** A product the shop likes to suggest next to what is being ordered. */
+export type Suggestion = {
+  productId: Doc<"products">["_id"]
+  name: string
+  price: number
+}
+
+/**
+ * One product the owner paired with something in this order, on sale and not
+ * in it yet. Nothing once one has been suggested for this order. A shop
+ * without pairs costs no read at all.
+ */
+export const suggestionFor = async (
+  ctx: QueryCtx | MutationCtx,
+  products: Doc<"products">[],
+  lines: Quote["lines"],
+  conversationId: Doc<"conversations">["_id"] | undefined
+): Promise<Suggestion | undefined> => {
+  const byId = new Map(products.map((product) => [product._id, product]))
+  const inOrder = new Set(lines.map((line) => line.productId))
+  const pair = lines
+    .flatMap(
+      (line) => byId.get(line.productId as Doc<"products">["_id"])?.goesWith ?? []
+    )
+    .map((id) => byId.get(id))
+    .find(
+      (product) =>
+        product && !inOrder.has(product._id) && isAvailable(product)
+    )
+
+  if (
+    !pair ||
+    (conversationId &&
+      (await getOrderTalk(ctx, conversationId))?.suggestedProductId)
+  ) {
+    return undefined
+  }
+
+  return { productId: pair._id, name: pair.name, price: pair.price }
+}
+
+/**
+ * Prices an order without placing it. With `phone` it also says what cashback
+ * this contact can use, and with `useBonus` takes it off; see the top of
+ * system/loyalty.ts.
+ */
 export const quote = internalQuery({
-  args: { ...orderFields, threadId: v.optional(v.string()) },
+  args: {
+    ...orderFields,
+    threadId: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    useBonus: v.optional(v.boolean()),
+  },
   handler: async (
     ctx,
     args
   ): Promise<
-    | { quote: Quote; shown: Doc<"conversations">["promoQuote"] | null }
+    | {
+        quote: Quote
+        shown: Doc<"conversations">["promoQuote"] | null
+        suggestion?: Suggestion
+        bonus?: QuoteBonus
+      }
     | { problems: string[] }
   > => {
+    const products = await activeProducts(ctx, args.organizationId)
     const priced = quoteOrder(
-      await activeProducts(ctx, args.organizationId),
+      products,
       args.items,
       await getShopSettings(ctx, args.organizationId)
     )
@@ -217,16 +292,35 @@ export const quote = internalQuery({
       return priced
     }
 
-    const conversation = args.threadId
+    const found = args.threadId
       ? await conversationOf(ctx, args.threadId)
       : null
+    const conversation =
+      found?.organizationId === args.organizationId ? found : null
+    const suggestion = await suggestionFor(
+      ctx,
+      products,
+      priced.quote.lines,
+      conversation?._id
+    )
+    const bonus =
+      conversation && args.phone
+        ? await bonusOnQuote(ctx, {
+            organizationId: args.organizationId,
+            contactSessionId: conversation.contactSessionId,
+            phone: args.phone,
+            quote: priced.quote,
+          })
+        : null
 
     return {
-      quote: priced.quote,
-      shown:
-        conversation?.organizationId === args.organizationId
-          ? (conversation.promoQuote ?? null)
-          : null,
+      quote:
+        args.useBonus && bonus
+          ? applyBonus(priced.quote, bonus.canUse)
+          : priced.quote,
+      shown: conversation?.promoQuote ?? null,
+      ...(suggestion ? { suggestion } : {}),
+      ...(bonus ? { bonus } : {}),
     }
   },
 })
@@ -275,6 +369,8 @@ export const placeOrder = internalMutation({
     address: v.string(),
     note: v.optional(v.string()),
     promoCode: v.optional(v.string()),
+    /** The customer agreed to pay with their cashback. */
+    useBonus: v.optional(v.boolean()),
     /** Unset: the customer ordered in a chat with the assistant. */
     source: v.optional(orderSourceValidator),
   },
@@ -282,7 +378,14 @@ export const placeOrder = internalMutation({
     ctx,
     args
   ): Promise<
-    | { status: "placed" | "duplicate"; number: number; total: number }
+    | {
+        status: "placed" | "duplicate"
+        number: number
+        total: number
+        bonusUsed?: number
+        /** What will be added to the customer's balance once delivered. */
+        bonusToEarn?: number
+      }
     | { status: "changed"; quote: Quote; codeProblem?: string }
     | { status: "refused"; problems: string[] }
   > => {
@@ -361,7 +464,17 @@ export const placeOrder = internalMutation({
       }
     }
 
-    const agreed = applied?.quote ?? priced.quote
+    const discounted = applied?.quote ?? priced.quote
+    // So is the cashback: another order may have spent it a moment ago.
+    const bonus = args.useBonus
+      ? await bonusOnQuote(ctx, {
+          organizationId: args.organizationId,
+          contactSessionId: conversation.contactSessionId,
+          phone: args.phone,
+          quote: discounted,
+        })
+      : null
+    const agreed = applyBonus(discounted, bonus?.canUse ?? 0)
 
     if (agreed.total !== args.agreedTotal) {
       return { status: "changed", quote: agreed }
@@ -406,6 +519,7 @@ export const placeOrder = internalMutation({
             discount: agreed.discount,
           }
         : {}),
+      ...(agreed.bonusUsed ? { bonusUsed: agreed.bonusUsed } : {}),
       deliveryFee: agreed.deliveryFee,
       total: agreed.total,
       customerName: args.customerName,
@@ -428,6 +542,7 @@ export const placeOrder = internalMutation({
       await ctx.db.patch(conversation._id, { promoQuote: undefined })
     }
 
+    await forgetOrderTalk(ctx, conversation._id)
     await syncOrderCustomer(ctx, orderId)
     await afterOrderPlaced(ctx, orderId)
     await scheduleTeamAlert(ctx, args.organizationId, {
@@ -435,7 +550,17 @@ export const placeOrder = internalMutation({
       orderId,
     })
 
-    return { status: "placed", number, total: agreed.total }
+    const order = (await ctx.db.get(orderId))!
+    const promise = await promiseBonus(ctx, order)
+    const bonusToEarn = promise ? bonusEarnedBy(order, promise.percent) : 0
+
+    return {
+      status: "placed",
+      number,
+      total: agreed.total,
+      ...(order.bonusUsed ? { bonusUsed: order.bonusUsed } : {}),
+      ...(bonusToEarn ? { bonusToEarn } : {}),
+    }
   },
 })
 

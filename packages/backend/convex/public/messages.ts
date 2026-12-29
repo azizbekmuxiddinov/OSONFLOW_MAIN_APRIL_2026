@@ -21,6 +21,13 @@ import {
 } from "@convex-dev/agent"
 import { search } from "../system/ai/tools/search"
 import {
+  RESTOCK_TOOL_NAMES,
+  buildRestockGuidance,
+  buildRestockTools,
+  loadCanWait,
+  restockFingerprint,
+} from "../system/ai/tools/autopilotTools"
+import {
   BOOKING_TOOL_NAMES,
   bookingFingerprint,
   buildBookingGuidance,
@@ -595,6 +602,7 @@ const runVisitorMessageTurn = async (
         enabledToolIds,
       })
     : null
+  const canWait = await loadCanWait(ctx, conversation.organizationId, shop)
   // So is one with a booking, for the same reason.
   const booking = shouldTriggerAgent
     ? await loadBookingChatContext(ctx, {
@@ -612,11 +620,13 @@ const runVisitorMessageTurn = async (
   const liveToolNames = [
     ...getLiveChatToolNames(activeTools),
     ...SHOP_TOOL_NAMES,
+    ...RESTOCK_TOOL_NAMES,
     ...BOOKING_TOOL_NAMES,
   ]
   const toolsFingerprint =
     buildChatToolsFingerprint(activeTools) +
     shopFingerprint(shop) +
+    restockFingerprint(canWait) +
     bookingFingerprint(booking)
 
   // With attachments the visitor's message is written here rather than by the
@@ -725,6 +735,7 @@ const runVisitorMessageTurn = async (
       const toolAwareSystemPrompt = [
         buildToolAwareSystemPrompt(systemPrompt, activeTools),
         shop ? buildShopGuidance(shop, Date.now()) : null,
+        canWait ? buildRestockGuidance() : null,
         booking ? buildBookingGuidance(booking, Date.now()) : null,
         answerInLanguage(promptText),
       ]
@@ -771,6 +782,7 @@ const runVisitorMessageTurn = async (
           tools: {
             ...chatTools,
             ...(shop ? buildShopTools(conversation.organizationId, shop) : {}),
+            ...(canWait ? buildRestockTools(conversation.organizationId) : {}),
             ...(booking
               ? buildBookingTools(conversation.organizationId, booking)
               : {}),

@@ -64,6 +64,20 @@ const rateLimits = {
     capacity: 120,
     shards: 4,
   },
+  // Looking things up and tapping during a call; a fast shopper taps a lot.
+  voiceShopBySession: {
+    kind: "token bucket",
+    rate: 60,
+    period: MINUTE,
+    capacity: 20,
+  },
+  voiceShopByOrg: {
+    kind: "token bucket",
+    rate: 600,
+    period: MINUTE,
+    capacity: 120,
+    shards: 4,
+  },
   widgetImageUploadByUser: {
     kind: "fixed window",
     rate: 40,
@@ -79,6 +93,37 @@ const rateLimits = {
   shopOrderByContact: {
     kind: "fixed window",
     rate: 8,
+    period: HOUR,
+  },
+  // The shop page prices a cart as it changes, so there is room to tap about.
+  shopCartByBuyer: {
+    kind: "token bucket",
+    rate: 40,
+    period: MINUTE,
+    capacity: 30,
+  },
+  shopCartByOrg: {
+    kind: "token bucket",
+    rate: 1200,
+    period: MINUTE,
+    capacity: 300,
+    shards: 4,
+  },
+  // Nobody proves who they are on the shop page, so made-up orders are bounded
+  // three ways: the browser, the phone number, and the shop as a whole.
+  shopOrderByBuyer: {
+    kind: "fixed window",
+    rate: 6,
+    period: HOUR,
+  },
+  shopOrderByPhone: {
+    kind: "fixed window",
+    rate: 5,
+    period: HOUR,
+  },
+  shopOrderByShop: {
+    kind: "fixed window",
+    rate: 90,
     period: HOUR,
   },
   // Room to change your mind and write a comment, not to hammer it.
@@ -166,6 +211,22 @@ const rateLimits = {
     capacity: 80,
     shards: 4,
   },
+  // Instagram stops an account at 750 of these an hour. What does not fit now is
+  // sent later the same day; past the reserve the comment is left alone.
+  commentReplyByAccount: {
+    kind: "token bucket",
+    rate: 500,
+    period: HOUR,
+    capacity: 100,
+    maxReserved: 3000,
+  },
+  // Each photo costs the owner a little: enough for a whole catalogue in a few
+  // days, not for a script left running.
+  productPhotoReadByOrg: {
+    kind: "fixed window",
+    rate: 100,
+    period: 24 * HOUR,
+  },
   whatsappMessageBySender: {
     kind: "token bucket",
     rate: 20,
@@ -236,6 +297,30 @@ const rateLimits = {
     rate: 30,
     period: MINUTE,
     capacity: 10,
+  },
+  // An offer is noted once or twice per visit. Past the limit it is simply not
+  // counted, so the numbers can run low but never high.
+  siteOfferNoteByVisitor: {
+    kind: "fixed window",
+    rate: 10,
+    period: HOUR,
+  },
+  siteOfferNoteByOrg: {
+    kind: "token bucket",
+    rate: 600,
+    period: MINUTE,
+    capacity: 200,
+    shards: 4,
+  },
+  siteOfferSpinByVisitor: {
+    kind: "fixed window",
+    rate: 10,
+    period: HOUR,
+  },
+  siteOfferSpinByOrg: {
+    kind: "fixed window",
+    rate: 200,
+    period: HOUR,
   },
   learnedAnswerApproveByUser: {
     kind: "fixed window",

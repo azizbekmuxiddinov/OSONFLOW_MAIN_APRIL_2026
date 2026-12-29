@@ -5,16 +5,34 @@ import { VoiceOrb } from "@workspace/ui/components/voice-orb"
 import { useOpenAIRealtime } from "@/modules/widget/hooks/use-openai-realtime"
 import { useGeminiLive } from "@/modules/widget/hooks/use-gemini-live"
 import { useAtomValue } from "jotai"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import {
   activeVoiceProviderAtom,
   type WidgetMode,
 } from "../../atoms/widget-atoms"
+import { formatShopPrice } from "@workspace/ui/lib/shop-window"
 import { cn } from "@workspace/ui/lib/utils"
 import type { VoiceSound } from "@workspace/ui/lib/voice-orb"
 import type { VoiceEar } from "../../lib/voice-ear"
 import { useOpenHome } from "../../hooks/use-open-home"
+import { useShopCopy } from "../../hooks/use-shop"
+import type { VoiceShop } from "../../hooks/use-voice-shop"
 import { useWidgetTheme, useWidgetWords } from "../../hooks/use-widget-words"
+import {
+  VoiceBasket,
+  VoiceCheckout,
+  VoiceOrderPlaced,
+} from "../components/voice-order"
+import { VoiceRecap } from "../components/voice-recap"
+import { VoiceShelf } from "../components/voice-shelf"
 
 type TranscriptMessage =
   | {
@@ -36,6 +54,7 @@ type VoiceCallUIProps = {
   isConnecting: boolean
   isSpeaking: boolean
   mode: WidgetMode
+  shop: VoiceShop
   transcript: TranscriptMessage[]
   startCall: () => void
   endCall: () => void
@@ -115,30 +134,76 @@ const useCallSound = (ears: CallEars, isConnected: boolean) => {
   return { isHeard, sound }
 }
 
+/**
+ * Slides the ball from where it was to where it now stands. Only a transform
+ * moves, so the picture is laid out and drawn at its new size once.
+ */
+const useOrbMove = (isSmall: boolean) => {
+  const ref = useRef<HTMLButtonElement>(null)
+  const lastRef = useRef<{ box: DOMRect; isSmall: boolean } | null>(null)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const box = element.getBoundingClientRect()
+    const last = lastRef.current
+    lastRef.current = { box, isSmall }
+
+    if (
+      !last ||
+      last.isSmall === isSmall ||
+      !box.width ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return
+    }
+
+    const x = last.box.left + last.box.width / 2 - (box.left + box.width / 2)
+    const y = last.box.top + last.box.height / 2 - (box.top + box.height / 2)
+    element.animate(
+      [
+        {
+          transform: `translate(${x}px, ${y}px) scale(${last.box.width / box.width})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    )
+  })
+
+  return ref
+}
+
 const CallOrb = ({
   disabled,
   isActive,
+  isSmall,
   sound,
   onClick,
 }: {
   disabled: boolean
   isActive: boolean
+  /** Out of the way of the products, still the one who is talking. */
+  isSmall: boolean
   sound: () => VoiceSound
   onClick: () => void
 }) => {
   const { words } = useWidgetWords()
   const theme = useWidgetTheme()
+  const ref = useOrbMove(isSmall)
 
   return (
     <button
       aria-label={isActive ? words.callActive : words.startCall}
       className={cn(
-        "relative flex size-[min(56vw,220px)] shrink-0 items-center justify-center rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:ring-4 focus-visible:ring-zinc-950/20",
+        "relative flex shrink-0 items-center justify-center rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none focus-visible:ring-4 focus-visible:ring-zinc-950/20",
+        isSmall ? "pointer-events-auto size-[84px]" : "size-[min(56vw,220px)]",
         !isActive && "hover:scale-[1.02] active:scale-[0.98]",
         disabled && "cursor-wait"
       )}
       disabled={disabled || isActive}
       onClick={onClick}
+      ref={ref}
       type="button"
     >
       <VoiceOrb
@@ -148,7 +213,12 @@ const CallOrb = ({
         sound={sound}
       />
       {!isActive ? (
-        <span className="relative flex size-14 items-center justify-center rounded-full bg-white text-zinc-950">
+        <span
+          className={cn(
+            "relative flex items-center justify-center rounded-full bg-white text-zinc-950",
+            isSmall ? "size-10" : "size-14"
+          )}
+        >
           <VoiceCallIcon className="size-5" />
         </span>
       ) : null}
@@ -352,6 +422,7 @@ const VoiceCallUI = ({
   isConnecting,
   isSpeaking,
   mode,
+  shop,
   transcript,
   startCall,
   endCall,
@@ -361,6 +432,17 @@ const VoiceCallUI = ({
   const [view, setView] = useState<"talk" | "transcript">("talk")
   const isActive = isConnected || isConnecting
   const { isHeard, sound } = useCallSound(ears, isConnected)
+  const { copy, language } = useShopCopy()
+  const formId = useId()
+  const [isSending, setIsSending] = useState(false)
+  const shopView = shop.view
+  const isShopping = Boolean(
+    shopView &&
+    (shopView.seen.length > 0 || shopView.lines.length > 0 || shopView.order)
+  )
+  // Cut off while typing an address, they can still finish and order.
+  const isCheckout = isShopping && shop.isFormOpen
+  const isRecap = isShopping && !isActive && !isCheckout
   const canShowTranscript = isActive || transcript.length > 0
   const statusLabel = isConnecting
     ? words.connecting
@@ -368,12 +450,13 @@ const VoiceCallUI = ({
       ? words.speaking
       : isConnected
         ? words.listening
-        : null
+        : isShopping
+          ? words.callAgain
+          : null
   const description = useMemo(() => {
-    if (isConnected) return null
-    if (isConnecting) return null
+    if (isConnected || isConnecting || isShopping) return null
     return words.talkTo(assistantName)
-  }, [assistantName, isConnected, isConnecting, words])
+  }, [assistantName, isConnected, isConnecting, isShopping, words])
 
   const closeVoice = () => {
     if (isActive) {
@@ -405,9 +488,11 @@ const VoiceCallUI = ({
             ) : null}
           </div>
 
-          <div className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-500 shadow-sm">
-            {words.voiceOnly}
-          </div>
+          {isShopping && view === "talk" ? null : (
+            <div className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-500 shadow-sm">
+              {isShopping && isActive ? words.callActive : words.voiceOnly}
+            </div>
+          )}
 
           <Button
             aria-label={mode === "voice" ? words.close : words.back}
@@ -428,15 +513,29 @@ const VoiceCallUI = ({
         {view === "transcript" ? (
           <TranscriptView transcript={transcript} />
         ) : (
-          <section className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center">
+          <section
+            className={cn(
+              "flex flex-col items-center px-6 text-center",
+              isShopping
+                ? // Up between the two buttons, where the label was.
+                  "pointer-events-none -mt-12 shrink-0 pb-3"
+                : "min-h-0 flex-1 justify-center"
+            )}
+          >
             <CallOrb
               disabled={isConnecting}
               isActive={isActive}
+              isSmall={isShopping}
               onClick={startCall}
               sound={sound}
             />
             {statusLabel ? (
-              <p className="mt-7 text-[15px] font-medium text-zinc-700">
+              <p
+                className={cn(
+                  "font-medium text-zinc-700",
+                  isShopping ? "mt-2.5 text-[13px]" : "mt-7 text-[15px]"
+                )}
+              >
                 {statusLabel}
               </p>
             ) : null}
@@ -458,19 +557,84 @@ const VoiceCallUI = ({
           </section>
         )}
 
-        <div className="flex shrink-0 items-center justify-end px-6 pt-2 pb-6">
-          {isActive ? (
-            <Button
-              aria-label={words.endCall}
-              className="size-14 -translate-x-1.5 translate-y-1 rounded-full bg-zinc-950 text-white shadow-[0_18px_32px_-20px_rgba(15,23,42,0.75)] hover:bg-zinc-800 hover:text-white"
-              onClick={endCall}
-              size="icon"
-              type="button"
-            >
-              <VoiceEndCallIcon className="size-5" />
-            </Button>
-          ) : null}
-        </div>
+        {view === "talk" && isShopping && shopView ? (
+          isCheckout ? (
+            <VoiceCheckout
+              formId={formId}
+              onSending={setIsSending}
+              shop={shop}
+              view={shopView}
+            />
+          ) : isRecap ? (
+            <VoiceRecap shop={shop} view={shopView} />
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <VoiceShelf products={shopView.shelf} shop={shop} />
+              {shopView.lines.length > 0 ? (
+                <div className="shrink-0 px-4">
+                  <VoiceBasket view={shopView} />
+                </div>
+              ) : shopView.order ? (
+                <div className="shrink-0 px-4">
+                  <VoiceOrderPlaced order={shopView.order} />
+                </div>
+              ) : null}
+            </div>
+          )
+        ) : null}
+
+        {isActive || isCheckout ? (
+          <div
+            className={cn(
+              "flex shrink-0 items-center justify-end gap-3 pt-2 pb-6",
+              // In line with what stands above it.
+              isShopping ? (isCheckout ? "px-5" : "px-4") : "px-6"
+            )}
+          >
+            {isCheckout && view === "talk" ? (
+              <Button
+                className="h-14 min-w-0 flex-1 rounded-full px-4 text-center text-[15px] leading-tight font-semibold whitespace-normal tabular-nums"
+                disabled={
+                  isSending || shop.isSettling || shopView?.total == null
+                }
+                form={formId}
+                key="place"
+                type="submit"
+              >
+                {isSending
+                  ? words.sending
+                  : shopView?.total == null
+                    ? copy.order
+                    : words.orderFor(formatShopPrice(shopView.total, language))}
+              </Button>
+            ) : isActive && shopView?.lines.length && view === "talk" ? (
+              <Button
+                className="h-14 min-w-0 flex-1 rounded-full text-[15px] font-semibold"
+                key="open"
+                onClick={shop.openForm}
+                type="button"
+              >
+                {copy.order}
+              </Button>
+            ) : null}
+            {isActive ? (
+              <Button
+                aria-label={words.endCall}
+                className={cn(
+                  "size-14 shrink-0 rounded-full bg-zinc-950 text-white shadow-[0_18px_32px_-20px_rgba(15,23,42,0.75)] hover:bg-zinc-800 hover:text-white",
+                  !isShopping && "-translate-x-1.5 translate-y-1"
+                )}
+                onClick={endCall}
+                size="icon"
+                type="button"
+              >
+                <VoiceEndCallIcon className="size-5" />
+              </Button>
+            ) : null}
+          </div>
+        ) : isShopping ? null : (
+          <div className="h-8 shrink-0" />
+        )}
       </div>
     </div>
   )
@@ -492,6 +656,7 @@ const OpenAIRealtimeVoice = ({
     error,
     transcript,
     ears,
+    shop,
   } = useOpenAIRealtime()
 
   return (
@@ -503,6 +668,7 @@ const OpenAIRealtimeVoice = ({
       isConnecting={isConnecting}
       isSpeaking={isSpeaking}
       mode={mode}
+      shop={shop}
       transcript={transcript}
       startCall={startCall}
       endCall={endCall}
@@ -526,6 +692,7 @@ const GeminiLiveVoice = ({
     error,
     transcript,
     ears,
+    shop,
   } = useGeminiLive()
 
   return (
@@ -537,6 +704,7 @@ const GeminiLiveVoice = ({
       isConnecting={isConnecting}
       isSpeaking={isSpeaking}
       mode={mode}
+      shop={shop}
       transcript={transcript}
       startCall={startCall}
       endCall={endCall}

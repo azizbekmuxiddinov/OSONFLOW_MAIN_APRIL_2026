@@ -9,8 +9,6 @@ import {
   CheckIcon,
   Loader2Icon,
   MegaphoneIcon,
-  PercentIcon,
-  ReplyIcon,
   SaveIcon,
   SendIcon,
   SparklesIcon,
@@ -48,11 +46,9 @@ import {
   Pill,
 } from "@/modules/dashboard/ui/components/console"
 import {
-  FigureStrip,
   PageBar,
   ReportQuiet,
   ReportSection,
-  StripFigure,
 } from "@/modules/dashboard/ui/components/report"
 import { SkeletonRows } from "@/modules/dashboard/ui/components/report-skeleton"
 import "@/modules/dashboard/ui/styles/report.css"
@@ -204,7 +200,7 @@ const FollowUpSettingsForm = ({ settings }: { settings: Settings }) => {
 
         <div className="flex flex-col gap-2">
           <p className="console-label">What to send</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
             <ChoiceCard
               active={draft.mode === "ai"}
               description="One short message in the customer's own language, written from the conversation. It never invents prices or offers."
@@ -631,17 +627,9 @@ const BroadcastHistory = () => {
 export const FollowUpsView = () => {
   const settings = useQuery(api.private.followUps.getSettings)
   const overview = useQuery(api.private.followUps.getOverview)
-  const broadcasts = useQuery(api.private.broadcasts.list)
-  const replyRate =
-    overview && overview.sent
-      ? `${Math.round((overview.replied / overview.sent) * 100)}%`
-      : "—"
-
-  const hasSentAnything =
-    (overview?.sent ?? 0) > 0 || (broadcasts?.length ?? 0) > 0
 
   return (
-    <ConsolePage width="wide">
+    <ConsolePage width="narrow">
       <div className="report flex flex-col gap-4">
         <PageBar
           hint="Check in automatically with customers who went quiet, and message everyone who wrote to you at once."
@@ -655,82 +643,46 @@ export const FollowUpsView = () => {
           title="Follow-ups & broadcasts"
         />
 
-        {/* Figures only once something has gone out: a row of zeros says nothing. */}
-        {hasSentAnything ? (
-          <FigureStrip className="md:grid-cols-4">
-            <StripFigure
-              icon={SendIcon}
-              label="Follow-ups sent"
-              note="In the last 30 days"
-              tone="info"
-              value={overview ? overview.sent : "—"}
+        <ReportSection
+          lede="One friendly check-in, sent by your assistant, when a customer stops replying."
+          title="Automatic follow-ups"
+        >
+          {settings === undefined ? (
+            <SkeletonRows avatar={false} count={3} />
+          ) : (
+            // Keyed on the saved values, so a save (here or in another tab)
+            // starts the form again from what is actually stored.
+            <FollowUpSettingsForm
+              key={JSON.stringify(settings)}
+              settings={settings}
             />
-            <StripFigure
-              icon={ReplyIcon}
-              label="Customers who replied"
-              note="Wrote back after a follow-up"
-              tone="positive"
-              value={overview ? overview.replied : "—"}
-            />
-            <StripFigure
-              icon={PercentIcon}
-              label="Reply rate"
-              note="Share of follow-ups that brought the customer back"
-              tone="accent"
-              value={replyRate}
-            />
-            <StripFigure
-              icon={MegaphoneIcon}
-              label="Broadcasts sent"
-              note="Most recent 20"
-              tone="warning"
-              value={broadcasts ? broadcasts.length : "—"}
-            />
-          </FigureStrip>
-        ) : null}
+          )}
+        </ReportSection>
 
-        <div className="grid items-start gap-4 xl:grid-cols-2">
-          <div className="flex min-w-0 flex-col gap-4">
-            <ReportSection
-              lede="One friendly check-in, sent by your assistant, when a customer stops replying."
-              title="Automatic follow-ups"
-            >
-              {settings === undefined ? (
-                <SkeletonRows avatar={false} count={3} />
-              ) : (
-                // Keyed on the saved values, so a save (here or in another tab)
-                // starts the form again from what is actually stored.
-                <FollowUpSettingsForm
-                  key={JSON.stringify(settings)}
-                  settings={settings}
-                />
-              )}
-            </ReportSection>
+        <ReportSection
+          lede={
+            overview?.sent
+              ? `${overview.sent} sent in the last 30 days, ${overview.replied} wrote back.`
+              : "What your assistant sent, and who came back."
+          }
+          title="Latest follow-ups"
+        >
+          <RecentFollowUps />
+        </ReportSection>
 
-            <ReportSection
-              lede="What your assistant sent, and who came back."
-              title="Latest follow-ups"
-            >
-              <RecentFollowUps />
-            </ReportSection>
-          </div>
+        <ReportSection
+          lede="A new offer, holiday hours, a product back in stock: one message to everyone who wrote to you."
+          title="New broadcast"
+        >
+          <BroadcastComposer />
+        </ReportSection>
 
-          <div className="flex min-w-0 flex-col gap-4">
-            <ReportSection
-              lede="A new offer, holiday hours, a product back in stock: one message to everyone who wrote to you."
-              title="New broadcast"
-            >
-              <BroadcastComposer />
-            </ReportSection>
-
-            <ReportSection
-              lede="Delivery progress for your latest broadcasts."
-              title="Sent broadcasts"
-            >
-              <BroadcastHistory />
-            </ReportSection>
-          </div>
-        </div>
+        <ReportSection
+          lede="Delivery progress for your latest broadcasts."
+          title="Sent broadcasts"
+        >
+          <BroadcastHistory />
+        </ReportSection>
       </div>
     </ConsolePage>
   )

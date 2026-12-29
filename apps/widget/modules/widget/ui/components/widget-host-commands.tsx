@@ -8,6 +8,7 @@ import {
   screenAtom,
   widgetSettingsAtom,
 } from "@/modules/widget/atoms/widget-atoms"
+import { useSiteOffers } from "../../hooks/use-site-offers"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 
 /**
@@ -30,6 +31,8 @@ export const WidgetHostCommands = () => {
   const pendingReplyRef = useRef<string | null>(null)
   const [replyRequest, setReplyRequest] = useState(0)
   const startConversationRef = useRef(startConversation)
+
+  useSiteOffers()
 
   useEffect(() => {
     startConversationRef.current = startConversation

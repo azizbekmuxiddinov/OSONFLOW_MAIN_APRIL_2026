@@ -118,6 +118,34 @@ export type WidgetWords = {
   showTranscript: string
   hideTranscript: string
   transcriptEmpty: string
+  /* shopping during a call */
+  addToBasket: string
+  inBasket: string
+  basket: string
+  delivery: string
+  free: string
+  total: string
+  moreLines: (count: number) => string
+  oneLess: (product: string) => string
+  oneMore: (product: string) => string
+  takeOut: string
+  phone: string
+  address: string
+  addressExample: string
+  heard: (text: string) => string
+  useHeard: string
+  orderFor: (price: string) => string
+  badPhone: string
+  badAddress: string
+  priceChanged: (price: string) => string
+  orderRefused: string
+  orderPlaced: (number: number) => string
+  callEnded: string
+  callAgain: string
+  notFinished: string
+  continueInChat: string
+  orderHere: string
+  seenProducts: string
 }
 
 export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
@@ -211,6 +239,34 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
     showTranscript: "Show transcript",
     hideTranscript: "Back to the call",
     transcriptEmpty: "What you both say will appear here.",
+    addToBasket: "Add",
+    inBasket: "Added",
+    basket: "Basket",
+    delivery: "Delivery",
+    free: "free",
+    total: "Total",
+    moreLines: (count) => `${count} more`,
+    oneLess: (product) => `One less: ${product}`,
+    oneMore: (product) => `One more: ${product}`,
+    takeOut: "Take out",
+    phone: "Phone",
+    address: "Delivery address",
+    addressExample: "District, street, house",
+    heard: (text) => `We heard: ${text}`,
+    useHeard: "Use this",
+    orderFor: (price) => `Order for ${price}`,
+    badPhone: "Enter the full phone number",
+    badAddress: "Enter the delivery address",
+    priceChanged: (price) =>
+      `The price has changed. The new total is ${price}. Press again if you agree.`,
+    orderRefused: "The order was not placed. Check your basket and try again.",
+    orderPlaced: (number) => `Order №${number} is accepted`,
+    callEnded: "Call ended",
+    callAgain: "Call again",
+    notFinished: "Your order isn't finished yet",
+    continueInChat: "Continue in chat",
+    orderHere: "Order here",
+    seenProducts: "What you looked at",
   },
   uz: {
     home: "Bosh sahifa",
@@ -301,6 +357,35 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
     showTranscript: "Suhbat matnini ko'rsatish",
     hideTranscript: "Qo'ng'iroqqa qaytish",
     transcriptEmpty: "Suhbat matni shu yerda paydo bo'ladi.",
+    addToBasket: "Savatga",
+    inBasket: "Savatda",
+    basket: "Savat",
+    delivery: "Yetkazib berish",
+    free: "bepul",
+    total: "Jami",
+    moreLines: (count) => `yana ${count} ta`,
+    oneLess: (product) => `Bitta kam: ${product}`,
+    oneMore: (product) => `Yana bitta: ${product}`,
+    takeOut: "Olib tashlash",
+    phone: "Telefon",
+    address: "Yetkazish manzili",
+    addressExample: "Tuman, ko'cha, uy",
+    heard: (text) => `Shunday eshitildi: ${text}`,
+    useHeard: "Shu to'g'ri",
+    orderFor: (price) => `${price}ga buyurtma berish`,
+    badPhone: "Telefon raqamini to'liq yozing",
+    badAddress: "Yetkazish manzilini yozing",
+    priceChanged: (price) =>
+      `Narx o'zgardi. Yangi jami: ${price}. Rozi bo'lsangiz, yana bosing.`,
+    orderRefused:
+      "Buyurtma berilmadi. Savatni tekshirib, qayta urinib ko'ring.",
+    orderPlaced: (number) => `№${number} buyurtma qabul qilindi`,
+    callEnded: "Qo'ng'iroq tugadi",
+    callAgain: "Yana qo'ng'iroq qilish",
+    notFinished: "Buyurtma hali tugallanmagan",
+    continueInChat: "Chatda davom etish",
+    orderHere: "Shu yerda buyurtma berish",
+    seenProducts: "Ko'rilgan mahsulotlar",
   },
   ru: {
     home: "Главная",
@@ -398,6 +483,34 @@ export const WIDGET_WORDS: Record<ShopLanguage, WidgetWords> = {
     showTranscript: "Показать текст разговора",
     hideTranscript: "Вернуться к звонку",
     transcriptEmpty: "Здесь появится текст разговора.",
+    addToBasket: "В корзину",
+    inBasket: "В корзине",
+    basket: "Корзина",
+    delivery: "Доставка",
+    free: "бесплатно",
+    total: "Итого",
+    moreLines: (count) => `ещё ${count}`,
+    oneLess: (product) => `На один меньше: ${product}`,
+    oneMore: (product) => `Ещё один: ${product}`,
+    takeOut: "Убрать",
+    phone: "Телефон",
+    address: "Адрес доставки",
+    addressExample: "Район, улица, дом",
+    heard: (text) => `Мы услышали: ${text}`,
+    useHeard: "Всё верно",
+    orderFor: (price) => `Заказать за ${price}`,
+    badPhone: "Укажите номер телефона полностью",
+    badAddress: "Укажите адрес доставки",
+    priceChanged: (price) =>
+      `Цена изменилась. Новый итог: ${price}. Если согласны, нажмите ещё раз.`,
+    orderRefused: "Заказ не оформлен. Проверьте корзину и попробуйте ещё раз.",
+    orderPlaced: (number) => `Заказ №${number} принят`,
+    callEnded: "Звонок завершён",
+    callAgain: "Позвонить ещё раз",
+    notFinished: "Заказ ещё не оформлен",
+    continueInChat: "Продолжить в чате",
+    orderHere: "Оформить здесь",
+    seenProducts: "Что вы смотрели",
   },
 }
 

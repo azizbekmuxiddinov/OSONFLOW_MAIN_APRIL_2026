@@ -29,6 +29,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Textarea } from "@workspace/ui/components/textarea"
 
 import { ContactBookings } from "@/modules/bookings/ui/components/contact-bookings"
+import { CustomerBonusSection } from "@/modules/loyalty/ui/components/customer-bonus"
 import { CustomerAvatar } from "@/modules/dashboard/ui/components/customer-avatar"
 import {
   errorText,
@@ -413,6 +414,8 @@ const Profile = ({
           <Orders orders={customer.orders} />
         </Section>
       ) : null}
+
+      <CustomerBonusSection customerId={customer._id} />
 
       {customer.bookings.length ? (
         <Section title="Bookings">

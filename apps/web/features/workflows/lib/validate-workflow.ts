@@ -22,10 +22,17 @@ import {
   type IntegrationNodeData,
   type ListenNodeData,
   type McpNodeData,
+  type OrderNodeData,
+  type ProductsNodeData,
   type SetVariableNodeData,
+  type SplitNodeData,
   type ToolNodeData,
+  type WaitNodeData,
 } from './types';
+import { isAvailable } from '@workspace/backend/lib/shop';
+import { isWaitUsable, WAIT_OVER_PORT } from '@workspace/backend/lib/workflowWait';
 import { stepLabel } from '../nodes/nodeIcon';
+import type { ShopProduct } from './shop-context';
 
 export type ValidationLevel = 'error' | 'warning';
 
@@ -125,7 +132,9 @@ const nodeName = (node: Node<NodeData>) => {
 export const validateWorkflow = (
   nodes: Node<NodeData>[],
   edges: Edge[],
-  componentStatus: Map<string, { name: string; isPublished: boolean }> = new Map()
+  componentStatus: Map<string, { name: string; isPublished: boolean }> = new Map(),
+  /** Undefined while it is not known, and then nothing is said about it. */
+  shop?: { products?: ShopProduct[]; takesOrders?: boolean }
 ): ValidationIssue[] => {
   const issues: ValidationIssue[] = [];
   // The id is a React key, so it has to stay unique even when one node raises
@@ -412,6 +421,100 @@ export const validateWorkflow = (
           }
           break;
         }
+        case 'products': {
+          const data = step.data as ProductsNodeData;
+          const sellable = shop?.products?.filter(
+            (product) => product.isActive && isAvailable(product)
+          );
+
+          if (sellable?.length === 0) {
+            push({
+              level: 'warning',
+              nodeId: node.id,
+              title: `"${stepTitle}" has nothing to show`,
+              detail: 'Add a product that is in stock on the Products page.',
+            });
+            break;
+          }
+
+          if (data.source === 'chosen') {
+            const chosen = data.productIds ?? [];
+
+            if (chosen.length === 0) {
+              push({
+                level: 'error',
+                nodeId: node.id,
+                title: `"${stepTitle}" has no products chosen`,
+                detail: 'Choose at least one product to show.',
+              });
+            } else if (
+              sellable &&
+              !sellable.some((product) => chosen.includes(product._id))
+            ) {
+              push({
+                level: 'warning',
+                nodeId: node.id,
+                title: `"${stepTitle}" shows only sold out products`,
+                detail: 'Customers will go down the “Nothing found” path.',
+              });
+            }
+          }
+          break;
+        }
+        case 'order': {
+          const data = step.data as OrderNodeData;
+
+          if (shop?.takesOrders === false) {
+            push({
+              level: 'warning',
+              nodeId: node.id,
+              title: 'Orders in chat are switched off',
+              detail:
+                'Switch them on in the settings of the Products page, or nobody can order here.',
+            });
+          }
+
+          if (
+            data.productId &&
+            shop?.products &&
+            !shop.products.some(
+              (product) => product._id === data.productId && product.isActive
+            )
+          ) {
+            push({
+              level: 'warning',
+              nodeId: node.id,
+              title: `"${stepTitle}" sells a product that is gone`,
+              detail: 'Choose another product for this step.',
+            });
+          }
+          break;
+        }
+        case 'wait': {
+          if (!isWaitUsable(step.data as WaitNodeData)) {
+            push({
+              level: 'error',
+              nodeId: node.id,
+              title: `"${stepTitle}" has no usable time`,
+              detail: 'Choose from 1 minute up to 7 days.',
+            });
+          }
+          break;
+        }
+        case 'split': {
+          const paths = (step.data as SplitNodeData).paths ?? [];
+          const total = paths.reduce((sum, path) => sum + path.percent, 0);
+
+          if (paths.length < 2 || total !== 100) {
+            push({
+              level: 'error',
+              nodeId: node.id,
+              title: `"${stepTitle}" does not add up to 100%`,
+              detail: 'Give it at least two paths that make 100% together.',
+            });
+          }
+          break;
+        }
         default:
           break;
       }
@@ -424,8 +527,11 @@ export const validateWorkflow = (
     if (ports.length > 0) {
       for (const port of ports) {
         if (!nodeEdges.some((edge) => edge.sourceHandle === port.id)) {
+          // Customers sent here would be left without a word.
+          const isLost = lastStep!.type === 'split' || port.id === WAIT_OVER_PORT;
+
           push({
-            level: 'warning',
+            level: isLost ? 'error' : 'warning',
             nodeId: node.id,
             title: `"${label}" → ${port.label} goes nowhere`,
             detail: 'That path ends the conversation without an End block.',

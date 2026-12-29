@@ -10,6 +10,7 @@ import {
 } from "../atoms/widget-atoms"
 import { usePersistedVoiceConversation } from "./use-persisted-voice-conversation"
 import { useVoiceCallAutoEnd } from "./use-voice-call-auto-end"
+import { useVoiceShop } from "./use-voice-shop"
 import { VoiceEar } from "../lib/voice-ear"
 
 type TranscriptMessage =
@@ -242,6 +243,22 @@ export const useOpenAIRealtime = () => {
     sendClientEvent({ type: "response.create" })
   }
 
+  const shop = useVoiceShop({
+    provider: "openai_realtime",
+    onActivity: recordActivity,
+    tellVoice: (note) => {
+      sendClientEvent({
+        type: "conversation.item.create",
+        item: {
+          type: "message",
+          role: "system",
+          content: [{ type: "input_text", text: note }],
+        },
+      })
+      requestResponseCreate()
+    },
+  })
+
   const handleFunctionCall = async (event: RealtimeEvent) => {
     const callId = event.call_id ?? event.item?.call_id
     const name = event.name ?? event.item?.name
@@ -266,14 +283,27 @@ export const useOpenAIRealtime = () => {
       return
     }
 
-    if (!organizationId || !name || !contactSessionId) return
-
     let parsedArgs: Record<string, unknown> = {}
     try {
       parsedArgs = JSON.parse(rawArguments) as Record<string, unknown>
     } catch {
       parsedArgs = {}
     }
+
+    if (shop.isShopTool(name)) {
+      sendClientEvent({
+        type: "conversation.item.create",
+        item: {
+          type: "function_call_output",
+          call_id: callId,
+          output: await shop.runTool(name, parsedArgs),
+        },
+      })
+      requestResponseCreate()
+      return
+    }
+
+    if (!organizationId || !contactSessionId) return
 
     try {
       const result = await executeAssistantTool({
@@ -318,10 +348,7 @@ export const useOpenAIRealtime = () => {
       return
     }
 
-    if (
-      event.type === "response.done" ||
-      event.type === "response.cancelled"
-    ) {
+    if (event.type === "response.done" || event.type === "response.cancelled") {
       responseActiveRef.current = false
       setIsSpeaking(false)
 
@@ -394,6 +421,7 @@ export const useOpenAIRealtime = () => {
     setIsConnecting(true)
     setError(null)
     addCallSeparator()
+    shop.begin()
     lastTranscriptSignatureRef.current = null
     handledCallIdsRef.current.clear()
     responseActiveRef.current = false
@@ -407,6 +435,7 @@ export const useOpenAIRealtime = () => {
           organizationId,
           contactSessionId,
           agentId: agentId ?? undefined,
+          canSell: true,
         }),
       })
       const tokenData = await parseJsonResponse<TokenResponse>(tokenResponse)
@@ -448,6 +477,7 @@ export const useOpenAIRealtime = () => {
         clearConnectTimeout()
         setIsConnected(true)
         setIsConnecting(false)
+        shop.resume()
       })
       clearConnectTimeout()
       connectTimeoutRef.current = setTimeout(() => {
@@ -506,6 +536,7 @@ export const useOpenAIRealtime = () => {
     transcript,
     ears,
     error,
+    shop,
     startCall,
     endCall,
   }

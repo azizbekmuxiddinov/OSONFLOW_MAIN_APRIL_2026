@@ -29,6 +29,8 @@ import {
 } from "@workspace/ui/components/sheet"
 import { Textarea } from "@workspace/ui/components/textarea"
 
+import { GoesWithField } from "@/modules/loyalty/ui/components/goes-with-field"
+
 import { errorText } from "../../lib/money"
 import { prepareProductPhoto } from "../../lib/photo"
 import { FormField, NumberInput, ProductPhoto } from "./shop-parts"
@@ -65,6 +67,7 @@ export const ProductSheet = ({
       stock: option.stock,
     }))
   )
+  const [goesWith, setGoesWith] = useState(product?.goesWith ?? [])
   const nextKey = useRef(options.length)
   const fileInput = useRef<HTMLInputElement>(null)
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
@@ -148,6 +151,7 @@ export const ProductSheet = ({
         options: options
           .filter((option) => option.name.trim())
           .map((option) => ({ name: option.name, stock: option.stock })),
+        goesWith,
       }
 
       if (product) {
@@ -367,6 +371,12 @@ export const ProductSheet = ({
               <PlusIcon data-icon="inline-start" />
               {hasOptions ? "Add another" : "Add sizes or colours"}
             </Button>
+
+            <GoesWithField
+              onChange={setGoesWith}
+              productId={product?._id}
+              value={goesWith}
+            />
           </div>
 
           <div className="flex items-center gap-2 border-t border-[var(--console-hairline-soft)] px-5 py-4">

@@ -126,6 +126,8 @@ import {
 } from "../lib/step-catalog"
 import type { HeldStep, StepLanding } from "../lib/step-drag-context"
 import { portY } from "../lib/ports"
+import { useShopOnCanvas, WorkflowShopContext } from "../lib/shop-context"
+import { newOrder, newProducts, newSplit, newWait } from "../lib/shop-steps"
 import { tidyLayout } from "../lib/tidy-layout"
 import {
   validateWorkflow,
@@ -197,6 +199,7 @@ import { CodeEditorContext } from "../nodes/CodeEditorContext"
 import AgentEditor, { type AgentEditorToolSummary } from "./agent-editor"
 import { MessageEditorInput } from "./message-editor-input"
 import { RichTextField } from "./rich-text-field"
+import ShopStepEditor from "./shop-inspectors"
 import { VariableInput } from "./variable-input"
 import { collectWorkflowVariables } from "../lib/variable-tokens"
 import { readableError } from "../lib/readable-error"
@@ -350,6 +353,10 @@ const genericNodeTypes = {
   end: GenericStepNode,
   kbSearch: GenericStepNode,
   callForward: GenericStepNode,
+  products: GenericStepNode,
+  order: GenericStepNode,
+  wait: GenericStepNode,
+  split: GenericStepNode,
 }
 
 const nodeTypes = {
@@ -480,6 +487,10 @@ const STEPS_WITH_OWN_EDITOR = new Set<NodeType>([
   "agent",
   "crew",
   "operator",
+  "products",
+  "order",
+  "wait",
+  "split",
 ])
 
 const createButton = (label: string): ButtonOption => ({
@@ -692,6 +703,14 @@ const createNodeData = (type: NodeType): NodeData => {
         paths: [],
         failurePath: false,
       }
+    case "products":
+      return newProducts()
+    case "order":
+      return newOrder()
+    case "wait":
+      return newWait()
+    case "split":
+      return newSplit()
     case "callForward":
       return {
         label: "Call forward",
@@ -1217,8 +1236,8 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
    * canvas mid-edit.
    */
   const syncWorkflowUrl = useCallback((id: Id<"workflows"> | null) => {
-    // /workflows is the list; an unsaved draft lives at /workflows/new.
-    const nextPath = id ? `/workflows/${id}` : "/workflows/new"
+    // /workflows/new offers ready-made flows; an unsaved draft is beside it.
+    const nextPath = id ? `/workflows/${id}` : "/workflows/new/blank"
 
     if (window.location.pathname !== nextPath) {
       window.history.replaceState(null, "", nextPath)
@@ -1386,6 +1405,7 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
     return selections
   }, [presenceMembers])
 
+  const shop = useShopOnCanvas(nodes, workflowId)
   const nodeStats = useQuery(
     api.private.workflowAnalytics.getNodeStats,
     heatmapOn && workflowId ? { workflowId } : "skip"
@@ -4022,7 +4042,7 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
       ])
     )
 
-    return validateWorkflow(nodes, edges, componentStatus)
+    return validateWorkflow(nodes, edges, componentStatus, shop)
   }
 
   const handlePublish = async ({
@@ -4663,7 +4683,7 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
     </AnimatePresence>
   )
 
-  return (
+  const builder = (
     <StepDragProvider nodes={nodes} onLand={handleStepLand}>
       <div
         className={shellClasses}
@@ -6036,6 +6056,16 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
                                   }
                                 />
                               </InspectorField>
+                              <InspectorToggleRow
+                                label="Ask again until it is a phone number"
+                                checked={data.expects === "phone"}
+                                onChange={(isPhone) =>
+                                  updateInspectorData({
+                                    ...data,
+                                    expects: isPhone ? "phone" : undefined,
+                                  })
+                                }
+                              />
                             </InspectorSection>
                           </>
                         )
@@ -6205,7 +6235,10 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
                                   variables={workflowVariables}
                                   onChange={(nextValue) => {
                                     const next = [...entries]
-                                    next[index] = { ...entry, value: nextValue }
+                                    next[index] = {
+                                      ...entry,
+                                      value: nextValue,
+                                    }
                                     writeList(field, next)
                                   }}
                                 />
@@ -6239,7 +6272,11 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
                               onAdd={() =>
                                 writeList("properties", [
                                   ...properties,
-                                  { id: createId("prop"), key: "", value: "" },
+                                  {
+                                    id: createId("prop"),
+                                    key: "",
+                                    value: "",
+                                  },
                                 ])
                               }
                               empty={
@@ -7104,7 +7141,9 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
                                     variables={workflowVariables}
                                     onFormat={formatRichText}
                                     onChange={(html) =>
-                                      patchCard(card.id, { description: html })
+                                      patchCard(card.id, {
+                                        description: html,
+                                      })
                                     }
                                   />
                                 </InspectorField>
@@ -7549,6 +7588,18 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
                           </InspectorSection>
                         )
                       })()}
+                    {inspectorType && inspectorData ? (
+                      <ShopStepEditor
+                        key={selectedStep?.id ?? selectedNode.id}
+                        step={{
+                          id: selectedStep?.id ?? selectedNode.id,
+                          type: inspectorType,
+                          data: inspectorData,
+                        }}
+                        variables={workflowVariables}
+                        onChange={updateInspectorData}
+                      />
+                    ) : null}
                     {inspectorType &&
                       !STEPS_WITH_OWN_EDITOR.has(inspectorType) && (
                         <InspectorSection>
@@ -7805,5 +7856,11 @@ const WorkflowBuilder = ({ initialWorkflowId }: WorkflowBuilderProps) => {
         </AnimatePresence>
       </div>
     </StepDragProvider>
+  )
+
+  return (
+    <WorkflowShopContext.Provider value={shop}>
+      {builder}
+    </WorkflowShopContext.Provider>
   )
 }
