@@ -929,6 +929,119 @@ html:has(.shop-dialog[open]) {
   white-space: pre-line;
 }
 
+/* ── what buyers say ── */
+
+.shop-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+  color: var(--sp-quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-rating svg {
+  fill: var(--sp-ink);
+  color: var(--sp-ink);
+}
+
+.shop-reviews {
+  margin-top: 1.5rem;
+}
+
+.shop-reviews h3 {
+  font-weight: 600;
+}
+
+.shop-reviews > p {
+  color: var(--sp-quiet);
+  font-size: 0.875rem;
+}
+
+.shop-reviews > .shop-reviews-average {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.shop-reviews-average b {
+  color: var(--sp-ink);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-reviews li {
+  margin-top: 1.125rem;
+}
+
+.shop-reviews li > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.625rem;
+}
+
+.shop-reviews li b {
+  font-weight: 600;
+}
+
+.shop-review-stars {
+  display: inline-flex;
+}
+
+.shop-review-stars svg {
+  color: var(--sp-quiet);
+}
+
+.shop-review-stars [data-on] {
+  fill: var(--sp-ink);
+  color: var(--sp-ink);
+}
+
+.shop-review-text {
+  margin-top: 0.125rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.shop-review-photos {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.shop-review-photos img {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 12px;
+  background: var(--sp-well);
+  object-fit: cover;
+}
+
+.shop-review-answer {
+  margin-top: 0.5rem;
+  border-radius: 14px;
+  padding: 0.625rem 0.875rem;
+  background: var(--sp-well);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.shop-reviews > button,
+.shop-order-review {
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .shop-quiet-links {
   display: flex;
   flex-wrap: wrap;
@@ -1388,4 +1501,19 @@ html:has(.shop-dialog[open]) {
   max-width: 34ch;
   margin-top: 0.75rem;
   color: var(--sp-quiet);
+}
+
+.shop-not-me {
+  margin-top: 1.25rem;
+  color: var(--sp-quiet);
+}
+
+.shop-not-me b {
+  display: block;
+  color: var(--sp-ink);
+}
+
+.shop-orders .shop-quiet-links button {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }

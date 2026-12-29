@@ -1,7 +1,5 @@
 "use client"
 
-import { ImageIcon } from "lucide-react"
-
 import type { PostParts } from "@workspace/backend/lib/channelPost"
 
 /** A post the way it will stand in the channel, from the parts it is sent from. */
@@ -14,14 +12,10 @@ export const PostPreview = ({
 }) => (
   <div className="channel-post" translate="no">
     <div className="channel-post-body">
-      <div className="channel-post-photo">
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" src={imageUrl} />
-        ) : (
-          <ImageIcon className="size-6 opacity-60" strokeWidth={1.6} />
-        )}
-      </div>
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img alt="" className="channel-post-photo" src={imageUrl} />
+      ) : null}
       <div className="channel-post-text">
         {parts.notice ? <p className="font-bold">{parts.notice}</p> : null}
         <p className="font-bold">{parts.name}</p>

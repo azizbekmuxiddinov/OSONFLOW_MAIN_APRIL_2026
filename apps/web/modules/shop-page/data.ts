@@ -73,6 +73,32 @@ export const loadShopProduct = cache(
   }
 )
 
+export type ProductReviewList = {
+  reviews: FunctionReturnType<typeof api.public.reviews.listForPage>["reviews"]
+  hasMore: boolean
+}
+
+export const loadProductReviews = async (
+  slug: string,
+  productId: string,
+  all: boolean
+): Promise<ProductReviewList> => {
+  const { reviews, hasMore } = await fetchQuery(
+    api.public.reviews.listForPage,
+    { slug, productId, ...(all ? { all } : {}) }
+  )
+
+  return {
+    reviews: reviews.map((review) => ({
+      ...review,
+      photos: review.photos
+        .map(shopPhotoPath)
+        .filter((photo) => photo !== null),
+    })),
+    hasMore,
+  }
+}
+
 /** `?lang=` when it was chosen on the page, or else the browser's own. */
 export const shopPageLanguage = async (
   chosen: unknown,

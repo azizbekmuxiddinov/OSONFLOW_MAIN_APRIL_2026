@@ -263,8 +263,7 @@ export const SHOP_COPY: Record<ShopLanguage, ShopCopy> = {
     retry: "Qayta urinish",
     gone: "Bu mahsulot endi sotuvda yo'q.",
     cash: "To'lov yetkazilganda naqd pulda",
-    previewText: (shop) =>
-      `${shop}: mahsulotlarni ko'ring va buyurtma bering.`,
+    previewText: (shop) => `${shop}: mahsulotlarni ko'ring va buyurtma bering.`,
     notFound: "Bu do'kon sahifasi ochiq emas",
     notFoundHint: "Do'kon uni yopgan yoki manzilda xato bo'lishi mumkin.",
     madeWith: "Osonflow yordamida yaratilgan",
@@ -300,6 +299,68 @@ export const SHOP_COPY: Record<ShopLanguage, ShopCopy> = {
     notFoundHint: "Магазин мог её закрыть, или в адресе ошибка.",
     madeWith: "Сделано в Osonflow",
     language: "Язык",
+  },
+}
+
+/* ── what buyers say ─────────────────────────────────────────────────────── */
+
+/** "4,8", and "4.8" in English. */
+export const formatRating = (average: number, language: ShopLanguage) =>
+  language === "en" ? String(average) : String(average).replace(".", ",")
+
+export const SHOP_REVIEW_COPY: Record<
+  ShopLanguage,
+  {
+    title: string
+    /** Read aloud in place of the star. */
+    rating: (average: string, count: number) => string
+    count: (count: number) => string
+    /** Why they can be believed. */
+    honest: string
+    stars: (count: number) => string
+    shopAnswered: string
+    photo: (index: number, name: string) => string
+    showAll: string
+    /** Beside a delivered order. */
+    leave: string
+    leaveFailed: string
+  }
+> = {
+  uz: {
+    title: "Xaridorlar bahosi",
+    rating: (average, count) => `Baho: 5 dan ${average}, ${count} ta`,
+    count: (count) => `${count} ta baho`,
+    honest: "Faqat buyurtmasi yetkazilgan xaridorlar baho qo'ya oladi.",
+    stars: (count) => `5 yulduzdan ${count} ta`,
+    shopAnswered: "Do'kon javobi",
+    photo: (index, name) => `${name} yuborgan ${index}-rasm`,
+    showAll: "Hammasini ko'rsatish",
+    leave: "Baho qo'yish",
+    leaveFailed: "Hozir ochilmadi. Birozdan keyin urinib ko'ring.",
+  },
+  ru: {
+    title: "Оценка покупателей",
+    rating: (average, count) => `Оценка ${average} из 5, всего ${count}`,
+    count: (count) => `оценок: ${count}`,
+    honest: "Оценить могут только те, кому доставили заказ.",
+    stars: (count) => `${count} из 5 звёзд`,
+    shopAnswered: "Ответ магазина",
+    photo: (index, name) => `Фото ${index}, ${name}`,
+    showAll: "Показать все",
+    leave: "Оценить",
+    leaveFailed: "Сейчас не открылось. Попробуйте чуть позже.",
+  },
+  en: {
+    title: "What buyers say",
+    rating: (average, count) => `Rated ${average} out of 5, ${count} in all`,
+    count: (count) => (count === 1 ? "1 rating" : `${count} ratings`),
+    honest: "Only people whose order was delivered can rate it.",
+    stars: (count) => `${count} of 5 stars`,
+    shopAnswered: "The shop's answer",
+    photo: (index, name) => `Photo ${index} from ${name}`,
+    showAll: "Show all",
+    leave: "Rate it",
+    leaveFailed: "It didn't open just now. Try again in a little while.",
   },
 }
 
@@ -457,7 +518,8 @@ export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
     changedGone: "Something in your cart has just run out. Please check it.",
     busy: "Too many orders in a short time. Try again in a while or write to us.",
     closed: "The shop isn't taking orders here right now. Write to us.",
-    expired: "Close the shop and open it again in Telegram. Your cart will be kept.",
+    expired:
+      "Close the shop and open it again in Telegram. Your cart will be kept.",
     offline: "No connection. Your cart is kept, try again.",
     accepted: (number) => `Order ${number} is accepted`,
     alreadyAccepted: (number) => `Order ${number} was already accepted`,
@@ -493,7 +555,8 @@ export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
     delivery: (price) => `Yetkazib berish ${price}`,
     deliveryFree: "Yetkazib berish bepul",
     deliveryFreeFrom: (price) => `${price}dan bepul`,
-    moreForFree: (price) => `Yana ${price}lik xarid qilsangiz, yetkazib berish bepul`,
+    moreForFree: (price) =>
+      `Yana ${price}lik xarid qilsangiz, yetkazib berish bepul`,
     payment: "To'lov yetkazilganda naqd pulda",
     emptyCart: "Savatingiz bo'sh",
     emptyCartHint: "Yoqqan narsangizni tanlang, u shu yerda turadi.",
@@ -538,10 +601,12 @@ export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
     changedGone: "Savatdagi mahsulot hozirgina tugab qoldi. Tekshirib ko'ring.",
     busy: "Qisqa vaqtda juda ko'p buyurtma berildi. Birozdan keyin urinib ko'ring yoki bizga yozing.",
     closed: "Do'kon hozir bu yerda buyurtma olmayapti. Bizga yozing.",
-    expired: "Do'konni yopib, Telegramda qayta oching. Savatingiz saqlanib qoladi.",
+    expired:
+      "Do'konni yopib, Telegramda qayta oching. Savatingiz saqlanib qoladi.",
     offline: "Internet yo'q. Savatingiz saqlandi, qayta urinib ko'ring.",
     accepted: (number) => `${number}-\u2060buyurtma qabul qilindi`,
-    alreadyAccepted: (number) => `${number}-\u2060buyurtma avvalroq qabul qilingan`,
+    alreadyAccepted: (number) =>
+      `${number}-\u2060buyurtma avvalroq qabul qilingan`,
     acceptedHint: "Buyurtmangiz qayerdaligini shu sahifada ko'rasiz.",
     done: "Do'konga qaytish",
     yourOrders: "Buyurtmalaringiz",
@@ -619,7 +684,8 @@ export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
     changedGone: "Что-то из корзины только что закончилось. Проверьте её.",
     busy: "Слишком много заказов за короткое время. Попробуйте позже или напишите нам.",
     closed: "Магазин сейчас не принимает здесь заказы. Напишите нам.",
-    expired: "Закройте магазин и откройте его в Telegram снова. Корзина сохранится.",
+    expired:
+      "Закройте магазин и откройте его в Telegram снова. Корзина сохранится.",
     offline: "Нет связи. Корзина сохранена, попробуйте ещё раз.",
     accepted: (number) => `Заказ ${number} принят`,
     alreadyAccepted: (number) => `Заказ ${number} уже был принят`,
@@ -638,5 +704,33 @@ export const SHOP_CART_COPY: Record<ShopLanguage, ShopCartCopy> = {
     bonus: "Кешбэк",
     bonusUse: (amount) => `Оплатить ${amount} кешбэком`,
     bonusBack: (amount) => `После доставки вернём ${amount} кешбэком`,
+  },
+}
+
+/** On a shared computer: said in the widget and on the shop page alike. */
+export const NOT_ME_COPY: Record<
+  ShopLanguage,
+  { ask: string; title: string; hint: string; confirm: string; keep: string }
+> = {
+  en: {
+    ask: "This is not me",
+    title: "Forget everything on this device?",
+    hint: "The shop keeps the chat and the orders, but this browser will no longer show them.",
+    confirm: "Forget",
+    keep: "Cancel",
+  },
+  uz: {
+    ask: "Bu men emasman",
+    title: "Bu qurilmadagi ma'lumotlar unutilsinmi?",
+    hint: "Suhbat va buyurtmalar do'konda qoladi, lekin bu brauzer ularni boshqa ko'rsatmaydi.",
+    confirm: "Unutish",
+    keep: "Bekor qilish",
+  },
+  ru: {
+    ask: "Это не я",
+    title: "Забыть всё на этом устройстве?",
+    hint: "Переписка и заказы останутся у магазина, но в этом браузере их больше не будет видно.",
+    confirm: "Забыть",
+    keep: "Отмена",
   },
 }

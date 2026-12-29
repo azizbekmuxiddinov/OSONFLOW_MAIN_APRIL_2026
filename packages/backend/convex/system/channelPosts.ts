@@ -291,7 +291,10 @@ const sendPhotoPost = async (
       ? { ok: true, result: answer.result }
       : {
           ok: false,
-          description: (answer.description ?? response.statusText).slice(0, 200),
+          description: (answer.description ?? response.statusText).slice(
+            0,
+            200
+          ),
         }
   } catch {
     return { ok: false, description: "no_answer" }
@@ -341,9 +344,7 @@ export const getRefresh = internalQuery({
   handler: async (
     ctx,
     args
-  ): Promise<
-    (Outgoing & { messageId: number; hasPhoto: boolean }) | null
-  > => {
+  ): Promise<(Outgoing & { messageId: number; hasPhoto: boolean }) | null> => {
     const post = await ctx.db.get(args.postId)
 
     if (post?.status !== "sent" || post.messageId === undefined) {
@@ -433,7 +434,9 @@ export const refresh = internalAction({
       return
     }
 
-    if (/message to edit not found|message_id_invalid/i.test(answer.description)) {
+    if (
+      /message to edit not found|message_id_invalid/i.test(answer.description)
+    ) {
       await ctx.runMutation(internal.system.channelPosts.saveRefresh, {
         postId,
         isGone: true,

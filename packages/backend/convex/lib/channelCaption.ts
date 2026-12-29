@@ -23,7 +23,8 @@ const MONEY = new RegExp(
 )
 
 const PRICE_WORD = /narx|нарх|цена|price|нархи|стоимост|qiymat/iu
-const OLD = /eski|эски|avval|аввал|стар(?:ая|ой|ый)|вместо|был[ао]?(?!\p{L})|oldingi|раньше/iu
+const OLD =
+  /eski|эски|avval|аввал|стар(?:ая|ой|ый)|вместо|был[ао]?(?!\p{L})|oldingi|раньше/iu
 const NEW =
   /yangi\s+narx|янги\s+нарх|нов(?:ая|ой)\s+цен|chegirma|чегирма|skidka|скидк|aksiya|акци|hozir|ҳозир|сейчас|endi(?!\p{L})/iu
 /** Prices of something else: many at once, one month, bringing it. */
@@ -32,7 +33,8 @@ const NOT_THIS =
 /** After a price it only says that this is brought to the door. */
 const BRINGING = /(?:yetkaz|етказ|dostavka|доставк)\p{L}*/giu
 const FROM = new RegExp(`^\\s*(?:${SOM})?\\s*(?:dan|дан)(?!\\p{L})`, "iu")
-const FOREIGN = /[$€₽]|(?<!\p{L})(?:usd|у\.?\s?е\.?|y\.?\s?e\.?|dollar\p{L}*|доллар\p{L}*|руб\p{L}*)(?!\p{L})/iu
+const FOREIGN =
+  /[$€₽]|(?<!\p{L})(?:usd|у\.?\s?е\.?|y\.?\s?e\.?|dollar\p{L}*|доллар\p{L}*|руб\p{L}*)(?!\p{L})/iu
 
 const PHONE =
   /(?:\+?\s*998[\s().-]*)?(?<!\d)\(?\d{2}\)?[\s().-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}(?!\d)/g
@@ -133,16 +135,16 @@ const foundIn = (line: string, above: string): Found[] => {
 }
 
 export const readCaptionPrice = (caption: string): CaptionPrice => {
-  const lines = tidy(caption).split("\n").map((line) => line.trim())
+  const lines = tidy(caption)
+    .split("\n")
+    .map((line) => line.trim())
   const found = lines.flatMap((line, index) => {
     const above = lines.slice(0, index).reverse().find(Boolean) ?? ""
 
     // "Narxi:" alone on its line speaks for the line under it.
     return foundIn(line, /\d/.test(above) || above.length > 40 ? "" : above)
   })
-  const written = lines.find(
-    (line) => PRICE_WORD.test(line) && /\d/.test(line)
-  )
+  const written = lines.find((line) => PRICE_WORD.test(line) && /\d/.test(line))
   const offers = found.filter((item) => item.isSure && !item.isOther)
   const current = offers.filter((item) => !item.isOld)
   const best =
@@ -171,19 +173,40 @@ export const pricedLines = (caption: string) =>
     .split("\n")
     .filter((line) =>
       foundIn(line, "").some(
-        (item) => item.isLabelled && item.isSure && !item.isOther && !item.isOld && !item.isNew
+        (item) =>
+          item.isLabelled &&
+          item.isSure &&
+          !item.isOther &&
+          !item.isOld &&
+          !item.isNew
       )
     ).length
 
 /* ── sizes ──────────────────────────────────────────────────────────────── */
 
-const SIZE_WORD = /(?:ra[sz]mer|размер|o['‘’ʻʼ`´]?lcham|ўлчам|улчам|size)\p{L}*/iu
-const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL", "6XL"]
+const SIZE_WORD =
+  /(?:ra[sz]mer|размер|o['‘’ʻʼ`´]?lcham|ўлчам|улчам|size)\p{L}*/iu
+const LETTERS = [
+  "XXS",
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL",
+  "XXXL",
+  "4XL",
+  "5XL",
+  "6XL",
+]
 const LETTER = "(?:XXS|XS|XXXL|XXL|XL|[2-6]XL|S|M|L)"
 const MAX_SIZES = 30
 
 const letterOf = (size: string) => {
-  const upper = size.toUpperCase().replace(/^2XL$/, "XXL").replace(/^3XL$/, "XXXL")
+  const upper = size
+    .toUpperCase()
+    .replace(/^2XL$/, "XXL")
+    .replace(/^3XL$/, "XXXL")
   return LETTERS.includes(upper) ? upper : null
 }
 
@@ -195,8 +218,9 @@ const rangeOf = (from: number, to: number) => {
   // Clothes go 46, 48, 50; shoes 40, 41, 42.
   const step = to > 46 && from % 2 === 0 && to % 2 === 0 ? 2 : 1
 
-  return Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, index) =>
-    String(from + index * step)
+  return Array.from(
+    { length: Math.floor((to - from) / step) + 1 },
+    (_, index) => String(from + index * step)
   )
 }
 
@@ -224,7 +248,12 @@ const sizesIn = (text: string) => {
       // Heights like 98-104 are one size, not six.
       if (range) range.forEach(add)
       else if (Number(last) <= 190) add(`${first}-${last}`)
-    } else if (/^\d+$/.test(first!) && !last && Number(first) >= 16 && Number(first) <= 190) {
+    } else if (
+      /^\d+$/.test(first!) &&
+      !last &&
+      Number(first) >= 16 &&
+      Number(first) <= 190
+    ) {
       add(first!)
     }
   }
@@ -247,7 +276,9 @@ export const readCaptionSizes = (caption: string): string[] => {
     const after = line.slice(word.index! + word[0].length)
     const rest = PRICE_WORD.test(after) ? after.split(PRICE_WORD)[0]! : after
     const own = sizesIn(rest)
-    const under = rest.replace(/[^\p{L}\d]/gu, "") ? [] : sizesIn(lines[index + 1] ?? "")
+    const under = rest.replace(/[^\p{L}\d]/gu, "")
+      ? []
+      : sizesIn(lines[index + 1] ?? "")
 
     for (const size of own.length ? own : under) sizes.add(size)
   })

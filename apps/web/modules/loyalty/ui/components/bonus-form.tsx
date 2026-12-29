@@ -180,8 +180,8 @@ export const BonusForm = ({ settings }: { settings: BonusSettings | null }) => {
       <p className="mt-6 border-t border-[var(--console-hairline-soft)] pt-5 text-[0.8125rem] leading-relaxed text-muted-foreground">
         Cashback can be used only in a chat where an earlier order was already
         delivered, so nobody can spend it by typing someone else&apos;s phone
-        number. On your website a visitor who comes back after a day counts as
-        new.
+        number. On your website a customer is recognised in the same browser for
+        90 days after their last visit.
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">

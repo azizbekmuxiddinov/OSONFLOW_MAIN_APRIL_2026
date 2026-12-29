@@ -7,6 +7,8 @@ import { action, type ActionCtx } from "../_generated/server"
 import { fetchPost, fetchPostPicture } from "../lib/instagramApi"
 import { getOpenAIChatModelFromSecretValue } from "../lib/openai"
 import { requireOrganizationIdentity } from "../lib/organizationIdentity"
+import type { OrderUpdateLanguage } from "../lib/orderUpdates"
+import { channelLanguageValidator } from "../lib/tables/telegramChannel"
 import {
   MAX_READ_BYTES,
   PHOTOS_PER_CALL,
@@ -68,7 +70,9 @@ const isJpeg = (data: ArrayBuffer) => {
 export const readPhotosForOrganization = async (
   ctx: ActionCtx,
   orgId: string,
-  photos: { data: ArrayBuffer; caption?: string }[]
+  photos: { data: ArrayBuffer; caption?: string }[],
+  /** Unset: the language the shop writes to its customers in. */
+  wanted?: OrderUpdateLanguage
 ): Promise<ProductDraft[]> => {
   if (
     photos.length === 0 ||
@@ -97,9 +101,10 @@ export const readPhotosForOrganization = async (
   }
 
   const [language, plugin] = await Promise.all([
-    ctx.runQuery(internal.system.productImport.getShopLanguage, {
-      organizationId: orgId,
-    }),
+    wanted ??
+      ctx.runQuery(internal.system.productImport.getShopLanguage, {
+        organizationId: orgId,
+      }),
     ctx.runQuery(internal.system.plugins.getByOrganizationIdAndService, {
       organizationId: orgId,
       service: "openai_realtime",
@@ -107,10 +112,7 @@ export const readPhotosForOrganization = async (
   ])
   const captions = photos.map(({ caption }) => clean(caption ?? "", 600))
   const { object } = await generateObject({
-    model: getOpenAIChatModelFromSecretValue(
-      plugin?.secretValue,
-      PHOTO_MODEL
-    ),
+    model: getOpenAIChatModelFromSecretValue(plugin?.secretValue, PHOTO_MODEL),
     schema: productsSchema,
     maxOutputTokens: 220 * photos.length + 100,
     temperature: 0,
@@ -146,9 +148,7 @@ export const readPhotosForOrganization = async (
   return object.products.flatMap((product) => {
     const shown = product.photos
       .map((number) => number - 1)
-      .filter(
-        (index) => index in photos && !used.has(index) && used.add(index)
-      )
+      .filter((index) => index in photos && !used.has(index) && used.add(index))
     const name = sentence(clean(product.name, 120))
 
     if (shown.length === 0 || !name) {
@@ -170,9 +170,7 @@ export const readPhotosForOrganization = async (
         description: sentence(clean(product.description, 300)),
         ...(price ? { price, priceText } : {}),
         sizes: Array.from(
-          new Set(
-            product.sizes.map((size) => clean(size, 40)).filter(Boolean)
-          )
+          new Set(product.sizes.map((size) => clean(size, 40)).filter(Boolean))
         ).slice(0, 30),
       },
     ]
@@ -184,11 +182,17 @@ export const readPhotos = action({
     photos: v.array(
       v.object({ data: v.bytes(), caption: v.optional(v.string()) })
     ),
+    language: v.optional(channelLanguageValidator),
   },
   handler: async (ctx, args): Promise<ProductDraft[]> => {
     const { orgId } = await requireOrganizationIdentity(ctx)
 
-    return await readPhotosForOrganization(ctx, orgId, args.photos)
+    return await readPhotosForOrganization(
+      ctx,
+      orgId,
+      args.photos,
+      args.language
+    )
   },
 })
 

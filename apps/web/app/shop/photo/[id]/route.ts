@@ -41,8 +41,10 @@ export const GET = async (
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "X-Content-Type-Options": "nosniff",
       // A photo never changes under the same id. A day is how long one the
-      // owner removed can linger.
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      // owner removed can linger; after it the next visitor still gets it at
+      // once, while a fresh copy is fetched behind them.
+      "Cache-Control":
+        "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
     },
   })
 }

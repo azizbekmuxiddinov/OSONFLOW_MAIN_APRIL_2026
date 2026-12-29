@@ -115,7 +115,9 @@ export const postParts = (
     priceLabel: copy.price,
     price: product?.isActive ? money(product.price) : null,
     oldPrice:
-      isOpen && isDiscounted(product) ? groupDigits(product.regularPrice) : null,
+      isOpen && isDiscounted(product)
+        ? groupDigits(product.regularPrice)
+        : null,
     optionsLabel: copy.available,
     options: isOpen ? optionsLeft(product) : null,
     words: args.words?.trim() || null,

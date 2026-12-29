@@ -8,8 +8,7 @@ type Language = OrderUpdateLanguage
 const hello = (name: string) =>
   /^\p{L}/u.test(name.trim()) ? `${firstName(name)}, ` : ""
 
-const capital = (text: string) =>
-  text.charAt(0).toUpperCase() + text.slice(1)
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** The dashboard shows this one too, so the owner sees what will be sent. */
 export const reviewAskText = (
@@ -69,8 +68,7 @@ export const REVIEW_TAPS: Record<
   },
   ru: {
     next: (name) => `Спасибо!\n\n${name}\nА здесь сколько звёзд?`,
-    thanks:
-      "Спасибо, оценка записана. Изменить её можно в течение 7 дней.",
+    thanks: "Спасибо, оценка записана. Изменить её можно в течение 7 дней.",
     open: "Открыть мой отзыв",
     wordsBad: (name) =>
       `${name}: что не понравилось? Напишите в ответ на это сообщение или пришлите фото, магазин прочитает.`,

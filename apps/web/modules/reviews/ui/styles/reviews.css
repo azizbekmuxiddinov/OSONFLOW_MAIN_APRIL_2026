@@ -1,0 +1,75 @@
+/* Reviews: one column. Pink is the customer's own words, yellow is what waits
+   for the owner; the stars stay in ink. */
+
+.reviews-figure {
+  font-size: clamp(3rem, 14cqw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.reviews-row + .reviews-row {
+  border-top: 1px solid var(--console-hairline-soft);
+}
+
+.reviews-said {
+  width: fit-content;
+  max-width: min(100%, 34rem);
+  margin-top: 0.75rem;
+  border-radius: 18px 18px 18px 5px;
+  padding: 0.625rem 0.9375rem;
+  background: var(--ask);
+  color: #15122b;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.reviews-waiting {
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  background: var(--wait);
+  color: #15122b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reviews-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.reviews-choice input {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  margin-top: 0.1875rem;
+  accent-color: var(--brand);
+}
+
+.dark .reviews-choice input {
+  accent-color: #a99bff;
+}
+
+.shop-example > .reviews-buttons {
+  display: grid;
+  width: 88%;
+  max-width: none;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  padding: 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.reviews-buttons span {
+  border-radius: 10px;
+  padding: 0.375rem 0;
+  background: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

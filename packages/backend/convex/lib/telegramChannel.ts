@@ -215,10 +215,14 @@ const readPost = (html: string): ChannelPost | null => {
 
   return {
     id,
-    at: Date.parse(html.match(/<time\b[^>]*\bdatetime="([^"]+)"/)?.[1] ?? "") || 0,
+    at:
+      Date.parse(html.match(/<time\b[^>]*\bdatetime="([^"]+)"/)?.[1] ?? "") ||
+      0,
     text: plain(words.join("<br>").replace(STRUCK, " ")),
     struck: words
-      .flatMap((part) => Array.from(part.matchAll(STRUCK), (hit) => plain(hit[2]!)))
+      .flatMap((part) =>
+        Array.from(part.matchAll(STRUCK), (hit) => plain(hit[2]!))
+      )
       .join("\n"),
     photos,
     stills,
@@ -234,11 +238,12 @@ export const parseChannelPage = (html: string): ChannelPage => {
   }
 
   const parts = html
-    .split(/(?=<div\b[^>]*\bclass="[^"]*(?<![\w-])tgme_widget_message_wrap(?![\w-]))/)
+    .split(
+      /(?=<div\b[^>]*\bclass="[^"]*(?<![\w-])tgme_widget_message_wrap(?![\w-]))/
+    )
     .slice(1)
   const address = html.match(/\bdata-post="([a-z0-9_]+)\/\d+/i)?.[1]
-  const name =
-    address ?? html.match(/\bdata-url="\/(?:s\/)?([a-z0-9_]+)/i)?.[1]
+  const name = address ?? html.match(/\bdata-url="\/(?:s\/)?([a-z0-9_]+)/i)?.[1]
 
   if (!name) {
     return changed
@@ -258,7 +263,10 @@ export const parseChannelPage = (html: string): ChannelPage => {
     (posts.length >= 3 &&
       posts.every(
         (post) =>
-          !post.text && !post.struck && !post.photos.length && !post.stills.length
+          !post.text &&
+          !post.struck &&
+          !post.photos.length &&
+          !post.stills.length
       ))
   ) {
     return changed
@@ -272,7 +280,8 @@ export const parseChannelPage = (html: string): ChannelPage => {
     ok: true,
     channel: {
       name,
-      title: plain(divsOf(html, "tgme_channel_info_header_title")[0] ?? "") || name,
+      title:
+        plain(divsOf(html, "tgme_channel_info_header_title")[0] ?? "") || name,
       about: plain(divsOf(html, "tgme_channel_info_description")[0] ?? ""),
     },
     posts: posts.sort((left, right) => right.id - left.id),

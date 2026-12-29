@@ -56,8 +56,14 @@ export const ShopPageSheet = ({
   const [typedName, setTypedName] = useState(page?.name ?? null)
   const [typedSlug, setTypedSlug] = useState(page?.slug ?? null)
   const [isSaving, setIsSaving] = useState(false)
-  const name = typedName ?? organizationName
-  const slug = typedSlug ?? suggestAddress(name)
+  // A shop that began as a look at its own channel is called what that is.
+  const preview = useQuery(
+    api.private.instantShop.getPending,
+    page ? "skip" : {}
+  )
+  const name =
+    typedName ?? preview?.title.slice(0, MAX_PAGE_NAME) ?? organizationName
+  const slug = typedSlug ?? suggestAddress(preview?.channel ?? name)
   const [checkedSlug, setCheckedSlug] = useState(slug)
   const [prefix] = useState(() => shopPageLink("").label)
 

@@ -359,6 +359,28 @@ const rateLimits = {
     rate: 200,
     period: HOUR,
   },
+  // A stranger's channel read as a shop: nobody is signed in, so there is a
+  // limit for all of them together as well.
+  instantShopByVisitor: {
+    kind: "fixed window",
+    rate: 8,
+    period: HOUR,
+  },
+  instantShopTotal: {
+    kind: "fixed window",
+    rate: 300,
+    period: HOUR,
+  },
+  instantShopNamesTotal: {
+    kind: "fixed window",
+    rate: 100,
+    period: HOUR,
+  },
+  instantShopQuestionTotal: {
+    kind: "fixed window",
+    rate: 1200,
+    period: HOUR,
+  },
   // A courier's page looks for news every minute, and taps kept while there
   // was no network arrive all at once.
   courierPageByCourier: {
@@ -366,6 +388,23 @@ const rateLimits = {
     rate: 40,
     period: MINUTE,
     capacity: 60,
+  },
+  // A customer rating what they ordered: the page, and taps in Telegram.
+  reviewPageByOrder: {
+    kind: "token bucket",
+    rate: 20,
+    period: MINUTE,
+    capacity: 40,
+  },
+  reviewPhotoByOrder: {
+    kind: "fixed window",
+    rate: 30,
+    period: HOUR,
+  },
+  reviewLinkByOrder: {
+    kind: "fixed window",
+    rate: 20,
+    period: HOUR,
   },
   courierLinkByOrg: {
     kind: "fixed window",

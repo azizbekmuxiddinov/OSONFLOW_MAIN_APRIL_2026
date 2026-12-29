@@ -82,6 +82,7 @@ const GOOD_TO_KNOW: Record<AutopilotKind, string[]> = {
   ],
   win_back: [
     "Only Telegram allows writing to someone after this long.",
+    "On your website the message waits in their chat. The same browser opens it for 90 days after their last visit.",
     "They get it once. If they stay silent, we don't write again.",
     "Messages go out in the morning, up to 50 a day.",
   ],

@@ -16,6 +16,7 @@ import {
   ConsolePage,
   ConsoleSearch,
 } from "@/modules/dashboard/ui/components/console"
+import { InstantShopStep } from "@/modules/instant-shop/ui/components/claim-step"
 import {
   ImportSheet,
   type ImportStart,
@@ -298,6 +299,8 @@ export const ProductsView = () => {
           hint="What you sell, at your prices. Your assistant offers these to customers and never makes up a price."
           title="Products"
         />
+
+        <InstantShopStep />
 
         {shop === undefined ? (
           <div className="report-panel p-5">

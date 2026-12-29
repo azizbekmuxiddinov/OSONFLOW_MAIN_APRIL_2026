@@ -23,10 +23,14 @@ import { checkRateLimit } from "../lib/rateLimits"
 import {
   monthlySentences,
   saleListIn,
+  fewReviewsIn,
+  reviewsIn,
   salePriceIn,
   sendThis,
 } from "../lib/chatSentences"
 import { activeMonthly, monthlyPrices, type MonthlyPrice } from "../lib/monthly"
+import { ENOUGH_REVIEWS, ratingOf } from "../lib/reviewRules"
+import { quoteReview } from "../lib/reviewStore"
 import { isDiscounted } from "../lib/sale"
 import {
   chooseOption,
@@ -173,6 +177,9 @@ export const getChatContext = internalQuery({
       hasSale:
         products.some(isDiscounted) ||
         Date.now() - (settings.lastSaleAt ?? 0) < SALE_ECHO_MS,
+      hasReviews: products.some(
+        (product) => (product.ratingCount ?? 0) >= ENOUGH_REVIEWS
+      ),
       promoKeys: args.threadId
         ? await listLivePromoKeys(ctx, args.organizationId)
         : [],
@@ -199,6 +206,8 @@ export const findProducts = internalQuery({
     speech: v.optional(speechValidator),
     /** The assistant named a sale price earlier in this chat. */
     saidSale: v.optional(v.boolean()),
+    /** The customer wants to know whether something is good. */
+    asksIfGood: v.optional(v.boolean()),
   },
   returns: v.string(),
   handler: async (ctx, args): Promise<string> => {
@@ -242,6 +251,9 @@ export const findProducts = internalQuery({
           : `- ${product.name}${isAvailable(product) ? "" : " (sold out)"}`
       )
 
+    const asked = args.asksIfGood ? found[0] : undefined
+    const rating = asked ? ratingOf(asked) : null
+
     return [
       shown.length
         ? `Best matches:\n${lines.join("\n")}`
@@ -256,6 +268,19 @@ export const findProducts = internalQuery({
         : asksForSales
           ? ["Nothing is on sale right now. Say so."]
           : []),
+      ...(asked
+        ? [
+            `They ask whether it is good. Put this sentence in your answer whole, changing nothing, and add no opinion of buyers besides it:\n${
+              rating && rating.count >= ENOUGH_REVIEWS
+                ? reviewsIn(
+                    args.speech ?? ENGLISH,
+                    { name: asked.name, rating },
+                    await quoteReview(ctx, asked)
+                  )
+                : fewReviewsIn(args.speech ?? ENGLISH, asked.name)
+            }`,
+          ]
+        : []),
       ...(args.saidSale
         ? [
             "Prices above are the ones right now and win over anything said earlier in this chat. A product without sale words above is NOT on sale any more: if you named a lower price for it before, tell the customer that sale has ended and give the price above.",

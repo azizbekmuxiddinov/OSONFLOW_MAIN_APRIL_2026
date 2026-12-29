@@ -1,4 +1,4 @@
-import { fetchMutation, fetchQuery } from "convex/nextjs"
+import { fetchAction, fetchMutation, fetchQuery } from "convex/nextjs"
 
 import { api } from "@workspace/backend/_generated/api"
 
@@ -9,6 +9,13 @@ const MAX_BODY = 32_000
 const functions = api.public.shopCheckout
 
 const run = async (slug: string, request: CartRequest) => {
+  if (request.action === "forget") {
+    return await fetchMutation(functions.forget, {
+      slug,
+      token: request.token,
+    })
+  }
+
   const proof = {
     slug,
     token: request.token,
@@ -17,6 +24,13 @@ const run = async (slug: string, request: CartRequest) => {
 
   if (request.action === "orders") {
     return await fetchQuery(functions.orders, proof)
+  }
+
+  if (request.action === "review_link") {
+    return await fetchAction(api.public.reviews.linkFromOrder, {
+      ...proof,
+      number: request.number,
+    })
   }
 
   const cart = {

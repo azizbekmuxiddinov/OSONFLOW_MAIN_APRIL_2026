@@ -17,6 +17,7 @@ import { WidgetHelpScreen } from "../screens/widget-help-screen"
 import { WidgetArticleScreen } from "../screens/widget-article-screen"
 import { WidgetTopicScreen } from "../screens/widget-topic-screen"
 import { WidgetProductsScreen } from "../screens/widget-products-screen"
+import { WidgetNotMe } from "../components/widget-not-me"
 import { WidgetShopLink } from "../components/widget-shop-link"
 import { WidgetNotificationSound } from "../components/widget-notification-sound"
 import { WidgetHostCommands } from "../components/widget-host-commands"
@@ -35,7 +36,13 @@ interface Props {
   mode?: WidgetMode
   parentPageUrl?: string
   /** What a shop page's "Order in chat" link asks for. */
-  shopLink?: { productId?: string; option?: string; language?: string }
+  shopLink?: {
+    productId?: string
+    option?: string
+    language?: string
+    /** They ordered on the shop page, which says who they are. */
+    isKnownThere?: boolean
+  }
 }
 
 export const WidgetView = ({
@@ -91,6 +98,7 @@ export const WidgetView = ({
         organizationId={organizationId}
         agentId={agentId}
         parentPageUrl={parentPageUrl}
+        isKnownOnShopPage={shopLink?.isKnownThere}
       />
     ),
     auth: <WidgetAuthScreen />,
@@ -127,6 +135,7 @@ export const WidgetView = ({
           />
         ) : null}
         {screenComponents[screen]}
+        <WidgetNotMe />
       </div>
     </main>
   )

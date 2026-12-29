@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values"
 import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
+import { rememberVisitor } from "./contactSessionIdentity"
 import {
   addDays,
   DEFAULT_BOOKING_RULES,
@@ -182,6 +183,10 @@ export const insertBooking = async (
     createdAt: now,
     updatedAt: now,
   })
+
+  if (fields.contactSessionId) {
+    await rememberVisitor(ctx, fields.contactSessionId)
+  }
 
   return { bookingId, number }
 }

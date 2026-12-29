@@ -6,7 +6,10 @@ import {
   internalQuery,
   type ActionCtx,
 } from "../_generated/server"
-import { readChannelProducts, type ChannelReading } from "../lib/channelProducts"
+import {
+  readChannelProducts,
+  type ChannelReading,
+} from "../lib/channelProducts"
 import { getOpenAIChatModelFromSecretValue } from "../lib/openai"
 import { normalizeWords } from "../lib/shop"
 import { normalPriceOf } from "../lib/sale"
@@ -58,12 +61,17 @@ const readWebPage = async (path: string) => {
     return { isRedirect: true, html: "" }
   }
 
-  const body = response.ok ? await readLimited(response, MAX_CHANNEL_HTML) : null
+  const body = response.ok
+    ? await readLimited(response, MAX_CHANNEL_HTML)
+    : null
 
   return body ? { isRedirect: false, html: await body.text() } : null
 }
 
-const fetchPage = async (name: string, before: number): Promise<ChannelPage> => {
+const fetchPage = async (
+  name: string,
+  before: number
+): Promise<ChannelPage> => {
   const failed = (problem: ChannelProblem) => ({ ok: false, problem }) as const
 
   try {
@@ -505,9 +513,7 @@ export const saveNewDrafts = internalMutation({
     }
 
     await ctx.db.patch(settings._id, {
-      lastPostId: hasRoom
-        ? Math.max(lastPostId, args.newest ?? 0)
-        : lastPostId,
+      lastPostId: hasRoom ? Math.max(lastPostId, args.newest ?? 0) : lastPostId,
       readProblem: args.problem,
     })
   },

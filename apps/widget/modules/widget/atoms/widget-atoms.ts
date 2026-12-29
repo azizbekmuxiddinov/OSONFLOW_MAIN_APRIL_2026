@@ -46,6 +46,8 @@ export const contactSessionIdAtomFamily = atomFamily(
   }
 )
 
+/** "This is not me" was pressed and waits to be confirmed. */
+export const isNotMeOpenAtom = atom(false)
 export const errorMessageAtom = atom<string | null>(null)
 export const conversationIdAtom = atom<Id<"conversations"> | null>(null)
 /**

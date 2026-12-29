@@ -46,6 +46,8 @@ export type CartRequest =
   | (ReviewRequest & { action: "review" })
   | (PlaceRequest & { action: "place" })
   | (Proof & { action: "orders" })
+  | (Proof & { action: "review_link"; number: number })
+  | { action: "forget"; token: string }
 
 const TIMEOUT_MS = 25_000
 
@@ -79,4 +81,14 @@ export const cartApi = {
     ask<PlaceResult>(slug, { action: "place", ...order }),
   orders: (slug: string, proof: Proof) =>
     ask<ShopOrder[]>(slug, { action: "orders", ...proof }),
+  /** Null when this order can't be rated. */
+  reviewLink: (slug: string, proof: Proof, number: number) =>
+    ask<{ token: string } | null>(slug, {
+      action: "review_link",
+      ...proof,
+      number,
+    }),
+  /** This is not them any more: the chat their orders opened closes here. */
+  forget: (slug: string, token: string) =>
+    ask<null>(slug, { action: "forget", token }),
 }

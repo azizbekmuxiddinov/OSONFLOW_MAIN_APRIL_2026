@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 
 import "@workspace/ui/styles/light.css"
 
+import { LightTheme } from "./light-theme"
+
 /**
  * What stands around a page that a business's customer opens on a phone: the
  * shop, a review. It shares nothing with `app/(site)`: no sign-in, no
@@ -15,14 +17,17 @@ export const lightMetadata: Metadata = {
   robots: { index: true, follow: true },
 }
 
-/** The choice `next-themes` keeps for the site, or else the phone's own. */
-const THEME = `(function(){var q=matchMedia("(prefers-color-scheme: dark)"),r=function(){var t=null;try{t=localStorage.getItem("theme")}catch(_){}document.documentElement.classList.toggle("dark",t==="dark"||(t!=="light"&&q.matches))};r();q.addEventListener&&q.addEventListener("change",r)})()`
+/** `LightTheme`, before the first paint. */
+const THEME = `try{var t=localStorage.getItem("theme")}catch(_){}if(t==="dark"||t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark")`
 
 export const LightShell = ({ children }: { children: React.ReactNode }) => (
   <html lang="uz" suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{ __html: THEME }} />
     </head>
-    <body>{children}</body>
+    <body>
+      <LightTheme />
+      {children}
+    </body>
   </html>
 )

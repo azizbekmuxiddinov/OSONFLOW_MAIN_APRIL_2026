@@ -12,12 +12,21 @@ interface Props {
     product?: string
     option?: string
     lang?: string
+    from?: string
   }>
 }
 
 const Page = ({ searchParams }: Props) => {
-  const { mode, organizationId, agentId, pageUrl, product, option, lang } =
-    use(searchParams)
+  const {
+    mode,
+    organizationId,
+    agentId,
+    pageUrl,
+    product,
+    option,
+    lang,
+    from,
+  } = use(searchParams)
   const widgetMode = mode === "voice" ? "voice" : "standard"
 
   return (
@@ -26,7 +35,12 @@ const Page = ({ searchParams }: Props) => {
       organizationId={organizationId}
       agentId={agentId}
       parentPageUrl={pageUrl}
-      shopLink={{ productId: product, option, language: lang }}
+      shopLink={{
+        productId: product,
+        option,
+        language: lang,
+        isKnownThere: from === "shop",
+      }}
     />
   )
 }

@@ -4160,6 +4160,20 @@ export const landingTranslations: Record<string, LandingTranslationValue> = {
     uz: "Server jurnallari: 12 oygacha, so'ng o'chiriladi yoki anonimlashtiriladi.",
     ru: "Серверные журналы: до 12 месяцев, затем удаляются или обезличиваются.",
   },
+  "A chat identity": {
+    uz: "Chatdagi identifikator",
+    ru: "Идентификатор в\u00a0чате",
+  },
+  ", on shop pages and on websites that use an Osonflow chat, so a customer who comes back finds their own chat and orders. It is not used to follow anyone from one shop to another, and “This is not me” in the chat removes it.":
+    {
+      uz: "\u00a0— do'kon sahifalarida va Osonflow chati o'rnatilgan saytlarda: qaytib kelgan mijoz o'z suhbati va buyurtmalarini topadi. U odamni bir do'kondan boshqasiga kuzatish uchun ishlatilmaydi, chatdagi «Bu men emasman» uni o'chiradi.",
+      ru: ", на страницах магазинов и\u00a0на сайтах с\u00a0чатом Osonflow: вернувшийся клиент находит свой диалог и\u00a0свои заказы. Он не\u00a0используется, чтобы следить за\u00a0человеком между магазинами, а\u00a0«Это не\u00a0я» в\u00a0чате удаляет его.",
+    },
+  "Chat identity in a customer's browser: 90 days after their last visit if they ordered or left their details, 14 days otherwise.":
+    {
+      uz: "Mijoz brauzeridagi chat identifikatori: buyurtma bergan yoki ma'lumotini qoldirgan bo'lsa, oxirgi tashrifdan keyin 90 kun, aks holda 14 kun.",
+      ru: "Идентификатор чата в\u00a0браузере клиента: 90\u00a0дней после последнего визита, если клиент сделал заказ или оставил данные, иначе 14\u00a0дней.",
+    },
   "How we protect it": {
     uz: "Qanday himoya qilamiz",
     ru: "Как мы защищаем данные",

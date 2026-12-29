@@ -15,6 +15,7 @@ import {
 import type { ShopPageProduct } from "./data"
 import { Photo } from "./photo"
 import { PriceTag } from "./price-tag"
+import { Rating } from "./rating"
 import { Stepper } from "./stepper"
 import { MAX_OF_ONE, type ShopCart } from "./use-shop-cart"
 
@@ -178,10 +179,12 @@ export const ProductCard = ({
         <div className="shop-card-photo">
           <Photo
             isFirst={isFirst}
+            // A phone with three dots to a point asks for a third fewer: nobody
+            // sees the difference, and most phones here are such.
             sizes={
               isLead
-                ? "(min-width: 62rem) 36rem, (min-width: 40rem) 66vw, 100vw"
-                : "(min-width: 62rem) 18rem, (min-width: 40rem) 33vw, 50vw"
+                ? "(min-width: 62rem) 36rem, (min-width: 40rem) 66vw, (min-resolution: 2.5dppx) 70vw, 100vw"
+                : "(min-width: 62rem) 18rem, (min-width: 40rem) 33vw, (min-resolution: 2.5dppx) 32vw, 48vw"
             }
             url={product.imageUrl}
           >
@@ -208,6 +211,7 @@ export const ProductCard = ({
             </span>
           ) : null}
         </p>
+        <Rating language={language} rating={product.rating} />
         {monthly && product.available ? (
           <p className="shop-card-monthly">
             {SHOP_MONTHLY_COPY[language].from(

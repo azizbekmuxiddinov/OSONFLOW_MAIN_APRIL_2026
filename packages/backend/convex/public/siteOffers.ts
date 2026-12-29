@@ -2,7 +2,10 @@ import { v } from "convex/values"
 import { internal } from "../_generated/api"
 import type { Doc } from "../_generated/dataModel"
 import { mutation, query, type MutationCtx } from "../_generated/server"
-import { isAnonymousContactSession } from "../lib/contactSessionIdentity"
+import {
+  isAnonymousContactSession,
+  rememberVisitor,
+} from "../lib/contactSessionIdentity"
 import {
   getContactLink,
   saveCustomer,
@@ -264,6 +267,7 @@ const keepPhone = async (
     })
   }
 
+  await rememberVisitor(ctx, session._id)
   await syncContactCustomer(ctx, session._id)
 
   const link = await getContactLink(ctx, session._id)

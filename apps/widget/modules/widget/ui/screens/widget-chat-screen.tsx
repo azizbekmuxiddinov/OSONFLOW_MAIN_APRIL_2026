@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { useThreadMessages, toUIMessages } from "@convex-dev/agent/react"
+import { WidgetNotMeButton } from "@/modules/widget/ui/components/widget-not-me-button"
 import { WidgetHeader } from "@/modules/widget/ui/components/widget-header"
 import { Button } from "@workspace/ui/components/button"
 import { useAtomValue, useSetAtom } from "jotai"
@@ -88,9 +89,7 @@ import {
   useState,
   type ComponentProps,
 } from "react"
-import {
-  mergeWidgetAppearance,
-} from "@workspace/ui/lib/widget-customization"
+import { mergeWidgetAppearance } from "@workspace/ui/lib/widget-customization"
 import { cn } from "@workspace/ui/lib/utils"
 import { WidgetEmailCapture } from "../components/widget-email-capture"
 import { WidgetRating } from "../components/widget-rating"
@@ -1489,6 +1488,9 @@ export const WidgetChatScreen = () => {
         </div>
 
         <div className="flex shrink-0 items-center">
+          {workflowOnly ? (
+            <WidgetNotMeButton className="owc-header-action size-8" />
+          ) : null}
           {workflowOnly ? null : (
             <Button
               aria-label={words.pastChats}

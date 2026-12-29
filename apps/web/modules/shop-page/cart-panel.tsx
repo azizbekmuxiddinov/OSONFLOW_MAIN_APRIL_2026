@@ -16,6 +16,7 @@ import { cartApi, type CartReview, type PlacedOrder } from "./cart-api"
 import type { ShopPage, ShopPageProduct } from "./data"
 import { Panel } from "./panel"
 import { Photo } from "./photo"
+import { PREVIEW_COPY, type ShopPreview } from "./preview"
 import { Stepper } from "./stepper"
 import { attempt, useMainButton, type TelegramApp } from "./telegram"
 import {
@@ -44,6 +45,7 @@ const lineKey = (item: { id: string; option?: string | null }) =>
 /** The cart and the checkout in one sheet: what, how much, where to. */
 export const CartPanel = ({
   page,
+  preview,
   language,
   cart,
   telegram,
@@ -53,6 +55,7 @@ export const CartPanel = ({
   onClose,
 }: {
   page: ShopPage
+  preview?: ShopPreview
   language: ShopLanguage
   cart: ShopCart
   telegram: TelegramApp | null
@@ -66,6 +69,7 @@ export const CartPanel = ({
   const price = (value: number) => formatShopPrice(value, language)
   const { items, promoCode, details, token } = cart
   const formRef = useRef<HTMLFormElement>(null)
+  const isPreview = preview !== undefined
   const checkout = useRef<{ content: string; key: string } | null>(null)
   const [priced, setPriced] = useState<{
     of: string
@@ -115,7 +119,7 @@ export const CartPanel = ({
   )
 
   useEffect(() => {
-    if (isFresh || lines.length === 0) {
+    if (isFresh || lines.length === 0 || isPreview) {
       return
     }
 
@@ -156,6 +160,7 @@ export const CartPanel = ({
     content,
     initData,
     isFresh,
+    isPreview,
     lines,
     page.slug,
     phone,
@@ -224,6 +229,11 @@ export const CartPanel = ({
 
   const placeOrder = async () => {
     if (isSending.current || isPricing || lines.length === 0) {
+      return
+    }
+
+    if (preview) {
+      say(PREVIEW_COPY[language].ordered)
       return
     }
 
@@ -494,59 +504,61 @@ export const CartPanel = ({
               </section>
             ) : null}
 
-            <div className="shop-promo">
-              {isPromoOpen ? (
-                <>
-                  <label htmlFor="shop-promo">{words.promo}</label>
-                  <div>
-                    <input
-                      autoCapitalize="characters"
-                      autoComplete="off"
-                      id="shop-promo"
-                      maxLength={40}
-                      onChange={(event) => {
-                        setTypedPromo(event.target.value)
-                        setPromoIssue(null)
-                        if (promoCode) setPromoCode(undefined)
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault()
-                          applyPromo()
-                        }
-                      }}
-                      spellCheck={false}
-                      value={typedPromo}
-                    />
-                    <button
-                      className="shop-button"
-                      disabled={!typedPromo.trim() || Boolean(promoCode)}
-                      onClick={applyPromo}
-                      type="button"
+            {preview ? null : (
+              <div className="shop-promo">
+                {isPromoOpen ? (
+                  <>
+                    <label htmlFor="shop-promo">{words.promo}</label>
+                    <div>
+                      <input
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        id="shop-promo"
+                        maxLength={40}
+                        onChange={(event) => {
+                          setTypedPromo(event.target.value)
+                          setPromoIssue(null)
+                          if (promoCode) setPromoCode(undefined)
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault()
+                            applyPromo()
+                          }
+                        }}
+                        spellCheck={false}
+                        value={typedPromo}
+                      />
+                      <button
+                        className="shop-button"
+                        disabled={!typedPromo.trim() || Boolean(promoCode)}
+                        onClick={applyPromo}
+                        type="button"
+                      >
+                        {words.apply}
+                      </button>
+                    </div>
+                    <p
+                      className={promoText ? "shop-alert" : "shop-note"}
+                      role="status"
                     >
-                      {words.apply}
-                    </button>
-                  </div>
-                  <p
-                    className={promoText ? "shop-alert" : "shop-note"}
-                    role="status"
+                      {promoText ??
+                        (quote?.promoCode
+                          ? words.promoWorks(quote.promoCode)
+                          : null)}
+                    </p>
+                  </>
+                ) : (
+                  <button
+                    className="shop-link"
+                    onClick={() => setIsPromoOpen(true)}
+                    type="button"
                   >
-                    {promoText ??
-                      (quote?.promoCode
-                        ? words.promoWorks(quote.promoCode)
-                        : null)}
-                  </p>
-                </>
-              ) : (
-                <button
-                  className="shop-link"
-                  onClick={() => setIsPromoOpen(true)}
-                  type="button"
-                >
-                  {words.havePromo}
-                </button>
-              )}
-            </div>
+                    {words.havePromo}
+                  </button>
+                )}
+              </div>
+            )}
 
             {canUseBonus > 0 || useBonus ? (
               <label className="shop-bonus">
@@ -581,7 +593,13 @@ export const CartPanel = ({
               ) : null}
               <div>
                 <dt>{words.deliveryLine}</dt>
-                <dd>{delivery ? price(delivery) : words.free}</dd>
+                <dd>
+                  {preview
+                    ? PREVIEW_COPY[language].deliveryPrice
+                    : delivery
+                      ? price(delivery)
+                      : words.free}
+                </dd>
               </div>
               <div data-total="">
                 <dt>{words.total}</dt>

@@ -59,9 +59,7 @@ export const BringIn = ({
           </p>
           <Button
             className="bg-[#15122b] text-white hover:bg-[#15122b]/85"
-            onClick={() =>
-              onImport({ from: "waiting", channel: channel.name })
-            }
+            onClick={() => onImport({ from: "waiting", channel: channel.name })}
             size="sm"
           >
             Check them

@@ -76,9 +76,8 @@ export const PostSheet = ({
   const [search, setSearch] = useState("")
   const [words, setWords] = useState(channel.words)
   const [isLater, setIsLater] = useState(false)
-  const [later] = useState(
-    () => Math.ceil((Date.now() + HOUR_MS) / HOUR_MS) * HOUR_MS
-  )
+  const [now] = useState(() => Date.now())
+  const later = Math.ceil((now + HOUR_MS) / HOUR_MS) * HOUR_MS
   const [day, setDay] = useState(() => dayOf(later))
   const [clock, setClock] = useState(() => clockOf(later))
   const [every, setEvery] = useState<"hour" | "day">("day")
@@ -92,14 +91,12 @@ export const PostSheet = ({
     (product) => product.id === (shown ?? chosen[0])
   )
   const start = momentOf(day, clock)
-  const isTimeRight = !isLater || start > Date.now() - 60_000
+  const isTimeRight = !isLater || start > now - 60_000
 
   const toggle = (id: Id<"products">) => {
     const isChosen = chosen.includes(id)
 
-    setChosen(
-      isChosen ? chosen.filter((item) => item !== id) : [...chosen, id]
-    )
+    setChosen(isChosen ? chosen.filter((item) => item !== id) : [...chosen, id])
     setShown(isChosen ? null : id)
   }
 
@@ -278,7 +275,7 @@ export const PostSheet = ({
                   <FormField id="post-day" label="Day">
                     <Input
                       id="post-day"
-                      min={dayOf(Date.now())}
+                      min={dayOf(now)}
                       onChange={(event) => setDay(event.target.value)}
                       required
                       type="date"
@@ -320,7 +317,7 @@ export const PostSheet = ({
                 {isTimeRight ? (
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {`The last one goes out on ${moment(
-                      (isLater ? start : Date.now()) +
+                      (isLater ? start : now) +
                         (chosen.length - 1) *
                           (every === "day" ? 24 * HOUR_MS : HOUR_MS)
                     )}.`}

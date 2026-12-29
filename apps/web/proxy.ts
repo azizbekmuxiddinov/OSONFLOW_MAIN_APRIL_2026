@@ -1,5 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
-import { NextResponse, type NextRequest } from "next/server"
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from "next/server"
 
 import {
   getAppOrigin,
@@ -9,32 +13,45 @@ import {
   shouldSplitByHost,
 } from "@/lib/urls"
 
+// Opened by a business's customers, who never have an account here. These skip
+// Clerk altogether; their layouts (`components/light-shell.tsx`) do without it.
+const CUSTOMER_ROUTES = [
+  "/shop/(.*)",
+  "/courier/(.*)",
+  "/review/(.*)",
+  // The previewed shop itself, not the page around it.
+  "/see-your-shop/(.*)",
+  "/api/see-your-shop",
+]
+
+const isCustomerRoute = createRouteMatcher(CUSTOMER_ROUTES)
+
 const isMarketingRoute = createRouteMatcher([
   "/",
   "/docs(.*)",
+  "/see-your-shop",
   "/privacy(.*)",
-  "/shop/(.*)",
-  "/courier/(.*)",
+  ...CUSTOMER_ROUTES,
   "/terms(.*)",
 ])
 
 const isPublicRoute = createRouteMatcher([
   "/",
   "/docs(.*)",
+  "/see-your-shop",
   "/privacy(.*)",
-  "/shop/(.*)",
-  "/courier/(.*)",
   "/terms(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/sso-callback(.*)",
   "/org-selection(.*)",
+  "/open-shop",
   "/api/demo(.*)",
 ])
 
 const isOrgFreeRoute = createRouteMatcher([
-  "/shop/(.*)",
-  "/courier/(.*)",
+  "/see-your-shop",
+  "/open-shop",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/sso-callback(.*)",
@@ -84,6 +101,7 @@ const isAppRoute = createRouteMatcher([
   "/earnings(.*)",
   "/org-selection(.*)",
   "/org-transfer(.*)",
+  "/open-shop",
   "/organization-created(.*)",
   "/organization-settings(.*)",
   "/workflows(.*)",
@@ -108,7 +126,10 @@ const redirectToOrigin = (
 const maybeRedirectByHost = (req: NextRequest) => {
   const hostname = req.headers.get("host")?.split(":")[0]?.toLowerCase() ?? ""
 
-  if (!shouldSplitByHost(hostname) || req.nextUrl.pathname.startsWith("/api/")) {
+  if (
+    !shouldSplitByHost(hostname) ||
+    req.nextUrl.pathname.startsWith("/api/")
+  ) {
     return null
   }
 
@@ -129,7 +150,7 @@ const maybeRedirectByHost = (req: NextRequest) => {
   return null
 }
 
-export const proxy = clerkMiddleware(async (auth, req) => {
+const withClerk = clerkMiddleware(async (auth, req) => {
   const hostRedirect = maybeRedirectByHost(req)
 
   if (hostRedirect) {
@@ -177,6 +198,11 @@ export const proxy = clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(orgSelection)
   }
 })
+
+export const proxy = (req: NextRequest, event: NextFetchEvent) =>
+  isCustomerRoute(req)
+    ? (maybeRedirectByHost(req) ?? NextResponse.next())
+    : withClerk(req, event)
 
 export const config = {
   matcher: [

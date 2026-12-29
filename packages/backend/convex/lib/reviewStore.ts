@@ -1,6 +1,7 @@
 import { internal } from "../_generated/api"
 import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
+import { checkRateLimit } from "./rateLimits"
 import {
   BAD_STARS,
   ratingOf,
@@ -70,8 +71,7 @@ export const storeReview = async (
     | { reviewId: Id<"reviews">; fields: Partial<Omit<Review, "productId">> }
     | { insert: Omit<Review, "_id" | "_creationTime"> }
 ): Promise<Review> => {
-  const before =
-    "reviewId" in change ? await ctx.db.get(change.reviewId) : null
+  const before = "reviewId" in change ? await ctx.db.get(change.reviewId) : null
   let reviewId: Id<"reviews">
 
   if ("insert" in change) {
@@ -225,6 +225,43 @@ export const writeReview = async (
   return "saved"
 }
 
+/* ── the link ───────────────────────────────────────────────────────────── */
+
+type Opened =
+  | { status: "gone" | "expired" | "busy" }
+  | { status: "ok"; order: Doc<"orders"> }
+
+/** What a link opens. A wrong one and a withdrawn one look the same. */
+export const openReviewLink = async (
+  ctx: MutationCtx,
+  hash: string,
+  limit: "reviewPageByOrder" | "reviewPhotoByOrder" = "reviewPageByOrder"
+): Promise<Opened> => {
+  const link = await ctx.db
+    .query("reviewLinks")
+    .withIndex("by_hash", (q) => q.eq("hash", hash))
+    .unique()
+  const order = link ? await ctx.db.get(link.orderId) : null
+
+  if (!link || !order) {
+    return { status: "gone" }
+  }
+
+  if (!(await checkRateLimit(ctx, limit, { key: order._id })).ok) {
+    return { status: "busy" }
+  }
+
+  if (link.expiresAt < Date.now()) {
+    return { status: "expired" }
+  }
+
+  // Not theirs to rate after all, unless they already did.
+  return order.status === "delivered" ||
+    (await listOrderReviews(ctx, order._id)).length > 0
+    ? { status: "ok", order }
+    : { status: "gone" }
+}
+
 /* ── what everybody may read ────────────────────────────────────────────── */
 
 export type ShownReview = {
@@ -261,7 +298,9 @@ export const listShownReviews = async (
       stars: review.stars,
       text: review.text ?? null,
       photos: (
-        await Promise.all(review.photos.map((photo) => ctx.storage.getUrl(photo)))
+        await Promise.all(
+          review.photos.map((photo) => ctx.storage.getUrl(photo))
+        )
       ).filter((url) => url !== null),
       answer: review.answer ?? null,
       writtenAt: review.writtenAt,

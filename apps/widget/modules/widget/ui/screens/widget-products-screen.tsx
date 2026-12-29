@@ -24,7 +24,12 @@ import {
   useShopCopy,
   type WidgetProduct,
 } from "../../hooks/use-shop"
-import { ProductPhoto, ProductPrice } from "../components/product-parts"
+import {
+  ProductPhoto,
+  ProductPrice,
+  ProductRating,
+} from "../components/product-parts"
+import { ProductReviews } from "../components/product-reviews"
 import { WidgetFooter } from "../components/widget-footer"
 
 const PAGE_SIZE = 24
@@ -60,6 +65,11 @@ const ProductCard = ({
       >
         <span className="min-w-0 text-sm font-medium break-words text-zinc-950">
           {product.name}
+          <ProductRating
+            className="mt-0.5"
+            language={language}
+            rating={product.rating}
+          />
           {!product.available || product.left ? (
             <span className="mt-0.5 block text-xs font-normal text-zinc-500">
               {product.available ? copy.left(product.left!) : copy.soldOut}
@@ -90,6 +100,11 @@ const ProductCard = ({
       <span className="mt-1 text-sm font-bold text-zinc-950 tabular-nums">
         <ProductPrice language={language} product={product} />
       </span>
+      <ProductRating
+        className="mt-0.5"
+        language={language}
+        rating={product.rating}
+      />
       {!product.available || product.left ? (
         <span className="mt-0.5 text-xs text-zinc-500">
           {product.available ? copy.left(product.left!) : copy.soldOut}
@@ -272,6 +287,15 @@ const ProductDetails = ({
           <p className="mt-4 text-sm leading-relaxed break-words whitespace-pre-line text-zinc-700">
             {product.description}
           </p>
+        ) : null}
+
+        {product.rating && organizationId && !isGone ? (
+          <ProductReviews
+            language={language}
+            organizationId={organizationId}
+            productId={product.id}
+            rating={product.rating}
+          />
         ) : null}
 
         {product.goesWith?.length && !isGone ? (

@@ -5,6 +5,7 @@ import {
   type OrderUpdateLanguage,
 } from "./orderUpdates"
 import type { MonthlyPrice, MonthlyTerms } from "./monthly"
+import { averageText, type Rating } from "./reviewRules"
 import { lastSaleDay } from "./sale"
 import { describeLine, groupDigits, type ChatLine, type Quote } from "./shop"
 
@@ -72,7 +73,7 @@ const toCyrillic = (text: string) =>
   })
 
 /** Picks the words; `names` are put back exactly as the business wrote them. */
-const say = (
+export const say = (
   speech: Speech,
   texts: Record<OrderUpdateLanguage, string>,
   names: Record<string, string> = {}
@@ -101,7 +102,7 @@ const WEEKDAYS: Record<OrderUpdateLanguage, string[]> = {
   en: "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" "),
 }
 
-const moneyIn = (speech: Speech, value: number) =>
+export const moneyIn = (speech: Speech, value: number) =>
   `${groupDigits(value)} ${speech.language === "ru" ? "сум" : speech.isCyrillicUzbek ? "сўм" : "so'm"}`
 
 const dateOnly = (speech: Speech, day: string) => {
@@ -167,6 +168,40 @@ export const saleListIn = (
       (product) => `- ${product.name}: ${salePriceIn(speech, product)}`
     ),
   ].join("\n")
+
+/** Too few to speak for buyers: said plainly, so that nothing is made up. */
+export const fewReviewsIn = (speech: Speech, product: string) =>
+  say(
+    speech,
+    {
+      uz: "{product}: bu mahsulotga hali baho kam qo'yilgan, xaridorlar nomidan gapira olmayman.",
+      ru: "{product}: оценок у этого товара пока мало, говорить за покупателей не могу.",
+      en: "{product}: this product has few ratings so far, so I can't speak for buyers.",
+    },
+    { product }
+  )
+
+/** "4,8 from 23 ratings", with the words of one buyer when there are any. */
+export const reviewsIn = (
+  speech: Speech,
+  product: { name: string; rating: Rating },
+  quote: { name: string; text: string } | null
+) =>
+  say(
+    speech,
+    {
+      uz: `{product}: xaridorlar bahosi 5 dan {average} ({count} ta baho).${quote ? " {name} yozgan: «{text}»" : ""}`,
+      ru: `{product}: оценка покупателей {average} из 5 (оценок: {count}).${quote ? " {name} пишет: «{text}»" : ""}`,
+      en: `{product}: buyers rate it {average} out of 5 ({count} ratings).${quote ? " {name} wrote: «{text}»" : ""}`,
+    },
+    {
+      product: product.name,
+      average: averageText(product.rating.average, speech.language),
+      count: String(product.rating.count),
+      name: quote?.name ?? "",
+      text: quote?.text ?? "",
+    }
+  )
 
 /**
  * Paying monthly on the shop's own terms. Never a promise: every answer says
@@ -536,6 +571,49 @@ export const bonusSentences = (speech: Speech) => {
       ),
   }
 }
+
+/** "Where is my order?", one line for each order asked about. */
+export const orderStatusLines = (
+  speech: Speech,
+  orders: Array<{
+    number: number
+    status: "new" | "sent" | "delivered" | "cancelled"
+    total: number
+  }>
+) =>
+  orders
+    .map((order) =>
+      say(
+        speech,
+        {
+          new: {
+            uz: "№{number} buyurtmangiz qabul qilingan, hali yo'lga chiqmagan.",
+            ru: "Ваш заказ №{number} принят, но ещё не отправлен.",
+            en: "Your order №{number} is accepted and has not been sent yet.",
+          },
+          sent: {
+            uz: "№{number} buyurtmangiz yo'lda. Yetkazilganda {total} to'laysiz.",
+            ru: "Ваш заказ №{number} уже в пути. При получении вы платите {total}.",
+            en: "Your order №{number} is on its way. You pay {total} when it arrives.",
+          },
+          delivered: {
+            uz: "№{number} buyurtmangiz yetkazilgan.",
+            ru: "Ваш заказ №{number} доставлен.",
+            en: "Your order №{number} was delivered.",
+          },
+          cancelled: {
+            uz: "№{number} buyurtmangiz bekor qilingan.",
+            ru: "Ваш заказ №{number} отменён.",
+            en: "Your order №{number} was cancelled.",
+          },
+        }[order.status],
+        {
+          number: String(order.number),
+          total: moneyIn(speech, order.total),
+        }
+      )
+    )
+    .join("\n")
 
 /** How a finished sentence is handed to the assistant. */
 export const sendThis = (text: string | null | undefined) =>

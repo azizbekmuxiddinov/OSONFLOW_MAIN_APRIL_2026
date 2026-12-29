@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-const WIDTHS = [256, 384, 640, 1080]
+const WIDTHS = [256, 384, 640, 828, 1080]
 
 const resized = (url: string, width: number) =>
   `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`
@@ -30,7 +30,8 @@ export const Photo = ({
   )
   const times = failed?.url === url ? failed.times : 0
   const fail = () => url && setFailed({ url, times: times + 1 })
-  const canResize = url?.startsWith("/shop/photo/") && times === 0
+  const canResize =
+    /^\/(?:shop|see-your-shop)\/photo\//.test(url ?? "") && times === 0
 
   return (
     <span aria-hidden className="shop-photo">

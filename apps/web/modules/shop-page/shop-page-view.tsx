@@ -13,7 +13,7 @@ import { useSearchParams } from "next/navigation"
 import { ChevronRightIcon, SearchIcon } from "lucide-react"
 
 import { readStartParameter } from "@workspace/backend/lib/channelPost"
-import { searchShop } from "@workspace/backend/lib/shopWindow"
+import { searchShop } from "@workspace/backend/lib/shopSearch"
 import {
   formatShopPrice,
   isShopLanguage,
@@ -25,8 +25,10 @@ import {
 
 import { cartApi, type PlacedOrder, type ShopOrder } from "./cart-api"
 import type { ShopPage, ShopPageProduct, ShopProductList } from "./data"
+import { introduceToChat } from "./hand-over"
 import { accentStyle, shopColors } from "./look"
 import { ProductCard } from "./product-card"
+import { PREVIEW_COPY, type ShopPreview } from "./preview"
 import { ProductPanel } from "./product-panel"
 import { attempt, useBackButton, useMainButton, useTelegram } from "./telegram"
 import { useShopCart } from "./use-shop-cart"
@@ -58,6 +60,7 @@ export const ShopPageView = ({
   first,
   opened,
   widgetOrigin,
+  preview,
 }: {
   page: ShopPage
   language: ShopLanguage
@@ -65,6 +68,8 @@ export const ShopPageView = ({
   /** The product in the address, which may not be among the first. */
   opened: ShopPageProduct | null
   widgetOrigin: string
+  /** Set when the shop is only being looked at, before there is one. */
+  preview?: ShopPreview
 }) => {
   const params = useSearchParams()
   const telegram = useTelegram()
@@ -206,13 +211,14 @@ export const ShopPageView = ({
     }
   }, [lastOpenedId, openId])
 
+  const path = preview?.path ?? `/shop/${page.slug}`
   const addressWith = (change: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
     for (const [name, value] of Object.entries(change)) {
       if (value === null) next.delete(name)
       else next.set(name, value)
     }
-    return `/shop/${page.slug}${next.size ? `?${next}` : ""}`
+    return `${path}${next.size ? `?${next}` : ""}`
   }
 
   /* ── from a post in the shop's channel ───────────────────────────────── */
@@ -385,6 +391,7 @@ export const ShopPageView = ({
     const link = new URL(widgetOrigin)
     link.searchParams.set("organizationId", page.organizationId)
     link.searchParams.set("lang", language)
+    if (cart.hasOrders) link.searchParams.set("from", "shop")
 
     if (product && page.takesOrders) {
       link.searchParams.set("product", product.id)
@@ -394,16 +401,21 @@ export const ShopPageView = ({
     return link.toString()
   }
 
+  const goToChat = () => {
+    if (cart.hasOrders) introduceToChat(page.organizationId, cart.token)
+  }
+
   /** In Telegram a question goes to the bot, the chat they came from. */
-  const askInTelegram =
-    telegram && page.telegramBot
+  const askElsewhere =
+    preview?.ask ??
+    (telegram && page.telegramBot
       ? (text: string) =>
           attempt(() =>
             telegram.openTelegramLink(
               `https://t.me/${page.telegramBot}?text=${encodeURIComponent(text)}`
             )
           )
-      : null
+      : null)
 
   // Mostly without photos, a wall of empty frames says less than a price list.
   const isBoard =
@@ -447,7 +459,7 @@ export const ShopPageView = ({
             {(Object.keys(SHOP_LANGUAGES) as ShopLanguage[]).map((item) => (
               <a
                 aria-current={item === language ? "true" : undefined}
-                href={`/shop/${page.slug}?lang=${item}`}
+                href={`${path}?lang=${item}`}
                 hrefLang={item}
                 key={item}
                 lang={item}
@@ -478,9 +490,11 @@ export const ShopPageView = ({
             {page.ordersHere || page.takesOrders ? (
               <p>
                 {[
-                  fee === 0
-                    ? words.deliveryFree
-                    : `${words.delivery(price(fee))}${freeFrom !== null ? `, ${words.deliveryFreeFrom(price(freeFrom))}` : ""}`,
+                  preview
+                    ? PREVIEW_COPY[language].delivery
+                    : fee === 0
+                      ? words.deliveryFree
+                      : `${words.delivery(price(fee))}${freeFrom !== null ? `, ${words.deliveryFreeFrom(price(freeFrom))}` : ""}`,
                   note,
                 ]
                   .filter(Boolean)
@@ -494,9 +508,11 @@ export const ShopPageView = ({
                 className="shop-sign-link"
                 href={chatHref()}
                 onClick={(event) => {
-                  if (askInTelegram) {
+                  if (askElsewhere) {
                     event.preventDefault()
-                    askInTelegram("")
+                    askElsewhere("")
+                  } else {
+                    goToChat()
                   }
                 }}
               >
@@ -607,17 +623,27 @@ export const ShopPageView = ({
       </main>
 
       <footer className="shop-footer">
-        <a href="https://www.osonflow.uz">{copy.madeWith}</a>
+        {preview ? (
+          PREVIEW_COPY[language].sign
+        ) : (
+          <a
+            href={`https://www.osonflow.uz/see-your-shop?from=${page.slug}&lang=${language}`}
+          >
+            {copy.madeWith}
+          </a>
+        )}
       </footer>
 
       {hasCart ? (
         <div className="shop-bar shop-in-page-main">
           <p role="status">
-            {deliveryNow === 0
-              ? words.deliveryFree
-              : missingForFree > 0
-                ? words.moreForFree(price(missingForFree))
-                : words.delivery(price(deliveryNow))}
+            {preview
+              ? PREVIEW_COPY[language].delivery
+              : deliveryNow === 0
+                ? words.deliveryFree
+                : missingForFree > 0
+                  ? words.moreForFree(price(missingForFree))
+                  : words.delivery(price(deliveryNow))}
           </p>
           <button
             aria-label={`${words.openCart}. ${words.count(cart.count)}, ${price(cart.subtotal)}`}
@@ -640,9 +666,11 @@ export const ShopPageView = ({
           chatHref={chatHref}
           key={openProduct.id}
           language={language}
-          onAsk={askInTelegram}
+          onAsk={askElsewhere}
+          onChat={goToChat}
           onClose={closePanel}
           page={page}
+          preview={preview}
           product={openProduct}
           telegram={telegram}
         />
@@ -659,6 +687,7 @@ export const ShopPageView = ({
             show("orders")
           }}
           page={page}
+          preview={preview}
           telegram={telegram}
         />
       ) : null}
@@ -667,6 +696,30 @@ export const ShopPageView = ({
           buttonColors={buttonColors}
           language={language}
           onClose={closePanel}
+          onForget={
+            // In Telegram they are whoever Telegram says.
+            telegram
+              ? null
+              : () => {
+                  cartApi.forget(page.slug, token).catch(() => undefined)
+                  cart.forget()
+                  setOrders([])
+                  closePanel()
+                }
+          }
+          onReview={async (number) => {
+            const link = await cartApi.reviewLink(
+              page.slug,
+              { token, initData },
+              number
+            )
+
+            if (!link) {
+              throw new Error("Not theirs to rate")
+            }
+
+            window.location.assign(`/review/${link.token}?lang=${language}`)
+          }}
           orders={orders}
           placed={placed}
           telegram={telegram}

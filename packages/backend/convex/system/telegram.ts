@@ -478,11 +478,13 @@ export const receiveWebhook = internalMutation({
       updatedAt: Date.now(),
     })
 
-    // A tapped button, not a message: only the rating question has any.
+    // A tapped button, not a message: the rating question and reviews have them.
     if (args.update?.callback_query) {
       await ctx.scheduler.runAfter(
         0,
-        (internal as any).system.ratings.handleTelegramTap,
+        String(args.update.callback_query.data).startsWith("star:")
+          ? internal.system.reviews.handleTelegramTap
+          : (internal as any).system.ratings.handleTelegramTap,
         { integrationId: integration._id, tap: args.update.callback_query }
       )
 
@@ -700,6 +702,18 @@ export const handleIncomingUpdate: any = internalAction({
   },
   handler: async (ctx, args) => {
     const update = args.update as TelegramUpdate
+
+    // An answer to "a few words about it?" belongs to the review.
+    if (
+      args.update.message?.reply_to_message &&
+      (await ctx.runAction(internal.system.reviews.takeTelegramWords, {
+        integrationId: args.integrationId,
+        message: args.update.message,
+      }))
+    ) {
+      return { handled: true }
+    }
+
     const message = update.message ?? update.edited_message
     const text = message?.text?.trim()
     // An edited voice note is not a new message, so only fresh ones count.

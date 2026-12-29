@@ -134,11 +134,7 @@ export const saveChannel = action({
     }
 
     const typed = channelNameFrom(args.channel)
-    const name = page.ok
-      ? page.channel.name
-      : "name" in typed
-        ? typed.name
-        : ""
+    const name = page.ok ? page.channel.name : "name" in typed ? typed.name : ""
     const title = page.ok ? page.channel.title : name
 
     await ctx.runMutation(internal.private.telegramChannel.storeChannel, {
@@ -317,9 +313,7 @@ export const getPhoto = action({
     await enforceRateLimit(ctx, "channelPhotoByOrg", { key: orgId })
     const photo = await fetchChannelPhoto(args.url)
 
-    return photo
-      ? { data: await photo.arrayBuffer(), type: photo.type }
-      : null
+    return photo ? { data: await photo.arrayBuffer(), type: photo.type } : null
   },
 })
 

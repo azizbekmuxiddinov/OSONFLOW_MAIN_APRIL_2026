@@ -62,6 +62,10 @@ export const reviewsTables = {
     deliveredAt: v.number(),
     /** A planned run with an older number does nothing. */
     attempt: v.number(),
+    /** As the customer writes; set when they were asked. */
+    language: v.optional(
+      v.union(v.literal("uz"), v.literal("ru"), v.literal("en"))
+    ),
     text: v.optional(v.string()),
     /** When it was written, or given up on. */
     at: v.optional(v.number()),

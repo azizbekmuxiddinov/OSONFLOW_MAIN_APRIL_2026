@@ -7,8 +7,11 @@ import {
   type MonthlyTerms,
 } from "./monthly"
 import { isDiscounted, priceNow } from "./sale"
+import { ratingOf, type Rating } from "./reviewRules"
 import { getShopSettings } from "./shopStore"
-import { isAvailable, normalizeWords, searchProducts } from "./shop"
+import { isAvailable } from "./shop"
+
+export { searchShop } from "./shopSearch"
 
 /**
  * The products as a customer may see them, in the widget and on the shop page.
@@ -20,7 +23,6 @@ import { isAvailable, normalizeWords, searchProducts } from "./shop"
 export const FEW_LEFT = 3
 
 export const PAGE_SIZE = 24
-const MAX_SEARCH_RESULTS = 48
 const MAX_SEARCH_LENGTH = 80
 
 export type ShopItem = {
@@ -40,6 +42,8 @@ export type ShopItem = {
   /** Only set when there are a few. */
   left: number | null
   options: Array<{ name: string; available: boolean; left: number | null }>
+  /** What real buyers gave it; null when nobody has yet. */
+  rating: Rating | null
 }
 
 const fewLeft = (stock?: number) =>
@@ -71,6 +75,7 @@ export const toShopItem = async (
       available: option.stock !== 0,
       left: fewLeft(option.stock),
     })),
+    rating: ratingOf(product),
   }
 }
 
@@ -97,57 +102,6 @@ export const getProductOnSale = async (
   return product?.organizationId === organizationId && product.isActive
     ? await toShopItem(ctx, product, await monthlyTermsOf(ctx, organizationId))
     : null
-}
-
-/** Close enough to stand under an exact match: another word for it. */
-const SAME_THING = 0.65
-
-/**
- * Search as it is typed: every word has to start a word of the product, in
- * either alphabet. Other words for the same thing come after those, and wrong
- * letters are only guessed at when nothing else was found.
- */
-export const searchShop = <
-  T extends {
-    name: string
-    description?: string | null
-    options?: Array<{ name: string }>
-  },
->(
-  products: T[],
-  search: string
-): T[] => {
-  const words = normalizeWords(search).split(" ").filter(Boolean)
-
-  if (words.length === 0) {
-    return []
-  }
-
-  const inWords = (text: string) => {
-    const own = normalizeWords(text).split(" ")
-    return words.every((word) => own.some((item) => item.startsWith(word)))
-  }
-  const byName = products.filter((product) => inWords(product.name))
-  const byAll = products.filter(
-    (product) =>
-      !byName.includes(product) &&
-      inWords(
-        [
-          product.name,
-          product.description ?? "",
-          ...(product.options ?? []).map((option) => option.name),
-        ].join(" ")
-      )
-  )
-  const found = [...byName, ...byAll]
-  // With something found, only what is sure to be the same thing joins it.
-  const close = searchProducts(
-    products,
-    search,
-    found.length ? SAME_THING : undefined
-  ).filter((product) => !found.includes(product))
-
-  return [...found, ...close].slice(0, MAX_SEARCH_RESULTS)
 }
 
 export const cleanSearch = (search?: string) =>

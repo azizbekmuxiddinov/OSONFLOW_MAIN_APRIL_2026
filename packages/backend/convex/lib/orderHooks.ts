@@ -3,6 +3,7 @@ import type { MutationCtx } from "../_generated/server"
 import { autopilotOrderPlaced, autopilotStockChanged } from "./autopilotHooks"
 import { channelOrderPlaced, channelProductChanged } from "./channelHooks"
 import { commentOrderPlaced } from "./commentHooks"
+import { rememberVisitor } from "./contactSessionIdentity"
 import { courierOrderChanged } from "./courierHooks"
 import { earningsOrderChanged } from "./earningsHooks"
 import { loyaltyOrderChanged } from "./loyaltyHooks"
@@ -49,6 +50,12 @@ export const afterOrderPlaced = async (
     if (order) {
       await hook(ctx, order)
     }
+  }
+
+  const order = await ctx.db.get(orderId)
+
+  if (order) {
+    await rememberVisitor(ctx, order.contactSessionId)
   }
 
   await afterOrderChanged(ctx, orderId)

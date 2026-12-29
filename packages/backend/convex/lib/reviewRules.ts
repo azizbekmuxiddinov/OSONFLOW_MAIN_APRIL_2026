@@ -36,12 +36,14 @@ const clean = (text: string, limit: number) =>
 export const cleanReviewText = (text: string | undefined) =>
   clean(text ?? "", MAX_REVIEW_TEXT) || undefined
 
-export const cleanAnswer = (text: string) => clean(text, MAX_ANSWER) || undefined
+export const cleanAnswer = (text: string) =>
+  clean(text, MAX_ANSWER) || undefined
 
 /** "Dilnoza Karimova" → "Dilnoza K.": enough to be a person, not enough to find one. */
 export const defaultShownName = (customerName: string) => {
   const [first = "", second] = customerName.trim().split(/\s+/)
-  const initial = second && /^\p{L}/u.test(second) ? Array.from(second)[0] : null
+  const initial =
+    second && /^\p{L}/u.test(second) ? Array.from(second)[0] : null
 
   return /^\p{L}/u.test(first)
     ? clean(
@@ -107,6 +109,34 @@ export const averageText = (average: number, language: "uz" | "ru" | "en") =>
 
 /** Is it any good, what do people say about it. */
 export const asksIfGood = (text: string) =>
-  /(yaxshi ?mi|zo'?r ?mi|qanaqa ekan|qanday ekan|sifat|sharh|otziv|izoh|baho(si|lar)|ishonch|maqta|yoqdimi|arziydimi|яхшими|сифат|шарҳ|шарх|баҳо|ишонч|арзийдими|отзыв|оценк|рейтинг|хорош|качеств|стоит ли|нормальн|review|rating|quality|any good|is (it|this|that) good|worth)/i.test(
+  /(yaxshi ?mi|zo'?r ?mi|qanaqa ekan|qanday ekan|sifat|sharh|otziv|izoh|baho(si|lar)|ishonch|maqta|yoqdimi|arziydimi|olganlar|nima dey|олганлар|покупател|яхшими|сифат|шарҳ|шарх|баҳо|ишонч|арзийдими|отзыв|оценк|рейтинг|хорош|качеств|стоит ли|нормальн|review|rating|quality|any good|buyers|is (it|this|that) good|worth)/i.test(
     text.replace(/[‘’ʻʼ`]/g, "'")
   )
+
+/** What language such a question is in, when it is too short to tell otherwise. */
+export const languageOfAsking = (text: string) =>
+  /[а-яёўқғҳ]/i.test(text)
+    ? /[ўқғҳ]|яхши|олганлар|сифат|арзий/i.test(text)
+      ? { language: "uz" as const, isCyrillicUzbek: true }
+      : { language: "ru" as const, isCyrillicUzbek: false }
+    : {
+        language: /\b(review|rating|quality|good|buyers|worth|is|the)/i.test(
+          text
+        )
+          ? ("en" as const)
+          : ("uz" as const),
+        isCyrillicUzbek: false,
+      }
+
+const REVIEW_LINK = /\/review\/[\w-]{43}/g
+
+/**
+ * A message as the team may see it. Whoever has a customer's review link can
+ * write as that customer, so in the inbox it is cut short.
+ */
+export const hideReviewLink = <T extends { text?: string }>(message: T): T =>
+  message.text?.includes("/review/")
+    ? (JSON.parse(
+        JSON.stringify(message).replace(REVIEW_LINK, "/review/…")
+      ) as T)
+    : message

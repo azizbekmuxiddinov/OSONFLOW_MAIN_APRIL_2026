@@ -10,6 +10,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "../_generated/server"
+import { KNOWN_VISITOR_SESSION_MS } from "../constants"
 import { extractAgentMessageText } from "../lib/agentMessageText"
 import { orderSentences } from "../lib/chatSentences"
 import { ORDER_UPDATE_LANGUAGES } from "../lib/orderUpdates"
@@ -34,7 +35,7 @@ import { callTelegram } from "./telegram"
  */
 
 /** A browser keeps its orders this long; the shop can write to it meanwhile. */
-const BROWSER_CONTACT_MS = 30 * 24 * 60 * 60 * 1000
+const BROWSER_CONTACT_MS = KNOWN_VISITOR_SESSION_MS
 const MESSAGES_SHOWN = 3
 
 /** Why `place` rolled everything back; read by the public function. */

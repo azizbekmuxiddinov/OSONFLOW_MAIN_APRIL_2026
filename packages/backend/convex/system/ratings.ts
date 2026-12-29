@@ -16,6 +16,7 @@ import {
   type RatingScore,
 } from "../lib/ratingText"
 import { checkRateLimit } from "../lib/rateLimits"
+import { reviewAskedAt } from "../lib/reviewAsked"
 import { callTeamBot } from "../lib/teamTelegram"
 
 /**
@@ -23,6 +24,7 @@ import { callTeamBot } from "../lib/teamTelegram"
  * by the business's own bot, answered through its existing webhook.
  */
 
+const DAY_MS = 24 * 60 * 60 * 1000
 const SCORES: RatingScore[] = ["bad", "okay", "good"]
 
 const ratingButtons = (
@@ -85,6 +87,11 @@ export const claimTelegramRequest = internalMutation({
       !integration?.isEnabled ||
       (!integration.acceptsTaps && !integration.webhookUrl)
     ) {
+      return null
+    }
+
+    // They were asked about an order today; one question a day is enough.
+    if (await reviewAskedAt(ctx, conversation, Date.now() - DAY_MS)) {
       return null
     }
 

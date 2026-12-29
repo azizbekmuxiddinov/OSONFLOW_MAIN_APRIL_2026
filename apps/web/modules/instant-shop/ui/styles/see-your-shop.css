@@ -1,0 +1,164 @@
+/* The page where a channel turns into a shop, on the site's ruled sheet. */
+
+.sys-start .gx-hero__copy {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.sys-start .gx-hero__copy > p {
+  margin-block: 8px 16px;
+}
+.sys-form {
+  width: 100%;
+  max-width: 520px;
+}
+@media (max-width: 479px) {
+  .sys-form {
+    flex-direction: column;
+  }
+}
+.sys-form input {
+  font-size: 18px;
+}
+.site .gx-hero .sys-status p {
+  max-width: 520px;
+  margin-top: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+.sys-status {
+  min-height: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.sys-problem {
+  display: grid;
+  gap: 4px;
+  max-width: 520px;
+  padding: 12px 16px;
+  background: var(--wait);
+}
+.site .gx-hero .sys-problem p {
+  color: var(--ink);
+}
+.sys-photos {
+  display: flex;
+  gap: 4px;
+  max-width: 520px;
+  overflow: hidden;
+}
+.sys-photos li {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  background: var(--line);
+}
+.sys-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sys-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+:is(.sys-other, .sys-open) > button,
+.sys-open p button {
+  min-height: 40px;
+  text-decoration: underline;
+  text-decoration-color: #c9c9d2;
+  text-underline-offset: 4px;
+}
+:is(.sys-other, .sys-open) button:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------ the result */
+.sys-result {
+  display: grid;
+}
+.sys-head {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 24px var(--pad);
+}
+.sys-head .gx-btn {
+  margin-top: 8px;
+}
+.site .sys-head h1 {
+  font-size: 36px;
+  line-height: 40px;
+  overflow-wrap: anywhere;
+}
+.sys-head p:not(.gx-label),
+.sys-open p {
+  color: var(--ink-2);
+}
+.sys-phone {
+  height: min(740px, calc(100svh - 128px));
+  border-block: 1px solid var(--line);
+  background: #fff;
+}
+.sys-phone iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.sys-open {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.sys-chat {
+  height: 480px;
+  scroll-margin-top: 72px;
+}
+.sys-chat__end {
+  padding: 16px var(--pad) 24px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+@media (min-width: 900px) {
+  .sys-result {
+    grid-template-columns: minmax(0, 1fr) 456px;
+    grid-template-rows: auto auto minmax(420px, 1fr);
+  }
+  .sys-head {
+    padding: 64px 32px 12px;
+  }
+  .site .sys-head h1 {
+    font-size: 60px;
+    line-height: 1;
+  }
+  .sys-phone {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    height: 844px;
+    padding: 32px;
+    border-block: 0;
+    border-left: 1px solid var(--line);
+    background: none;
+  }
+  .sys-phone iframe {
+    border: 1px solid var(--ink);
+  }
+  .sys-open {
+    max-width: none;
+    padding: 0 32px 40px;
+  }
+  .sys-open p {
+    max-width: 520px;
+  }
+  .sys-chat {
+    height: auto;
+    min-height: 0;
+  }
+  .sys-chat .gx-chat__log {
+    max-height: 420px;
+  }
+}

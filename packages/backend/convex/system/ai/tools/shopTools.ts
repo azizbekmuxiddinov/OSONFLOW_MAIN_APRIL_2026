@@ -31,6 +31,7 @@ import {
 import {
   bonusSentences,
   orderSentences,
+  orderStatusLines,
   sendThis,
   speechOf,
 } from "../../../lib/chatSentences"
@@ -52,6 +53,7 @@ import {
 import type { ContactBonus } from "../../../lib/loyaltyStore"
 import type { PromoQuoteResult } from "../../promos"
 import type { Suggestion } from "../../shop"
+import { asksIfGood, languageOfAsking } from "../../../lib/reviewRules"
 import { supportAgent } from "../agents/supportAgent"
 
 /**
@@ -64,6 +66,7 @@ export const FIND_PRODUCTS_TOOL = "find_products"
 export const PLACE_ORDER_TOOL = "place_order"
 export const CANCEL_ORDER_TOOL = "cancel_order"
 export const CHECK_CASHBACK_TOOL = "check_cashback"
+export const CHECK_ORDER_TOOL = "check_order"
 export const MONTHLY_TOOL = "monthly_prices"
 
 /** Prices and stock move, so an answer that used one of these is never reused. */
@@ -72,6 +75,7 @@ export const SHOP_TOOL_NAMES = [
   PLACE_ORDER_TOOL,
   CANCEL_ORDER_TOOL,
   CHECK_CASHBACK_TOOL,
+  CHECK_ORDER_TOOL,
   MONTHLY_TOOL,
 ]
 
@@ -99,6 +103,8 @@ export type ShopChatContext = {
   }
   productCount: number
   hasSale?: boolean
+  /** Some product has enough of them to speak of. */
+  hasReviews?: boolean
   orders: ShopOrder[]
   /** Never shown to the model: only whether there are any, and the cache. */
   promoKeys: string[]
@@ -215,12 +221,13 @@ const orderSchemaFor = (shop: ShopChatContext) =>
 
 export const loadChat = async (
   ctx: any,
-  threadId: string
+  threadId: string,
+  numItems = 60
 ): Promise<ChatLine[]> => {
   const messages = await supportAgent.listMessages(ctx, {
     threadId,
     excludeToolMessages: true,
-    paginationOpts: { numItems: 60, cursor: null },
+    paginationOpts: { numItems, cursor: null },
   })
 
   return [...messages.page]
@@ -280,11 +287,19 @@ export const buildShopTools = (
       inputSchema: productQuerySchema,
       execute: async (ctx, args): Promise<string> => {
         const chat =
-          shop.hasSale && ctx.threadId ? await loadChat(ctx, ctx.threadId) : []
+          // Without a sale only the question itself matters.
+          ctx.threadId
+            ? await loadChat(ctx, ctx.threadId, shop.hasSale ? undefined : 6)
+            : []
         const speech = speechOf(chat)
-        const saidSale = chat.some(
-          (line) => line.role === "assistant" && namesOldPrice(line.text)
-        )
+        const saidSale =
+          shop.hasSale &&
+          chat.some(
+            (line) => line.role === "assistant" && namesOldPrice(line.text)
+          )
+        const lastWords =
+          [...chat].reverse().find((line) => line.role === "user")?.text ?? ""
+        const isAsking = asksIfGood(lastWords)
 
         // Said here, where it is about to go wrong: knowing the balance, the
         // assistant took it off the price itself and forgot the delivery.
@@ -294,8 +309,13 @@ export const buildShopTools = (
             organizationId,
             query: args.query,
             withPhotos,
-            ...(speech ? { speech } : {}),
+            ...(speech || isAsking
+              ? { speech: speech ?? languageOfAsking(lastWords) }
+              : {}),
             ...(saidSale ? { saidSale } : {}),
+            // Also without any reviews: asked what buyers think, the model
+            // made their praise up.
+            ...(isAsking ? { asksIfGood: true } : {}),
           }
         )}${
           shop.cashback?.hasBalance || shop.hasSale
@@ -742,6 +762,41 @@ export const buildShopTools = (
     })
   }
 
+  if (shop.orders.length > 0) {
+    tools[CHECK_ORDER_TOOL] = createTool({
+      description:
+        "Where this customer's order is: accepted, on its way, delivered or cancelled.",
+      inputSchema: z.object({
+        order_number: z
+          .number()
+          .int()
+          .optional()
+          .describe("Only if the customer named one"),
+      }),
+      execute: async (ctx, args): Promise<string> => {
+        const open = shop.orders.filter(
+          (order) => order.status === "new" || order.status === "sent"
+        )
+        const asked =
+          args.order_number === undefined
+            ? open.length
+              ? open
+              : shop.orders.slice(0, 1)
+            : shop.orders.filter((order) => order.number === args.order_number)
+
+        if (asked.length === 0) {
+          return "This chat has no order with that number. Never say whether somebody else has one. Ask them to check the number, or offer to pass the chat to a person."
+        }
+
+        const speech = ctx.threadId
+          ? speechOf(await loadChat(ctx, ctx.threadId))
+          : null
+
+        return `${asked.map((order) => `Order ${order.number}: ${STATUS_WORDS[order.status]}.`).join(" ")} Never name a day or an hour it will arrive.${sendThis(speech && orderStatusLines(speech, asked))}`
+      },
+    })
+  }
+
   if (shop.orders.some((order) => order.status === "new")) {
     tools[CANCEL_ORDER_TOOL] = createTool({
       description:
@@ -841,12 +896,16 @@ You can sell this shop's products in this chat (${shop.productCount} on the list
       ? `\n- For discounts and what is on sale (chegirma, aksiya, скидки, акции), call **${FIND_PRODUCTS_TOOL}** with that word. Nothing it does not name as on sale is.`
       : ""
   }${
+    shop.hasReviews
+      ? `\n- If the customer asks whether a product is good, about its quality or reviews (yaxshimi, sifati, отзывы), call **${FIND_PRODUCTS_TOOL}** with its name.`
+      : ""
+  }${
     activeMonthly(shop.settings.monthly)
       ? `\n- If the customer asks about paying monthly (muddatli to'lov, nasiya, bo'lib to'lash, рассрочка, кредит), or whether it is certain or is a credit, call **${MONTHLY_TOOL}** every time and send what it gives. Never work out a sum, promise it, approve it, or say yourself that it is or is not a credit: a person of the shop agrees it. They can still order here; pass their months in monthly_months.`
       : ""
   }${
     orders.length
-      ? `\n\nThis customer's orders, newest first (already placed, do not place them again):\n${orders.join("\n")}`
+      ? `\n- If they ask where their order is, or when it comes (buyurtmam qayerda, qachon keladi, где мой заказ), call **${CHECK_ORDER_TOOL}**, not the knowledge base.\n\nThis customer's orders, newest first (already placed, do not place them again):\n${orders.join("\n")}`
       : ""
   }`
 }

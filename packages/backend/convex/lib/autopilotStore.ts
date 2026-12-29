@@ -18,6 +18,7 @@ import {
 import { isAnonymousContactSession } from "./contactSessionIdentity"
 import { getContactLink } from "./customerStore"
 import { customerPhone, phoneKey } from "./customers"
+import { reviewAskedAt } from "./reviewAsked"
 import { listContactOrders } from "./shopStore"
 
 /** Autopilot's settings, and whom it has written to lately. */
@@ -184,7 +185,7 @@ export const wroteRecently = async (
 ) =>
   (await listRecentMessages(ctx, person, now - ONE_MESSAGE_PER_MS)).some(
     mayHaveArrived
-  )
+  ) || (await reviewAskedAt(ctx, person, now - ONE_MESSAGE_PER_MS)) !== null
 
 /** The message an order answers, when there is one. */
 export const findWinningMessage = async (

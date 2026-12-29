@@ -5,6 +5,7 @@ import Image from "next/image"
 import { ArrowLeftIcon } from "lucide-react"
 import {
   chatReturnScreenAtom,
+  isNotMeOpenAtom,
   screenAtom,
   contactSessionIdAtomFamily,
   organizationIdAtom,
@@ -28,7 +29,8 @@ import { cn } from "@workspace/ui/lib/utils"
 import { richMessagePreview } from "@workspace/ui/components/ai/rich-message"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 import { useOpenHome } from "../../hooks/use-open-home"
-import { useWidgetWords } from "../../hooks/use-widget-words"
+import { NOT_ME_COPY } from "@workspace/ui/lib/shop-window"
+import { useWidgetLanguage, useWidgetWords } from "../../hooks/use-widget-words"
 
 const inboxPreviewMarkdownComponents: NonNullable<
   AIResponseProps["options"]
@@ -98,6 +100,8 @@ export const WidgetInboxScreen = () => {
   const setScreen = useSetAtom(screenAtom)
   const { words } = useWidgetWords()
   const { openHome } = useOpenHome()
+  const setIsNotMeOpen = useSetAtom(isNotMeOpenAtom)
+  const notMe = NOT_ME_COPY[useWidgetLanguage()]
   const organizationId = useAtomValue(organizationIdAtom)
   const contactSessionId = useAtomValue(
     contactSessionIdAtomFamily(organizationId || "")
@@ -228,6 +232,14 @@ export const WidgetInboxScreen = () => {
               onLoadMore={handleLoadMore}
               ref={topElementRef}
             />
+            <Button
+              className="mx-auto h-11 shrink-0 text-muted-foreground"
+              onClick={() => setIsNotMeOpen(true)}
+              type="button"
+              variant="ghost"
+            >
+              {notMe.ask}
+            </Button>
           </>
         )}
       </div>

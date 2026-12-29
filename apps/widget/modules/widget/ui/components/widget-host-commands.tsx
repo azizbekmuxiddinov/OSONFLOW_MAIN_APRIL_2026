@@ -4,11 +4,15 @@ import { useEffect, useRef, useState } from "react"
 import { useAtomValue, useSetAtom } from "jotai"
 import { mergeWidgetAppearance } from "@workspace/ui/lib/widget-customization"
 import {
+  contactSessionIdAtomFamily,
+  conversationIdAtom,
   isWidgetVisibleAtom,
+  organizationIdAtom,
   screenAtom,
   widgetSettingsAtom,
 } from "@/modules/widget/atoms/widget-atoms"
 import { useSiteOffers } from "../../hooks/use-site-offers"
+import { keepVisitor, losesItsStorage } from "../../lib/visitor-memory"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 
 /**
@@ -33,6 +37,20 @@ export const WidgetHostCommands = () => {
   const startConversationRef = useRef(startConversation)
 
   useSiteOffers()
+
+  const organizationId = useAtomValue(organizationIdAtom)
+  const contactSessionId = useAtomValue(
+    contactSessionIdAtomFamily(organizationId || "")
+  )
+  // Only a chat or a call is worth coming back to.
+  const conversationId = useAtomValue(conversationIdAtom)
+  const hasChat = conversationId !== null || screen === "voice"
+
+  useEffect(() => {
+    if (organizationId && contactSessionId && hasChat && losesItsStorage()) {
+      void keepVisitor(organizationId, contactSessionId)
+    }
+  }, [contactSessionId, hasChat, organizationId])
 
   useEffect(() => {
     startConversationRef.current = startConversation

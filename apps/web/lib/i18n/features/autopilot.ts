@@ -114,6 +114,10 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Shuncha vaqtdan keyin yozishga faqat Telegram ruxsat beradi.",
     ru: "Написать спустя столько времени разрешает только Telegram.",
   },
+  "On your website the message waits in their chat. The same browser opens it for 90 days after their last visit.": {
+    uz: "Saytingizda xabar ularning suhbatida kutib turadi. O'sha brauzer uni oxirgi tashrifdan keyin 90 kun davomida ochadi.",
+    ru: "На сайте сообщение ждёт в их чате. Тот же браузер открывает его ещё 90 дней после последнего визита.",
+  },
   "They get it once. If they stay silent, we don't write again.": {
     uz: "Xabar bir marta boradi. Mijoz javob bermasa, qayta yozmaymiz.",
     ru: "Сообщение приходит один раз. Если клиент молчит, больше не пишем.",

@@ -35,6 +35,7 @@ import {
   localizeWidgetTheme,
 } from "@workspace/ui/lib/widget-words"
 import { useWidgetLanguage } from "../../hooks/use-widget-words"
+import { losesItsStorage, recallVisitor } from "../../lib/visitor-memory"
 import { useStartWidgetConversation } from "../../hooks/use-start-widget-conversation"
 
 type InitStep = "org" | "session" | "settings" | "voice" | "done"
@@ -43,11 +44,13 @@ export const WidgetLoadingScreen = ({
   mode = "standard",
   organizationId,
   agentId,
+  isKnownOnShopPage = false,
 }: {
   mode?: WidgetMode
   organizationId: string | null
   agentId?: string | null
   parentPageUrl?: string
+  isKnownOnShopPage?: boolean
 }) => {
   const language = useWidgetLanguage()
   const [step, setStep] = useState<InitStep>("org")
@@ -140,31 +143,40 @@ export const WidgetLoadingScreen = ({
     if (ensuringSessionRef.current) return
     ensuringSessionRef.current = true
 
-    if (!organizationId || !contactSessionId) {
-      if (contactSessionId) {
-        setContactSessionId(null)
+    const findOut = async () => {
+      if (!organizationId) return null
+
+      // Whoever ordered on the shop page comes first: that chat has the order.
+      const remembered = [
+        isKnownOnShopPage ? () => recallVisitor(organizationId, "shop") : null,
+        async () => contactSessionId,
+        losesItsStorage() ? () => recallVisitor(organizationId) : null,
+      ]
+
+      for (const recall of remembered) {
+        const id = await recall?.()
+
+        if (id) {
+          const { valid } = await validateContactSession({
+            organizationId,
+            contactSessionId: id,
+          }).catch(() => ({ valid: false }))
+
+          if (valid) return id
+        }
       }
-      setStep("settings")
-      return
+
+      return null
     }
 
-    validateContactSession({
-      organizationId,
-      contactSessionId,
+    void findOut().then((id) => {
+      if (id !== contactSessionId) setContactSessionId(id)
+      setStep("settings")
     })
-      .then((result) => {
-        if (!result.valid) {
-          setContactSessionId(null)
-        }
-        setStep("settings")
-      })
-      .catch(() => {
-        setContactSessionId(null)
-        setStep("settings")
-      })
   }, [
     step,
     contactSessionId,
+    isKnownOnShopPage,
     organizationId,
     setContactSessionId,
     validateContactSession,
@@ -303,10 +315,13 @@ export const WidgetLoadingScreen = ({
       }
 
       const latest = recentConversations.results[0] as
-        | { _id: string; status: string }
+        | { _id: string; status: string; unreadForContactCount: number }
         | undefined
 
-      if (latest && latest.status !== "resolved") {
+      if (
+        latest &&
+        (latest.status !== "resolved" || latest.unreadForContactCount > 0)
+      ) {
         setChatReturnScreen("selection")
         setConversationId(latest._id as never)
         setScreen("chat")

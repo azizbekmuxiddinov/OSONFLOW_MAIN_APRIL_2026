@@ -1,13 +1,19 @@
 import { v } from "convex/values"
 
 import { action, internalMutation, mutation, query } from "../_generated/server"
-import { SESSION_DURATION_MS } from "../constants"
+import { KNOWN_VISITOR_SESSION_MS, VISITOR_SESSION_MS } from "../constants"
 import { internal } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import { enforceRateLimit } from "../lib/rateLimits"
-import { ANONYMOUS_EMAIL_DOMAIN } from "../lib/contactSessionIdentity"
+import {
+  ANONYMOUS_EMAIL_DOMAIN,
+  keepVisitor,
+  rememberVisitor,
+} from "../lib/contactSessionIdentity"
 import { syncContactCustomer } from "../lib/customerStore"
+import { getContactChannel } from "../lib/conversationChannel"
 import { scheduleTeamAlert } from "../lib/teamAlertHooks"
+import { requireContactSession } from "../lib/widgetAuth"
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export const NAME_MAX_LENGTH = 40
@@ -232,12 +238,13 @@ export const createRecord = internalMutation({
     }
 
     const now = Date.now()
-    const expiresAt = now + SESSION_DURATION_MS
+    const expiresAt = now + KNOWN_VISITOR_SESSION_MS
     const contactSessionId = await ctx.db.insert("contactSessions", {
       name,
       email,
       organizationId: args.organizationId,
       expiresAt,
+      isRemembered: true,
       metadata: args.metadata,
     })
 
@@ -274,7 +281,7 @@ export const createAnonymousRecord = internalMutation({
   },
   handler: async (ctx, args): Promise<Id<"contactSessions">> => {
     const now = Date.now()
-    const expiresAt = now + SESSION_DURATION_MS
+    const expiresAt = now + VISITOR_SESSION_MS
     const visitorId =
       args.metadata?.visitorId?.trim() || `visitor_${now.toString(36)}`
     const suffix = visitorId.replace(/[^a-zA-Z0-9_-]/g, "").slice(-8) || "guest"
@@ -406,15 +413,14 @@ export const identifyRecord = internalMutation({
     // Keep a previously supplied real name; otherwise derive one from the email.
     const name =
       providedName ||
-      (session.isAnonymous
-        ? email.split("@")[0] || session.name
-        : session.name)
+      (session.isAnonymous ? email.split("@")[0] || session.name : session.name)
 
     await ctx.db.patch(args.contactSessionId, {
       name,
       email,
       isAnonymous: false,
     })
+    await rememberVisitor(ctx, args.contactSessionId)
     await syncContactCustomer(ctx, args.contactSessionId)
 
     await ctx.runMutation(
@@ -472,7 +478,8 @@ export const getDetails = query({
     return {
       name: session.name,
       email: session.email,
-      isAnonymous: session.isAnonymous === true,
+      // Somebody who ordered has said who they are; the chat asks no more.
+      isAnonymous: session.isAnonymous === true && !session.isRemembered,
     }
   },
 })
@@ -496,6 +503,31 @@ export const validate = mutation({
       return { valid: false, reason: "organization_mismatch" }
     }
 
-    return { valid: true, contactSession }
+    // The widget asks this as it opens, so it is what a visit is counted by.
+    return {
+      valid: true,
+      contactSession: await keepVisitor(ctx, contactSession),
+    }
+  },
+})
+
+/**
+ * "This is not me". Ended for good, wherever the id may have been kept. The
+ * shop keeps its chat and orders, as when a customer simply never comes back.
+ */
+export const forget = mutation({
+  args: {
+    contactSessionId: v.id("contactSessions"),
+    organizationId: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const session = await requireContactSession(ctx, args)
+
+    if (getContactChannel(session) === "widget") {
+      await ctx.db.patch(session._id, { expiresAt: Date.now() })
+    }
+
+    return null
   },
 })

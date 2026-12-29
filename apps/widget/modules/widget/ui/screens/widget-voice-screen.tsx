@@ -31,6 +31,7 @@ import {
   VoiceCheckout,
   VoiceOrderPlaced,
 } from "../components/voice-order"
+import { WidgetNotMeButton } from "../components/widget-not-me-button"
 import { VoiceRecap } from "../components/voice-recap"
 import { VoiceShelf } from "../components/voice-shelf"
 
@@ -493,6 +494,10 @@ const VoiceCallUI = ({
               {isShopping && isActive ? words.callActive : words.voiceOnly}
             </div>
           )}
+
+          {mode === "voice" && !isActive ? (
+            <WidgetNotMeButton className="ml-auto size-11 rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950" />
+          ) : null}
 
           <Button
             aria-label={mode === "voice" ? words.close : words.back}

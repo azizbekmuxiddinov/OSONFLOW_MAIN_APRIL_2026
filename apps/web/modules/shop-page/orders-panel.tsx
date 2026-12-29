@@ -1,9 +1,13 @@
 "use client"
 
+import { useState } from "react"
+
 import {
   formatShopPrice,
+  NOT_ME_COPY,
   SHOP_CART_COPY,
   SHOP_COPY,
+  SHOP_REVIEW_COPY,
   SHOP_MONTHLY_COPY,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
@@ -47,13 +51,24 @@ const Progress = ({
 const Order = ({
   order,
   language,
+  onReview,
 }: {
   order: ShopOrder
   language: ShopLanguage
+  onReview: (number: number) => Promise<void>
 }) => {
   const words = SHOP_CART_COPY[language]
   const price = (value: number) => formatShopPrice(value, language)
   const monthlyWords = SHOP_MONTHLY_COPY[language]
+  const [isOpening, setIsOpening] = useState(false)
+  const [hasFailed, setHasFailed] = useState(false)
+
+  const review = async () => {
+    setIsOpening(true)
+    setHasFailed(false)
+    await onReview(order.number).catch(() => setHasFailed(true))
+    setIsOpening(false)
+  }
 
   return (
     <article className="shop-order">
@@ -106,6 +121,23 @@ const Order = ({
         </p>
       ) : null}
       <p className="shop-note">{`${words.deliverTo}: ${order.address}`}</p>
+      {order.canReview ? (
+        <>
+          <button
+            className="shop-order-review"
+            disabled={isOpening}
+            onClick={() => void review()}
+            type="button"
+          >
+            {SHOP_REVIEW_COPY[language].leave}
+          </button>
+          {hasFailed ? (
+            <p className="shop-alert" role="alert">
+              {SHOP_REVIEW_COPY[language].leaveFailed}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </article>
   )
 }
@@ -118,6 +150,8 @@ export const OrdersPanel = ({
   telegram,
   buttonColors,
   onClose,
+  onForget,
+  onReview,
 }: {
   orders: ShopOrder[]
   /** Set only just after ordering. */
@@ -126,9 +160,15 @@ export const OrdersPanel = ({
   telegram: TelegramApp | null
   buttonColors: { color: string; text: string }
   onClose: () => void
+  /** Clears this device for somebody else. Null where there is nothing to. */
+  onForget: (() => void) | null
+  /** Goes to where an order is rated; rejects when it can't. */
+  onReview: (number: number) => Promise<void>
 }) => {
   const copy = SHOP_COPY[language]
   const words = SHOP_CART_COPY[language]
+  const notMe = NOT_ME_COPY[language]
+  const [isForgetting, setIsForgetting] = useState(false)
   const shown = placed
     ? orders.filter((order) => order.number === placed.number)
     : orders
@@ -164,9 +204,34 @@ export const OrdersPanel = ({
         {shown.map((order) => (
           <section key={order.number}>
             {placed ? null : <h3>{words.orderNumber(order.number)}</h3>}
-            <Order language={language} order={order} />
+            <Order language={language} onReview={onReview} order={order} />
           </section>
         ))}
+        {placed || !onForget || shown.length === 0 ? null : isForgetting ? (
+          <div className="shop-not-me" role="group">
+            <p>
+              <b>{notMe.title}</b> {notMe.hint}
+            </p>
+            <div className="shop-quiet-links">
+              <button onClick={onForget} type="button">
+                {notMe.confirm}
+              </button>
+              <button
+                autoFocus
+                onClick={() => setIsForgetting(false)}
+                type="button"
+              >
+                {notMe.keep}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="shop-quiet-links">
+            <button onClick={() => setIsForgetting(true)} type="button">
+              {notMe.ask}
+            </button>
+          </div>
+        )}
       </div>
       <div className="shop-sheet-foot">
         <button

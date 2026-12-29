@@ -12,6 +12,8 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { ConsolePage, ConsoleSkeleton } from "@/modules/dashboard/ui/components/console"
 
+import { InstantShopStep } from "@/modules/instant-shop/ui/components/claim-step"
+
 import {
   HOW_IT_WORKS,
   ONBOARDING_STEPS,
@@ -181,6 +183,9 @@ export const GetStartedView = () => {
           </Button>
         ) : null}
       </header>
+
+      {/* Came from their own channel: that shop goes before everything else. */}
+      <InstantShopStep />
 
       {/* Only shown while the account is still empty — once someone is two
           steps in, explaining the product again is noise. */}

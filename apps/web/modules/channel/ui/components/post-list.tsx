@@ -50,10 +50,7 @@ const PostRow = ({ post }: { post: Post }) => {
             {post.name}
           </a>
         ) : (
-          <p
-            className="truncate text-[0.9375rem] font-semibold"
-            translate="no"
-          >
+          <p className="truncate text-[0.9375rem] font-semibold" translate="no">
             {post.name}
           </p>
         )}

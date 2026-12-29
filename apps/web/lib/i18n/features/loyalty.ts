@@ -141,9 +141,9 @@ export const translations: Record<string, { uz: string; ru: string }> = {
     uz: "Yangi foiz bundan keyingi buyurtmalar uchun. Berilgan buyurtmalarga mijozga aytilgani qo'shiladi.",
     ru: "Новый процент действует для новых заказов. За уже оформленные начислится то, что обещали клиенту.",
   },
-  "Cashback can be used only in a chat where an earlier order was already delivered, so nobody can spend it by typing someone else's phone number. On your website a visitor who comes back after a day counts as new.": {
-    uz: "Keshbekni faqat avvalgi buyurtma yetkazib berilgan chatda ishlatish mumkin, shuning uchun begona raqamni yozib uni sarflab bo'lmaydi. Saytingizda bir kundan keyin qaytgan mijoz yangi hisoblanadi.",
-    ru: "Кэшбэк можно потратить только в чате, где прошлый заказ уже доставлен, поэтому чужой номер телефона не поможет его забрать. На сайте посетитель, вернувшийся через день, считается новым.",
+  "Cashback can be used only in a chat where an earlier order was already delivered, so nobody can spend it by typing someone else's phone number. On your website a customer is recognised in the same browser for 90 days after their last visit.": {
+    uz: "Keshbekni faqat avvalgi buyurtma yetkazib berilgan chatda ishlatish mumkin, shuning uchun begona raqamni yozib uni sarflab bo'lmaydi. Saytingizda mijoz oxirgi tashrifidan keyin 90 kun davomida o'sha brauzerda taniladi.",
+    ru: "Кэшбэк можно потратить только в чате, где прошлый заказ уже доставлен, поэтому чужой номер телефона не поможет его забрать. На сайте клиента узнают в том же браузере ещё 90 дней после последнего визита.",
   },
   "One more product in the order": {
     uz: "Buyurtmaga yana bitta mahsulot",

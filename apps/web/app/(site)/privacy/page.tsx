@@ -7,7 +7,7 @@ import {
 } from "@/modules/marketing/ui/components/legal-document"
 import { PageShell } from "@/modules/marketing/ui/components/page-shell"
 
-const LAST_UPDATED = "2026-08-28"
+const LAST_UPDATED = "2026-12-29"
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -171,6 +171,13 @@ const sections: LegalSection[] = [
               <strong>A cookie-notice preference</strong>, recording that you
               have seen and answered the notice so we do not show it again.
             </>,
+            <>
+              <strong>A chat identity</strong>, on shop pages and on websites
+              that use an Osonflow chat, so a customer who comes back finds
+              their own chat and orders. It is not used to follow anyone from
+              one shop to another, and &ldquo;This is not me&rdquo; in the chat
+              removes it.
+            </>,
           ]}
         />
         <p>
@@ -231,6 +238,7 @@ const sections: LegalSection[] = [
         items={[
           "Account data: for as long as your account is open, and up to 90 days after you close it so the account can be restored if closure was a mistake.",
           "Workspace content and conversations: for as long as you keep them. You can delete them at any time, and deletion removes them from our live systems immediately and from backups within 30 days.",
+          "Chat identity in a customer's browser: 90 days after their last visit if they ordered or left their details, 14 days otherwise.",
           "Billing records: for the period Uzbek accounting and tax law requires.",
           "Server logs: up to 12 months, then deleted or anonymised.",
         ]}

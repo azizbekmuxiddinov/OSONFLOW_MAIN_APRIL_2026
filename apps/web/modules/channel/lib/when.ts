@@ -23,8 +23,7 @@ export const useMoment = () => {
   const dayLabel = useDayLabel()
 
   return useCallback(
-    (at: number) =>
-      `${dayLabel(dayOf(at), dayOf(Date.now()))}, ${clockOf(at)}`,
+    (at: number) => `${dayLabel(dayOf(at), dayOf(Date.now()))}, ${clockOf(at)}`,
     [dayLabel]
   )
 }

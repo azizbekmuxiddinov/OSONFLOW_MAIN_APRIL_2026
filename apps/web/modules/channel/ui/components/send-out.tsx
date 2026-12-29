@@ -38,7 +38,9 @@ const LetBotIn = ({ channel, bot }: { channel: string; bot: string }) => {
       const answer = await checkPosting({})
 
       if (answer === "not_admin") {
-        toast.error("Your bot can't post there yet. Go through the steps again.")
+        toast.error(
+          "Your bot can't post there yet. Go through the steps again."
+        )
       } else if (answer !== "ok") {
         toast.error("Telegram didn't answer. Try again in a minute.")
       }

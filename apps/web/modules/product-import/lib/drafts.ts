@@ -94,7 +94,10 @@ export const addPosts = (current: Draft[], found: Draft[]) =>
         index === at && item.post && draft.post
           ? {
               ...item,
-              post: { ...item.post, ids: [...item.post.ids, ...draft.post.ids] },
+              post: {
+                ...item.post,
+                ids: [...item.post.ids, ...draft.post.ids],
+              },
             }
           : item
       )

@@ -6,6 +6,7 @@ import { useAction, useMutation } from "convex/react"
 import { api } from "@workspace/backend/_generated/api"
 import type { Id } from "@workspace/backend/_generated/dataModel"
 import type { ChannelDraft } from "@workspace/backend/lib/channelProducts"
+import { detectOrderUpdateLanguage } from "@workspace/backend/lib/orderUpdates"
 import {
   MAX_IMPORT_PHOTOS,
   PHOTOS_PER_CALL,
@@ -205,6 +206,10 @@ export const usePhotoImport = () => {
   /** The photo says what the words under it do not. */
   const nameFromPhotos = async (nameless: Draft[], opened: ImportPhoto[]) => {
     const named = new Map<string, Partial<Draft> | null>()
+    // The other products of the channel are named in its own language too.
+    const language = detectOrderUpdateLanguage(
+      nameless.map((draft) => draft.post?.caption ?? "")
+    )
 
     for (let start = 0; start < nameless.length; start += PHOTOS_PER_CALL) {
       const part = nameless.slice(start, start + PHOTOS_PER_CALL)
@@ -213,6 +218,7 @@ export const usePhotoImport = () => {
           data: opened.find((photo) => photo.id === draft.photoIds[0])!.small,
           caption: draft.post?.caption,
         })),
+        ...(language ? { language } : {}),
       })
 
       part.forEach((draft, index) => {

@@ -90,12 +90,54 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => {
   }
 }
 
+/**
+ * For search results, about the product this address opens. Stars are only
+ * named when real buyers gave them, and the page shows the same number.
+ */
+const describeForSearch = (
+  page: Awaited<ReturnType<typeof load>>["page"],
+  product: NonNullable<Awaited<ReturnType<typeof load>>["opened"]>
+) =>
+  JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    ...(product.description ? { description: product.description } : {}),
+    ...(product.imageUrl
+      ? { image: `https://www.osonflow.uz${product.imageUrl}` }
+      : {}),
+    offers: {
+      "@type": "Offer",
+      price: product.price,
+      priceCurrency: "UZS",
+      availability: `https://schema.org/${product.available ? "InStock" : "OutOfStock"}`,
+      url: `https://www.osonflow.uz/shop/${page.slug}?p=${product.id}`,
+    },
+    ...(product.rating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.rating.average,
+            ratingCount: product.rating.count,
+          },
+        }
+      : {}),
+  }).replace(/</g, "\\u003c")
+
 const Page = async (props: Props) => {
   const { page, language, list, opened } = await load(props)
 
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: TELEGRAM_BOOT }} />
+      {opened ? (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: describeForSearch(page, opened),
+          }}
+          type="application/ld+json"
+        />
+      ) : null}
       <ShopPageView
         first={list}
         key={page.slug}

@@ -186,8 +186,8 @@ export const reachOrderCustomer = async (
   }
 
   if (order.channel === "widget") {
-    // The website forgets a visitor a day after they were last there, and a
-    // message in a chat nobody can open again tells nobody anything.
+    // Once their session has ended nobody can open that chat again, and a
+    // message there tells nobody anything.
     return ordered && session.expiresAt > now
       ? { session, conversation: ordered }
       : { reason: "left" }

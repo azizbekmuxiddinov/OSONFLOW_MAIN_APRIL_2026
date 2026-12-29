@@ -1533,6 +1533,8 @@ export default defineSchema({
     organizationId: v.string(),
     expiresAt: v.number(),
     isAnonymous: v.optional(v.boolean()),
+    // Ordered or left a phone or email: recognised for longer.
+    isRemembered: v.optional(v.boolean()),
     metadata: v.optional(
       v.object({
         userAgent: v.optional(v.string()),

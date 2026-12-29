@@ -45,6 +45,9 @@ const EMPTY: Memory = {
   details: { name: "", phone: "", address: "", note: "" },
 }
 
+// Written out, because a change only replaces what it names.
+const NOBODY = { promoCode: undefined, hasOrders: undefined, from: undefined }
+
 const read = (key: string): Memory => {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "") as Memory
@@ -189,6 +192,9 @@ export const useShopCart = (organizationId: string) => {
         change((current) => ({
           details: { ...current.details, ...details },
         })),
+      /** Another person on the same device: nothing of the last one stays. */
+      forget: () =>
+        change(() => ({ ...EMPTY, ...NOBODY, token: makeSecret() })),
       /** Name, phone and address stay for next time; the note was for this one. */
       finish: () =>
         change((current) => ({

@@ -15,7 +15,10 @@ import {
 import type { ShopPage, ShopPageProduct } from "./data"
 import { Panel } from "./panel"
 import { Photo } from "./photo"
+import type { ShopPreview } from "./preview"
 import { PriceTag } from "./price-tag"
+import { ProductReviews } from "./product-reviews"
+import { Rating } from "./rating"
 import { Stepper } from "./stepper"
 import { attempt, useMainButton, type TelegramApp } from "./telegram"
 import { MAX_OF_ONE, type ShopCart } from "./use-shop-cart"
@@ -29,7 +32,9 @@ export const ProductPanel = ({
   telegram,
   buttonColors,
   chatHref,
+  preview,
   onAsk,
+  onChat,
   onClose,
 }: {
   product: ShopPageProduct
@@ -41,6 +46,9 @@ export const ProductPanel = ({
   chatHref: (product: ShopPageProduct, option?: string) => string
   /** Set inside Telegram, where questions go to the bot's own chat. */
   onAsk: ((text: string) => void) | null
+  preview?: ShopPreview
+  /** They follow the link to the chat. */
+  onChat: () => void
   onClose: () => void
 }) => {
   const copy = SHOP_COPY[language]
@@ -132,7 +140,7 @@ export const ProductPanel = ({
         >
           <Photo
             isFirst
-            sizes="(min-width: 48rem) 34rem, 100vw"
+            sizes="(min-width: 48rem) 34rem, (min-resolution: 2.5dppx) 70vw, 100vw"
             url={product.imageUrl}
           />
         </div>
@@ -142,6 +150,7 @@ export const ProductPanel = ({
         <p className="shop-product-price">
           <PriceTag language={language} product={product} />
         </p>
+        <Rating language={language} rating={product.rating} />
         {!product.available || left ? (
           <p className="shop-note">
             {product.available ? copy.left(left!) : copy.soldOut}
@@ -205,6 +214,12 @@ export const ProductPanel = ({
           </section>
         ) : null}
 
+        <ProductReviews
+          language={language}
+          product={product}
+          slug={page.slug}
+        />
+
         <div className="shop-quiet-links">
           <a
             href={chatHref(product, chosen?.name)}
@@ -212,18 +227,22 @@ export const ProductPanel = ({
               if (onAsk) {
                 event.preventDefault()
                 onAsk(words.askMessage(product.name))
+              } else {
+                onChat()
               }
             }}
           >
             <MessageCircleIcon aria-hidden size={17} />
             {words.ask}
           </a>
-          <button onClick={() => void share()} type="button">
-            <Share2Icon aria-hidden size={17} />
-            <span aria-live="polite">
-              {isCopied ? words.linkCopied : words.share}
-            </span>
-          </button>
+          {preview ? null : (
+            <button onClick={() => void share()} type="button">
+              <Share2Icon aria-hidden size={17} />
+              <span aria-live="polite">
+                {isCopied ? words.linkCopied : words.share}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -266,6 +285,8 @@ export const ProductPanel = ({
                 } else if (onAsk) {
                   event.preventDefault()
                   onAsk(copy.orderMessage(product.name, chosen?.name))
+                } else {
+                  onChat()
                 }
               }}
             >

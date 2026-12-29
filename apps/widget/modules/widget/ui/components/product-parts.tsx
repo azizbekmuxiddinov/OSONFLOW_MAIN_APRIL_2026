@@ -1,8 +1,10 @@
 import { useState } from "react"
-import { ImageIcon } from "lucide-react"
+import { ImageIcon, StarIcon } from "lucide-react"
 import {
+  formatRating,
   formatShopPrice,
   SHOP_MONTHLY_COPY,
+  SHOP_REVIEW_COPY,
   shopPrice,
   type ShopLanguage,
 } from "@workspace/ui/lib/shop-window"
@@ -40,6 +42,38 @@ export const ProductPrice = ({
         <span className="block text-xs font-medium text-zinc-600">{until}</span>
       ) : null}
     </>
+  )
+}
+
+/** "★ 4,8 (23)", where there is anything to show. */
+export const ProductRating = ({
+  rating,
+  language,
+  className,
+}: {
+  rating?: { average: number; count: number } | null
+  language: ShopLanguage
+  className?: string
+}) => {
+  if (!rating) {
+    return null
+  }
+
+  const average = formatRating(rating.average, language)
+
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-1 text-xs font-normal text-zinc-600 tabular-nums",
+        className
+      )}
+    >
+      <span className="sr-only">
+        {SHOP_REVIEW_COPY[language].rating(average, rating.count)}
+      </span>
+      <StarIcon aria-hidden className="size-3 fill-zinc-950 text-zinc-950" />
+      <span aria-hidden>{`${average} (${rating.count})`}</span>
+    </span>
   )
 }
 

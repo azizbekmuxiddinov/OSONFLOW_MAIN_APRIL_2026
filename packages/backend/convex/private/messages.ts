@@ -10,6 +10,7 @@ import { generateText } from "ai"
 import { getOpenAIChatModelFromSecretValue } from "../lib/openai"
 import { OPERATOR_IMAGE_UPLOAD_POLICY } from "../lib/chatAttachments"
 import { scheduleTeamReplyLearning } from "../lib/learningHooks"
+import { hideReviewLink } from "../lib/reviewRules"
 
 export const enhanceResponse = action({
   args: {
@@ -323,6 +324,6 @@ export const getMany = query({
       paginationOpts: args.paginationOpts,
     })
 
-    return paginated
+    return { ...paginated, page: paginated.page.map(hideReviewLink) }
   },
 })

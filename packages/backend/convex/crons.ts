@@ -59,4 +59,20 @@ crons.cron(
   {}
 )
 
+// People who opened a shop's chat, wrote nothing and never came back.
+crons.daily(
+  "sweep unused visitors",
+  { hourUTC: 21, minuteUTC: 30 },
+  internal.system.contactSessions.sweepUnused,
+  {}
+)
+
+// Shops shown to visitors who never signed up, two days after they looked.
+crons.interval(
+  "forget previewed shops",
+  { hours: 1 },
+  internal.system.instantShop.forgetOld,
+  {}
+)
+
 export default crons
