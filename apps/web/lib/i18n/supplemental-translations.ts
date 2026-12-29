@@ -1,3 +1,9 @@
+import { translations as channelTexts } from "./features/channel"
+import { translations as saleTexts } from "./features/sale"
+import { translations as couriersTexts } from "./features/couriers"
+import { translations as reviewsTexts } from "./features/reviews"
+import { translations as ownerBotTexts } from "./features/owner-bot"
+import { translations as instantShopTexts } from "./features/instant-shop"
 import { translations as autopilotTexts } from "./features/autopilot"
 import { translations as loyaltyTexts } from "./features/loyalty"
 import { translations as commentsTexts } from "./features/comments"
@@ -6121,4 +6127,10 @@ export const supplementalTranslations: Record<string, TranslationValue> = {
   ...offersTexts,
   ...earningsTexts,
   ...shopCheckoutTexts,
+  ...channelTexts,
+  ...saleTexts,
+  ...couriersTexts,
+  ...reviewsTexts,
+  ...ownerBotTexts,
+  ...instantShopTexts,
 }

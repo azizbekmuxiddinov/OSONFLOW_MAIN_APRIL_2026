@@ -8,6 +8,7 @@ import {
   UserRoundXIcon,
   BanknoteIcon,
   BellRingIcon,
+  BikeIcon,
   BookOpenIcon,
   BracesIcon,
   BrainIcon,
@@ -33,8 +34,10 @@ import {
   PackageIcon,
   PhoneIcon,
   SettingsIcon,
+  SendIcon,
   ShoppingBagIcon,
   SparklesIcon,
+  StarIcon,
   TicketPercentIcon,
   UserPlusIcon,
   UsersIcon,
@@ -148,12 +151,21 @@ export const NAV_AREAS: NavArea[] = [
     label: "Shop",
     icon: ShoppingBagIcon,
     href: "/orders",
-    match: ["/orders", "/products", "/promo-codes", "/cashback", "/autopilot"],
+    match: [
+      "/orders",
+      "/products",
+      "/couriers",
+      "/promo-codes",
+      "/cashback",
+      "/autopilot",
+      "/reviews",
+    ],
     sections: [
       {
         items: [
           { title: "Orders", url: "/orders", icon: ShoppingBagIcon },
           { title: "Products", url: "/products", icon: PackageIcon },
+          { title: "Couriers", url: "/couriers", icon: BikeIcon },
         ],
       },
       {
@@ -162,6 +174,7 @@ export const NAV_AREAS: NavArea[] = [
           { title: "Autopilot", url: "/autopilot", icon: RotateCcwIcon },
           { title: "Cashback", url: "/cashback", icon: CoinsIcon },
           { title: "Promo codes", url: "/promo-codes", icon: TicketPercentIcon },
+          { title: "Reviews", url: "/reviews", icon: StarIcon },
         ],
       },
     ],
@@ -223,6 +236,7 @@ export const NAV_AREAS: NavArea[] = [
       "/offers",
       "/integrations",
       "/comments",
+      "/channel",
       "/team-alerts",
     ],
     sections: [
@@ -235,8 +249,9 @@ export const NAV_AREAS: NavArea[] = [
         ],
       },
       {
-        label: "Instagram",
+        label: "Social media",
         items: [
+          { title: "Telegram channel", url: "/channel", icon: SendIcon },
           {
             title: "Comments to Direct",
             url: "/comments",

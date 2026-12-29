@@ -13,6 +13,11 @@ import { workflowShopTables } from "./lib/tables/workflowShop"
 import { siteOffersTables } from "./lib/tables/siteOffers"
 import { earningsTables } from "./lib/tables/earnings"
 import { shopCheckoutTables } from "./lib/tables/shopCheckout"
+import { ownerBotTables } from "./lib/tables/ownerBot"
+import { telegramChannelTables } from "./lib/tables/telegramChannel"
+import { couriersTables } from "./lib/tables/couriers"
+import { reviewsTables } from "./lib/tables/reviews"
+import { instantShopTables } from "./lib/tables/instantShop"
 
 const defaultSuggestionsValidator = v.object({
   suggestion1: v.optional(v.string()),
@@ -531,6 +536,11 @@ export default defineSchema({
   ...siteOffersTables,
   ...earningsTables,
   ...shopCheckoutTables,
+  ...ownerBotTables,
+  ...telegramChannelTables,
+  ...couriersTables,
+  ...reviewsTables,
+  ...instantShopTables,
   subscriptions: defineTable({
     organizationId: v.string(),
     status: v.string(),
@@ -627,6 +637,16 @@ export default defineSchema({
     imageStorageId: v.optional(v.id("_storage")),
     /** Products the assistant may suggest together with this one. */
     goesWith: v.optional(v.array(v.id("products"))),
+    /**
+     * Set only while a sale is on: what it costs without the sale. `price` is
+     * always what is charged right now, so nothing that sells has to know.
+     */
+    regularPrice: v.optional(v.number()),
+    /** When `price` goes back to `regularPrice`. Unset: when the owner says. */
+    saleEndsAt: v.optional(v.number()),
+    /** Published reviews, added up. */
+    ratingSum: v.optional(v.number()),
+    ratingCount: v.optional(v.number()),
     isActive: v.boolean(),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -741,6 +761,8 @@ export default defineSchema({
     bonusUsed: v.optional(v.number()),
     /** Cashback this order put on the customer's balance once delivered. */
     bonusEarned: v.optional(v.number()),
+    /** Who is taking it to the customer. */
+    courierId: v.optional(v.id("couriers")),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

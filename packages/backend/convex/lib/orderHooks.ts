@@ -2,9 +2,11 @@ import type { Id } from "../_generated/dataModel"
 import type { MutationCtx } from "../_generated/server"
 import { autopilotOrderPlaced, autopilotStockChanged } from "./autopilotHooks"
 import { commentOrderPlaced } from "./commentHooks"
+import { courierOrderChanged } from "./courierHooks"
 import { earningsOrderChanged } from "./earningsHooks"
 import { loyaltyOrderChanged } from "./loyaltyHooks"
 import { offerOrderPlaced } from "./offerHooks"
+import { reviewOrderChanged } from "./reviewHooks"
 
 /**
  * The one place other features hear about orders and stock. Each feature owns
@@ -21,6 +23,8 @@ export const afterOrderChanged = async (
   if (order) {
     await loyaltyOrderChanged(ctx, order)
     await earningsOrderChanged(ctx, order)
+    await courierOrderChanged(ctx, order)
+    await reviewOrderChanged(ctx, order)
   }
 }
 

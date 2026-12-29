@@ -11,6 +11,12 @@
 // pick a plural form with {0:one|few|many}, keyed on capture 0's number.
 
 import { EN_MONTHS, EN_WEEKDAYS } from "./english-date"
+import { patterns as channelPatterns } from "./features/channel"
+import { patterns as salePatterns } from "./features/sale"
+import { patterns as couriersPatterns } from "./features/couriers"
+import { patterns as reviewsPatterns } from "./features/reviews"
+import { patterns as ownerBotPatterns } from "./features/owner-bot"
+import { patterns as instantShopPatterns } from "./features/instant-shop"
 import { patterns as autopilotPatterns } from "./features/autopilot"
 import { patterns as loyaltyPatterns } from "./features/loyalty"
 import { patterns as commentsPatterns } from "./features/comments"
@@ -36,6 +42,12 @@ const PATTERNS: PatternSpec[] = [
   ...offersPatterns,
   ...earningsPatterns,
   ...shopCheckoutPatterns,
+  ...channelPatterns,
+  ...salePatterns,
+  ...couriersPatterns,
+  ...reviewsPatterns,
+  ...ownerBotPatterns,
+  ...instantShopPatterns,
   // Relative time (date-fns formatDistance / formatDistanceToNow).
   ["{d} ago", "{0} oldin", "{0} назад"],
   [
